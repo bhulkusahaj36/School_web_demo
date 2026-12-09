@@ -8,7 +8,7 @@ const SEASONS = [
   { id: 'varsha', from: '07-01', to: '09-15', name: 'વર્ષા', line: 'વરસાદની મોસમ: કાગળની હોડી અને નવી વાર્તાઓ.', care: 'છત્રી/રેઇનકોટ સાથે મોકલશો', m: '<g stroke="var(--gali)" stroke-width="1.6" stroke-linecap="round"><path d="M100 14v8M120 24v8M140 12v8M160 26v8M112 40v8"/></g><path d="M118 58h30l-6 8h-18z M133 58V44l10 12" fill="none" stroke="var(--ink-2)" stroke-width="1.4"/>' },
   { id: 'sharad', from: '09-16', to: '10-31', name: 'શરદ', line: 'સ્વચ્છ આકાશ, તારા ગણવાની મોસમ.', care: '', m: '<g fill="var(--haldi)"><circle cx="110" cy="24" r="2"/><circle cx="140" cy="16" r="1.6"/><circle cx="160" cy="34" r="2"/><circle cx="124" cy="44" r="1.4"/></g>' },
   { id: 'vacation', from: '11-01', to: '11-22', name: 'વેકેશન', line: 'સૌને આનંદમય રજાઓ! ઘરે રોજ ૧૦ મિનિટ વાંચીએ.', care: '', m: '<g fill="var(--ink-2)"><circle cx="110" cy="20" r="1.6"/><circle cx="130" cy="20" r="1.6"/><circle cx="110" cy="40" r="1.6"/><circle cx="130" cy="40" r="1.6"/></g><path d="M110 30c0-10 20-10 20 0s-20 10-20 0" fill="none" stroke="var(--accent)" stroke-width="1.4"/>' },
-  { id: 'hemant', from: '11-23', to: '01-10', name: 'હેમંત / શિયાળો', line: 'સોનેરી તડકો, તાજું મન.', care: 'સવારે ગરમ કપડાં', m: '<path d="M96 48h70" stroke="var(--ink-2)" stroke-width="1.2"/><path d="M104 48a16 16 0 0 1 32 0" fill="var(--haldi-wash)" stroke="var(--haldi-ink)" stroke-width="1.4"/><path d="M146 30h22M146 36h22" stroke="var(--kumkum)" stroke-width="2" stroke-dasharray="4 3"/>' },
+  { id: 'hemant', from: '11-23', to: '01-10', name: 'હેમંત / શિયાળો', line: 'સોનેરી તડકો, તાજું મન.', care: 'સવારે ગરમ કપડાં', m: '<path d="M316 98c10-4 22-4 32 0M326 106c8-3 16-3 24 0" fill="none" stroke="var(--ink-2)" stroke-width="1.2" stroke-linecap="round"/>' },
   { id: 'uttarayan', from: '01-11', to: '01-17', name: 'ઉત્તરાયણ', line: 'આકાશ રંગીન, મન મોકળું.', care: 'ધાબે સાવધાન; ઘાયલ પક્ષી દેખાય તો મોટાને કહો.', kites: true, m: '' },
   { id: 'vasant', from: '01-18', to: '03-15', name: 'વસંત', line: 'વાર્ષિકોત્સવ અને વિજ્ઞાન મેળાની મોસમ.', care: '', m: '<g fill="var(--neem-wash)" stroke="var(--neem)" stroke-width="1.2"><ellipse cx="118" cy="30" rx="6" ry="3"/><ellipse cx="132" cy="22" rx="6" ry="3"/><ellipse cx="146" cy="32" rx="6" ry="3"/></g>' },
   { id: 'pariksha', from: '03-16', to: '05-02', name: 'પરીક્ષા / ગ્રીષ્મ', line: 'શાંત મન, પૂરી ઊંઘ, પૂરતું પાણી.', care: 'લૂ: પાણી પીતા રહો, બપોરે તડકો ટાળો', m: '<path d="M110 50c-8 0-10-14 0-18h12c10 4 8 18 0 18z" fill="var(--geru-wash)" stroke="var(--geru)" stroke-width="1.4"/><path d="M140 16l12 34" stroke="var(--ink-2)" stroke-width="2" stroke-linecap="round"/>' },
@@ -85,12 +85,12 @@ function noticeItem(n, opts = {}) {
   return `<li class="rv"><div class="datebox ${n.category === 'holiday' ? 'hol' : ''}"><b>${gu(d.getDate())}</b><span>${MON_S[d.getMonth()]}</span></div><div class="grow"><div class="row" style="gap:6px">${n.pinned ? '<span class="chip acc">📌 પિન</span>' : ''}<span class="chip">${esc(NOTICE_CAT[n.category] || n.category)}</span>${isNew(n) ? '<span class="chip new">નવું</span>' : ''}</div>
     <div class="ttl mt" style="margin-top:4px">${esc(n.title)}</div><p class="small muted mb0">${esc(n.body)}</p>
     <div class="meta">${fmtDate(n.publishedAt)} · ${esc((staffBy(n.by) || {}).name || 'આચાર્યશ્રી')}</div>
-    ${opts.role && n.ackRequired !== undefined ? (ack ? `<p class="small" style="color:var(--neem-ink);margin:6px 0 0">✓ આપે ${fmtDate(ack.at)} તારીખે વાંચ્યું</p>` : `<button class="btn sm ok mt" data-act="ack" data-id="${n.id}">${icon('check')} વાંચ્યું ✓</button>`) : ''}
+    ${opts.role && n.ackRequired !== undefined ? (ack ? `<p class="small" style="color:var(--neem-ink);margin:6px 0 0">✓ આપે ${fmtDate(ack.at)}એ વાંચ્યું</p>` : `<button class="btn sm ok mt" data-act="ack" data-id="${n.id}">${icon('check')} વાંચ્યું ✓</button>`) : ''}
   </div></li>`;
 }
 function eventItem(e) {
   const d = pd(e.date); const hol = e.type === 'holiday';
-  return `<li class="rv"><div class="datebox ${hol ? 'hol' : ''}"><b>${gu(d.getDate())}</b><span>${MON_S[d.getMonth()]}</span></div><div class="grow"><div class="ttl">${esc(e.title)} ${hol ? '<span class="chip bad">રજા</span>' : e.type === 'exam' ? '<span class="chip warn">પરીક્ષા</span>' : e.type === 'ptm' ? '<span class="chip info">વાલી મીટિંગ</span>' : '<span class="chip ok">કાર્યક્રમ</span>'}</div><div class="meta">${fmtLong(e.date)}${e.endDate ? ' થી ' + fmtDate(e.endDate) : ''}</div><p class="small muted mb0">${esc(e.desc)}</p></div></li>`;
+  return `<li class="rv"><div class="datebox ${hol ? 'hol' : ''}"><b>${gu(d.getDate())}</b><span>${MON_S[d.getMonth()]}</span></div><div class="grow"><div class="ttl">${esc(e.title)} ${hol ? '<span class="chip bad">રજા</span>' : e.type === 'exam' ? '<span class="chip warn">પરીક્ષા</span>' : e.type === 'ptm' ? '<span class="chip info">મીટિંગ</span>' : '<span class="chip ok">કાર્યક્રમ</span>'}</div><div class="meta">${fmtLong(e.date)}${e.endDate ? ' થી ' + fmtLong(e.endDate) : ''}</div><p class="small muted mb0">${esc(e.desc)}</p></div></li>`;
 }
 
 VIEWS[''] = {
@@ -102,7 +102,7 @@ VIEWS[''] = {
       <div><span class="eyebrow">${icon('leaf')} આનંદવન કેળવણી મંડળ સંચાલિત · સ્થાપના ${gu(1978)}</span>
         <h1>આનંદવન પ્રાથમિક શાળા</h1>
         <p class="lead">માતૃભાષામાં મજબૂત પાયો, દુનિયા માટે ખુલ્લી બારી.</p><p class="small muted">ગુજરાતી માધ્યમ · ધોરણ ૧–૮ · વિસનગર · સ્થાપના ૧૯૭૮</p>
-        <div class="facts"><div><b>${gu(totalStudents())}</b>વિદ્યાર્થીઓ</div><div><b>${gu(S.staff.length)}</b>શિક્ષકો</div><div><b>ધો. ${gu(1)}–${gu(8)}</b>ગુજરાતી માધ્યમ</div><div><b>${gu(new Date().getFullYear() - 1978)}</b>વર્ષની સફર</div></div>
+        <div class="facts"><div><b>${gu(totalStudents())}</b>વિદ્યાર્થીઓ</div><div><b>${gu(S.staff.length)}</b>શિક્ષકો (આચાર્ય સહિત)</div><div><b>ધો. ${gu(1)}–${gu(8)}</b>ગુજરાતી માધ્યમ</div><div><b>${gu(new Date().getFullYear() - 1978)}</b>વર્ષની સફર</div></div>
         <div class="row"><a class="btn pri" href="#/enquiry">${icon('form')} પ્રવેશ પૂછપરછ</a><a class="btn" href="#/track">${icon('search')} અરજી સ્થિતિ જુઓ</a><a class="btn ghost" href="#/contact">${icon('phone')} સંપર્ક</a></div>
       </div>
       <div>${schoolArt()}</div>
@@ -130,14 +130,14 @@ VIEWS.about = {
       ['ફી કેટલી છે?', `ધો. ૧–૫: વાર્ષિક કુલ ${money(f5.tuition + f5.activity + f5.exam)} (શિક્ષણ, પ્રવૃત્તિ, પરીક્ષા ફી). ધો. ૬–૮: ${money(f6.tuition + f6.activity + f6.exam)}. ત્રણ હપ્તામાં ભરી શકાય. પ્રવેશ ફી ${money(500)} એક વાર.`],
       ['ધોરણ ૧ માટે ઉંમર કેટલી જોઈએ?', '૧ જૂન સુધીમાં બાળકને ૬ વર્ષ પૂરાં થયેલાં હોવાં જોઈએ. અમારી શાળામાં બાલવાટિકા નથી; પ્રવેશ ધોરણ ૧ થી છે.'],
       ['પ્રવેશ માટે કયા દસ્તાવેજ જોઈએ?', DOCS.map(d => d[1]).join(', ') + '. જન્મનો દાખલો ન હોય તો પણ પ્રવેશ અટકતો નથી.'],
-      ['પ્રવેશ કસોટી કે ઇન્ટરવ્યૂ છે?', 'ના. બાળક કે વાલીની કોઈ કસોટી કે ઇન્ટરવ્યૂ લેવાતો નથી.'],
+      ['પ્રવેશ કસોટી કે ઇન્ટરવ્યૂ છે?', 'ના. બાળક કે વાલીની કોઈ કસોટી કે ઇન્ટરવ્યૂ લેવાતાં નથી.'],
       ['RTE ૨૫% બેઠકો વિશે?', RTE_NOTE + ' શાળા પોતે RTE પ્રવેશ નક્કી કરતી નથી.'],
-      ['શાળાનો સમય?', 'સોમ–શુક્ર ૧૦:૩૦ થી ૧૭:૦૦; શનિવારે સવારની શાળા ૭:૩૦ થી ૧૧:૩૦; રવિવારે રજા.'],
+      ['શાળાનો સમય?', 'સોમ–શુક્ર સવારે ૧૦:૩૦ થી સાંજે ૫:૦૦; શનિવારે સવારની શાળા ૭:૩૦ થી ૧૧:૩૦; રવિવારે રજા.'],
       ['સ્કૂલ વાન છે?', `હા, વૈકલ્પિક. ઝોન A (૩ કિમી સુધી) વાર્ષિક ${money(3000)}, ઝોન B (૩–૮ કિમી) ${money(4500)}.`],
       ['નાસ્તો / જમવાનું?', 'બાળકો ઘરેથી ટિફિન લાવે છે; શાળામાં RO પીવાનું પાણી ઉપલબ્ધ છે. ખાનગી બિન-અનુદાનિત શાળા હોવાથી મધ્યાહ્ન ભોજન યોજના લાગુ પડતી નથી.'],
       ['ગણવેશ?', 'સોમ–ગુરુ: સફેદ શર્ટ, વાદળી પેન્ટ/સ્કર્ટ. શુક્ર–શનિ: રમતગમતનો ગણવેશ.'],
     ];
-    return pageHead('અમારા વિશે', 'વડની છાયામાં ' + gu(new Date().getFullYear() - 1978) + ' વર્ષ', 'ખાનગી બિન-અનુદાનિત (સ્વનિર્ભર) · ગુજરાત માધ્યમિક અને ઉચ્ચતર માધ્યમિક શિક્ષણ બોર્ડ (GSEB) અભ્યાસક્રમ · ધો. ૧–૮') + `
+    return pageHead('અમારા વિશે', 'વડની છાયામાં ' + gu(new Date().getFullYear() - 1978) + ' વર્ષ', 'ખાનગી બિન-અનુદાનિત (સ્વનિર્ભર) · ગુજરાત રાજ્યનો અભ્યાસક્રમ (GCERT / પાઠ્યપુસ્તક મંડળ) · ધો. ૧–૮') + `
     <div class="g2">
       <section class="card rv"><h2>અમારી વાત</h2><p>૧૯૭૮માં વિસનગરના થોડા શિક્ષણપ્રેમી પરિવારોએ સ્ટેશન રોડ પરના બે ઓરડામાં આ શાળા શરૂ કરી. આજે ${gu(totalStudents())} બાળકો, ${gu(S.staff.length)} શિક્ષકો અને એક જ ધ્યેય — દરેક બાળક આનંદથી, સમજીને શીખે.</p><p>શાળા <b>આનંદવન કેળવણી મંડળ</b> (ટ્રસ્ટ) દ્વારા ચાલે છે. <i>(કાલ્પનિક ઇતિહાસ)</i></p><p class="display" style="font-size:1.15rem;color:var(--accent-text)">"ભાર વગરનું ભણતર, મૂલ્યો સાથેનું જીવન."</p></section>
       <section class="card rv"><h2>આચાર્યશ્રીનો સંદેશ</h2><div class="row" style="align-items:flex-start;flex-wrap:nowrap">${avatar(S.staff[0], 56)}<p class="mb0">"બાળક શાળામાં ભણવા આવે છે, પણ સાથે જીવતાં શીખે છે. વાલી અને શાળા સાથે ચાલે ત્યારે જ આ શક્ય બને. આપના સહકાર માટે આભાર."<br><b>— ${esc(S.staff[0].name)}</b>, આચાર્ય</p></div></section>
@@ -224,7 +224,7 @@ VIEWS.enquiry = {
       <fieldset id="eqs1" style="border:0;padding:0;margin:0"><legend class="sr">પગલું ૧: બાળકની માહિતી</legend>
       <div class="fgrid two">
         <div class="f span2"><label for="eq-child">બાળકનું પૂરું નામ *</label><input id="eq-child" name="childName" type="text" autocomplete="off" required maxlength="60" placeholder="દા.ત. હેત રમેશભાઈ ચૌધરી"></div>
-        <div class="f"><label for="eq-g">જાતિ *</label><select id="eq-g" name="gender" required><option value="">પસંદ કરો</option><option value="F">છોકરી</option><option value="M">છોકરો</option></select></div>
+        <div class="f"><label for="eq-g">લિંગ *</label><select id="eq-g" name="gender" required><option value="">પસંદ કરો</option><option value="F">છોકરી</option><option value="M">છોકરો</option></select></div>
         <div class="f"><label for="eq-dob">જન્મ તારીખ *</label><input id="eq-dob" name="dob" type="date" required data-inp="ageHint" max="${today()}"></div>
         <div class="f span2"><div class="note info" id="agehint" aria-live="polite">જન્મ તારીખ લખતાં જ યોગ્ય ધોરણ અહીં દેખાશે.</div></div>
         <div class="f"><label for="eq-std">ધોરણ *</label><select id="eq-std" name="stdSought" required data-chg="ageHint"><option value="">પસંદ કરો</option>${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option value="${n}">ધોરણ ${gu(n)}</option>`).join('')}</select><div class="hint" id="stdwarn" aria-live="polite"></div></div>
@@ -237,7 +237,7 @@ VIEWS.enquiry = {
         <div class="f"><label for="eq-m">મોબાઇલ નંબર *</label><input id="eq-m" name="mobile" type="tel" inputmode="numeric" required maxlength="14" placeholder="૧૦ અંક, ૬–૯ થી શરૂ"><div class="hint">ગુજરાતી કે અંગ્રેજી અંક ચાલશે.</div></div>
         <div class="f span2"><label for="eq-v">ગામ / વિસ્તાર *</label><input id="eq-v" name="village" type="text" required maxlength="60"></div>
         <div class="f span2"><label for="eq-msg">સંદેશ (વૈકલ્પિક)</label><textarea id="eq-msg" name="message" maxlength="300" placeholder="દા.ત. વાન વિશે પૂછવું છે"></textarea></div>
-        <div class="f span2"><label class="check" style="font-weight:400"><input type="checkbox" name="consent" value="1" id="eq-c"> હું સંમતિ આપું છું કે આ માહિતી માત્ર પ્રવેશ પ્રક્રિયા માટે શાળા વાપરે.</label></div>
+        <div class="f span2"><label class="check" style="font-weight:400"><input type="checkbox" name="consent" value="1" id="eq-c"> શાળા આ માહિતી માત્ર પ્રવેશ માટે વાપરે — તે માટે મારી સંમતિ છે.</label></div>
       </div>
       <div class="note info mt">${esc(RTE_NOTE)}</div>
       <div class="row mt"><button class="btn ghost" type="button" data-act="enqBack">← પાછળ</button><button class="btn pri" type="submit" style="flex:1">${icon('send')} પૂછપરછ મોકલો</button></div>
@@ -322,8 +322,8 @@ function enqStep(e) { return { submitted: 0, doc_check: 1, principal_review: 2, 
 function trackCard(e) {
   if (!can('visitor', 'enquiry', e) && !canMe('enquiry', e)) return '';
   const cur = enqStep(e); const when = st => { const h = e.history.filter(x => x.status === st).pop(); return h ? fmtDate(h.at) : ''; };
-  const final = e.status === 'admitted' ? `પ્રવેશ નિશ્ચિત · GR નં. ${gu(e.gr)}` : e.status === 'approved' ? 'મંજૂર — ફી ભરી પ્રવેશ નિશ્ચિત કરો' : e.status === 'waitlisted' ? 'રાહ યાદી' : e.status === 'rejected' ? 'અસ્વીકાર' : 'પ્રવેશ નિશ્ચિત / રાહ યાદી / અસ્વીકાર';
-  const steps = [['સબમિટ', when('submitted')], ['દસ્તાવેજ ચકાસણી', when('doc_check')], ['આચાર્ય મંજૂરી', when('principal_review')], [final, when(e.status === 'approved' ? 'approved' : e.status)]];
+  const final = e.status === 'admitted' ? `પ્રવેશ નિશ્ચિત · GR નં. ${gu(e.gr)}` : e.status === 'approved' ? 'મંજૂર — ફી ભરી પ્રવેશ નિશ્ચિત કરો' : e.status === 'waitlisted' ? 'રાહ યાદી' : e.status === 'rejected' ? 'અસ્વીકાર' : 'પ્રવેશ નિશ્ચિત / પ્રતીક્ષા યાદી / નામંજૂર';
+  const steps = [['અરજી મળી', when('submitted')], ['દસ્તાવેજ ચકાસણી', when('doc_check')], ['આચાર્ય મંજૂરી', when('principal_review')], [final, ['approved', 'admitted', 'waitlisted', 'rejected'].includes(e.status) ? when(e.status) : '']];
   return `<section class="card" aria-live="polite"><div class="card-h"><h2>${esc(e.childName)}</h2><span class="chip ${ENQ_CHIP[e.status]}">${ENQ_LABEL[e.status]}</span></div><p class="small muted">નં. ${gu(esc(e.id))} · ધોરણ ${gu(e.stdSought)} · ${gu(S.meta.nextAdmissionYear)}</p>
   <ol class="stepper">${steps.map(([t, d], i) => `<li class="${i < cur || (i === 3 && ['admitted', 'approved'].includes(e.status)) ? 'done' : i === cur ? (['rejected'].includes(e.status) && i === 3 ? 'stop' : 'cur') : ''}"><span class="sd">${i < cur || (i === 3 && e.status === 'admitted') ? '✓' : gu(i + 1)}</span><b>${esc(t)}</b>${d ? `<div class="meta">${d}</div>` : ''}${i === cur && i < 3 ? '<div class="meta">હાલ અહીં</div>' : ''}</li>`).join('')}</ol>
   ${e.clerkNote ? `<div class="note">કચેરીની નોંધ: ${esc(e.clerkNote)}</div>` : ''}${e.decisionNote && ['waitlisted', 'rejected'].includes(e.status) ? `<div class="note bad mt">કારણ: ${esc(e.decisionNote)}</div>` : ''}</section>`;
@@ -335,7 +335,7 @@ VIEWS.contact = {
   render() {
     return pageHead('અમને મળો', 'સંપર્ક', '') + `<div class="g2"><section class="card rv"><h2>કચેરી</h2><p>${esc(S.school.address)}</p>
     <p><button class="btn pri" style="min-height:56px;font-size:1.1rem;padding:10px 26px" data-act="callSheet">${icon('phone')} ફોન કરો</button></p><p class="small muted">ફોન: ${gu('90000 00178')} (ડેમો)</p>
-    <p class="small">ઈમેલ: <a href="mailto:office@anandvan.example">office@anandvan.example</a></p>
+    <p class="small">ઈમેલ: <a class="contact-link" href="mailto:office@anandvan.example">office@anandvan.example</a></p>
     <p class="small"><b>કચેરી સમય:</b> સોમ–શનિ ૧૧:૦૦–૧:૦૦ (પ્રવેશ અને ફી), રવિવારે બંધ.</p>
     <p class="small"><b>રસ્તો:</b> બસ સ્ટેશનથી ૫ મિનિટ ચાલતાં — સ્ટેશન રોડ પર સીધા, બગીચા પછી ડાબી બાજુ.</p></section>
     <section class="card rv"><h2>નકશો ${demo('રેખાચિત્ર')}</h2>${mapArt()}<p class="xs muted mt mb0">કોઈ બાહ્ય નકશો લોડ થતો નથી.</p></section></div>`;
@@ -357,7 +357,7 @@ VIEWS.careers = {
     ${open.length ? `<form class="card" id="jobform" data-form="job" novalidate><h2>અરજી ફોર્મ</h2><div class="fgrid two">
       <div class="f span2"><label for="jb-v">જગ્યા *</label><select id="jb-v" name="vacancyId">${open.map(v => `<option value="${v.id}" ${v.id === sel ? 'selected' : ''}>${esc(v.title)}</option>`).join('')}</select></div>
       <div class="f span2"><label for="jb-n">પૂરું નામ *</label><input id="jb-n" name="name" type="text" maxlength="60" required></div>
-      <div class="f"><label for="jb-g">જાતિ</label><select id="jb-g" name="gender"><option value="F">સ્ત્રી</option><option value="M">પુરુષ</option><option value="O">અન્ય / કહેવું નથી</option></select></div>
+      <div class="f"><label for="jb-g">લિંગ</label><select id="jb-g" name="gender"><option value="F">સ્ત્રી</option><option value="M">પુરુષ</option><option value="O">અન્ય / કહેવું નથી</option></select></div>
       <div class="f"><label for="jb-q">લાયકાત *</label><input id="jb-q" name="qualification" type="text" maxlength="60" placeholder="દા.ત. D.El.Ed., B.A." required></div>
       <div class="f"><label for="jb-t">TET / TAT સ્થિતિ *</label><select id="jb-t" name="tet" required><option value="">પસંદ કરો</option><option>TET-1 પાસ</option><option>TET-2 પાસ</option><option>TAT પાસ</option><option>TET-2 પરિણામ બાકી</option><option>હજી આપી નથી</option></select></div>
       <div class="f"><label for="jb-e">અનુભવ (વર્ષ) *</label><input id="jb-e" name="exp" type="text" inputmode="numeric" maxlength="2" required></div>
@@ -386,7 +386,7 @@ FORMS.job = (form, d) => {
   log('job.apply', `ભરતી અરજી ${id}`, id, 'visitor');
   save(); UI.jobDone = id; rerender(); toast('અરજી મળી ગઈ', 'ok');
 };
-function jobDone(a) { return pageHead('કારકિર્દી / ભરતી', 'આભાર! અરજી મળી ગઈ', '') + `<section class="card" style="text-align:center;max-width:620px"><p class="muted">આપનો અરજી નંબર</p><p class="display" style="font-size:clamp(1.6rem,6vw,2.4rem);color:var(--accent-text);margin:.2em 0">${gu(esc(a.id))}</p><div class="row" style="justify-content:center"><button class="btn" data-act="copy" data-v="${esc(a.id)}">${icon('copy')} કોપી કરો</button><button class="btn pri" data-act="jobAgain">સ્થિતિ જુઓ / બીજી અરજી</button></div><p class="small muted mt mb0">${esc(HIRE_NOTE)}</p></section>`; }
+function jobDone(a) { return pageHead('કારકિર્દી / ભરતી', 'આભાર! અરજી મળી ગઈ', '') + `<section class="card" style="text-align:center;max-width:620px"><p class="muted">આપનો અરજી નંબર</p><p class="display" style="font-size:clamp(1.6rem,6vw,2.4rem);color:var(--accent-text);margin:.2em 0">${gu(esc(a.id))}</p><div class="row" style="justify-content:center"><button class="btn" data-act="copy" data-v="${esc(a.id)}">${icon('copy')} કૉપી કરો</button><button class="btn pri" data-act="jobAgain">સ્થિતિ જુઓ / બીજી અરજી</button></div><p class="small muted mt mb0">${esc(HIRE_NOTE)}</p></section>`; }
 ACT.jobAgain = () => { UI.jtId = UI.jobDone; UI.jobDone = null; rerender(); const f = $('#jt-m'); if (f) f.focus(); };
 FORMS.jobTrack = (form, d) => {
   const id = toAscii(d.id || '').trim().toUpperCase().replace(/\s+/g, ''); const l4 = toAscii(d.last4 || '').replace(/\D/g, '');
@@ -394,5 +394,5 @@ FORMS.jobTrack = (form, d) => {
   const out = $('#jobOut');
   if (!a) { out.innerHTML = '<div class="note bad mt" role="alert">અરજી મળી નથી. નંબર અને છેલ્લા ૪ અંક ફરી તપાસો.</div>'; return; }
   const order = JOB_STEPS.map(x => x[0]); const cur = a.status === 'rejected' ? order.indexOf(a.history[a.history.length - 2].status) : order.indexOf(a.status);
-  out.innerHTML = `<div class="mt" aria-live="polite"><p><b>${esc(a.name)}</b> · ${esc((vacBy(a.vacancyId) || {}).title || '')}</p><ol class="stepper">${JOB_STEPS.map(([k, t], i) => `<li class="${i < cur || (a.status === 'joined' && i === cur) ? 'done' : i === cur ? (a.status === 'rejected' ? 'stop' : 'cur') : ''}"><span class="sd">${i < cur ? '✓' : gu(i + 1)}</span><b>${esc(t)}</b>${i === cur && a.status === 'interview' && a.slot ? `<div class="meta">ડેમો લેસન: ${fmtDate(a.slot)} · ${gu(a.slot.slice(11, 16))}</div>` : ''}${i === cur && a.status === 'rejected' ? '<div class="meta">આ વખતે પસંદગી થઈ નથી. આભાર.</div>' : ''}</li>`).join('')}</ol><p class="xs muted">ગુણ કે આંતરિક નોંધ અહીં બતાવાતી નથી.</p></div>`;
+  out.innerHTML = `<div class="mt" aria-live="polite"><p><b>${esc(a.name)}</b> · ${esc((vacBy(a.vacancyId) || {}).title || '')}</p><ol class="stepper">${JOB_STEPS.map(([k, t], i) => `<li class="${i < cur || (a.status === 'joined' && i === cur) ? 'done' : i === cur ? (a.status === 'rejected' ? 'stop' : 'cur') : ''}"><span class="sd">${i < cur ? '✓' : gu(i + 1)}</span><b>${esc(t)}</b>${i === cur && a.status === 'interview' && a.slot ? `<div class="meta">ડેમો લેસન: ${fmtDate(a.slot)} · ${fmtTime12(a.slot)}</div>` : ''}${i === cur && a.status === 'rejected' ? '<div class="meta">આ વખતે પસંદગી થઈ નથી. આભાર.</div>' : ''}</li>`).join('')}</ol><p class="xs muted">ગુણ કે આંતરિક નોંધ અહીં બતાવાતી નથી.</p></div>`;
 };

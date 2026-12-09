@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#FBF6EC">
 <title>આનંદવન પ્રાથમિક શાળા · વિસનગર (ડેમો)</title>
@@ -47,13 +49,14 @@
 [data-role]:not([data-role="student"]){--accent-text:var(--accent)}
 
 *,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;font-size:100%}
+html{-webkit-text-size-adjust:100%;font-size:100%;scroll-padding-top:84px;scroll-padding-bottom:84px}
+@media (min-width:900px){html{scroll-padding-bottom:16px}}
 html[data-scale="s"]{font-size:90%} html[data-scale="l"]{font-size:115%}
 body{margin:0;font:400 var(--fs-m)/var(--lh-body) var(--font-ui);color:var(--ink);
   background-color:var(--paper);
   background-image:radial-gradient(circle, rgba(201,183,150,.38) 1px, transparent 1.6px);
   background-size:22px 22px; min-height:100vh; overflow-x:hidden}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:200;opacity:.05;mix-blend-mode:multiply;
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:200;opacity:.05;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .22 0 0 0 0 .14 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 h1,h2,h3,.display{font-family:var(--font-display);font-weight:700;line-height:var(--lh-tight);margin:0 0 .4em;color:var(--ink)}
 h1{font-size:var(--fs-2xl)} h2{font-size:var(--fs-xl)} h3{font-size:var(--fs-l);font-weight:600}
@@ -195,7 +198,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--ink);outline:3px soli
 .note.ok{border-color:var(--neem);background:var(--neem-wash);color:#234A2D}
 
 /* register table */
-.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--rule);border-radius:var(--radius-m);background:var(--surface);max-width:100%}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--rule);border-radius:var(--radius-m);background:var(--surface);max-width:100%;contain:layout paint}
 table.reg{border-collapse:separate;border-spacing:0;width:100%;font-size:var(--fs-s);font-stretch:92%}
 table.reg th,table.reg td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--rule);white-space:nowrap;vertical-align:middle}
 table.reg thead th{background:var(--paper-2);font-weight:600;color:var(--ink-2);border-bottom:3px double var(--rule-strong);position:sticky;top:0}
@@ -213,7 +216,7 @@ a.kpi:hover{transform:translateY(-2px);box-shadow:var(--shadow-2)}
 .kpi::after{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent);opacity:.8}
 .kpi.bad::after{background:var(--kumkum)} .kpi.ok::after{background:var(--neem)} .kpi.warn::after{background:var(--haldi)}
 .kpi .k{font-size:var(--fs-s);color:var(--ink-2);display:flex;justify-content:space-between;gap:6px}
-.kpi .v{font-family:var(--font-display);font-size:1.9rem;font-weight:700;line-height:1.2;margin:2px 0}
+.kpi .v{font-family:var(--font-display);font-size:clamp(1.15rem,5.2vw,1.9rem);overflow-wrap:anywhere;font-weight:700;line-height:1.2;margin:2px 0}
 .kpi .s{font-size:var(--fs-xs);color:var(--ink-2)}
 .kpis{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (min-width:1024px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -233,7 +236,8 @@ a.kpi:hover{transform:translateY(-2px);box-shadow:var(--shadow-2)}
 .datebox b{display:block;font-family:var(--font-display);font-size:1.3rem;padding:4px 0 0}
 .datebox span{display:block;font-size:.7rem;padding:2px 0 4px;color:var(--ink-2)}
 .datebox.hol{border-color:var(--kumkum)} .datebox.hol span{background:var(--kumkum);color:#fff}
-.grow{flex:1;min-width:0}
+.grow{flex:1 1 12rem;min-width:0}
+.list>li>.grow,.roll .grow{flex:1 1 0}
 .ttl{font-weight:600;line-height:1.4}
 .meta{font-size:var(--fs-xs);color:var(--ink-2)}
 .empty{text-align:center;padding:24px 12px;color:var(--ink-2)}
@@ -344,7 +348,7 @@ a.kpi:hover{transform:translateY(-2px);box-shadow:var(--shadow-2)}
 .tt time{font-size:var(--fs-xs);color:var(--ink-2);font-variant-numeric:tabular-nums}
 
 /* toasts / dialog */
-#toasts{position:fixed;z-index:400;left:50%;transform:translateX(-50%);bottom:84px;display:grid;gap:8px;width:min(92vw,420px);pointer-events:none}
+#toasts{position:fixed;z-index:400;left:50%;transform:translateX(-50%);bottom:80px;display:grid;gap:8px;width:min(92vw,420px);pointer-events:none}
 @media (min-width:900px){#toasts{bottom:24px;left:auto;right:24px;transform:none}}
 .toast{pointer-events:auto;background:var(--ink);color:#FBF6EC;padding:12px 14px;border-radius:12px;box-shadow:var(--shadow-3);display:flex;gap:10px;align-items:flex-start;font-size:var(--fs-s);animation:tin var(--dur-2) var(--ease-out)}
 .toast::before{content:"";flex:none;width:8px;height:8px;margin-top:7px;border-radius:50%;background:var(--haldi)}
@@ -355,10 +359,12 @@ dialog.wide{width:min(96vw,900px)}
 dialog::backdrop{background:rgba(42,32,25,.45)}
 dialog[open]{animation:din var(--dur-2) var(--ease-out)}
 @keyframes din{from{opacity:0;transform:translateY(8px)}}
-.dlg-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 12px 8px 18px;position:sticky;top:0;background:var(--paper);z-index:2;border-bottom:1px solid var(--rule)}
+.dlg-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 12px 8px 18px;position:sticky;top:0;background:var(--paper);z-index:3;border-bottom:1px solid var(--rule)}
 .dlg-h h2{margin:0;font-size:var(--fs-l)}
 .dlg-b{padding:16px 18px 20px}
-.dlg-f{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding:12px 18px;border-top:1px solid var(--rule);position:sticky;bottom:0;background:var(--paper)}
+.dlg-f{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding:12px 18px;border-top:1px solid var(--rule);position:sticky;bottom:0;background:var(--paper);z-index:3}
+.dlg-b{position:relative;z-index:0;isolation:isolate}
+.dlg-toasts{position:sticky;bottom:64px;z-index:4;display:grid;gap:6px;padding:0 12px;pointer-events:none}
 
 /* palette */
 .pal input{border-radius:0;border:0;border-bottom:1px solid var(--rule);min-height:56px;font-size:var(--fs-l);padding:12px 18px;background:var(--surface)}
@@ -414,24 +420,50 @@ kbd{font:600 .75rem var(--font-ui);border:1px solid var(--rule-strong);border-bo
 .houses{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .house{display:flex;gap:10px;align-items:center;padding:8px;border:1px dashed var(--rule-strong);border-radius:12px;background:var(--surface)}
 
+/* touch targets (B-12) */
+.card-h>a,.card-h>.linkbtn,a.small{display:inline-flex;align-items:center;min-height:32px}
+@media (max-width:899px){.card-h>a,.card-h>.linkbtn{min-height:44px}}
+input[type=checkbox],input[type=radio]{width:24px;height:24px;flex:none}
+.ft a,.ft .linkbtn,.contact-link{display:inline-flex;align-items:center;min-height:32px}
+/* phone header (round 4 #4) */
+.hmore{display:none}
+.brand .nm2{display:none}
+@media (max-width:899px){
+  .subbar{display:none}
+  .hmore{display:inline-grid}
+  .bar{padding:6px 12px;gap:4px;min-height:56px}
+  .brand{gap:8px}
+  .brand>svg{width:34px;height:34px}
+  .brand b{white-space:normal;font-size:.98rem;line-height:1.12;overflow:visible}
+  .brand small{display:none}
+  .tools{gap:0}
+  .tools .ibtn{width:40px;height:44px}
+  .rolechip{padding:0 4px;height:40px}
+  .rolechip .rl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+}
+@media (max-width:359px){.brand b{font-size:.9rem}}
+.hsheet .seg-mini button{min-height:44px;padding:4px 14px;font-size:1rem}
+.hsheet .hrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px dashed var(--rule-strong);flex-wrap:wrap}
+
 /* footer */
-footer.ft{border-top:1px solid var(--rule);margin-top:30px;padding:22px var(--gutter) 110px;background:linear-gradient(var(--paper-2),var(--paper));font-size:var(--fs-s);color:var(--ink-2)}
+footer.ft{content-visibility:auto;contain-intrinsic-size:auto 260px;border-top:1px solid var(--rule);margin-top:30px;padding:22px var(--gutter) 110px;background:linear-gradient(var(--paper-2),var(--paper));font-size:var(--fs-s);color:var(--ink-2)}
 @media (min-width:900px){footer.ft{padding-bottom:28px}}
 footer .in{max-width:1320px;margin:0 auto;display:grid;gap:10px}
 .storage-warn{background:var(--kumkum-wash);color:#7A1A1F;text-align:center;font-size:var(--fs-xs);padding:4px 10px}
 
 /* reveal */
-.rv{opacity:0;transform:translateY(8px);transition:opacity var(--dur-3) var(--ease-out),transform var(--dur-3) var(--ease-out)}
-.rv.in{opacity:1;transform:none}
+.rv{transition:opacity var(--dur-3) var(--ease-out),transform var(--dur-3) var(--ease-out)}
+html.rv-js .rv:not(.in){opacity:0;transform:translateY(8px)}
 
 /* print docs (also used for on-screen preview) */
 #print{display:none}
-.doc{background:#fff;color:#000;font-family:var(--font-ui);position:relative;overflow:hidden;padding:22px;border:1px solid #999;border-radius:4px;max-width:720px;margin:0 auto}
+.doc{background:#fff;color:#000;font-family:var(--font-ui);position:relative;overflow:hidden;isolation:isolate;overflow-wrap:anywhere;padding:22px;border:1px solid #999;border-radius:4px;max-width:720px;margin:0 auto}
 .doc.cert{border:6px double #555;padding:28px 26px}
 .doc h2,.doc h3{color:#000;text-align:center;margin:0}
 .doc .dh{text-align:center;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px}
 .doc .dh b{font-family:var(--font-display);font-size:1.4rem;display:block}
 .doc table{width:100%;border-collapse:collapse;font-size:.95rem}
+@media (max-width:599px){.preview .doc{padding:12px;font-size:.88rem}.preview .doc.cert{padding:14px 10px;border-width:4px}.preview .doc td,.preview .doc th{padding:4px 5px}.preview .doc table{font-size:.84rem}.preview .doc .dh b{font-size:1.1rem}.preview .doc .wm{font-size:1.6rem}.preview .doc .sig{gap:8px}.preview .doc .sig div{min-width:0;flex:1}}
 .doc td,.doc th{border:1px solid #777;padding:5px 8px;text-align:left;vertical-align:top}
 .doc td.num,.doc th.num{text-align:right}
 .doc .wm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-28deg);font-family:var(--font-display);font-weight:700;font-size:2.6rem;color:rgba(180,42,48,.13);white-space:nowrap;pointer-events:none;border:4px solid rgba(180,42,48,.13);padding:4px 18px;border-radius:12px;z-index:0}
@@ -446,8 +478,11 @@ footer .in{max-width:1320px;margin:0 auto;display:grid;gap:10px}
   @page{size:A4;margin:12mm}
   body{background:#fff!important}
   body::before{display:none}
-  body>*:not(#print){display:none!important}
-  #print{display:block!important}
+  body.printing>*:not(#print){display:none!important}
+  body.printing #print{display:block!important}
+  body:not(.printing) #print,body:not(.printing) .hdr,body:not(.printing) .side,body:not(.printing) .bnav,body:not(.printing) #toasts,body:not(.printing) #swarn,body:not(.printing) dialog,body:not(.printing) .skip{display:none!important}
+  body:not(.printing) main{padding:0}
+  body:not(.printing) .rv{opacity:1!important;transform:none!important}
   #print .doc{border-color:#000;box-shadow:none;max-width:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   #print .doc .wm{color:rgba(180,42,48,.16);border-color:rgba(180,42,48,.16)}
 }
@@ -505,13 +540,17 @@ const addDays = (s, n) => { const d = pd(s); d.setDate(d.getDate() + n); return 
 const nowISO = () => { const d = new Date(); return iso(d) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); };
 const today = () => iso(new Date());
 const MONTHS = ['જાન્યુઆરી', 'ફેબ્રુઆરી', 'માર્ચ', 'એપ્રિલ', 'મે', 'જૂન', 'જુલાઈ', 'ઓગસ્ટ', 'સપ્ટેમ્બર', 'ઓક્ટોબર', 'નવેમ્બર', 'ડિસેમ્બર'];
-const MON_S = ['જાન્યુ', 'ફેબ્રુ', 'માર્ચ', 'એપ્રિ', 'મે', 'જૂન', 'જુલા', 'ઓગ', 'સપ્ટે', 'ઓક્ટો', 'નવે', 'ડિસે'];
+const MON_S = ['જાન્યુ', 'ફેબ્રુ', 'માર્ચ', 'એપ્રિલ', 'મે', 'જૂન', 'જુલાઈ', 'ઑગ', 'સપ્ટે', 'ઓક્ટો', 'નવે', 'ડિસે'];
 const DAYS = ['રવિવાર', 'સોમવાર', 'મંગળવાર', 'બુધવાર', 'ગુરુવાર', 'શુક્રવાર', 'શનિવાર'];
 const DAY_S = ['રવિ', 'સોમ', 'મંગળ', 'બુધ', 'ગુરુ', 'શુક્ર', 'શનિ'];
 const fmtDate = s => { if (!s) return '—'; const d = pd(s); return gu(pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear()); };
 const fmtLong = s => { const d = pd(s); return gu(d.getDate()) + ' ' + MONTHS[d.getMonth()] + ' ' + gu(d.getFullYear()) + ', ' + DAYS[d.getDay()]; };
 const fmtDM = s => { const d = pd(s); return gu(d.getDate()) + ' ' + MON_S[d.getMonth()]; };
 const fmtTime = s => { if (!s || s.length < 16) return ''; let h = +s.slice(11, 13); const m = s.slice(14, 16); return gu(h + ':' + m); };
+const dayPart = h => h < 12 ? 'સવારે' : h < 16 ? 'બપોરે' : h < 20 ? 'સાંજે' : 'રાત્રે';
+const hm12 = t => { const h = +t.slice(0, 2), m = t.slice(3, 5); return { p: dayPart(h), t: gu((h % 12 || 12) + ':' + m) }; };
+const fmtTime12 = s => { if (!s) return ''; const t = s.length >= 16 ? s.slice(11, 16) : s; const x = hm12(t); return x.p + ' ' + x.t; };
+const fmtRange12 = (a, b) => { const x = hm12(a), y = hm12(b); return x.p + ' ' + x.t + '–' + (y.p !== x.p ? y.p + ' ' : '') + y.t; };
 const fmtDT = s => s ? fmtDate(s) + ' · ' + fmtTime(s) : '—';
 const daysBetween = (a, b) => Math.round((pd(b) - pd(a)) / 864e5);
 const ayStartOf = s => { const d = pd(s); return d.getMonth() >= 5 ? d.getFullYear() : d.getFullYear() - 1; };
@@ -519,7 +558,7 @@ const ayLabel = y => y + '-' + String(y + 1).slice(2);
 
 /* Gujarati number words (0–99 are irregular) */
 const W99 = ('શૂન્ય એક બે ત્રણ ચાર પાંચ છ સાત આઠ નવ દસ અગિયાર બાર તેર ચૌદ પંદર સોળ સત્તર અઢાર ઓગણીસ ' +
-  'વીસ એકવીસ બાવીસ તેવીસ ચોવીસ પચ્ચીસ છવ્વીસ સત્તાવીસ અઠ્ઠાવીસ ઓગણત્રીસ ત્રીસ એકત્રીસ બત્રીસ તેત્રીસ ચોત્રીસ પાંત્રીસ છત્રીસ સાડત્રીસ આડત્રીસ ઓગણચાલીસ ' +
+  'વીસ એકવીસ બાવીસ ત્રેવીસ ચોવીસ પચ્ચીસ છવ્વીસ સત્તાવીસ અઠ્ઠાવીસ ઓગણત્રીસ ત્રીસ એકત્રીસ બત્રીસ તેત્રીસ ચોત્રીસ પાંત્રીસ છત્રીસ સાડત્રીસ આડત્રીસ ઓગણચાલીસ ' +
   'ચાલીસ એકતાલીસ બેતાલીસ તેતાલીસ ચુંમાલીસ પિસ્તાલીસ છેતાલીસ સુડતાલીસ અડતાલીસ ઓગણપચાસ પચાસ એકાવન બાવન ત્રેપન ચોપન પંચાવન છપ્પન સત્તાવન અઠ્ઠાવન ઓગણસાઠ ' +
   'સાઠ એકસઠ બાસઠ ત્રેસઠ ચોસઠ પાંસઠ છાસઠ સડસઠ અડસઠ ઓગણસિત્તેર સિત્તેર એકોતેર બોતેર તોતેર ચુમોતેર પંચોતેર છોતેર સિત્યોતેર ઇઠ્યોતેર ઓગણએંસી ' +
   'એંસી એક્યાસી બ્યાસી ત્યાસી ચોર્યાસી પંચાસી છ્યાસી સિત્યાસી અઠ્યાસી નેવ્યાસી નેવું એકાણું બાણું ત્રાણું ચોરાણું પંચાણું છન્નું સત્તાણું અઠ્ઠાણું નવ્વાણું').split(' ');
@@ -533,7 +572,7 @@ function numToGujaratiWords(n) {
   if (n) parts.push(W99[n]);
   return parts.join(' ');
 }
-const rupeeWords = n => numToGujaratiWords(n) + ' રૂપિયા પૂરા';
+const rupeeWords = n => numToGujaratiWords(n) + (Math.floor(n) === 1 ? ' રૂપિયો પૂરો' : ' રૂપિયા પૂરા');
 const dateWords = s => { const d = pd(s); return numToGujaratiWords(d.getDate()) + ' ' + MONTHS[d.getMonth()] + ' ' + numToGujaratiWords(d.getFullYear()); };
 
 /* seeded RNG (mulberry32) */
@@ -618,11 +657,11 @@ const DOCS = [
   ['prevLC', 'અગાઉની શાળાનું LC (ધો. ૨ થી)', ''],
   ['caste', 'જાતિનો દાખલો (લાગુ પડે તો)', ''],
 ];
-const ENQ_STEPS = [['submitted', 'સબમિટ'], ['doc_check', 'દસ્તાવેજ ચકાસણી'], ['principal_review', 'આચાર્ય મંજૂરી'], ['final', 'પ્રવેશ નિશ્ચિત']];
-const ENQ_LABEL = { submitted: 'નવી', doc_check: 'દસ્તાવેજ ચકાસણી', principal_review: 'આચાર્ય પાસે', approved: 'મંજૂર', waitlisted: 'રાહ યાદી', rejected: 'અસ્વીકાર', admitted: 'પ્રવેશ નિશ્ચિત' };
+const ENQ_STEPS = [['submitted', 'અરજી મળી'], ['doc_check', 'દસ્તાવેજ ચકાસણી'], ['principal_review', 'આચાર્ય મંજૂરી'], ['final', 'પ્રવેશ નિશ્ચિત']];
+const ENQ_LABEL = { submitted: 'નવી', doc_check: 'દસ્તાવેજ ચકાસણી', principal_review: 'આચાર્ય પાસે', approved: 'મંજૂર', waitlisted: 'પ્રતીક્ષા યાદી', rejected: 'નામંજૂર', admitted: 'પ્રવેશ નિશ્ચિત' };
 const ENQ_CHIP = { submitted: 'info', doc_check: 'warn', principal_review: 'acc', approved: 'ok', waitlisted: 'warn', rejected: 'bad', admitted: 'ok' };
-const JOB_STEPS = [['new', 'નવી અરજી'], ['verify', 'ચકાસણી'], ['shortlist', 'શોર્ટલિસ્ટ'], ['interview', 'ડેમો લેસન / ઇન્ટરવ્યૂ'], ['trustee', 'ટ્રસ્ટી મંજૂરી'], ['offer', 'ઓફર લેટર'], ['joined', 'જોડાયા']];
-const JOB_LABEL = Object.fromEntries(JOB_STEPS.concat([['rejected', 'અસ્વીકાર']]));
+const JOB_STEPS = [['new', 'નવી અરજી'], ['verify', 'ચકાસણી'], ['shortlist', 'પસંદગી યાદી'], ['interview', 'ડેમો લેસન / ઇન્ટરવ્યૂ'], ['trustee', 'ટ્રસ્ટી મંજૂરી'], ['offer', 'નિમણૂક પત્ર'], ['joined', 'જોડાયા']];
+const JOB_LABEL = Object.fromEntries(JOB_STEPS.concat([['rejected', 'નામંજૂર']]));
 const RUBRIC = [['subject', 'વિષય જ્ઞાન'], ['pedagogy', 'શીખવવાની રીત'], ['communication', 'ગુજરાતીમાં સંવાદ'], ['classroom', 'વર્ગ સંચાલન']];
 const CATS = ['GEN', 'EWS', 'SEBC', 'SC', 'ST'];
 const CAT_GU = { GEN: 'સામાન્ય', EWS: 'EWS', SEBC: 'SEBC', SC: 'અ.જા.', ST: 'અ.જ.જા.' };
@@ -646,25 +685,25 @@ function staffSeed() {
     ({ id, name, gender: g, designation, qualification: qual, tet, subjects, classes, exp, joined, languages: langs, strengths, bio, achievement: ach, sectionId: sectionId || null, role: id === 'T00' ? 'principal' : 'teacher', phone: '90000 00' + (300 + parseInt(id.slice(1), 10)) });
   return [
     P('T00', 'હસમુખભાઈ દેસાઈ', 'M', 'આચાર્ય', 'M.A., B.Ed.', 'TAT પાસ', ['ગુજરાતી'], ['૮'], 31, 1995, ['ગુજરાતી', 'હિન્દી', 'અંગ્રેજી'], 'શિસ્ત, વાચન-અભિયાન', 'અગિયાર વર્ષથી આચાર્ય. સવારની પ્રાર્થના પછી દરેક વર્ગમાં એક આંટો — એ એમનો નિયમ છે.', 'જિલ્લા કક્ષાએ "વાચન સપ્તાહ" મોડેલ રજૂ કર્યું (કાલ્પનિક)'),
-    P('T01', 'દક્ષાબેન રાવલ', 'F', 'વર્ગ શિક્ષક — ધો. ૧-અ', 'PTC (D.El.Ed.)', 'TET-1 પાસ', ['ગુજરાતી', 'ગણિત'], ['૧'], 18, 2008, ['ગુજરાતી', 'હિન્દી'], 'બાળગીત, રમત દ્વારા અક્ષરજ્ઞાન', 'નાના બાળકોને રમતાં-રમતાં કક્કો શીખવવામાં નિષ્ણાત. વર્ગમાં "વાર્તા ખૂણો" એમણે શરૂ કર્યો.', 'તાલુકા કક્ષાએ શૈક્ષણિક રમકડાં પ્રદર્શનમાં પ્રથમ (કાલ્પનિક)', '1A'),
-    P('T02', 'મનીષાબેન ત્રિવેદી', 'F', 'વર્ગ શિક્ષક — ધો. ૨-અ', 'PTC (D.El.Ed.), B.A.', 'TET-1 પાસ', ['ગુજરાતી', 'ગણિત'], ['૨'], 12, 2014, ['ગુજરાતી', 'અંગ્રેજી'], 'સુલેખન, ચિત્રવાર્તા', 'દરેક બાળકની સુલેખન-નોટ પર રોજ એક સ્ટાર — ધીરજ એમની ઓળખ છે.', 'સુલેખન સ્પર્ધામાં વર્ગના ૩ બાળકો વિજેતા (કાલ્પનિક)', '2A'),
-    P('T03', 'હેતલબેન ચાવડા', 'F', 'વર્ગ શિક્ષક — ધો. ૩-અ', 'D.El.Ed.', 'TET-1 પાસ', ['ગુજરાતી', 'પર્યાવરણ'], ['૩'], 7, 2019, ['ગુજરાતી', 'હિન્દી'], 'બાગકામ, પર્યાવરણ પ્રવૃત્તિ', 'શાળાના કિચન-ગાર્ડનનાં સંભાળનાર. બાળકો સાથે ઋતુ પ્રમાણે છોડ વાવે છે.', 'વૃક્ષારોપણ અભિયાનમાં ૨૦૦ રોપા (કાલ્પનિક)', '3A'),
-    P('T04', 'અશ્વિનભાઈ સોલંકી', 'M', 'વર્ગ શિક્ષક — ધો. ૪-અ', 'PTC (D.El.Ed.), B.Com.', 'TET-1 પાસ', ['ગણિત', 'પર્યાવરણ'], ['૪'], 15, 2011, ['ગુજરાતી', 'હિન્દી'], 'માનસિક ગણિત, કોયડા', 'ગણિતને રમત બનાવે છે — "રોજનો એક કોયડો" એમનો વર્ગ ક્યારેય ચૂકતો નથી.', 'ગણિત મેળામાં શાળાનું પ્રતિનિધિત્વ (કાલ્પનિક)', '4A'),
-    P('T05', 'નયનાબેન વ્યાસ', 'F', 'વર્ગ શિક્ષક — ધો. ૫-અ', 'PTC (D.El.Ed.), B.A.', 'TET-1 પાસ', ['ગુજરાતી', 'પર્યાવરણ'], ['૫'], 14, 2012, ['ગુજરાતી', 'હિન્દી', 'અંગ્રેજી'], 'વાર્તાકથન, ગૃહકાર્ય ડાયરી', 'ચૌદ વર્ષનો અનુભવ. વાલીઓ સાથે નિયમિત સંવાદ અને દરેક બાળકની નોંધ — એમની ખાસિયત.', 'જિલ્લા કક્ષાની વાર્તાકથન સ્પર્ધામાં માર્ગદર્શન (કાલ્પનિક)', '5A'),
-    P('T06', 'કોકિલાબેન મોદી', 'F', 'વર્ગ શિક્ષક — ધો. ૬-અ', 'B.A., B.Ed.', 'TET-2 પાસ', ['ગુજરાતી', 'સંસ્કૃત'], ['૬'], 10, 2016, ['ગુજરાતી', 'સંસ્કૃત', 'હિન્દી'], 'કાવ્યપઠન, નાટ્ય', 'વાર્ષિકોત્સવનાં નાટકોનું દિગ્દર્શન દર વર્ષે એમના હાથમાં.', 'બાળ નાટ્ય સ્પર્ધામાં દ્વિતીય (કાલ્પનિક)', '6A'),
-    P('T07', 'વિનોદભાઈ ઠાકોર', 'M', 'વર્ગ શિક્ષક — ધો. ૭-અ', 'B.Sc., B.Ed.', 'TET-2 પાસ', ['ગણિત', 'વિજ્ઞાન'], ['૭'], 9, 2017, ['ગુજરાતી', 'અંગ્રેજી'], 'વિજ્ઞાન પ્રયોગ, મોડેલ', 'પ્રયોગશાળામાં "જાતે કરો" અભિગમ. દરેક પ્રકરણ સાથે એક નાનો પ્રયોગ.', 'વિજ્ઞાન પ્રદર્શનમાં તાલુકા કક્ષાએ પસંદગી (કાલ્પનિક)', '7A'),
-    P('T08', 'સ્મિતાબેન શાહ', 'F', 'વર્ગ શિક્ષક — ધો. ૮-અ', 'M.A., B.Ed.', 'TET-2 પાસ', ['ગુજરાતી', 'સામાજિક વિજ્ઞાન'], ['૮'], 16, 2010, ['ગુજરાતી', 'હિન્દી', 'અંગ્રેજી'], 'વક્તૃત્વ, ઇતિહાસ-પ્રવાસ', 'ધો. ૮ની બોર્ડ-તૈયારી પહેલાંનો પાયો મજબૂત કરે છે; શૈક્ષણિક પ્રવાસનું આયોજન કરે છે.', 'વક્તૃત્વ સ્પર્ધામાં જિલ્લા કક્ષાએ માર્ગદર્શન (કાલ્પનિક)', '8A'),
-    P('T09', 'અંકિતાબેન પંડ્યા', 'F', 'વિષય શિક્ષક — અંગ્રેજી (વર્ગ શિક્ષક ૫-બ)', 'B.A. (English), B.Ed.', 'TET-2 પાસ', ['અંગ્રેજી'], ['૫', '૬', '૭', '૮'], 8, 2018, ['ગુજરાતી', 'અંગ્રેજી', 'હિન્દી'], 'Spoken English ક્લબ, ફોનિક્સ', 'રોજ "આજનો શબ્દ" — ગુજરાતી માધ્યમનાં બાળકોને અંગ્રેજી બોલતાં સંકોચ ન થાય એ માટે.', 'શાળામાં English Club શરૂ કર્યું (કાલ્પનિક)', '5B'),
-    P('T10', 'પ્રવીણભાઈ ચૌધરી', 'M', 'વિષય શિક્ષક — ગણિત-વિજ્ઞાન (વર્ગ શિક્ષક ૮-બ)', 'B.Sc., B.Ed.', 'TET-2 પાસ', ['ગણિત', 'વિજ્ઞાન'], ['૬', '૭', '૮'], 13, 2013, ['ગુજરાતી', 'હિન્દી'], 'વૈદિક ગણિત, ખગોળ', 'શિયાળાની રાતે "તારા દર્શન" કાર્યક્રમ — બાળકોનો મનપસંદ.', 'ખગોળ શિબિરનું આયોજન (કાલ્પનિક)', '8B'),
-    P('T11', 'ફારૂકભાઈ મન્સૂરી', 'M', 'વિષય શિક્ષક — સામાજિક વિજ્ઞાન (વર્ગ શિક્ષક ૭-બ)', 'M.A. (ઇતિહાસ), B.Ed.', 'TET-2 પાસ', ['સામાજિક વિજ્ઞાન'], ['૬', '૭', '૮'], 11, 2015, ['ગુજરાતી', 'હિન્દી', 'ઉર્દૂ'], 'નકશાકામ, સ્થાનિક ઇતિહાસ', 'વિસનગરના ઇતિહાસ પર બાળકો સાથે "ગામની વાત" પ્રોજેક્ટ કરાવે છે.', 'સ્થાનિક ઇતિહાસ પ્રોજેક્ટ પ્રદર્શન (કાલ્પનિક)', '7B'),
-    P('T12', 'ઉમેશભાઈ જોષી', 'M', 'વિષય શિક્ષક — હિન્દી/સંસ્કૃત (વર્ગ શિક્ષક ૬-બ)', 'M.A. (સંસ્કૃત), B.Ed.', 'TET-2 પાસ', ['હિન્દી', 'સંસ્કૃત'], ['૫', '૬', '૭', '૮'], 20, 2006, ['ગુજરાતી', 'હિન્દી', 'સંસ્કૃત'], 'શ્લોકપઠન, સુભાષિત', 'સુભાષિતના અર્થ રોજિંદા જીવનનાં ઉદાહરણોથી સમજાવે છે.', 'સંસ્કૃત ગાન સ્પર્ધામાં માર્ગદર્શન (કાલ્પનિક)', '6B'),
+    P('T01', 'દક્ષાબેન રાવલ', 'F', 'વર્ગશિક્ષક — ધો. ૧-અ', 'PTC (D.El.Ed.)', 'TET-1 પાસ', ['ગુજરાતી', 'ગણિત'], ['૧'], 18, 2008, ['ગુજરાતી', 'હિન્દી'], 'બાળગીત, રમત દ્વારા અક્ષરજ્ઞાન', 'નાના બાળકોને રમતાં-રમતાં કક્કો શીખવવામાં નિષ્ણાત. વર્ગમાં "વાર્તા ખૂણો" એમણે શરૂ કર્યો.', 'તાલુકા કક્ષાએ શૈક્ષણિક રમકડાં પ્રદર્શનમાં પ્રથમ (કાલ્પનિક)', '1A'),
+    P('T02', 'મનીષાબેન ત્રિવેદી', 'F', 'વર્ગશિક્ષક — ધો. ૨-અ', 'PTC (D.El.Ed.), B.A.', 'TET-1 પાસ', ['ગુજરાતી', 'ગણિત'], ['૨'], 12, 2014, ['ગુજરાતી', 'અંગ્રેજી'], 'સુલેખન, ચિત્રવાર્તા', 'દરેક બાળકની સુલેખન-નોટ પર રોજ એક સ્ટાર — ધીરજ એમની ઓળખ છે.', 'સુલેખન સ્પર્ધામાં વર્ગના ૩ બાળકો વિજેતા (કાલ્પનિક)', '2A'),
+    P('T03', 'હેતલબેન ચાવડા', 'F', 'વર્ગશિક્ષક — ધો. ૩-અ', 'D.El.Ed.', 'TET-1 પાસ', ['ગુજરાતી', 'પર્યાવરણ'], ['૩'], 7, 2019, ['ગુજરાતી', 'હિન્દી'], 'બાગકામ, પર્યાવરણ પ્રવૃત્તિ', 'શાળાના કિચન-ગાર્ડનનાં સંભાળનાર. બાળકો સાથે ઋતુ પ્રમાણે છોડ વાવે છે.', 'વૃક્ષારોપણ અભિયાનમાં ૨૦૦ રોપા (કાલ્પનિક)', '3A'),
+    P('T04', 'અશ્વિનભાઈ સોલંકી', 'M', 'વર્ગશિક્ષક — ધો. ૪-અ', 'PTC (D.El.Ed.), B.Com.', 'TET-1 પાસ', ['ગણિત', 'પર્યાવરણ'], ['૪'], 15, 2011, ['ગુજરાતી', 'હિન્દી'], 'માનસિક ગણિત, કોયડા', 'ગણિતને રમત બનાવે છે — "રોજનો એક કોયડો" એમનો વર્ગ ક્યારેય ચૂકતો નથી.', 'ગણિત મેળામાં શાળાનું પ્રતિનિધિત્વ (કાલ્પનિક)', '4A'),
+    P('T05', 'નયનાબેન વ્યાસ', 'F', 'વર્ગશિક્ષક — ધો. ૫-અ', 'PTC (D.El.Ed.), B.A.', 'TET-1 પાસ', ['ગુજરાતી', 'પર્યાવરણ'], ['૫'], 14, 2012, ['ગુજરાતી', 'હિન્દી', 'અંગ્રેજી'], 'વાર્તાકથન, ગૃહકાર્ય ડાયરી', 'ચૌદ વર્ષનો અનુભવ. વાલીઓ સાથે નિયમિત સંવાદ અને દરેક બાળકની નોંધ — એમની ખાસિયત.', 'જિલ્લા કક્ષાની વાર્તાકથન સ્પર્ધામાં માર્ગદર્શન (કાલ્પનિક)', '5A'),
+    P('T06', 'કોકિલાબેન મોદી', 'F', 'વર્ગશિક્ષક — ધો. ૬-અ', 'B.A., B.Ed.', 'TET-2 પાસ', ['ગુજરાતી', 'સંસ્કૃત'], ['૬'], 10, 2016, ['ગુજરાતી', 'સંસ્કૃત', 'હિન્દી'], 'કાવ્યપઠન, નાટ્ય', 'વાર્ષિકોત્સવનાં નાટકોનું દિગ્દર્શન દર વર્ષે એમના હાથમાં.', 'બાળ નાટ્ય સ્પર્ધામાં દ્વિતીય (કાલ્પનિક)', '6A'),
+    P('T07', 'વિનોદભાઈ ઠાકોર', 'M', 'વર્ગશિક્ષક — ધો. ૭-અ', 'B.Sc., B.Ed.', 'TET-2 પાસ', ['ગણિત', 'વિજ્ઞાન'], ['૭'], 9, 2017, ['ગુજરાતી', 'અંગ્રેજી'], 'વિજ્ઞાન પ્રયોગ, મોડેલ', 'પ્રયોગશાળામાં "જાતે કરો" અભિગમ. દરેક પ્રકરણ સાથે એક નાનો પ્રયોગ.', 'વિજ્ઞાન પ્રદર્શનમાં તાલુકા કક્ષાએ પસંદગી (કાલ્પનિક)', '7A'),
+    P('T08', 'સ્મિતાબેન શાહ', 'F', 'વર્ગશિક્ષક — ધો. ૮-અ', 'M.A., B.Ed.', 'TET-2 પાસ', ['ગુજરાતી', 'સામાજિક વિજ્ઞાન'], ['૮'], 16, 2010, ['ગુજરાતી', 'હિન્દી', 'અંગ્રેજી'], 'વક્તૃત્વ, ઇતિહાસ-પ્રવાસ', 'ધો. ૮ની બોર્ડ-તૈયારી પહેલાંનો પાયો મજબૂત કરે છે; શૈક્ષણિક પ્રવાસનું આયોજન કરે છે.', 'વક્તૃત્વ સ્પર્ધામાં જિલ્લા કક્ષાએ માર્ગદર્શન (કાલ્પનિક)', '8A'),
+    P('T09', 'અંકિતાબેન પંડ્યા', 'F', 'વિષય શિક્ષક — અંગ્રેજી (વર્ગશિક્ષક ૫-બ)', 'B.A. (English), B.Ed.', 'TET-2 પાસ', ['અંગ્રેજી'], ['૫', '૬', '૭', '૮'], 8, 2018, ['ગુજરાતી', 'અંગ્રેજી', 'હિન્દી'], 'Spoken English ક્લબ, ફોનિક્સ', 'રોજ "આજનો શબ્દ" — ગુજરાતી માધ્યમનાં બાળકોને અંગ્રેજી બોલતાં સંકોચ ન થાય એ માટે.', 'શાળામાં English Club શરૂ કર્યું (કાલ્પનિક)', '5B'),
+    P('T10', 'પ્રવીણભાઈ ચૌધરી', 'M', 'વિષય શિક્ષક — ગણિત-વિજ્ઞાન (વર્ગશિક્ષક ૮-બ)', 'B.Sc., B.Ed.', 'TET-2 પાસ', ['ગણિત', 'વિજ્ઞાન'], ['૬', '૭', '૮'], 13, 2013, ['ગુજરાતી', 'હિન્દી'], 'વૈદિક ગણિત, ખગોળ', 'શિયાળાની રાતે "તારા દર્શન" કાર્યક્રમ — બાળકોનો મનપસંદ.', 'ખગોળ શિબિરનું આયોજન (કાલ્પનિક)', '8B'),
+    P('T11', 'ફારૂકભાઈ મન્સૂરી', 'M', 'વિષય શિક્ષક — સામાજિક વિજ્ઞાન (વર્ગશિક્ષક ૭-બ)', 'M.A. (ઇતિહાસ), B.Ed.', 'TET-2 પાસ', ['સામાજિક વિજ્ઞાન'], ['૬', '૭', '૮'], 11, 2015, ['ગુજરાતી', 'હિન્દી', 'ઉર્દૂ'], 'નકશાકામ, સ્થાનિક ઇતિહાસ', 'વિસનગરના ઇતિહાસ પર બાળકો સાથે "ગામની વાત" પ્રોજેક્ટ કરાવે છે.', 'સ્થાનિક ઇતિહાસ પ્રોજેક્ટ પ્રદર્શન (કાલ્પનિક)', '7B'),
+    P('T12', 'ઉમેશભાઈ જોષી', 'M', 'વિષય શિક્ષક — હિન્દી/સંસ્કૃત (વર્ગશિક્ષક ૬-બ)', 'M.A. (સંસ્કૃત), B.Ed.', 'TET-2 પાસ', ['હિન્દી', 'સંસ્કૃત'], ['૫', '૬', '૭', '૮'], 20, 2006, ['ગુજરાતી', 'હિન્દી', 'સંસ્કૃત'], 'શ્લોકપઠન, સુભાષિત', 'સુભાષિતના અર્થ રોજિંદા જીવનનાં ઉદાહરણોથી સમજાવે છે.', 'સંસ્કૃત ગાન સ્પર્ધામાં માર્ગદર્શન (કાલ્પનિક)', '6B'),
     P('T13', 'નેહાબેન મકવાણા', 'F', 'વિષય શિક્ષક — કમ્પ્યુટર', 'BCA, B.Ed.', 'TET-2 પાસ', ['કમ્પ્યુટર'], ['૩', '૪', '૫', '૬', '૭', '૮'], 5, 2021, ['ગુજરાતી', 'અંગ્રેજી'], 'Scratch કોડિંગ, ટાઇપિંગ', 'ધો. ૬ થી બાળકો Scratch વડે નાની રમતો બનાવે છે.', 'કોડિંગ સપ્તાહમાં શાળાની ભાગીદારી (કાલ્પનિક)'),
     P('T14', 'દિલીપભાઈ રબારી', 'M', 'વિષય શિક્ષક — શારીરિક શિક્ષણ/યોગ', 'B.P.Ed.', '—', ['શારીરિક શિક્ષણ', 'યોગ'], ['૧', '૨', '૩', '૪', '૫', '૬', '૭', '૮'], 12, 2014, ['ગુજરાતી', 'હિન્દી'], 'ખો-ખો, કબડ્ડી, યોગ', 'સવારે યોગ અને રમતોત્સવનું સંચાલન. ખો-ખો ટીમના કોચ.', 'ખો-ખો ટીમ તાલુકા કક્ષાએ વિજેતા (કાલ્પનિક)'),
     P('T15', 'રીટાબેન દરજી', 'F', 'વિષય શિક્ષક — ચિત્ર/સંગીત', 'ATD (ચિત્રકામ), સંગીત વિશારદ', '—', ['ચિત્રકામ', 'સંગીત'], ['૧', '૨', '૩', '૪', '૫', '૬', '૭', '૮'], 9, 2017, ['ગુજરાતી', 'હિન્દી'], 'રંગોળી, પ્રાર્થના ગાન', 'પ્રાર્થના સભાનું સંગીત અને દિવાલ-ચિત્રો એમની દેખરેખમાં.', 'રંગોળી સ્પર્ધામાં બાળકોને પ્રથમ ઇનામ (કાલ્પનિક)'),
-    P('T16', 'જાગૃતિબેન પ્રજાપતિ', 'F', 'વર્ગ શિક્ષક — ધો. ૧-બ', 'D.El.Ed.', 'TET-1 પાસ', ['ગુજરાતી', 'ગણિત'], ['૧'], 6, 2020, ['ગુજરાતી', 'હિન્દી'], 'કઠપૂતળી વાર્તા, બાળરમતો', 'કઠપૂતળીથી વાર્તા કહે છે — પહેલા ધોરણનાં બાળકો શાળાએ આવવા ઉત્સુક રહે છે.', 'બાળવાર્તા સંગ્રહનું સંકલન (કાલ્પનિક)', '1B'),
-    P('T17', 'ભરતભાઈ મકવાણા', 'M', 'વર્ગ શિક્ષક — ધો. ૨-બ', 'PTC (D.El.Ed.), B.A.', 'TET-1 પાસ', ['ગુજરાતી', 'ગણિત'], ['૨'], 17, 2009, ['ગુજરાતી', 'હિન્દી'], 'અબેકસ, ભજન-ગાન', 'ગણતરી માટે મણકાની માળા — એમની જૂની પણ અસરકારક રીત.', 'વર્ગ ૧૦૦% હાજરી ત્રણ મહિના (કાલ્પનિક)', '2B'),
-    P('T18', 'શિલ્પાબેન દેસાઈ', 'F', 'વર્ગ શિક્ષક — ધો. ૩-બ', 'D.El.Ed., B.Sc.', 'TET-1 પાસ', ['ગણિત', 'પર્યાવરણ'], ['૩'], 8, 2018, ['ગુજરાતી', 'અંગ્રેજી'], 'પ્રકૃતિ-ભ્રમણ, ચાર્ટ-કામ', 'દર મહિને બાળકો સાથે શાળાના બગીચામાં "પ્રકૃતિ નોંધપોથી" લખાવે છે.', 'પર્યાવરણ ક્લબની શરૂઆત (કાલ્પનિક)', '3B'),
-    P('T19', 'ઇમરાનભાઈ સૈયદ', 'M', 'વર્ગ શિક્ષક — ધો. ૪-બ', 'PTC (D.El.Ed.), B.A.', 'TET-1 પાસ', ['ગુજરાતી', 'પર્યાવરણ'], ['૪'], 10, 2016, ['ગુજરાતી', 'હિન્દી', 'ઉર્દૂ'], 'સુલેખન, ક્રિકેટ', 'સુંદર અક્ષર અને મેદાનમાં ટીમ-ભાવના — બંને પર સરખું ધ્યાન.', 'સુલેખન કાર્યશાળાનું સંચાલન (કાલ્પનિક)', '4B'),
+    P('T16', 'જાગૃતિબેન પ્રજાપતિ', 'F', 'વર્ગશિક્ષક — ધો. ૧-બ', 'D.El.Ed.', 'TET-1 પાસ', ['ગુજરાતી', 'ગણિત'], ['૧'], 6, 2020, ['ગુજરાતી', 'હિન્દી'], 'કઠપૂતળી વાર્તા, બાળરમતો', 'કઠપૂતળીથી વાર્તા કહે છે — પહેલા ધોરણનાં બાળકો શાળાએ આવવા ઉત્સુક રહે છે.', 'બાળવાર્તા સંગ્રહનું સંકલન (કાલ્પનિક)', '1B'),
+    P('T17', 'ભરતભાઈ મકવાણા', 'M', 'વર્ગશિક્ષક — ધો. ૨-બ', 'PTC (D.El.Ed.), B.A.', 'TET-1 પાસ', ['ગુજરાતી', 'ગણિત'], ['૨'], 17, 2009, ['ગુજરાતી', 'હિન્દી'], 'અબેકસ, ભજન-ગાન', 'ગણતરી માટે મણકાની માળા — એમની જૂની પણ અસરકારક રીત.', 'વર્ગ ૧૦૦% હાજરી ત્રણ મહિના (કાલ્પનિક)', '2B'),
+    P('T18', 'શિલ્પાબેન દેસાઈ', 'F', 'વર્ગશિક્ષક — ધો. ૩-બ', 'D.El.Ed., B.Sc.', 'TET-1 પાસ', ['ગણિત', 'પર્યાવરણ'], ['૩'], 8, 2018, ['ગુજરાતી', 'અંગ્રેજી'], 'પ્રકૃતિ-ભ્રમણ, ચાર્ટ-કામ', 'દર મહિને બાળકો સાથે શાળાના બગીચામાં "પ્રકૃતિ નોંધપોથી" લખાવે છે.', 'પર્યાવરણ ક્લબની શરૂઆત (કાલ્પનિક)', '3B'),
+    P('T19', 'ઇમરાનભાઈ સૈયદ', 'M', 'વર્ગશિક્ષક — ધો. ૪-બ', 'PTC (D.El.Ed.), B.A.', 'TET-1 પાસ', ['ગુજરાતી', 'પર્યાવરણ'], ['૪'], 10, 2016, ['ગુજરાતી', 'હિન્દી', 'ઉર્દૂ'], 'સુલેખન, ક્રિકેટ', 'સુંદર અક્ષર અને મેદાનમાં ટીમ-ભાવના — બંને પર સરખું ધ્યાન.', 'સુલેખન કાર્યશાળાનું સંચાલન (કાલ્પનિક)', '4B'),
   ];
 }
 
@@ -710,7 +749,7 @@ function dayKind(d, events) {
   if (wd === 0) return { k: 'sun', t: 'રવિવાર — રજા' };
   const h = holidayOn(d, events); if (h) return { k: 'hol', t: h.title + ' — રજા' };
   if (wd === 6) return { k: 'sat', t: 'શનિવાર — સવારની શાળા ૭:૩૦–૧૧:૩૦' };
-  return { k: 'open', t: 'શાળા ચાલુ ૧૦:૩૦–૧૭:૦૦' };
+  return { k: 'open', t: 'શાળા ચાલુ: સવારે ૧૦:૩૦ થી સાંજે ૫:૦૦' };
 }
 const isSchoolDay = (d, ev) => { const k = dayKind(d, ev).k; return k === 'open' || k === 'sat'; };
 function nextSchoolDay(d, n = 1) { let x = d, c = 0; while (c < n) { x = addDays(x, 1); if (isSchoolDay(x)) c++; } return x; }
@@ -774,7 +813,7 @@ function seed() {
   /* attendance: 5-અ detailed for ~40 school days, aggregates for others */
   const days = []; let x = addDays(T, -1); while (days.length < 40) { if (isSchoolDay(x, events)) days.unshift(x); x = addDays(x, -1); }
   d.attendance = { '5A': {} }; d.attendanceAgg = {};
-  const leaveDays = [days[22], days[23]];
+  const li = Math.max(0, days.findIndex((d0, i) => i >= 20 && days[i + 1] === addDays(d0, 1))); const leaveDays = [days[li], days[li + 1]];
   days.forEach((day, di) => {
     let m = '';
     d.students.forEach(s => {
@@ -805,12 +844,12 @@ function seed() {
   const pS = (n) => { let y = T, c = 0; while (c < n) { y = addDays(y, -1); if (isSchoolDay(y, events)) c++; } return y; };
   d.homework = [
     H('HW-0001', 'ગણિત', 'પાઠ ૫ – અપૂર્ણાંકના દાખલા ૧ થી ૮', 'નોટમાં ચોખ્ખા અક્ષરે, દરેક દાખલાની રીત સાથે.', pS(4), pS(2), .86, true, .6),
-    H('HW-0002', 'ગુજરાતી', 'પાઠ ૭ – પ્રશ્ન ૧ થી ૫ ના ઉત્તર', 'ઉત્તર બે-ત્રણ વાક્યમાં લખો. અઘરા શબદ નીચે લીટી દોરો.', pS(2), pS(1), .78, false, .5),
+    H('HW-0002', 'ગુજરાતી', 'પાઠ ૭ – પ્રશ્ન ૧ થી ૫ના ઉત્તર', 'ઉત્તર બે-ત્રણ વાક્યમાં લખો. અઘરા શબદ નીચે લીટી દોરો.', pS(2), pS(1), .78, false, .5),
     H('HW-0003', 'પર્યાવરણ', 'આપણા ગામનાં પાંચ વૃક્ષો', 'પાંચ વૃક્ષોનાં નામ, દરેકનો એક ઉપયોગ અને એક પાનનું ચિત્ર.', pS(1), T, .55, false, .4),
     H('HW-0004', 'અંગ્રેજી', 'Lesson 4 – ૧૦ નવા શબ્દો', 'Lesson 4 માંથી ૧૦ નવા શબ્દો, ગુજરાતી અર્થ સાથે.', T, nextSchoolDay(T, 1), .2, false, .3),
     H('HW-0005', 'ગણિત', 'પાઠ ૬ – દાખલા ૧ થી ૧૦', 'પરિમિતિના દાખલા. માપ સેન્ટિમીટરમાં લખવું.', T, nextSchoolDay(T, 3), .08, false, .2),
   ];
-  d.homework[1].title = 'પાઠ ૭ – પ્રશ્ન ૧ થી ૫ ના ઉત્તર'; d.homework[1].details = 'ઉત્તર બે-ત્રણ વાક્યમાં લખો. અઘરા શબ્દો નીચે લીટી દોરો.';
+  d.homework[1].title = 'પાઠ ૭ – પ્રશ્ન ૧ થી ૫ના ઉત્તર'; d.homework[1].details = 'ઉત્તર બે-ત્રણ વાક્યમાં લખો. અઘરા શબ્દો નીચે લીટી દોરો.';
 
   /* marks */
   d.exams = [{ id: 'UT1', label: 'એકમ કસોટી – ૧', max: 25 }, { id: 'SEM1', label: 'પ્રથમ સત્રાંત પરીક્ષા', max: 80 }];
@@ -890,11 +929,11 @@ function seed() {
   d.notices = [
     N('NT-0001', 1, 'ઉત્તરાયણ નિમિત્તે ૧૪ અને ૧૫ જાન્યુઆરીએ રજા', 'ઉત્તરાયણ અને વાસી ઉત્તરાયણ નિમિત્તે શાળા બે દિવસ બંધ રહેશે. ૧૬ જાન્યુઆરીથી શાળા નિયમિત સમયે શરૂ થશે. પતંગ ચગાવતી વખતે બાળકો ધાબાની ધાર અને વીજળીના તારથી દૂર રહે — વાલીઓ ખાસ ધ્યાન રાખે.', 'holiday', ['public', 'parent', 'student', 'teacher'], { pinned: true, ack: true, pct: {} }),
     N('NT-0002', 12, 'પ્રજાસત્તાક દિન: સવારે ૮:૦૦ વાગ્યે ધ્વજવંદન', 'પ્રજાસત્તાક દિને સવારે ૮:૦૦ વાગ્યે શાળાના પ્રાંગણમાં ધ્વજવંદન થશે. બાળકો શાળાના ગણવેશમાં આવે. કાર્યક્રમ પછી રજા.', 'holiday', ['public', 'parent', 'student', 'teacher'], { pct: { parent: .52, student: .61, teacher: .88 } }),
-    N('NT-0003', 20, 'પ્રવેશ ' + NY + ': પૂછપરછ શરૂ', 'ધોરણ ૧ (૧ જૂન સુધીમાં ૬ વર્ષ પૂર્ણ) તથા ધો. ૨ થી ૮માં ખાલી જગ્યા માટે પ્રવેશ પૂછપરછ ઓનલાઈન શરૂ છે. પ્રવેશ માટે કોઈ કસોટી કે ઇન્ટરવ્યૂ નથી. ' + RTE_NOTE, 'admission', ['public'], { pinned: true }),
-    N('NT-0004', 8, 'બીજો હપ્તો ભરવા વિનંતી', 'શૈક્ષણિક વર્ષ ' + AY + 'નો બીજો હપ્તો ૧૫ ઓક્ટોબર સુધીમાં ભરવાનો હતો. જેમનો હપ્તો બાકી છે તેઓ કચેરીમાં (સોમ–શનિ ૧૧–૧) અથવા પોર્ટલ પરથી ભરી શકે છે. RTE હેઠળના વિદ્યાર્થીઓને કોઈ ફી નથી.', 'fee', ['parent'], { ack: true, pct: { parent: .47 } }),
+    N('NT-0003', 20, 'પ્રવેશ ' + gu(NY) + ': પૂછપરછ શરૂ', 'ધોરણ ૧ (૧ જૂન સુધીમાં ૬ વર્ષ પૂર્ણ) તથા ધો. ૨ થી ૮માં ખાલી જગ્યા માટે પ્રવેશ પૂછપરછ ઓનલાઈન શરૂ છે. પ્રવેશ માટે કોઈ કસોટી કે ઇન્ટરવ્યૂ નથી. સરકારી નિયમ મુજબ અનામત બેઠકોની વિગત "પ્રવેશ પૂછપરછ" પાના પર છે.', 'admission', ['public'], { pinned: true }),
+    N('NT-0004', 8, 'બીજો હપ્તો ભરવા વિનંતી', 'શૈક્ષણિક વર્ષ ' + gu(AY) + 'નો બીજો હપ્તો ૧૫ ઓક્ટોબર સુધીમાં ભરવાનો હતો. જેમનો હપ્તો બાકી છે તેઓ કચેરીમાં (સોમ–શનિ ૧૧–૧) અથવા પોર્ટલ પરથી ભરી શકે છે. હપ્તો ભરાઈ ગયો હોય તો આ સૂચના અવગણશો.', 'fee', ['parent'], { ack: true, pct: { parent: .47 } }),
     N('NT-0005', 3, 'શિક્ષકોની બેઠક: શનિવારે ૧૧:૪૫', 'દ્વિતીય સત્રના આયોજન અને રમતોત્સવ અંગે શનિવારે સવારની શાળા પછી ૧૧:૪૫ વાગ્યે આચાર્ય કાર્યાલયમાં બેઠક છે.', 'general', ['teacher'], { ack: true, pct: { teacher: .64 } }),
     N('NT-0006', 5, 'મંડળની માસિક બેઠક', 'આનંદવન કેળવણી મંડળની માસિક બેઠક આવતા રવિવારે સવારે ૧૦:૦૦ વાગ્યે શાળાના સભાખંડમાં. એજન્ડા: ફી વસૂલાત, મકાન ભંડોળ, શિક્ષક ભરતી.', 'general', ['trustee'], { ack: true, pct: { trustee: .57 } }),
-    N('NT-0007', 6, 'એકમ કસોટી – ૨: સમયપત્રક', 'એકમ કસોટી – ૨ ફેબ્રુઆરીમાં લેવાશે. વિષયવાર તારીખ: ગુજરાતી, ગણિત, પર્યાવરણ/વિજ્ઞાન, અંગ્રેજી, હિન્દી — દરરોજ એક વિષય. અભ્યાસક્રમ વર્ગ શિક્ષક આપશે.', 'exam', ['parent', 'student'], { ack: true, pct: { parent: .58, student: .66 } }),
+    N('NT-0007', 6, 'એકમ કસોટી – ૨: સમયપત્રક', 'એકમ કસોટી – ૨ ફેબ્રુઆરીમાં લેવાશે. વિષયવાર તારીખ: ગુજરાતી, ગણિત, પર્યાવરણ/વિજ્ઞાન, અંગ્રેજી, હિન્દી — દરરોજ એક વિષય. અભ્યાસક્રમ વર્ગશિક્ષક આપશે.', 'exam', ['parent', 'student'], { ack: true, pct: { parent: .58, student: .66 } }),
     N('NT-0008', 4, '૫-અ: વિજ્ઞાન પ્રદર્શનનાં મોડેલ પાછાં લઈ જવાં', 'વિજ્ઞાન પ્રદર્શનમાં મૂકેલાં મોડેલ શુક્રવાર સુધીમાં વર્ગમાંથી લઈ જવાં. મોડેલ પર બાળકનું નામ લખેલું છે.', 'event', ['parent', 'student'], { sections: ['5A'], by: 'T05', pct: { parent: .62, student: .7 } }),
   ];
   // seeded acks for detailed 5-અ parents/students (deterministic)
@@ -919,7 +958,7 @@ function seed() {
   const yb = ay - 6; // Std 1 for admission year ay+1: born 2 Jun (ay-6) .. 1 Jun (ay-5)
   d.enquiries = [
     E(1, 'ધ્રુવી રાકેશભાઈ પટેલ', 'F', (yb) + '-09-14', 1, 'રાકેશભાઈ પટેલ', '611', 'આનંદપુરા', '', 'admitted', 26, { gr: 4870, clerkNote: 'બધા દસ્તાવેજ મળ્યા.' }),
-    E(2, 'તીર્થ મનોજભાઈ રાવલ', 'M', (ay - 9) + '-03-02', 4, 'મનોજભાઈ રાવલ', '612', 'સ્ટેશન રોડ', 'પ્રા. શાળા, ગામ – ૨', 'rejected', 24, { decisionNote: 'ધો. ૪માં ' + NY + ' માટે જગ્યા નથી; ધો. ૫ માટે આવતા વર્ષે ફરી પૂછપરછ કરી શકાય.' }),
+    E(2, 'તીર્થ મનોજભાઈ રાવલ', 'M', (ay - 9) + '-03-02', 4, 'મનોજભાઈ રાવલ', '612', 'સ્ટેશન રોડ', 'પ્રા. શાળા, ગામ – ૨', 'rejected', 24, { decisionNote: 'ધો. ૪માં ' + gu(NY) + ' માટે જગ્યા નથી; ધો. ૫ માટે આવતા વર્ષે ફરી પૂછપરછ કરી શકાય.' }),
     E(3, 'માહી સુરેશભાઈ ઠાકોર', 'F', (yb + 1) + '-01-20', 1, 'સુરેશભાઈ ઠાકોર', '613', 'રામપુરા', '', 'waitlisted', 22, { decisionNote: 'સામાન્ય બેઠકો પૂર્ણ થવાની નજીક છે; રાહ યાદીમાં ક્રમ ૨.' }),
     E(4, 'ક્રિશ અલ્પેશભાઈ પ્રજાપતિ', 'M', (yb) + '-11-03', 1, 'અલ્પેશભાઈ પ્રજાપતિ', '614', 'ગંજ બજાર', '', 'approved', 18, { clerkNote: 'બધા દસ્તાવેજ મળ્યા.' }),
     E(5, 'રિયા હિતેશભાઈ મોદી', 'F', (yb + 1) + '-03-28', 1, 'હિતેશભાઈ મોદી', '615', 'કાંસા ચાર રસ્તા', '', 'principal_review', 12, { birthPending: true, clerkNote: 'જન્મનો દાખલો પછી આપશે.' }),
@@ -1022,7 +1061,7 @@ function attStats(sid, from, to) {
 }
 function sectionToday(secId) {
   const T = today(); const sec = S.sections.find(s => s.id === secId);
-  if (sec.detailed) { const r = (S.attendance[secId] || {})[T]; if (!r) return null; const P = (r.marks.match(/P/g) || []).length; return { pct: P / r.marks.length, P, n: r.marks.length, A: (r.marks.match(/A/g) || []).length, L: (r.marks.match(/L/g) || []).length }; }
+  if (sec.detailed) { const r = (S.attendance[secId] || {})[T]; if (!r) return null; const P = (r.marks.match(/P/g) || []).length; const n = (r.marks.match(/[PAL]/g) || []).length; return { pct: n ? P / n : 0, P, n, A: (r.marks.match(/A/g) || []).length, L: (r.marks.match(/L/g) || []).length }; }
   const v = (S.attendanceAgg[secId] || {})[T]; if (v == null) return null; const n = secCount(sec); return { pct: v, P: Math.round(v * n), n };
 }
 function schoolToday() { let P = 0, n = 0, marked = 0; S.sections.forEach(s => { const t = sectionToday(s.id); if (t) { P += t.P; n += t.n; marked++; } }); return { P, n, pct: n ? P / n : 0, marked, total: S.sections.length }; }
@@ -1030,7 +1069,7 @@ function schoolToday() { let P = 0, n = 0, marked = 0; S.sections.forEach(s => {
 /* fees */
 const ledger = sid => S.feeLedger[sid];
 function instStatus(it) { if (it.free) return 'free'; if (it.paid >= it.amount) return 'paid'; if (it.due < today()) return 'overdue'; return it.paid > 0 ? 'partial' : 'due'; }
-const ST_LABEL = { free: 'RTE – માફ', paid: 'ભરેલ', overdue: 'મુદત વીતી', partial: 'આંશિક', due: 'બાકી' };
+const ST_LABEL = { free: 'RTE – માફ', paid: 'ભરાઈ ગયો', overdue: 'મુદત વીતી', partial: 'આંશિક', due: 'બાકી' };
 const ST_CHIP = { free: 'info', paid: 'ok', overdue: 'bad', partial: 'warn', due: 'warn' };
 const instChip = it => { const s = instStatus(it); return `<span class="chip ${ST_CHIP[s]}">${s === 'paid' ? '✓ ' : s === 'overdue' ? '! ' : ''}${ST_LABEL[s]}</span>`; };
 function dueSummary(sid) { const l = ledger(sid); if (!l) return { remaining: 0, overdue: 0, next: null }; let remaining = 0, overdue = 0, next = null; l.installments.forEach(it => { const r = Math.max(0, it.amount - it.paid); remaining += r; if (instStatus(it) === 'overdue') overdue += r; if (r > 0 && !next) next = it; }); return { remaining, overdue, next }; }
@@ -1045,10 +1084,11 @@ function receiptLines(p) {
   const order = ['admission', 'tuition', 'activity', 'exam', 'van', 'concession'];
   return Object.entries(lines).sort((a, b) => (order.indexOf(a[0]) + 99) % 99 - (order.indexOf(b[0]) + 99) % 99).map(([h, v]) => [HEAD_GU[h] || ('હપ્તો ' + gu(h.slice(4)) + ' (આંશિક)'), v]);
 }
+function nextReceiptNo(year) { const k = year === AYS() ? 'receipt' : 'receipt_' + year; S.meta.counters[k] = (S.meta.counters[k] || 0) + 1; return 'AVR/' + year + '/' + pad(S.meta.counters[k], 4); }
 function recordPayment(sid, nos, amount, mode, ref, channel) {
   const l = ledger(sid); let left = amount; const items = [];
   nos.forEach(no => { const it = l.installments.find(x => x.no === no); const need = it.amount - it.paid; if (left <= 0 || need <= 0) return; const take = Math.min(left, need); items.push({ no, amount: take, full: take === need && it.paid === 0 }); it.paid += take; left -= take; });
-  const receiptNo = 'AVR/' + AYS() + '/' + pad(++S.meta.counters.receipt, 4);
+  const receiptNo = nextReceiptNo(AYS());
   const p = { receiptNo, studentId: sid, year: AYS(), items, amount: amount - left, mode, ref: ref || '', channel, by: channel === 'online' ? 'P507' : 'C01', at: nowISO(), printCount: 0 };
   S.payments.push(p);
   const s = stu(sid);
@@ -1133,13 +1173,13 @@ const vacBy = id => S.vacancies.find(v => v.id === id);
 const UI = { calOffset: 0, counterSid: null, counterQ: '', enqFilter: 'all', notFilter: 'all', evWhen: 'up', marksEx: 'SEM1', tFilter: { sub: '', cls: '' }, certSid: '', regQ: '', game: null, kakko: null, vanFast: 0 };
 
 const NAV = {
-  visitor: [['', 'મુખ્ય પૃષ્ઠ', 'Home', 'home'], ['notices', 'સૂચનાઓ', 'Notices', 'bell'], ['enquiry', 'પ્રવેશ પૂછપરછ', 'Admission', 'form'], ['teachers', 'અમારા શિક્ષકો', 'Our teachers', 'users'], ['track', 'અરજી સ્થિતિ', 'Track', 'search'], ['about', 'અમારા વિશે', 'About', 'info'], ['events', 'કાર્યક્રમો', 'Events', 'cal'], ['gallery', 'ઝલક', 'Gallery', 'image'], ['careers', 'કારકિર્દી / ભરતી', 'Careers', 'brief'], ['contact', 'સંપર્ક', 'Contact', 'phone']],
+  visitor: [['', 'મુખ્ય પૃષ્ઠ', 'Home', 'home'], ['notices', 'સૂચનાઓ', 'Notices', 'bell'], ['enquiry', 'પ્રવેશ પૂછપરછ', 'Admission enquiry', 'form'], ['teachers', 'અમારા શિક્ષકો', 'Our teachers', 'users'], ['track', 'અરજી સ્થિતિ', 'Track application', 'search'], ['about', 'અમારા વિશે', 'About', 'info'], ['events', 'કાર્યક્રમો', 'Events', 'cal'], ['gallery', 'ઝલક', 'Gallery', 'image'], ['careers', 'કારકિર્દી / ભરતી', 'Careers', 'brief'], ['contact', 'સંપર્ક', 'Contact', 'phone']],
   student: [['student', 'મારો દિવસ', 'My day', 'sun'], ['student/homework', 'ગૃહકાર્ય', 'Homework', 'book'], ['student/games', 'રમતો', 'Games', 'game'], ['student/results', 'પરિણામ', 'Results', 'star'], ['student/notices', 'સૂચનાઓ', 'Notices', 'bell']],
-  parent: [['parent', 'આજે', 'Today', 'sun'], ['parent/attendance', 'હાજરી', 'Attendance', 'cal'], ['parent/fees', 'ફી', 'Fees', 'rupee'], ['parent/leave', 'રજા અરજી', 'Leave', 'door'], ['parent/homework', 'ગૃહકાર્ય', 'Homework', 'book'], ['parent/notices', 'સૂચનાઓ', 'Notices', 'bell'], ['parent/results', 'પરિણામ', 'Results', 'star'], ['parent/van', 'સ્કૂલ વાન', 'School van', 'bus']],
-  teacher: [['teacher', 'હાજરી', 'Attendance', 'check'], ['teacher/leaves', 'રજા અરજીઓ', 'Leave requests', 'door'], ['teacher/homework', 'ગૃહકાર્ય', 'Homework', 'book'], ['teacher/marks', 'ગુણ અને પરિણામ', 'Marks', 'grade'], ['teacher/register', 'વર્ગ રજિસ્ટર', 'Class register', 'list'], ['teacher/notices', 'સૂચનાઓ', 'Notices', 'bell']],
-  principal: [['principal', 'આજની ઝલક', 'Today', 'chart'], ['principal/admissions', 'પ્રવેશ મંજૂરી', 'Admissions', 'form'], ['principal/notices', 'સૂચનાઓ', 'Notices', 'bell'], ['principal/staff', 'સ્ટાફ', 'Staff', 'users'], ['principal/approvals', 'ફી રાહત', 'Concessions', 'rupee'], ['principal/grades', 'ગ્રેડ પદ્ધતિ', 'Grade bands', 'grade'], ['principal/sms', 'SMS અને લોગ', 'SMS & log', 'sms']],
-  trustee: [['trustee', 'નાણાકીય ઝલક', 'Finance', 'chart'], ['trustee/defaulters', 'બાકીદારો', 'Defaulters', 'list'], ['trustee/hiring', 'ભરતી મંજૂરી', 'Hiring approval', 'brief'], ['trustee/rte', 'RTE વળતર', 'RTE', 'file'], ['trustee/enrolment', 'સંખ્યા અને દાન', 'Enrolment', 'users'], ['trustee/notices', 'સૂચનાઓ', 'Notices', 'bell']],
-  clerk: [['clerk', 'પ્રવેશ', 'Admissions', 'form'], ['clerk/fees', 'ફી કાઉન્ટર', 'Fee counter', 'rupee'], ['clerk/receipts', 'રોજમેળ', 'Day book', 'ledger'], ['clerk/register', 'રજિસ્ટર', 'Register', 'list'], ['clerk/certs', 'પ્રમાણપત્ર', 'Certificates', 'file'], ['clerk/hiring', 'ભરતી ચકાસણી', 'Hiring docs', 'brief'], ['clerk/udise', 'UDISE+', 'UDISE+', 'download'], ['clerk/rte', 'RTE', 'RTE', 'card'], ['clerk/concessions', 'ફી રાહત', 'Concessions', 'pen']],
+  parent: [['parent', 'આજે', 'Today', 'sun'], ['parent/attendance', 'હાજરી', 'Attendance', 'cal'], ['parent/fees', 'ફી', 'Fees', 'rupee'], ['parent/leave', 'રજા અરજી', 'Leave request', 'door'], ['parent/homework', 'ગૃહકાર્ય', 'Homework', 'book'], ['parent/notices', 'સૂચનાઓ', 'Notices', 'bell'], ['parent/results', 'પરિણામ', 'Results', 'star'], ['parent/van', 'સ્કૂલ વાન', 'School van', 'bus']],
+  teacher: [['teacher', 'હાજરી', 'Attendance', 'check'], ['teacher/leaves', 'રજા અરજીઓ', 'Leave requests', 'door'], ['teacher/homework', 'ગૃહકાર્ય', 'Homework', 'book'], ['teacher/marks', 'ગુણ અને પરિણામ', 'Marks & results', 'grade'], ['teacher/register', 'વર્ગ રજિસ્ટર', 'Class register', 'list'], ['teacher/notices', 'સૂચનાઓ', 'Notices', 'bell']],
+  principal: [['principal', 'આજની ઝલક', 'Today at a glance', 'chart'], ['principal/admissions', 'પ્રવેશ મંજૂરી', 'Admissions', 'form'], ['principal/notices', 'સૂચનાઓ', 'Notices', 'bell'], ['principal/staff', 'સ્ટાફ', 'Staff', 'users'], ['principal/approvals', 'ફી રાહત', 'Fee concessions', 'rupee'], ['principal/grades', 'ગ્રેડ પદ્ધતિ', 'Grade bands', 'grade'], ['principal/sms', 'SMS અને લોગ', 'SMS & log', 'sms']],
+  trustee: [['trustee', 'નાણાકીય ઝલક', 'Finance overview', 'chart'], ['trustee/defaulters', 'બાકીદારો', 'Fees overdue', 'list'], ['trustee/hiring', 'ભરતી મંજૂરી', 'Hiring approval', 'brief'], ['trustee/rte', 'RTE વળતર', 'RTE', 'file'], ['trustee/enrolment', 'સંખ્યા અને દાન', 'Enrolment & donations', 'users'], ['trustee/notices', 'સૂચનાઓ', 'Notices', 'bell']],
+  clerk: [['clerk', 'પ્રવેશ', 'Admissions', 'form'], ['clerk/fees', 'ફી કાઉન્ટર', 'Fee counter', 'rupee'], ['clerk/receipts', 'રોજમેળ', 'Day book', 'ledger'], ['clerk/register', 'રજિસ્ટર', 'Register', 'list'], ['clerk/certs', 'પ્રમાણપત્ર', 'Certificates', 'file'], ['clerk/hiring', 'ભરતી ચકાસણી', 'Hiring documents', 'brief'], ['clerk/udise', 'UDISE+', 'UDISE+', 'download'], ['clerk/rte', 'RTE', 'RTE', 'card'], ['clerk/concessions', 'ફી રાહત', 'Concessions', 'pen']],
 };
 const PUBLIC = NAV.visitor.map(x => x[0]);
 const VIEWS = {}; // filled by view files: VIEWS[path] = {title, render, after}
@@ -1152,6 +1192,7 @@ let lastPath = null;
 function render() {
   if (typeof clearTimers === 'function') clearTimers();
   const { path, q } = route();
+  if (printCtx && printCtx !== SES.role + '|' + path) clearPrint();
   document.body.dataset.role = SES.role;
   document.documentElement.dataset.scale = SES.textScale;
   const v = VIEWS[path];
@@ -1164,7 +1205,7 @@ function render() {
     else html = v.render(q);
   } catch (err) { console.warn(err); html = `<div class="card"><h1>ક્ષમા કરશો</h1><p>આ પાનું બતાવવામાં તકલીફ આવી.</p><a class="btn" href="#/">હોમ</a></div>`; }
   const main = $('#main'); main.innerHTML = html + footerHtml();
-  document.title = (v ? L(v.title, v.en) + ' · ' : '') + 'આનંદવન પ્રાથમિક શાળા (ડેમો)';
+  document.title = (v ? L(v.title, v.en) + ' · ' : '') + L('આનંદવન પ્રાથમિક શાળા (ડેમો)', 'Anandvan Primary School (demo)');
   if (path !== lastPath) { window.scrollTo(0, 0); if (lastPath !== null) main.focus({ preventScroll: true }); lastPath = path; }
   if (v && v.after && !(prole && prole !== SES.role)) { try { v.after(q); } catch (err) { console.warn(err); } }
   reveal();
@@ -1175,22 +1216,29 @@ function commit(fn) { fn(); save(); rerender(); }
 function emblem(size = 40) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22.5" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5"/><circle cx="24" cy="24" r="19" fill="none" stroke="var(--haldi)" stroke-width="1" stroke-dasharray="1.5 2.5"/><g fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 36V22M24 27l-5-4M24 25l5-4M21 36c0-3 1-4 1-6M27 36c0-3-1-4-1-6"/><path d="M14 22c-3-6 3-12 10-11 7-1 13 5 10 11-2 3-6 3-10 2-4 1-8 1-10-2z" fill="var(--neem-wash)"/><path d="M12 36h24"/></g></svg>`;
 }
+function hdrControls() {
+  return `<span class="seg-mini" role="group" aria-label="${L('અક્ષર કદ', 'Text size')}">${[['s', 'A−'], ['m', 'A'], ['l', 'A+']].map(([k, t]) => `<button data-act="scale" data-v="${k}" aria-pressed="${SES.textScale === k}" aria-label="${L('અક્ષર કદ', 'Text size')} ${t}">${t}</button>`).join('')}</span>
+    <span class="seg-mini" role="group" aria-label="${L('ભાષા (EN: મેનુ અને શીર્ષક જ)', 'Language (EN: menus and titles only)')}">${[['gu', 'ગુજ'], ['en', 'EN']].map(([k, t]) => `<button data-act="lang" data-v="${k}" aria-pressed="${SES.lang === k}">${t}</button>`).join('')}</span>`;
+}
+function sizeSeg() { return `<span class="seg-mini" role="group" aria-label="${L('અક્ષર કદ', 'Text size')}">${[['s', 'A−'], ['m', 'A'], ['l', 'A+']].map(([k, t]) => `<button data-act="scale" data-v="${k}" aria-pressed="${SES.textScale === k}" aria-label="${L('અક્ષર કદ', 'Text size')} ${t}">${t}</button>`).join('')}</span>`; }
+function langSeg() { return `<span class="seg-mini" role="group" aria-label="${L('ભાષા (EN: મેનુ અને શીર્ષક જ)', 'Language (EN: menus and titles only)')}">${[['gu', 'ગુજ'], ['en', 'EN']].map(([k, t]) => `<button data-act="lang" data-v="${k}" aria-pressed="${SES.lang === k}">${t}</button>`).join('')}</span>`; }
+function hdrControls() { return sizeSeg() + ' ' + langSeg(); }
 function renderHeader() {
   const r = ROLES[SES.role]; const unread = SES.role === 'visitor' ? 0 : S.notifications.filter(n => n.role === SES.role && !n.read).length;
   $('#hdr').innerHTML = `<div class="toran" aria-hidden="true"></div>
   <div class="bar">
-    <a class="brand" href="#/${r.home}" aria-label="આનંદવન પ્રાથમિક શાળા — ${esc(L('મુખ્ય પૃષ્ઠ', 'Home'))}">${emblem(40)}<span><b>આનંદવન પ્રાથમિક શાળા</b><small>વિસનગર · સ્થાપના ${gu(1978)}</small></span></a>
+    <a class="brand" href="#/${r.home}" aria-label="${L('આનંદવન પ્રાથમિક શાળા — મુખ્ય પૃષ્ઠ', 'Anandvan Primary School — Home')}">${emblem(40)}<span><b>આનંદવન પ્રાથમિક શાળા</b><small>વિસનગર · સ્થાપના ${gu(1978)}</small></span></a>
     <div class="tools">
       <button class="ibtn" data-act="palette" aria-label="${L('શોધો (Ctrl+K)', 'Search (Ctrl+K)')}" title="Ctrl+K">${icon('search')}</button>
-      ${SES.role !== 'visitor' ? `<button class="ibtn" data-act="bell" aria-label="સૂચનાઓ: ${gu(unread)} નવી">${icon('bell')}${unread ? `<span class="badge">${gu(unread > 99 ? '99+' : unread)}</span>` : ''}</button>` : ''}
-      <button class="rolechip" data-act="rolePicker" aria-label="ભૂમિકા બદલો — હાલ ${esc(r.gu)}"><span class="rg">${icon(r.ic)}</span>${esc(L(r.gu, r.en))}</button>
+      ${SES.role !== 'visitor' ? `<button class="ibtn" data-act="bell" aria-label="${L('નવા સંદેશ', 'New alerts')}: ${gu(unread)}">${icon('bell')}${unread ? `<span class="badge">${gu(unread > 99 ? '99+' : unread)}</span>` : ''}</button>` : ''}
+      <button class="rolechip" data-act="rolePicker" aria-label="${L('ભૂમિકા બદલો — હાલ', 'Switch role — now')} ${esc(L(r.gu, r.en))}"><span class="rg">${icon(r.ic)}</span><span class="rl">${esc(L(r.gu, r.en))}</span></button>
+      <button class="ibtn hmore" data-act="hdrMore" aria-label="${L('ડેમો, અક્ષર કદ અને ભાષા', 'Demo, text size and language')}">${icon('more')}</button>
     </div>
   </div>
-  <div class="subbar"><span class="demo-chip">ડેમો મોડ</span><span>ભૂમિકા: <b>${esc(L(r.gu, r.en))}</b> · ${esc(r.who)}</span><button class="linkbtn" data-act="rolePicker">ભૂમિકા બદલો</button>
-    <span style="margin-left:auto" class="row" role="group" aria-label="અક્ષર કદ"><span class="seg-mini">${[['s', 'A−'], ['m', 'A'], ['l', 'A+']].map(([k, t]) => `<button data-act="scale" data-v="${k}" aria-pressed="${SES.textScale === k}" aria-label="અક્ષર કદ ${t}">${t}</button>`).join('')}</span>
-    <span class="seg-mini" role="group" aria-label="ભાષા">${[['gu', 'ગુજ'], ['en', 'EN']].map(([k, t]) => `<button data-act="lang" data-v="${k}" aria-pressed="${SES.lang === k}">${t}</button>`).join('')}</span></span>
+  <div class="subbar"><span class="demo-chip">${L('ડેમો મોડ', 'Demo mode')}</span><span>${L('ભૂમિકા', 'Role')}: <b>${esc(L(r.gu, r.en))}</b> · ${esc(r.who)}</span><button class="linkbtn" data-act="rolePicker">${L('ભૂમિકા બદલો', 'Switch role')}</button>
+    <span style="margin-left:auto" class="row">${hdrControls()}</span>
   </div>
-  <nav class="pubnav" id="pubnav" aria-label="જાહેર વેબસાઇટ"></nav>`;
+  <nav class="pubnav" id="pubnav" aria-label="${L('જાહેર વેબસાઇટ', 'Public website')}"></nav>`;
 }
 function renderNav(path, prole) {
   const shell = $('#shell'); const side = $('#side'); const bn = $('#bnav');
@@ -1216,7 +1264,7 @@ function renderNav(path, prole) {
 }
 function footerHtml() {
   return `<footer class="ft"><div class="in">
-    <div class="row between"><div class="row">${emblem(28)}<b class="display">આનંદવન પ્રાથમિક શાળા</b></div><div class="row small"><button class="linkbtn" data-act="rolePicker">ભૂમિકા બદલો</button><button class="linkbtn" data-act="reset">ડેમો ડેટા રીસેટ કરો</button></div></div>
+    <div class="row between"><div class="row">${emblem(28)}<b class="display">આનંદવન પ્રાથમિક શાળા</b></div><div class="row small"><button class="linkbtn" data-act="rolePicker">${L('ભૂમિકા બદલો', 'Switch role')}</button><button class="linkbtn" data-act="reset">${L('ડેમો ડેટા રીસેટ કરો', 'Reset demo data')}</button></div></div>
     <div class="small">${esc(S.school.address)} · ફોન <button class="linkbtn" data-act="callSheet">${gu('90000 00178')}</button> (ડેમો) · UDISE ${gu(S.school.udise)} (કાલ્પનિક)</div>
     <p class="small mb0" lang="gu"><b>આ એક કાલ્પનિક ડેમો વેબસાઇટ છે.</b> શાળા, ટ્રસ્ટ, તમામ વ્યક્તિઓ, ફોન નંબર અને દાતાઓ કાલ્પનિક છે. <span lang="en">This is a fictional demo; all people, numbers and donors are invented.</span></p>
   </div></footer>`;
@@ -1226,7 +1274,14 @@ function viewGate(prole) { const r = ROLES[prole]; return `<div class="card" sty
 function renderStorageWarn() { const el = $('#swarn'); if (el) el.innerHTML = storageOK ? '' : '<div class="storage-warn" role="status">ડેટા સાચવી શકાતો નથી — આ ટૅબ બંધ થતાં ડેમો ફેરફારો જતા રહેશે.</div>'; }
 
 /* toasts */
-function toast(msg, kind = '') { const t = document.createElement('div'); t.className = 'toast ' + kind; t.innerHTML = `<span>${esc(msg)}</span>`; const box = $('#toasts'); box.appendChild(t); setTimeout(() => { t.style.transition = 'opacity .3s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 320); }, 4200); }
+function toast(msg, kind = '') {
+  const d = $('#dlg'); let box;
+  if (d.open) { box = d.querySelector('.dlg-toasts'); if (!box) { box = document.createElement('div'); box.className = 'dlg-toasts'; box.setAttribute('role', 'status'); box.setAttribute('aria-live', 'polite'); d.appendChild(box); } }
+  else box = $('#toasts');
+  const t = document.createElement('div'); t.className = 'toast ' + kind; if (kind === 'bad') t.setAttribute('role', 'alert'); t.innerHTML = `<span>${esc(msg)}</span>`; box.appendChild(t);
+  while (box.children.length > 3) box.removeChild(box.firstElementChild);
+  setTimeout(() => { t.style.transition = 'opacity .3s'; t.style.opacity = '0'; setTimeout(() => { if (t.parentNode) t.parentNode.removeChild(t); }, 320); }, kind === 'bad' ? 5200 : 3600);
+}
 
 /* dialog */
 let dlgOnClose = null;
@@ -1244,13 +1299,18 @@ function confirmDlg(title, text, okLabel, fn, danger) { confirmFn = fn; openDlg(
 
 /* print */
 function wm() { return '<div class="wm" aria-hidden="true">નમૂનો / ડેમો — માન્ય નથી</div>'; }
-function printDoc(html) { $('#print').innerHTML = html; try { window.print(); } catch (e) { /* ignore */ } }
+let printCtx = null;
+function clearPrint() { const p = $('#print'); if (p) p.innerHTML = ''; document.body.classList.remove('printing'); printCtx = null; }
+function printDoc(html) { $('#print').innerHTML = html; document.body.classList.add('printing'); printCtx = SES.role + '|' + route().path; try { window.print(); } catch (e) { /* ignore */ } }
+window.addEventListener('afterprint', () => { if (document.body.classList.contains('printing')) clearPrint(); });
 
 /* reveal + draw once */
 let revealObs = null;
 function reveal() {
   const els = $$('.rv:not(.in)'); if (!els.length) return;
-  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) { els.forEach(e => e.classList.add('in')); return; }
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) { document.documentElement.classList.remove('rv-js'); els.forEach(e => e.classList.add('in')); return; }
+  document.documentElement.classList.add('rv-js');
+  clearTimeout(reveal.t); reveal.t = setTimeout(() => $$('.rv:not(.in)').forEach(e => e.classList.add('in')), 1800);
   if (!revealObs) revealObs = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); revealObs.unobserve(en.target); } }), { rootMargin: '0px 0px -40px 0px' });
   els.forEach(e => revealObs.observe(e));
 }
@@ -1258,17 +1318,17 @@ function drawOnce(el) { let seen = false; try { seen = sessionStorage.getItem('a
 
 /* role picker */
 function rolePicker() {
-  const body = `<p class="muted small">ડેમોમાં પાસવર્ડ નથી. ભૂમિકા પસંદ કરો — દરેક ભૂમિકાનો ડેટા એક જ સ્ટોરમાં જોડાયેલો છે, એટલે એક ભૂમિકામાં કરેલો ફેરફાર બીજી ભૂમિકામાં તરત દેખાય છે.</p>
+  const body = `<p class="muted small">${L('ડેમોમાં પાસવર્ડ નથી. ભૂમિકા પસંદ કરો — બધી ભૂમિકાનો ડેટા એક જ જગ્યાએ સચવાય છે, એટલે એક ભૂમિકામાં કરેલો ફેરફાર બીજી ભૂમિકામાં તરત દેખાય છે.', 'No passwords in the demo. Pick a role — all roles share one data store, so a change made in one role shows up in the others at once.')}</p>
   <div class="rolecards">${Object.entries(ROLES).map(([k, r]) => `<button class="rcard" data-role="${k}" data-act="setRole" ${SES.role === k ? 'aria-current="true"' : ''}><span class="rg">${icon(r.ic)}</span><b>${esc(L(r.gu, r.en))}</b><span>${esc(r.who)}</span></button>`).join('')}</div>
-  <div class="row between mt"><span class="small muted">ભૂમિકા આ ઉપકરણ પર યાદ રહે છે.</span><button class="btn ghost sm" data-act="reset">${icon('refresh')} ડેમો ડેટા રીસેટ કરો</button></div>`;
-  openDlg('ડેમો લૉગિન — ભૂમિકા પસંદ કરો', body, '', { wide: true });
+  <div class="row between mt"><span class="small muted">${L('ભૂમિકા આ ઉપકરણ પર યાદ રહે છે.', 'The role is remembered on this device.')}</span><button class="btn ghost sm" data-act="reset">${icon('refresh')} ${L('ડેમો ડેટા રીસેટ કરો', 'Reset demo data')}</button></div>`;
+  openDlg(L('ડેમો — કોના તરીકે જોવું છે?', 'Demo — view as whom?'), body, '', { wide: true });
 }
 
 /* notification bell */
 function openBell() {
   const list = S.notifications.filter(n => n.role === SES.role).slice(0, 40);
   const body = list.length ? `<ul class="list">${list.map(n => `<li><span style="width:10px;height:10px;border-radius:50%;margin-top:8px;flex:none;background:${n.read ? 'var(--rule-strong)' : 'var(--kumkum)'}" aria-hidden="true"></span><div class="grow"><button class="linkbtn" style="text-align:left;padding:0;${n.read ? 'color:var(--ink-2)' : 'font-weight:700'}" data-act="openNotif" data-id="${n.id}">${esc(n.text)}</button><div class="meta">${fmtDT(n.at)}${n.read ? '' : ' · <b>નવું</b>'}</div></div></li>`).join('')}</ul>` : `<div class="empty">${kolamEmpty()}<p>કોઈ સૂચના નથી.</p></div>`;
-  openDlg('સૂચનાઓ (' + esc(ROLES[SES.role].gu) + ')', body, list.some(n => !n.read) ? `<button class="btn ghost" data-act="readAll">બધી વાંચી</button>` : '');
+  openDlg('નવા સંદેશ (' + esc(ROLES[SES.role].gu) + ')', body, list.some(n => !n.read) ? `<button class="btn ghost" data-act="readAll">બધી વાંચી</button>` : '');
 }
 function kolamEmpty() { return `<svg viewBox="0 0 120 60" aria-hidden="true">${[0, 1, 2, 3, 4].map(i => [0, 1, 2].map(j => `<circle cx="${20 + i * 20}" cy="${10 + j * 20}" r="2" fill="var(--rule-strong)"/>`).join('')).join('')}<path d="M20 30 C20 10 40 10 40 30 S60 50 60 30 S80 10 80 30 S100 50 100 30" fill="none" stroke="var(--haldi)" stroke-width="1.6" stroke-linecap="round"/></svg>`; }
 
@@ -1278,7 +1338,8 @@ function smsOutbox() {
   const list = S.sms.slice(0, 80);
   openDlg('ડેમો SMS આઉટબોક્સ ' + demo(), `<div class="note bad">કોઈ સાચો SMS મોકલાતો નથી. અહીં માત્ર ડેમો નકલ સચવાય છે.</div><p class="small muted mt">કુલ ${gu(S.sms.length)} સંદેશ</p>${smsTable(list)}`, '', { wide: true });
 }
-function smsTable(list) { return list.length ? `<div class="tw"><table class="reg wrap"><thead><tr><th>સમય</th><th>કોને</th><th>સંદેશ</th><th>કારણ</th></tr></thead><tbody>${list.map(m => `<tr><td class="num" style="white-space:nowrap">${fmtDT(m.at)}</td><td style="white-space:nowrap">${m.to.startsWith('+') || /સારાંશ|વાલીઓ/.test(m.to) ? esc(gu(m.to)) : maskPhone(m.to)}</td><td style="min-width:240px">${esc(m.text)}</td><td>${esc(m.trigger)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">હજી કોઈ SMS નથી.</p>'; }
+const SMS_TRIGGER_GU = { enquiry: 'પ્રવેશ પૂછપરછ', homework: 'ગૃહકાર્ય', absence: 'ગેરહાજરી', leave: 'રજા', fee: 'ફી', notice: 'સૂચના', reminder: 'યાદ', job: 'ભરતી', admission: 'પ્રવેશ' };
+function smsTable(list) { return list.length ? `<div class="tw"><table class="reg wrap"><thead><tr><th>સમય</th><th>કોને</th><th>સંદેશ</th><th>કારણ</th></tr></thead><tbody>${list.map(m => `<tr><td class="num" style="white-space:nowrap">${fmtDT(m.at)}</td><td style="white-space:nowrap">${m.to.startsWith('+') || /સારાંશ|વાલીઓ/.test(m.to) ? esc(gu(m.to)) : maskPhone(m.to)}</td><td style="min-width:240px">${esc(m.text)}</td><td>${esc(SMS_TRIGGER_GU[m.trigger] || m.trigger)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">હજી કોઈ SMS નથી.</p>'; }
 
 /* command palette */
 const TRANSLIT = { 'હાજરી': 'hajri attendance haajri', 'ફી': 'fee fees fi', 'સૂચના': 'suchna notice circular', 'ગૃહકાર્ય': 'homework grihkarya gruhkary', 'પ્રવેશ': 'pravesh admission enquiry', 'પરિણામ': 'parinam result marks', 'રજા': 'raja leave', 'પ્રમાણપત્ર': 'praman certificate lc bonafide', 'શિક્ષક': 'shikshak teacher staff', 'ભરતી': 'bharti recruitment job hiring career', 'વાન': 'van bus', 'રજિસ્ટર': 'register gr', 'ગ્રેડ': 'grade', 'સંપર્ક': 'sampark contact', 'રમત': 'game ghadiya kakko', 'સ્ટાફ': 'staff' };
@@ -1296,7 +1357,7 @@ function palItems() {
 }
 let palSel = 0, palList = [];
 function openPalette() {
-  openDlg('', `<div class="pal"><label class="sr" for="palq">શોધો</label><input id="palq" type="search" placeholder="શોધો… (દા.ત. હાજરી, fee, LC પટેલ)" autocomplete="off" data-inp="palq" role="combobox" aria-expanded="true" aria-controls="pallist"><ul id="pallist" role="listbox"></ul><p class="xs muted" style="padding:4px 14px 10px"><kbd>↑</kbd> <kbd>↓</kbd> પસંદ · <kbd>Enter</kbd> ખોલો · <kbd>Esc</kbd> બંધ</p></div>`, '', { cls: 'palette', focus: '#palq' });
+  openDlg('', `<div class="pal"><label class="sr" for="palq">શોધો</label><input id="palq" type="text" enterkeyhint="search" placeholder="શોધો… (દા.ત. હાજરી, fee, LC પટેલ)" autocomplete="off" data-inp="palq" role="combobox" aria-expanded="true" aria-controls="pallist"><ul id="pallist" role="listbox"></ul><p class="xs muted" style="padding:4px 14px 10px"><kbd>↑</kbd> <kbd>↓</kbd> પસંદ · <kbd>Enter</kbd> ખોલો · <kbd>Esc</kbd> બંધ</p></div>`, '', { cls: 'palette', focus: '#palq' });
   $('#dlg .dlg-b').style.padding = '0'; palFilter('');
 }
 function palFilter(q) {
@@ -1315,9 +1376,9 @@ ACT.closeDlg = () => closeDlg();
 ACT.confirmOk = () => { const f = confirmFn; confirmFn = null; closeDlg(); if (f) f(); };
 ACT.rolePicker = () => rolePicker();
 ACT.setRole = el => {
-  const r = el.dataset.role; SES.role = r; saveSession(); closeDlg();
+  const r = el.dataset.role; SES.role = r; saveSession(); closeDlg(); clearPrint();
   const unread = S.notifications.filter(n => n.role === r && !n.read).length;
-  toast(`હવે આપ ${ROLES[r].gu} (${ROLES[r].who}) તરીકે છો${unread ? ' · ' + gu(unread) + ' નવી સૂચના' : ''}`, 'ok');
+  toast(`હવે આપ ${ROLES[r].gu} (${ROLES[r].who}) તરીકે છો${unread ? ' · ' + gu(unread) + ' નવા સંદેશ' : ''}`, 'ok');
   if (el.dataset.stay) rerender(); else go(ROLES[r].home);
 };
 ACT.reset = () => confirmDlg('ડેમો ડેટા રીસેટ કરો?', 'બધા ફેરફારો ભૂંસાઈ જશે અને મૂળ ડેમો ડેટા ફરી આવશે. આપની ભૂમિકા યથાવત્ રહેશે.', 'હા, રીસેટ કરો', () => { resetData(); UI.counterSid = null; UI.game = null; toast('ડેમો ડેટા ફરી શરૂ થયો', 'ok'); rerender(); }, true);
@@ -1330,6 +1391,13 @@ ACT.bell = () => openBell();
 ACT.openNotif = el => { const n = S.notifications.find(x => x.id === el.dataset.id); if (!n) return; n.read = true; save(); closeDlg(); if (n.href) { if (location.hash === n.href) rerender(); else location.hash = n.href; } else rerender(); };
 ACT.readAll = () => { S.notifications.forEach(n => { if (n.role === SES.role) n.read = true; }); save(); closeDlg(); rerender(); };
 ACT.smsOutbox = () => smsOutbox();
+ACT.hdrMore = () => {
+  const r = ROLES[SES.role];
+  openDlg(L('ડેમો સેટિંગ', 'Demo settings'), `<div class="hsheet"><div class="hrow"><span><span class="demo-chip">${L('ડેમો મોડ', 'Demo mode')}</span> ${L('ભૂમિકા', 'Role')}: <b>${esc(L(r.gu, r.en))}</b> · ${esc(r.who)}</span><button class="btn sm" data-act="rolePicker">${L('ભૂમિકા બદલો', 'Switch role')}</button></div>
+    <div class="hrow"><span>${L('અક્ષર કદ', 'Text size')}</span>${sizeSeg()}</div>
+    <div class="hrow"><span>${L('ભાષા', 'Language')} <span class="xs muted">(${L('EN: મેનુ અને શીર્ષક જ', 'EN: menus and titles only')})</span></span>${langSeg()}</div>
+    <p class="xs muted mt mb0">${L('આ કાલ્પનિક ડેમો છે — કોઈ સાચો ડેટા નથી.', 'This is a fictional demo — no real data.')}</p></div>`, '', { cls: 'sheet' });
+};
 ACT.moreNav = el => {
   const p = el.dataset.portal; const items = p ? NAV[p] : NAV.visitor; const { path } = route();
   const extra = p ? [['', 'જાહેર વેબસાઇટ', 'Public site', 'home'], ['teachers', 'અમારા શિક્ષકો', 'Our teachers', 'users']] : (SES.role !== 'visitor' ? [[ROLES[SES.role].home, 'મારું પોર્ટલ', 'My portal', ROLES[SES.role].ic]] : []);
@@ -1346,6 +1414,7 @@ function wireEvents() {
   document.addEventListener('change', e => { const el = e.target.closest('[data-chg]'); if (el && CHG[el.dataset.chg]) CHG[el.dataset.chg](el, e); });
   document.addEventListener('keydown', e => {
     if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); openPalette(); return; }
+    if (e.key === 'Escape' && document.activeElement === $('#palq')) { e.preventDefault(); closeDlg(); return; }
     const d = $('#dlg'); if (d.open && $('#palq') && ['ArrowDown', 'ArrowUp', 'Enter'].includes(e.key) && document.activeElement === $('#palq')) {
       e.preventDefault(); if (e.key === 'ArrowDown') palSel = Math.min(palList.length - 1, palSel + 1); else if (e.key === 'ArrowUp') palSel = Math.max(0, palSel - 1); else return palGo(palSel); drawPal();
     }
@@ -1362,13 +1431,13 @@ function fieldErr(form, name, msg) {
   er.textContent = msg || ''; if (msg) { el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', id); } else { el.removeAttribute('aria-invalid'); }
 }
 function clearErrs(form) { $$('[aria-invalid]', form).forEach(e => e.removeAttribute('aria-invalid')); $$('.err', form).forEach(e => e.textContent = ''); }
-function copyText(t) { const done = () => toast('કોપી થયું', 'ok'); try { if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(t).then(done, () => fallbackCopy(t, done)); } else fallbackCopy(t, done); } catch (e) { fallbackCopy(t, done); } }
-function fallbackCopy(t, done) { const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('કોપી ન થયું — જાતે પસંદ કરો', 'bad'); } ta.remove(); }
+function copyText(t) { const done = () => toast('કૉપી થયું', 'ok'); try { if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(t).then(done, () => fallbackCopy(t, done)); } else fallbackCopy(t, done); } catch (e) { fallbackCopy(t, done); } }
+function fallbackCopy(t, done) { const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('કૉપી ન થયું — જાતે પસંદ કરો', 'bad'); } ta.remove(); }
 function download(name, text, type = 'text/csv;charset=utf-8') { const blob = new Blob(['﻿' + text], { type }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); toast(name + ' ડાઉનલોડ થઈ', 'ok'); }
 const csvCell = v => { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
 const waLink = text => 'https://wa.me/?text=' + encodeURIComponent(text);
 /* every WhatsApp button has a copy fallback next to it; never a phone number in the link */
-const waPair = (text, sm) => `<span class="row" style="gap:6px"><a class="btn ${sm ? 'sm ' : ''}ghost" href="${waLink(text)}" target="_blank" rel="noopener noreferrer">${icon('send')} WhatsApp પર મોકલો</a><button class="btn ${sm ? 'sm ' : ''}ghost" data-act="copy" data-v="${esc(text)}">${icon('copy')} કૉપી કરો</button></span>`;
+const waPair = (text, sm) => `<span class="row" style="gap:6px"><a class="btn ${sm ? 'sm ' : ''}ghost" href="${waLink(text)}" target="_blank" rel="noopener noreferrer">${icon('send')} WhatsApp પર મોકલો</a><button class="btn ${sm ? 'sm ' : ''}ghost" data-act="copy" data-v="${esc(text)}">${icon('copy')} સંદેશ કૉપી કરો</button></span>`;
 ACT.callSheet = () => openDlg('શાળાને ફોન કરો', `<p class="display" style="font-size:2rem;text-align:center;margin:.2em 0">${gu('90000 00178')}</p><div class="note">ડેમો નંબર — વાસ્તવિક શાળામાં અહીંથી સીધો ફોન થશે.</div><p class="small muted mt mb0">કચેરી સમય: સોમ–શનિ ૧૧:૦૦–૧:૦૦</p>`, `<button class="btn" data-act="copy" data-v="90000 00178">${icon('copy')} નંબર કૉપી કરો</button><button class="btn pri" data-act="closeDlg">બરાબર</button>`);
 
 /* =========================================================
@@ -1474,7 +1543,7 @@ const SEASONS = [
   { id: 'varsha', from: '07-01', to: '09-15', name: 'વર્ષા', line: 'વરસાદની મોસમ: કાગળની હોડી અને નવી વાર્તાઓ.', care: 'છત્રી/રેઇનકોટ સાથે મોકલશો', m: '<g stroke="var(--gali)" stroke-width="1.6" stroke-linecap="round"><path d="M100 14v8M120 24v8M140 12v8M160 26v8M112 40v8"/></g><path d="M118 58h30l-6 8h-18z M133 58V44l10 12" fill="none" stroke="var(--ink-2)" stroke-width="1.4"/>' },
   { id: 'sharad', from: '09-16', to: '10-31', name: 'શરદ', line: 'સ્વચ્છ આકાશ, તારા ગણવાની મોસમ.', care: '', m: '<g fill="var(--haldi)"><circle cx="110" cy="24" r="2"/><circle cx="140" cy="16" r="1.6"/><circle cx="160" cy="34" r="2"/><circle cx="124" cy="44" r="1.4"/></g>' },
   { id: 'vacation', from: '11-01', to: '11-22', name: 'વેકેશન', line: 'સૌને આનંદમય રજાઓ! ઘરે રોજ ૧૦ મિનિટ વાંચીએ.', care: '', m: '<g fill="var(--ink-2)"><circle cx="110" cy="20" r="1.6"/><circle cx="130" cy="20" r="1.6"/><circle cx="110" cy="40" r="1.6"/><circle cx="130" cy="40" r="1.6"/></g><path d="M110 30c0-10 20-10 20 0s-20 10-20 0" fill="none" stroke="var(--accent)" stroke-width="1.4"/>' },
-  { id: 'hemant', from: '11-23', to: '01-10', name: 'હેમંત / શિયાળો', line: 'સોનેરી તડકો, તાજું મન.', care: 'સવારે ગરમ કપડાં', m: '<path d="M96 48h70" stroke="var(--ink-2)" stroke-width="1.2"/><path d="M104 48a16 16 0 0 1 32 0" fill="var(--haldi-wash)" stroke="var(--haldi-ink)" stroke-width="1.4"/><path d="M146 30h22M146 36h22" stroke="var(--kumkum)" stroke-width="2" stroke-dasharray="4 3"/>' },
+  { id: 'hemant', from: '11-23', to: '01-10', name: 'હેમંત / શિયાળો', line: 'સોનેરી તડકો, તાજું મન.', care: 'સવારે ગરમ કપડાં', m: '<path d="M316 98c10-4 22-4 32 0M326 106c8-3 16-3 24 0" fill="none" stroke="var(--ink-2)" stroke-width="1.2" stroke-linecap="round"/>' },
   { id: 'uttarayan', from: '01-11', to: '01-17', name: 'ઉત્તરાયણ', line: 'આકાશ રંગીન, મન મોકળું.', care: 'ધાબે સાવધાન; ઘાયલ પક્ષી દેખાય તો મોટાને કહો.', kites: true, m: '' },
   { id: 'vasant', from: '01-18', to: '03-15', name: 'વસંત', line: 'વાર્ષિકોત્સવ અને વિજ્ઞાન મેળાની મોસમ.', care: '', m: '<g fill="var(--neem-wash)" stroke="var(--neem)" stroke-width="1.2"><ellipse cx="118" cy="30" rx="6" ry="3"/><ellipse cx="132" cy="22" rx="6" ry="3"/><ellipse cx="146" cy="32" rx="6" ry="3"/></g>' },
   { id: 'pariksha', from: '03-16', to: '05-02', name: 'પરીક્ષા / ગ્રીષ્મ', line: 'શાંત મન, પૂરી ઊંઘ, પૂરતું પાણી.', care: 'લૂ: પાણી પીતા રહો, બપોરે તડકો ટાળો', m: '<path d="M110 50c-8 0-10-14 0-18h12c10 4 8 18 0 18z" fill="var(--geru-wash)" stroke="var(--geru)" stroke-width="1.4"/><path d="M140 16l12 34" stroke="var(--ink-2)" stroke-width="2" stroke-linecap="round"/>' },
@@ -1551,12 +1620,12 @@ function noticeItem(n, opts = {}) {
   return `<li class="rv"><div class="datebox ${n.category === 'holiday' ? 'hol' : ''}"><b>${gu(d.getDate())}</b><span>${MON_S[d.getMonth()]}</span></div><div class="grow"><div class="row" style="gap:6px">${n.pinned ? '<span class="chip acc">📌 પિન</span>' : ''}<span class="chip">${esc(NOTICE_CAT[n.category] || n.category)}</span>${isNew(n) ? '<span class="chip new">નવું</span>' : ''}</div>
     <div class="ttl mt" style="margin-top:4px">${esc(n.title)}</div><p class="small muted mb0">${esc(n.body)}</p>
     <div class="meta">${fmtDate(n.publishedAt)} · ${esc((staffBy(n.by) || {}).name || 'આચાર્યશ્રી')}</div>
-    ${opts.role && n.ackRequired !== undefined ? (ack ? `<p class="small" style="color:var(--neem-ink);margin:6px 0 0">✓ આપે ${fmtDate(ack.at)} તારીખે વાંચ્યું</p>` : `<button class="btn sm ok mt" data-act="ack" data-id="${n.id}">${icon('check')} વાંચ્યું ✓</button>`) : ''}
+    ${opts.role && n.ackRequired !== undefined ? (ack ? `<p class="small" style="color:var(--neem-ink);margin:6px 0 0">✓ આપે ${fmtDate(ack.at)}એ વાંચ્યું</p>` : `<button class="btn sm ok mt" data-act="ack" data-id="${n.id}">${icon('check')} વાંચ્યું ✓</button>`) : ''}
   </div></li>`;
 }
 function eventItem(e) {
   const d = pd(e.date); const hol = e.type === 'holiday';
-  return `<li class="rv"><div class="datebox ${hol ? 'hol' : ''}"><b>${gu(d.getDate())}</b><span>${MON_S[d.getMonth()]}</span></div><div class="grow"><div class="ttl">${esc(e.title)} ${hol ? '<span class="chip bad">રજા</span>' : e.type === 'exam' ? '<span class="chip warn">પરીક્ષા</span>' : e.type === 'ptm' ? '<span class="chip info">વાલી મીટિંગ</span>' : '<span class="chip ok">કાર્યક્રમ</span>'}</div><div class="meta">${fmtLong(e.date)}${e.endDate ? ' થી ' + fmtDate(e.endDate) : ''}</div><p class="small muted mb0">${esc(e.desc)}</p></div></li>`;
+  return `<li class="rv"><div class="datebox ${hol ? 'hol' : ''}"><b>${gu(d.getDate())}</b><span>${MON_S[d.getMonth()]}</span></div><div class="grow"><div class="ttl">${esc(e.title)} ${hol ? '<span class="chip bad">રજા</span>' : e.type === 'exam' ? '<span class="chip warn">પરીક્ષા</span>' : e.type === 'ptm' ? '<span class="chip info">મીટિંગ</span>' : '<span class="chip ok">કાર્યક્રમ</span>'}</div><div class="meta">${fmtLong(e.date)}${e.endDate ? ' થી ' + fmtLong(e.endDate) : ''}</div><p class="small muted mb0">${esc(e.desc)}</p></div></li>`;
 }
 
 VIEWS[''] = {
@@ -1568,7 +1637,7 @@ VIEWS[''] = {
       <div><span class="eyebrow">${icon('leaf')} આનંદવન કેળવણી મંડળ સંચાલિત · સ્થાપના ${gu(1978)}</span>
         <h1>આનંદવન પ્રાથમિક શાળા</h1>
         <p class="lead">માતૃભાષામાં મજબૂત પાયો, દુનિયા માટે ખુલ્લી બારી.</p><p class="small muted">ગુજરાતી માધ્યમ · ધોરણ ૧–૮ · વિસનગર · સ્થાપના ૧૯૭૮</p>
-        <div class="facts"><div><b>${gu(totalStudents())}</b>વિદ્યાર્થીઓ</div><div><b>${gu(S.staff.length)}</b>શિક્ષકો</div><div><b>ધો. ${gu(1)}–${gu(8)}</b>ગુજરાતી માધ્યમ</div><div><b>${gu(new Date().getFullYear() - 1978)}</b>વર્ષની સફર</div></div>
+        <div class="facts"><div><b>${gu(totalStudents())}</b>વિદ્યાર્થીઓ</div><div><b>${gu(S.staff.length)}</b>શિક્ષકો (આચાર્ય સહિત)</div><div><b>ધો. ${gu(1)}–${gu(8)}</b>ગુજરાતી માધ્યમ</div><div><b>${gu(new Date().getFullYear() - 1978)}</b>વર્ષની સફર</div></div>
         <div class="row"><a class="btn pri" href="#/enquiry">${icon('form')} પ્રવેશ પૂછપરછ</a><a class="btn" href="#/track">${icon('search')} અરજી સ્થિતિ જુઓ</a><a class="btn ghost" href="#/contact">${icon('phone')} સંપર્ક</a></div>
       </div>
       <div>${schoolArt()}</div>
@@ -1596,14 +1665,14 @@ VIEWS.about = {
       ['ફી કેટલી છે?', `ધો. ૧–૫: વાર્ષિક કુલ ${money(f5.tuition + f5.activity + f5.exam)} (શિક્ષણ, પ્રવૃત્તિ, પરીક્ષા ફી). ધો. ૬–૮: ${money(f6.tuition + f6.activity + f6.exam)}. ત્રણ હપ્તામાં ભરી શકાય. પ્રવેશ ફી ${money(500)} એક વાર.`],
       ['ધોરણ ૧ માટે ઉંમર કેટલી જોઈએ?', '૧ જૂન સુધીમાં બાળકને ૬ વર્ષ પૂરાં થયેલાં હોવાં જોઈએ. અમારી શાળામાં બાલવાટિકા નથી; પ્રવેશ ધોરણ ૧ થી છે.'],
       ['પ્રવેશ માટે કયા દસ્તાવેજ જોઈએ?', DOCS.map(d => d[1]).join(', ') + '. જન્મનો દાખલો ન હોય તો પણ પ્રવેશ અટકતો નથી.'],
-      ['પ્રવેશ કસોટી કે ઇન્ટરવ્યૂ છે?', 'ના. બાળક કે વાલીની કોઈ કસોટી કે ઇન્ટરવ્યૂ લેવાતો નથી.'],
+      ['પ્રવેશ કસોટી કે ઇન્ટરવ્યૂ છે?', 'ના. બાળક કે વાલીની કોઈ કસોટી કે ઇન્ટરવ્યૂ લેવાતાં નથી.'],
       ['RTE ૨૫% બેઠકો વિશે?', RTE_NOTE + ' શાળા પોતે RTE પ્રવેશ નક્કી કરતી નથી.'],
-      ['શાળાનો સમય?', 'સોમ–શુક્ર ૧૦:૩૦ થી ૧૭:૦૦; શનિવારે સવારની શાળા ૭:૩૦ થી ૧૧:૩૦; રવિવારે રજા.'],
+      ['શાળાનો સમય?', 'સોમ–શુક્ર સવારે ૧૦:૩૦ થી સાંજે ૫:૦૦; શનિવારે સવારની શાળા ૭:૩૦ થી ૧૧:૩૦; રવિવારે રજા.'],
       ['સ્કૂલ વાન છે?', `હા, વૈકલ્પિક. ઝોન A (૩ કિમી સુધી) વાર્ષિક ${money(3000)}, ઝોન B (૩–૮ કિમી) ${money(4500)}.`],
       ['નાસ્તો / જમવાનું?', 'બાળકો ઘરેથી ટિફિન લાવે છે; શાળામાં RO પીવાનું પાણી ઉપલબ્ધ છે. ખાનગી બિન-અનુદાનિત શાળા હોવાથી મધ્યાહ્ન ભોજન યોજના લાગુ પડતી નથી.'],
       ['ગણવેશ?', 'સોમ–ગુરુ: સફેદ શર્ટ, વાદળી પેન્ટ/સ્કર્ટ. શુક્ર–શનિ: રમતગમતનો ગણવેશ.'],
     ];
-    return pageHead('અમારા વિશે', 'વડની છાયામાં ' + gu(new Date().getFullYear() - 1978) + ' વર્ષ', 'ખાનગી બિન-અનુદાનિત (સ્વનિર્ભર) · ગુજરાત માધ્યમિક અને ઉચ્ચતર માધ્યમિક શિક્ષણ બોર્ડ (GSEB) અભ્યાસક્રમ · ધો. ૧–૮') + `
+    return pageHead('અમારા વિશે', 'વડની છાયામાં ' + gu(new Date().getFullYear() - 1978) + ' વર્ષ', 'ખાનગી બિન-અનુદાનિત (સ્વનિર્ભર) · ગુજરાત રાજ્યનો અભ્યાસક્રમ (GCERT / પાઠ્યપુસ્તક મંડળ) · ધો. ૧–૮') + `
     <div class="g2">
       <section class="card rv"><h2>અમારી વાત</h2><p>૧૯૭૮માં વિસનગરના થોડા શિક્ષણપ્રેમી પરિવારોએ સ્ટેશન રોડ પરના બે ઓરડામાં આ શાળા શરૂ કરી. આજે ${gu(totalStudents())} બાળકો, ${gu(S.staff.length)} શિક્ષકો અને એક જ ધ્યેય — દરેક બાળક આનંદથી, સમજીને શીખે.</p><p>શાળા <b>આનંદવન કેળવણી મંડળ</b> (ટ્રસ્ટ) દ્વારા ચાલે છે. <i>(કાલ્પનિક ઇતિહાસ)</i></p><p class="display" style="font-size:1.15rem;color:var(--accent-text)">"ભાર વગરનું ભણતર, મૂલ્યો સાથેનું જીવન."</p></section>
       <section class="card rv"><h2>આચાર્યશ્રીનો સંદેશ</h2><div class="row" style="align-items:flex-start;flex-wrap:nowrap">${avatar(S.staff[0], 56)}<p class="mb0">"બાળક શાળામાં ભણવા આવે છે, પણ સાથે જીવતાં શીખે છે. વાલી અને શાળા સાથે ચાલે ત્યારે જ આ શક્ય બને. આપના સહકાર માટે આભાર."<br><b>— ${esc(S.staff[0].name)}</b>, આચાર્ય</p></div></section>
@@ -1690,7 +1759,7 @@ VIEWS.enquiry = {
       <fieldset id="eqs1" style="border:0;padding:0;margin:0"><legend class="sr">પગલું ૧: બાળકની માહિતી</legend>
       <div class="fgrid two">
         <div class="f span2"><label for="eq-child">બાળકનું પૂરું નામ *</label><input id="eq-child" name="childName" type="text" autocomplete="off" required maxlength="60" placeholder="દા.ત. હેત રમેશભાઈ ચૌધરી"></div>
-        <div class="f"><label for="eq-g">જાતિ *</label><select id="eq-g" name="gender" required><option value="">પસંદ કરો</option><option value="F">છોકરી</option><option value="M">છોકરો</option></select></div>
+        <div class="f"><label for="eq-g">લિંગ *</label><select id="eq-g" name="gender" required><option value="">પસંદ કરો</option><option value="F">છોકરી</option><option value="M">છોકરો</option></select></div>
         <div class="f"><label for="eq-dob">જન્મ તારીખ *</label><input id="eq-dob" name="dob" type="date" required data-inp="ageHint" max="${today()}"></div>
         <div class="f span2"><div class="note info" id="agehint" aria-live="polite">જન્મ તારીખ લખતાં જ યોગ્ય ધોરણ અહીં દેખાશે.</div></div>
         <div class="f"><label for="eq-std">ધોરણ *</label><select id="eq-std" name="stdSought" required data-chg="ageHint"><option value="">પસંદ કરો</option>${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option value="${n}">ધોરણ ${gu(n)}</option>`).join('')}</select><div class="hint" id="stdwarn" aria-live="polite"></div></div>
@@ -1703,7 +1772,7 @@ VIEWS.enquiry = {
         <div class="f"><label for="eq-m">મોબાઇલ નંબર *</label><input id="eq-m" name="mobile" type="tel" inputmode="numeric" required maxlength="14" placeholder="૧૦ અંક, ૬–૯ થી શરૂ"><div class="hint">ગુજરાતી કે અંગ્રેજી અંક ચાલશે.</div></div>
         <div class="f span2"><label for="eq-v">ગામ / વિસ્તાર *</label><input id="eq-v" name="village" type="text" required maxlength="60"></div>
         <div class="f span2"><label for="eq-msg">સંદેશ (વૈકલ્પિક)</label><textarea id="eq-msg" name="message" maxlength="300" placeholder="દા.ત. વાન વિશે પૂછવું છે"></textarea></div>
-        <div class="f span2"><label class="check" style="font-weight:400"><input type="checkbox" name="consent" value="1" id="eq-c"> હું સંમતિ આપું છું કે આ માહિતી માત્ર પ્રવેશ પ્રક્રિયા માટે શાળા વાપરે.</label></div>
+        <div class="f span2"><label class="check" style="font-weight:400"><input type="checkbox" name="consent" value="1" id="eq-c"> શાળા આ માહિતી માત્ર પ્રવેશ માટે વાપરે — તે માટે મારી સંમતિ છે.</label></div>
       </div>
       <div class="note info mt">${esc(RTE_NOTE)}</div>
       <div class="row mt"><button class="btn ghost" type="button" data-act="enqBack">← પાછળ</button><button class="btn pri" type="submit" style="flex:1">${icon('send')} પૂછપરછ મોકલો</button></div>
@@ -1788,8 +1857,8 @@ function enqStep(e) { return { submitted: 0, doc_check: 1, principal_review: 2, 
 function trackCard(e) {
   if (!can('visitor', 'enquiry', e) && !canMe('enquiry', e)) return '';
   const cur = enqStep(e); const when = st => { const h = e.history.filter(x => x.status === st).pop(); return h ? fmtDate(h.at) : ''; };
-  const final = e.status === 'admitted' ? `પ્રવેશ નિશ્ચિત · GR નં. ${gu(e.gr)}` : e.status === 'approved' ? 'મંજૂર — ફી ભરી પ્રવેશ નિશ્ચિત કરો' : e.status === 'waitlisted' ? 'રાહ યાદી' : e.status === 'rejected' ? 'અસ્વીકાર' : 'પ્રવેશ નિશ્ચિત / રાહ યાદી / અસ્વીકાર';
-  const steps = [['સબમિટ', when('submitted')], ['દસ્તાવેજ ચકાસણી', when('doc_check')], ['આચાર્ય મંજૂરી', when('principal_review')], [final, when(e.status === 'approved' ? 'approved' : e.status)]];
+  const final = e.status === 'admitted' ? `પ્રવેશ નિશ્ચિત · GR નં. ${gu(e.gr)}` : e.status === 'approved' ? 'મંજૂર — ફી ભરી પ્રવેશ નિશ્ચિત કરો' : e.status === 'waitlisted' ? 'રાહ યાદી' : e.status === 'rejected' ? 'અસ્વીકાર' : 'પ્રવેશ નિશ્ચિત / પ્રતીક્ષા યાદી / નામંજૂર';
+  const steps = [['અરજી મળી', when('submitted')], ['દસ્તાવેજ ચકાસણી', when('doc_check')], ['આચાર્ય મંજૂરી', when('principal_review')], [final, ['approved', 'admitted', 'waitlisted', 'rejected'].includes(e.status) ? when(e.status) : '']];
   return `<section class="card" aria-live="polite"><div class="card-h"><h2>${esc(e.childName)}</h2><span class="chip ${ENQ_CHIP[e.status]}">${ENQ_LABEL[e.status]}</span></div><p class="small muted">નં. ${gu(esc(e.id))} · ધોરણ ${gu(e.stdSought)} · ${gu(S.meta.nextAdmissionYear)}</p>
   <ol class="stepper">${steps.map(([t, d], i) => `<li class="${i < cur || (i === 3 && ['admitted', 'approved'].includes(e.status)) ? 'done' : i === cur ? (['rejected'].includes(e.status) && i === 3 ? 'stop' : 'cur') : ''}"><span class="sd">${i < cur || (i === 3 && e.status === 'admitted') ? '✓' : gu(i + 1)}</span><b>${esc(t)}</b>${d ? `<div class="meta">${d}</div>` : ''}${i === cur && i < 3 ? '<div class="meta">હાલ અહીં</div>' : ''}</li>`).join('')}</ol>
   ${e.clerkNote ? `<div class="note">કચેરીની નોંધ: ${esc(e.clerkNote)}</div>` : ''}${e.decisionNote && ['waitlisted', 'rejected'].includes(e.status) ? `<div class="note bad mt">કારણ: ${esc(e.decisionNote)}</div>` : ''}</section>`;
@@ -1801,7 +1870,7 @@ VIEWS.contact = {
   render() {
     return pageHead('અમને મળો', 'સંપર્ક', '') + `<div class="g2"><section class="card rv"><h2>કચેરી</h2><p>${esc(S.school.address)}</p>
     <p><button class="btn pri" style="min-height:56px;font-size:1.1rem;padding:10px 26px" data-act="callSheet">${icon('phone')} ફોન કરો</button></p><p class="small muted">ફોન: ${gu('90000 00178')} (ડેમો)</p>
-    <p class="small">ઈમેલ: <a href="mailto:office@anandvan.example">office@anandvan.example</a></p>
+    <p class="small">ઈમેલ: <a class="contact-link" href="mailto:office@anandvan.example">office@anandvan.example</a></p>
     <p class="small"><b>કચેરી સમય:</b> સોમ–શનિ ૧૧:૦૦–૧:૦૦ (પ્રવેશ અને ફી), રવિવારે બંધ.</p>
     <p class="small"><b>રસ્તો:</b> બસ સ્ટેશનથી ૫ મિનિટ ચાલતાં — સ્ટેશન રોડ પર સીધા, બગીચા પછી ડાબી બાજુ.</p></section>
     <section class="card rv"><h2>નકશો ${demo('રેખાચિત્ર')}</h2>${mapArt()}<p class="xs muted mt mb0">કોઈ બાહ્ય નકશો લોડ થતો નથી.</p></section></div>`;
@@ -1823,7 +1892,7 @@ VIEWS.careers = {
     ${open.length ? `<form class="card" id="jobform" data-form="job" novalidate><h2>અરજી ફોર્મ</h2><div class="fgrid two">
       <div class="f span2"><label for="jb-v">જગ્યા *</label><select id="jb-v" name="vacancyId">${open.map(v => `<option value="${v.id}" ${v.id === sel ? 'selected' : ''}>${esc(v.title)}</option>`).join('')}</select></div>
       <div class="f span2"><label for="jb-n">પૂરું નામ *</label><input id="jb-n" name="name" type="text" maxlength="60" required></div>
-      <div class="f"><label for="jb-g">જાતિ</label><select id="jb-g" name="gender"><option value="F">સ્ત્રી</option><option value="M">પુરુષ</option><option value="O">અન્ય / કહેવું નથી</option></select></div>
+      <div class="f"><label for="jb-g">લિંગ</label><select id="jb-g" name="gender"><option value="F">સ્ત્રી</option><option value="M">પુરુષ</option><option value="O">અન્ય / કહેવું નથી</option></select></div>
       <div class="f"><label for="jb-q">લાયકાત *</label><input id="jb-q" name="qualification" type="text" maxlength="60" placeholder="દા.ત. D.El.Ed., B.A." required></div>
       <div class="f"><label for="jb-t">TET / TAT સ્થિતિ *</label><select id="jb-t" name="tet" required><option value="">પસંદ કરો</option><option>TET-1 પાસ</option><option>TET-2 પાસ</option><option>TAT પાસ</option><option>TET-2 પરિણામ બાકી</option><option>હજી આપી નથી</option></select></div>
       <div class="f"><label for="jb-e">અનુભવ (વર્ષ) *</label><input id="jb-e" name="exp" type="text" inputmode="numeric" maxlength="2" required></div>
@@ -1852,7 +1921,7 @@ FORMS.job = (form, d) => {
   log('job.apply', `ભરતી અરજી ${id}`, id, 'visitor');
   save(); UI.jobDone = id; rerender(); toast('અરજી મળી ગઈ', 'ok');
 };
-function jobDone(a) { return pageHead('કારકિર્દી / ભરતી', 'આભાર! અરજી મળી ગઈ', '') + `<section class="card" style="text-align:center;max-width:620px"><p class="muted">આપનો અરજી નંબર</p><p class="display" style="font-size:clamp(1.6rem,6vw,2.4rem);color:var(--accent-text);margin:.2em 0">${gu(esc(a.id))}</p><div class="row" style="justify-content:center"><button class="btn" data-act="copy" data-v="${esc(a.id)}">${icon('copy')} કોપી કરો</button><button class="btn pri" data-act="jobAgain">સ્થિતિ જુઓ / બીજી અરજી</button></div><p class="small muted mt mb0">${esc(HIRE_NOTE)}</p></section>`; }
+function jobDone(a) { return pageHead('કારકિર્દી / ભરતી', 'આભાર! અરજી મળી ગઈ', '') + `<section class="card" style="text-align:center;max-width:620px"><p class="muted">આપનો અરજી નંબર</p><p class="display" style="font-size:clamp(1.6rem,6vw,2.4rem);color:var(--accent-text);margin:.2em 0">${gu(esc(a.id))}</p><div class="row" style="justify-content:center"><button class="btn" data-act="copy" data-v="${esc(a.id)}">${icon('copy')} કૉપી કરો</button><button class="btn pri" data-act="jobAgain">સ્થિતિ જુઓ / બીજી અરજી</button></div><p class="small muted mt mb0">${esc(HIRE_NOTE)}</p></section>`; }
 ACT.jobAgain = () => { UI.jtId = UI.jobDone; UI.jobDone = null; rerender(); const f = $('#jt-m'); if (f) f.focus(); };
 FORMS.jobTrack = (form, d) => {
   const id = toAscii(d.id || '').trim().toUpperCase().replace(/\s+/g, ''); const l4 = toAscii(d.last4 || '').replace(/\D/g, '');
@@ -1860,7 +1929,7 @@ FORMS.jobTrack = (form, d) => {
   const out = $('#jobOut');
   if (!a) { out.innerHTML = '<div class="note bad mt" role="alert">અરજી મળી નથી. નંબર અને છેલ્લા ૪ અંક ફરી તપાસો.</div>'; return; }
   const order = JOB_STEPS.map(x => x[0]); const cur = a.status === 'rejected' ? order.indexOf(a.history[a.history.length - 2].status) : order.indexOf(a.status);
-  out.innerHTML = `<div class="mt" aria-live="polite"><p><b>${esc(a.name)}</b> · ${esc((vacBy(a.vacancyId) || {}).title || '')}</p><ol class="stepper">${JOB_STEPS.map(([k, t], i) => `<li class="${i < cur || (a.status === 'joined' && i === cur) ? 'done' : i === cur ? (a.status === 'rejected' ? 'stop' : 'cur') : ''}"><span class="sd">${i < cur ? '✓' : gu(i + 1)}</span><b>${esc(t)}</b>${i === cur && a.status === 'interview' && a.slot ? `<div class="meta">ડેમો લેસન: ${fmtDate(a.slot)} · ${gu(a.slot.slice(11, 16))}</div>` : ''}${i === cur && a.status === 'rejected' ? '<div class="meta">આ વખતે પસંદગી થઈ નથી. આભાર.</div>' : ''}</li>`).join('')}</ol><p class="xs muted">ગુણ કે આંતરિક નોંધ અહીં બતાવાતી નથી.</p></div>`;
+  out.innerHTML = `<div class="mt" aria-live="polite"><p><b>${esc(a.name)}</b> · ${esc((vacBy(a.vacancyId) || {}).title || '')}</p><ol class="stepper">${JOB_STEPS.map(([k, t], i) => `<li class="${i < cur || (a.status === 'joined' && i === cur) ? 'done' : i === cur ? (a.status === 'rejected' ? 'stop' : 'cur') : ''}"><span class="sd">${i < cur ? '✓' : gu(i + 1)}</span><b>${esc(t)}</b>${i === cur && a.status === 'interview' && a.slot ? `<div class="meta">ડેમો લેસન: ${fmtDate(a.slot)} · ${fmtTime12(a.slot)}</div>` : ''}${i === cur && a.status === 'rejected' ? '<div class="meta">આ વખતે પસંદગી થઈ નથી. આભાર.</div>' : ''}</li>`).join('')}</ol><p class="xs muted">ગુણ કે આંતરિક નોંધ અહીં બતાવાતી નથી.</p></div>`;
 };
 
 /* =========================================================
@@ -1881,7 +1950,7 @@ function timetable(d) {
 function ttHtml(d) {
   const tt = timetable(d); if (!tt) return `<div class="empty">${kolamEmpty()}<p>આજે રજા છે — આરામ કરો, વાંચો, રમો!</p></div>`;
   const now = new Date(); const hm = pad(now.getHours()) + ':' + pad(now.getMinutes()); const isToday = d === today();
-  return `<ol class="tt">${tt.map(([a, b, t, brk]) => { const cur = isToday && hm >= a && hm < b; const past = isToday && hm >= b; return `<li class="${brk ? 'brk' : ''} ${cur ? 'now' : ''} ${past ? 'past' : ''}" ${cur ? 'aria-current="time"' : ''}><time>${gu(a)}–${gu(b)}</time><span class="row between" style="flex-wrap:nowrap"><span>${esc(t)}</span>${cur ? '<span class="chip acc" style="background:var(--accent);color:var(--accent-ink)">● હમણાં</span>' : ''}</span></li>`; }).join('')}</ol>`;
+  return `<ol class="tt">${tt.map(([a, b, t, brk]) => { const cur = isToday && hm >= a && hm < b; const past = isToday && hm >= b; return `<li class="${brk ? 'brk' : ''} ${cur ? 'now' : ''} ${past ? 'past' : ''}" ${cur ? 'aria-current="time"' : ''}><time>${fmtRange12(a, b)}</time><span class="row between" style="flex-wrap:nowrap"><span>${esc(t)}</span>${cur ? '<span class="chip acc" style="background:var(--accent);color:var(--accent-ink)">● હમણાં</span>' : ''}</span></li>`; }).join('')}</ol>`;
 }
 const hwFor = sec => S.homework.filter(h => h.sectionId === sec).sort((a, b) => a.due < b.due ? -1 : 1);
 const hwLate = (h, sid) => !h.done[sid] && h.due < today();
@@ -1900,7 +1969,7 @@ function receiptDoc(p) {
   const s = stu(p.studentId); const lines = receiptLines(p); const dup = p.printCount > 0;
   const sec = s.sectionId === 'NEW' ? 'ધો. ' + gu(s.std) + ' (નવો પ્રવેશ)' : 'ધો. ' + secLabel(s.sectionId);
   return `<div class="doc">${wm()}${dup ? '<div class="dup">નકલ</div>' : ''}<div class="dh"><b>આનંદવન પ્રાથમિક શાળા</b><div class="small">${esc(S.school.trust)} · ${esc(S.school.address)}</div><h3 style="margin-top:6px">ફી પાવતી</h3></div>
-  <table><tbody><tr><td>પાવતી નં.</td><td><b>${gu(esc(p.receiptNo))}</b></td><td>તારીખ</td><td>${fmtDate(p.at)}</td></tr><tr><td>વિદ્યાર્થી</td><td colspan="3"><b>${esc(fullName(s))}</b></td></tr><tr><td>GR નં.</td><td>${gu(s.gr)}</td><td>ધોરણ</td><td>${sec}</td></tr><tr><td>શૈક્ષણિક વર્ષ</td><td>${gu(p.year)}</td><td>હપ્તો</td><td>${p.items.map(i => i.no ? gu(i.no) : 'પ્રવેશ').join(', ')}</td></tr></tbody></table>
+  <table><tbody><tr><td>પાવતી નં.</td><td><b>${gu(esc(p.receiptNo)).replace(/\//g, '/<wbr>')}</b></td><td>તારીખ</td><td>${fmtDate(p.at)}</td></tr><tr><td>વિદ્યાર્થી</td><td colspan="3"><b>${esc(fullName(s))}</b></td></tr><tr><td>GR નં.</td><td>${gu(s.gr)}</td><td>ધોરણ</td><td>${sec}</td></tr><tr><td>શૈક્ષણિક વર્ષ</td><td>${gu(p.year)}</td><td>હપ્તો</td><td>${p.items.map(i => i.no ? gu(i.no) : 'પ્રવેશ').join(', ')}</td></tr></tbody></table>
   <table style="margin-top:8px"><thead><tr><th>વિગત</th><th class="num">રકમ</th></tr></thead><tbody>${lines.map(([t, v]) => `<tr><td>${esc(t)}</td><td class="num">${v < 0 ? '− ' + money(-v) : money(v)}</td></tr>`).join('')}<tr><th>કુલ</th><th class="num">${money(p.amount)}</th></tr></tbody></table>
   <p style="margin:8px 0 0"><b>અંકે:</b> ${esc(rupeeWords(p.amount))}</p><p class="small" style="margin:4px 0 0">ચુકવણી: ${MODE_GU[p.mode]}${p.ref ? ' · ' + esc(gu(p.ref)) : ''} · ${p.channel === 'online' ? 'ઓનલાઈન (ડેમો UPI)' : 'કાઉન્ટર'}</p>
   <div class="sig"><span class="small">${FRC_NOTE}</span><div>મેળવનાર: કારકુન (ડેમો)</div></div>
@@ -1922,7 +1991,7 @@ function reportDoc(sid) {
   <table style="margin-top:8px"><thead><tr><th>વિષય</th><th class="num">એકમ કસોટી–૧</th><th>ગ્રેડ</th><th class="num">પ્રથમ સત્રાંત</th><th>ગ્રેડ</th></tr></thead><tbody>${rows}<tr><th>કુલ</th><th class="num">${gu(t1.got)}/${gu(t1.max)}</th><th>${t1.g}</th><th class="num">${gu(t2.got)}/${gu(t2.max)}</th><th>${t2.g}</th></tr></tbody></table>
   <p style="margin:8px 0 0"><b>શિક્ષકની નોંધ:</b> ${esc(S.remarks[sid] || 'નિયમિત અભ્યાસ ચાલુ રાખે.')}</p>
   <p class="small" style="margin:6px 0 0">ગ્રેડ પદ્ધતિ (શાળા દ્વારા નક્કી, ડેમો સેટિંગ): ${S.settings.gradeBands.map(b => `${b.grade} ${gu(b.min)}–${gu(b.max)}`).join(' · ')}</p>
-  <div class="sig"><div>વર્ગ શિક્ષક</div><div>વાલીની સહી</div><div>આચાર્ય</div></div><p class="fine">ડેમો પ્રગતિ પત્રક — કાલ્પનિક</p></div>`;
+  <div class="sig"><div>વર્ગશિક્ષક</div><div>વાલીની સહી</div><div>આચાર્ય</div></div><p class="fine">ડેમો પ્રગતિ પત્રક — કાલ્પનિક</p></div>`;
 }
 ACT.report = el => { const sid = el.dataset.id; const s = stu(sid); if (!canMe('marks', s)) return; openDlg('પ્રગતિ પત્રક', `<div class="preview">${reportDoc(sid)}</div>`, `<button class="btn ghost" data-act="closeDlg">બંધ કરો</button><button class="btn pri" data-act="printReport" data-id="${sid}">${icon('print')} છાપો</button>`, { wide: true }); };
 ACT.printReport = el => { const sid = el.dataset.id; const run = () => printDoc(reportDoc(sid)); if (SES.role === 'parent' || SES.role === 'student') run(); else { closeDlg(); guardedExport('પ્રગતિ પત્રક', run); } };
@@ -1952,7 +2021,7 @@ function hwCard(h, mode) {
   return `<li class="rv"><div class="datebox ${late ? 'hol' : ''}"><b>${gu(pd(h.due).getDate())}</b><span>${MON_S[pd(h.due).getMonth()]}</span></div><div class="grow"><div class="row" style="gap:6px"><span class="chip">${esc(h.subject)}</span>${done ? '<span class="chip ok">✓ પૂર્ણ</span>' : late ? '<span class="chip bad">! મોડું</span>' : h.due === today() ? '<span class="chip warn">આજે</span>' : ''}${mode === 'parent' && seen ? '<span class="chip info">વાલીએ જોયું</span>' : ''}</div>
   <div class="ttl" style="margin-top:4px">${esc(h.title)}</div><p class="small muted mb0">${esc(h.details)}</p><div class="meta">આપ્યું ${fmtDate(h.assignedOn)} · જમા ${fmtDate(h.due)}</div>
   ${mode === 'student' ? `<button class="btn sm ${done ? 'ghost' : 'pri'} mt" data-act="hwDone" data-id="${h.id}" aria-pressed="${done}">${done ? 'પૂર્ણ નિશાની હટાવો' : icon('check') + ' પૂર્ણ કર્યું'}</button>` : ''}
-  ${mode === 'parent' ? `<p class="small mt mb0">${done ? `✓ હેતવીએ પૂર્ણ કર્યું (${fmtDate(h.done[sid])})` : 'હજી પૂર્ણ નથી'}</p>${seen ? `<p class="xs muted mb0">આપે ${fmtDate(h.parentSeen[sid])} ના રોજ જોયું</p>` : `<button class="btn sm ok mt" data-act="hwSeen" data-id="${h.id}">${icon('pen')} વાલીએ જોયું</button>`}` : ''}</div></li>`;
+  ${mode === 'parent' ? `<p class="small mt mb0">${done ? `✓ હેતવીએ પૂર્ણ કર્યું (${fmtDate(h.done[sid])})` : 'હજી પૂર્ણ નથી'}</p>${seen ? `<p class="xs muted mb0">આપે ${fmtDate(h.parentSeen[sid])}એ જોયું</p>` : `<button class="btn sm ok mt" data-act="hwSeen" data-id="${h.id}">${icon('pen')} વાલીએ જોયું</button>`}` : ''}</div></li>`;
 }
 
 /* =========================================================
@@ -1986,7 +2055,7 @@ VIEWS['student/results'] = { title: 'પરિણામ', en: 'Results', render(
 VIEWS['student/notices'] = { title: 'સૂચનાઓ', en: 'Notices', render() { return pageHead('વિદ્યાર્થી', 'સૂચનાઓ', '') + noticesView('student'); } };
 
 /* games */
-const KAKKO = [['ક', 'કમળ'], ['ખ', 'ખિસકોલી'], ['ગ', 'ગાય'], ['ઘ', 'ઘર'], ['ચ', 'ચકલી'], ['છ', 'છત્રી'], ['જ', 'જમરૂખ'], ['ઝ', 'ઝાડ'], ['ટ', 'ટમેટું'], ['ઠ', 'ઠળિયો'], ['ડ', 'ડમરુ'], ['ઢ', 'ઢોલ'], ['ત', 'તડબૂચ'], ['થ', 'થાળી'], ['દ', 'દફતર'], ['ધ', 'ધજા'], ['ન', 'નળ'], ['પ', 'પતંગ'], ['ફ', 'ફૂલ'], ['બ', 'બતક'], ['ભ', 'ભમરડો'], ['મ', 'મોર'], ['ય', 'યંત્ર'], ['ર', 'રથ'], ['લ', 'લસણ'], ['વ', 'વાદળ'], ['શ', 'શરણાઈ'], ['સ', 'સસલું'], ['હ', 'હરણ'], ['ળ', 'નળ — છેલ્લે આવે'], ['ક્ષ', 'ક્ષમા'], ['જ્ઞ', 'જ્ઞાન']];
+const KAKKO = [['ક', 'કમળ'], ['ખ', 'ખિસકોલી'], ['ગ', 'ગાય'], ['ઘ', 'ઘર'], ['ચ', 'ચકલી'], ['છ', 'છત્રી'], ['જ', 'જમરૂખ'], ['ઝ', 'ઝાડ'], ['ટ', 'ટામેટું'], ['ઠ', 'ઠળિયો'], ['ડ', 'ડમરુ'], ['ઢ', 'ઢોલ'], ['ણ', 'બાણ — શબ્દની શરૂઆતમાં ન આવે'], ['ત', 'તડબૂચ'], ['થ', 'થાળી'], ['દ', 'દફતર'], ['ધ', 'ધજા'], ['ન', 'નગારું'], ['પ', 'પતંગ'], ['ફ', 'ફૂલ'], ['બ', 'બતક'], ['ભ', 'ભમરડો'], ['મ', 'મોર'], ['ય', 'યંત્ર'], ['ર', 'રથ'], ['લ', 'લસણ'], ['વ', 'વાદળ'], ['શ', 'શરણાઈ'], ['ષ', 'ષટ્કોણ'], ['સ', 'સસલું'], ['હ', 'હરણ'], ['ળ', 'નળ — શબ્દની શરૂઆતમાં ન આવે'], ['ક્ષ', 'ક્ષમા'], ['જ્ઞ', 'જ્ઞાન']];
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function newGhadiya(t) { const qs = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]).map(b => { const ans = t * b; const o = new Set([ans]); while (o.size < 4) { const d = ans + (Math.floor(Math.random() * 7) - 3) * (Math.random() < .5 ? 1 : t); if (d > 0 && d !== ans) o.add(d); } return { a: t, b, ans, opts: shuffle([...o]) }; }); return { t, qs, i: 0, res: [], lock: false }; }
 VIEWS['student/games'] = {
@@ -1998,7 +2067,7 @@ VIEWS['student/games'] = {
     else if (g.i >= g.qs.length) { const sc = g.res.filter(Boolean).length; gh = `<p class="qbig">${gu(sc)} / ${gu(10)}</p><p class="play" style="font-size:1.3rem">${sc >= 9 ? 'વાહ! ઉત્તમ! 🌟' : sc >= 6 ? 'સરસ! થોડો વધુ અભ્યાસ 👍' : 'ચાલો, ફરી પ્રયત્ન કરીએ 💪'}</p><div class="rangoli">${g.res.map(r => `<i class="${r ? 'on' : 'miss'}"></i>`).join('')}</div><div class="row" style="justify-content:center"><button class="btn pri" data-act="ghStart" data-t="${g.t}">ફરી રમો</button><button class="btn ghost" data-act="ghReset">બીજો ઘડિયો</button></div><p class="xs muted">ગુણ ક્યાંય સચવાતા નથી.</p>`; }
     else { const q = g.qs[g.i]; gh = `<p class="small muted">${gu(g.t)}નો ઘડિયો · પ્રશ્ન ${gu(g.i + 1)} / ${gu(10)}</p><div class="rangoli" aria-hidden="true">${g.qs.map((_, i) => `<i class="${g.res[i] === true ? 'on' : g.res[i] === false ? 'miss' : ''}"></i>`).join('')}</div><p class="qbig" aria-live="polite">${gu(q.a)} × ${gu(q.b)} = ?</p><div class="opts">${q.opts.map(o => `<button data-act="ghAns" data-v="${o}">${gu(o)}</button>`).join('')}</div>`; }
     const k = UI.kakko || KAKKO[0];
-    return pageHead('રમતાં રમતાં શીખીએ', 'રમતો', '') + `<div class="g2"><section class="card gamebox"><h2 class="play" style="font-family:var(--font-play)">ઘડિયા રમત</h2>${gh}</section>
+    return pageHead('રમતાં રમતાં શીખીએ', 'રમતો', '') + `<div class="g2"><section class="card gamebox"><h2 class="play" style="font-family:var(--font-play)">ઘડિયાની રમત</h2>${gh}</section>
     <section class="card gamebox"><h2 class="play" style="font-family:var(--font-play)">કક્કો</h2><p class="small muted">અક્ષર પર ટૅપ કરો, પછી નીચે આંગળીથી ઘૂંટો.</p><div class="kakko">${KAKKO.map(([l]) => `<button data-act="kakko" data-l="${l}" aria-pressed="${k[0] === l}" aria-label="${l}">${l}</button>`).join('')}</div>
     <p class="qbig mt" aria-live="polite">${k[0]} <span style="font-size:1.4rem" class="muted">— ${esc(k[1])}</span></p><canvas class="trace" id="trace" width="300" height="300" aria-label="${k[0]} ઘૂંટવાની પાટી"></canvas><button class="btn sm ghost mt" data-act="traceClear">પાટી સાફ કરો</button></section></div>`;
   },
@@ -2050,14 +2119,14 @@ VIEWS.parent = {
     } else items.push(['', k.t, '']);
     if (pendLeave.length) items.push(['', `રજા અરજી શિક્ષક પાસે મંજૂરી માટે (${fmtDate(pendLeave[0].from)})`, 'wait']);
     return `<div class="ph"><div><div class="kick">${icon('heart')} ${fmtLong(T)}</div><h1>મારું બાળક આજે</h1></div></div>
-    <section class="card" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span class="av" style="width:64px;height:64px;background:var(--accent-wash);color:var(--accent);font-size:28px;font-family:var(--font-display)" aria-hidden="true">${esc(Array.from(s.name)[0])}</span><div class="grow"><div class="display" style="font-size:1.35rem">${esc(fullName(s))}</div><div class="small muted">ધોરણ ${secLabel(s.sectionId)} · રોલ ${gu(s.roll)} · GR ${gu(s.gr)} · વર્ગ શિક્ષક: ${esc(staffBy('T05').name)}</div></div><span class="chip ${tc}" style="font-size:.95rem">આજે: ${esc(ts)}</span></section>
+    <section class="card" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span class="av" style="width:64px;height:64px;background:var(--accent-wash);color:var(--accent);font-size:28px;font-family:var(--font-display)" aria-hidden="true">${esc(Array.from(s.name)[0])}</span><div class="grow"><div class="display" style="font-size:1.35rem">${esc(fullName(s))}</div><div class="small muted">ધોરણ ${secLabel(s.sectionId)} · રોલ ${gu(s.roll)} · GR ${gu(s.gr)} · વર્ગશિક્ષક: ${esc(staffBy('T05').name)}</div></div><span class="chip ${tc}" style="font-size:.95rem">આજે: ${esc(ts)}</span></section>
     <div class="kpis mt">
       <a class="kpi ok" href="#/parent/attendance"><div class="k">આ મહિને હાજરી</div><div class="v">${gu(Math.round(st.pct))}%</div>${bdots(st.pct, 'ok')}<div class="s">${gu(st.P)}/${gu(st.n)} દિવસ</div></a>
       <a class="kpi warn" href="#/parent/homework"><div class="k">બાકી ગૃહકાર્ય</div><div class="v">${gu(hwDue.length)}</div><div class="s">${hwFor('5A').some(h => hwLate(h, s.id)) ? '! એક મોડું છે' : 'સમયસર'}</div></a>
       <a class="kpi ${ds.overdue ? 'bad' : ''}" href="#/parent/fees"><div class="k">ફી</div><div class="v">${l.installments.every(i => i.free) ? 'માફ' : money(ds.remaining)}</div><div class="s">${ds.overdue ? 'મુદત વીતી: ' + money(ds.overdue) : l.installments.every(i => i.free) ? 'સરકારી યોજના હેઠળ' : ds.next ? 'આગામી: ' + fmtDate(ds.next.due) : 'બધું ભરેલ ✓'}</div></a>
       <a class="kpi" href="#/parent/notices"><div class="k">વાંચવાની બાકી સૂચના</div><div class="v">${gu(unread.length)}</div><div class="s">${unread[0] ? esc(unread[0].title.slice(0, 28)) + '…' : 'બધી વાંચી ✓'}</div></a>
     </div>
-    <div class="g2 mt"><section class="card"><h2>આજની સમયરેખા</h2><ol class="tl">${items.map(([t, x, c]) => `<li class="${c}">${t ? `<time>${gu(t)}</time>` : ''}${esc(x)}</li>`).join('')}</ol><p class="xs muted mb0">સમય શાળાના સમયપત્રક મુજબ છે; બાળકનું સ્થાન કે આગમન સમય નોંધાતો નથી.</p></section>
+    <div class="g2 mt"><section class="card"><h2>આજની સમયરેખા</h2><ol class="tl">${items.map(([t, x, c]) => `<li class="${c}">${t ? `<time>${fmtTime12(t)}</time>` : ''}${esc(x)}</li>`).join('')}</ol><p class="xs muted mb0">સમય શાળાના સમયપત્રક મુજબ છે; બાળકનું સ્થાન કે આગમન સમય નોંધાતો નથી.</p></section>
     <section class="card"><h2>છેલ્લી પાવતી</h2>${lastP ? `<p class="mb0"><b>${money(lastP.amount)}</b> · ${fmtDate(lastP.at)} · ${MODE_GU[lastP.mode]}</p><p class="small muted">પાવતી નં. ${gu(esc(lastP.receiptNo))}</p><button class="btn sm" data-act="receipt" data-no="${esc(lastP.receiptNo)}">${icon('file')} પાવતી જુઓ</button>` : `<div class="empty">${kolamEmpty()}<p>હજી કોઈ પાવતી નથી.</p></div>`}
       <div class="rule-d"></div><div class="row"><a class="btn pri" href="#/parent/leave">${icon('door')} રજા અરજી</a><a class="btn ghost" href="#/parent/fees">${icon('rupee')} ફી ભરો</a>${s.van ? `<a class="btn ghost" href="#/parent/van">${icon('bus')} વાન</a>` : ''}</div></section></div>`;
   }
@@ -2076,7 +2145,7 @@ VIEWS['parent/attendance'] = {
     }
     return pageHead(esc(fullName(s)), 'હાજરી', '') + `<div class="g2" style="align-items:start"><section class="card"><div class="card-h"><button class="btn sm ghost" data-act="cal" data-d="-1" aria-label="પાછલો મહિનો" ${off <= -6 ? 'disabled' : ''}>←</button><h2 style="margin:0">${MONTHS[d0.getMonth()]} ${gu(d0.getFullYear())}</h2><button class="btn sm ghost" data-act="cal" data-d="1" aria-label="આગલો મહિનો" ${off >= 0 ? 'disabled' : ''}>→</button></div>
     <div class="cal" role="grid" aria-label="હાજરી કેલેન્ડર">${DAY_S.slice(1).concat(DAY_S[0]).map(x => `<div class="h">${x}</div>`).join('')}${cells.join('')}</div>
-    <div class="legend mt"><span><i style="background:var(--neem-wash)"></i>હા = હાજર</span><span><i style="background:var(--kumkum-wash)"></i>ગે = ગેરહાજર</span><span><i style="background:var(--haldi-wash)"></i>ર = રજા (અરજી મંજૂર)</span><span><i style="background:var(--paper-3)"></i>રવિ / જા.ર. = જાહેર રજા</span></div></section>
+    <div class="legend mt"><span><i style="background:var(--neem-wash)"></i>હા = હાજર</span><span><i style="background:var(--kumkum-wash)"></i>ગે = ગેરહાજર</span><span><i style="background:var(--haldi-wash)"></i>ર = રજા (અરજી મંજૂર)</span><span><i style="background:var(--paper-3)"></i>રવિ = રવિવાર · જા.ર. = જાહેર રજા</span></div></section>
     <section class="card"><h2>સારાંશ</h2><div class="row" style="justify-content:space-around">${ring(st.pct, 120, 'આ મહિનો')}${ring(yr.pct, 120, 'વર્ષ')}</div><table class="reg mt"><tbody><tr><td>હાજર</td><td class="num">${gu(st.P)}</td></tr><tr><td>ગેરહાજર</td><td class="num">${gu(st.A)}</td></tr><tr><td>રજા (મંજૂર)</td><td class="num">${gu(st.L)}</td></tr></tbody></table><p class="xs muted mt mb0">રજાના દિવસો હાજરી ટકામાં "હાજર" ગણાતા નથી, પણ અલગ બતાવ્યા છે.</p></section></div>`;
   }
 };
@@ -2085,7 +2154,7 @@ VIEWS['parent/leave'] = {
   title: 'રજા અરજી', en: 'Leave request',
   render() {
     const s = hetvi(); const T = today(); const list = S.leaves.filter(l => l.studentId === s.id).sort((a, b) => a.createdAt < b.createdAt ? 1 : -1);
-    return pageHead(esc(fullName(s)), 'રજા અરજી', 'હાથે લખેલી ચિઠ્ઠીની જરૂર નથી — વર્ગ શિક્ષકને સીધી પહોંચશે.') + `<div class="g2" style="align-items:start"><form class="card" data-form="leave" novalidate><div class="fgrid two">
+    return pageHead(esc(fullName(s)), 'રજા અરજી', 'હાથે લખેલી ચિઠ્ઠીની જરૂર નથી — વર્ગશિક્ષકને સીધી પહોંચશે.') + `<div class="g2" style="align-items:start"><form class="card" data-form="leave" novalidate><div class="fgrid two">
       <div class="f"><label for="lv-f">ક્યારથી *</label><input id="lv-f" name="from" type="date" min="${T}" value="${T}" required></div>
       <div class="f"><label for="lv-t">ક્યાં સુધી *</label><input id="lv-t" name="to" type="date" min="${T}" value="${nextSchoolDay(T, 1)}" required></div>
       <div class="f span2"><span class="flabel" id="lvtype">કારણ *</span><div class="row" role="radiogroup" aria-labelledby="lvtype">${LEAVE_TYPES.map((t, i) => `<label class="check" style="border:1px solid var(--rule-strong);border-radius:10px;padding:0 12px"><input type="radio" name="type" value="${t}" ${i === 0 ? 'checked' : ''}> ${t}</label>`).join('')}</div></div>
@@ -2106,7 +2175,7 @@ FORMS.leave = (form, d) => {
     notify('teacher', 'leave', id, `હેતવી પટેલ (૫-અ)ની રજા અરજી: ${fmtDate(d.from)} – ${fmtDate(d.to)}`, '#/teacher/leaves');
     log('leave.request', `રજા અરજી ${id} — હેતવી`, id);
   });
-  toast('અરજી વર્ગ શિક્ષકને મોકલાઈ', 'ok');
+  toast('અરજી વર્ગશિક્ષકને મોકલાઈ', 'ok');
 };
 VIEWS['parent/fees'] = {
   title: 'ફી', en: 'Fees',
@@ -2115,7 +2184,7 @@ VIEWS['parent/fees'] = {
     const heads = Object.entries(l.heads).concat(l.van ? [['van', l.van === 'A' ? 3000 : 4500]] : []);
     return pageHead(esc(fullName(s)) + ' · ' + gu(AYS()), 'ફી', '') + (free ? `<section class="card"><h2>ફી: માફ</h2><p class="mb0">સરકારી યોજના હેઠળ આ વર્ષે શાળાની કોઈ ફી ભરવાની નથી.</p></section>` : `
     <div class="g2" style="align-items:start"><section class="card"><h2>હપ્તા</h2><ul class="list">${l.installments.map(it => { const st = instStatus(it); const left = it.amount - it.paid; return `<li><div class="grow"><div class="row between"><b>હપ્તો ${gu(it.no)}</b>${instChip(it)}</div><div class="small muted">મુદત ${fmtDate(it.due)} · ${money(it.amount)}${it.paid && left > 0 ? ' · ભરેલ ' + money(it.paid) : ''}</div><div class="xs muted">${Object.entries(it.breakup).map(([h, v]) => `${HEAD_GU[h]} ${v < 0 ? '−' + money(-v) : money(v)}`).join(' · ')}</div>
-      ${left > 0 ? `<button class="btn sm pri mt" data-act="upi" data-no="${it.no}">${icon('rupee')} હમણાં ચૂકવો ${money(left)} <span class="xs">(ડેમો UPI)</span></button>` : ''}</div></li>`; }).join('')}</ul></section>
+      ${left > 0 ? `<button class="btn sm pri mt" data-act="upi" data-no="${it.no}">${icon('rupee')} હમણાં ફી ભરો ${money(left)} <span class="xs">(ડેમો UPI)</span></button>` : ''}</div></li>`; }).join('')}</ul></section>
     <section class="card"><h2>ફીની વિગત (વાર્ષિક)</h2><table class="reg"><tbody>${heads.map(([h, v]) => `<tr><td>${HEAD_GU[h]}${h === 'van' ? ' (ઝોન ' + l.van + ')' : ''}</td><td class="num">${money(v)}</td></tr>`).join('')}${l.concession && l.concession.status === 'approved' ? `<tr><td>ફી રાહત</td><td class="num">− ${money(l.concession.amount)}</td></tr>` : ''}</tbody><tfoot><tr><td>કુલ</td><td class="num">${money(sum(l.installments.map(i => i.amount)))}</td></tr></tfoot></table><p class="xs muted mt mb0">${demo('FRC ડેમો')} ${esc(FRC_NOTE)}</p></section></div>`) +
       `<section class="card mt"><h2>પાવતીઓ</h2>${pays.length ? `<div class="tw"><table class="reg"><thead><tr><th>પાવતી નં.</th><th>તારીખ</th><th class="num">રકમ</th><th>રીત</th><th></th></tr></thead><tbody>${pays.map(p => `<tr><td>${gu(esc(p.receiptNo))}</td><td>${fmtDate(p.at)}</td><td class="num">${money(p.amount)}</td><td>${MODE_GU[p.mode]} · ${p.channel === 'online' ? 'ઓનલાઈન' : 'કાઉન્ટર'}</td><td><button class="btn sm ghost" data-act="receipt" data-no="${esc(p.receiptNo)}">જુઓ / છાપો</button></td></tr>`).join('')}</tbody></table></div>` : `<div class="empty">${kolamEmpty()}<p>હજી કોઈ પાવતી નથી.</p></div>`}</section>`;
   }
@@ -2123,7 +2192,7 @@ VIEWS['parent/fees'] = {
 function qrSvg() { const R = rng(42); let cells = ''; for (let y = 0; y < 21; y++) for (let x = 0; x < 21; x++) { const fin = (x < 7 && y < 7) || (x > 13 && y < 7) || (x < 7 && y > 13); if (fin) { const lx = x % 14 > 6 ? x - 14 : x, ly = y > 13 ? y - 14 : y; const ring = lx === 0 || lx === 6 || ly === 0 || ly === 6 || (lx >= 2 && lx <= 4 && ly >= 2 && ly <= 4); if (ring) cells += `<rect x="${x}" y="${y}" width="1" height="1"/>`; } else if (R() < .45) cells += `<rect x="${x}" y="${y}" width="1" height="1"/>`; } return `<svg viewBox="-1 -1 23 23" width="170" height="170" role="img" aria-label="ડેમો QR — સ્કેન ન કરો" style="background:#fff;border:1px solid var(--rule)"><g fill="#2A2019">${cells}</g><rect x="6" y="9" width="9" height="3" fill="#fff"/><text x="10.5" y="11.3" text-anchor="middle" font-size="2" font-weight="700" fill="#B42A30">ડેમો</text></svg>`; }
 ACT.upi = el => {
   const no = +el.dataset.no; const it = ledger('S507').installments.find(x => x.no === no); const amt = it.amount - it.paid;
-  openDlg('ડેમો UPI ચુકવણી', `<div style="text-align:center"><p class="small muted mb0">ચૂકવવાની રકમ</p><p class="display" style="font-size:2.2rem;margin:0">${money(amt)}</p><p class="small">હપ્તો ${gu(no)} · હેતવી પટેલ (૫-અ)</p>${qrSvg()}<p class="small"><b>ડેમો – સ્કેન ન કરો</b><br>VPA: anandvan@demo</p></div><div class="note">આ ખરેખર ચુકવણી નથી. કોઈ પૈસા કપાતા નથી. ${demo()}</div>`,
+  openDlg('ડેમો UPI ચુકવણી', `<div style="text-align:center"><p class="small muted mb0">ચૂકવવાની રકમ</p><p class="display" style="font-size:2.2rem;margin:0">${money(amt)}</p><p class="small">હપ્તો ${gu(no)} · હેતવી પટેલ (૫-અ)</p>${qrSvg()}<p class="small"><b>ડેમો – સ્કેન ન કરો</b><br>UPI ID: anandvan@demo</p></div><div class="note">આ ખરેખર ચુકવણી નથી. કોઈ પૈસા કપાતા નથી. ${demo()}</div>`,
     `<button class="btn ghost" data-act="closeDlg">રદ કરો</button><button class="btn pri" data-act="upiPaid" data-no="${no}">${icon('check')} ચુકવણી થઈ ગઈ (ડેમો)</button>`);
 };
 ACT.upiPaid = el => {
@@ -2164,7 +2233,7 @@ VIEWS['parent/van'] = {
     return pageHead('ઝોન ' + esc(s.van) + ' રૂટ', 'સ્કૂલ વાન ક્યાં છે? (ડેમો)', '') + `<div class="note bad"><b>વાન, બાળક નહીં — ડેમો.</b> આ ડેમો વાનનું અંદાજિત સ્થાન બતાવે છે, બાળકનું નહીં. કોઈ સાચું GPS કે આપના ફોનનું સ્થાન વપરાતું નથી, અને કોઈ ઇતિહાસ સચવાતો નથી.</div>
     <div class="g2 mt" style="align-items:start"><section class="card"><div class="chart"><svg viewBox="0 0 340 200" id="vanmap" role="img" aria-label="વાન રૂટનું રેખાચિત્ર"><rect width="340" height="200" rx="14" fill="var(--paper-2)"/><path id="vanpath" d="M30 160C80 160 90 110 130 105S190 120 220 80S290 40 310 40" fill="none" stroke="var(--surface)" stroke-width="12" stroke-linecap="round"/><path d="M30 160C80 160 90 110 130 105S190 120 220 80S290 40 310 40" fill="none" stroke="var(--rule-strong)" stroke-dasharray="2 6" stroke-width="2" stroke-linecap="round"/><g id="stops"></g><g id="van"><circle r="11" fill="var(--accent)"/><path d="M-6 -3h12v6h-12z M-4 3v2M4 3v2" stroke="#fff" stroke-width="1.4" fill="none"/></g></svg></div>
       <p class="small mt mb0" id="vanstat" aria-live="polite"></p><button class="btn sm ghost mt" data-act="vanFast">${icon('refresh')} ઝડપી ડેમો (૨૦ સેકન્ડમાં આખો રૂટ)</button></section>
-    <section class="card"><h2>આપનો સ્ટોપ</h2><p class="display" style="font-size:1.3rem">${esc(s.area)}</p><p class="small muted">સવારે આશરે ${gu('09:57')} · સાંજે આશરે ${gu('17:33')} (ડેમો સમય)</p><div class="rule-d"></div><p class="small mb0">વાનમાં મહિલા સહાયક, વાહન ફિટનેસ અને ડ્રાઇવર ચકાસણી — ડેમો માહિતી. ${demo()}</p></section></div>`;
+    <section class="card"><h2>આપનો સ્ટોપ</h2><p class="display" style="font-size:1.3rem">${esc(s.area)}</p><p class="small muted">સવારે આશરે ${gu('9:57')} · સાંજે આશરે ${gu('5:33')} (ડેમો સમય)</p><div class="rule-d"></div><p class="small mb0">વાનમાં મહિલા સહાયક, વાહન ફિટનેસ અને ડ્રાઇવર ચકાસણી — ડેમો માહિતી. ${demo()}</p></section></div>`;
   },
   after() {
     const path = $('#vanpath'); if (!path) return; const len = path.getTotalLength();
@@ -2190,9 +2259,9 @@ const ATT_LBL = { P: 'હા', A: 'ગે', L: 'ર' };
 function attDraft() {
   const T = today(); const rs = roster('5A'); const all = allRoster('5A'); const rec = (S.attendance['5A'] || {})[T];
   if (!UI.att || UI.att.day !== T || UI.att.n !== all.length) {
-    UI.att = { day: T, n: all.length, step: rec && !UI.attEdit ? 'done' : 'mark', marks: all.map((s, i) => { const lv = approvedLeave(s.id, T); if (lv) return 'L'; return rec ? (rec.marks[i] === 'L' && !lv ? 'P' : rec.marks[i] || 'P') : 'P'; }) };
+    UI.att = { day: T, n: all.length, step: rec && !UI.attEdit ? 'done' : 'mark', marks: all.map((s, i) => { if (s.leftOn) return '-'; const lv = approvedLeave(s.id, T); if (lv) return 'L'; return rec ? (rec.marks[i] === 'L' && !lv ? 'P' : (rec.marks[i] && rec.marks[i] !== '-' ? rec.marks[i] : 'P')) : 'P'; }) };
   }
-  all.forEach((s, i) => { if (approvedLeave(s.id, T)) UI.att.marks[i] = 'L'; });
+  all.forEach((s, i) => { if (s.leftOn) UI.att.marks[i] = '-'; else if (approvedLeave(s.id, T)) UI.att.marks[i] = 'L'; });
   return { rs, all, rec };
 }
 VIEWS.teacher = {
@@ -2206,23 +2275,23 @@ VIEWS.teacher = {
     if (UI.att.step === 'done' && rec) {
       const abs = all.filter((s, i) => rec.marks[i] === 'A');
       return head + `<section class="card"><div class="card-h"><h2>આજની હાજરી પૂરી ✓ ${rec.edited ? '<span class="chip warn">સુધારેલ</span>' : ''}</h2><button class="btn sm" data-act="attEdit">${icon('pen')} સુધારો (આજે જ)</button></div>
-      <p>હાજર ${gu((rec.marks.match(/P/g) || []).length)} · ગેરહાજર ${gu((rec.marks.match(/A/g) || []).length)} · રજા ${gu((rec.marks.match(/L/g) || []).length)} — ${fmtTime(rec.at)} વાગ્યે ભરી.</p>
-      ${abs.length ? `<p class="small"><b>ગેરહાજર:</b> ${abs.map(s => esc(shortName(s))).join(', ')}</p>` : ''}<p class="small muted mb0">ડેમો SMS: ${gu((rec.sms || []).length)} વાલીઓને (દરેક બાળક દીઠ દિવસમાં એક જ). આચાર્યના ડૅશબોર્ડમાં ૫-અ હવે દેખાય છે.</p></section>`;
+      <p>હાજર ${gu((rec.marks.match(/P/g) || []).length)} · ગેરહાજર ${gu((rec.marks.match(/A/g) || []).length)} · રજા ${gu((rec.marks.match(/L/g) || []).length)} — ${fmtTime12(rec.at)} વાગ્યે પૂરી.</p>
+      ${abs.length ? `<p class="small"><b>ગેરહાજર:</b> ${abs.map(s => esc(shortName(s))).join(', ')}</p>` : ''}<p class="small muted mb0">ડેમો SMS: ${gu((rec.sms || []).length)} વાલીઓને (દરેક બાળક દીઠ દિવસમાં એક જ). આચાર્યની "આજની ઝલક"માં ૫-અ હવે દેખાય છે.</p></section>`;
     }
     if (UI.att.step === 'review') {
       const abs = all.filter((s, i) => m[i] === 'A'); const sent = new Set((rec && rec.sms) || []); const toSend = abs.filter(s => !sent.has(s.id));
       return head + `<section class="card"><h2>સમીક્ષા — SMS જતાં પહેલાં</h2>${summary}
       ${abs.length ? `<p class="mt">આ ${gu(abs.length)} બાળકો ગેરહાજર છે:</p><ul class="list">${abs.map(s => `<li><span class="rn" style="width:30px">${gu(s.roll)}</span><span class="grow">${esc(fullName(s))}</span><span class="chip ${sent.has(s.id) ? '' : 'warn'}">${sent.has(s.id) ? 'SMS આજે ગયો છે' : 'ડેમો SMS જશે'}</span></li>`).join('')}</ul>` : '<p class="mt">કોઈ ગેરહાજર નથી — કોઈ SMS નહીં જાય. 🎉</p>'}
       ${all.some((s, i) => m[i] === 'L') ? `<p class="small muted">રજા (મંજૂર): ${all.filter((s, i) => m[i] === 'L').map(s => esc(shortName(s))).join(', ')} — SMS નહીં જાય.</p>` : ''}
-      <div class="row mt"><button class="btn ghost" data-act="attUndo">← પાછા જાઓ (Undo)</button><button class="btn pri" data-act="attSubmit">${icon('check')} સબમિટ કરો${toSend.length ? ` · ${gu(toSend.length)} SMS` : ''}</button></div></section>`;
+      <div class="row mt"><button class="btn ghost" data-act="attUndo">← પાછા જાઓ</button><button class="btn pri" data-act="attSubmit">${icon('check')} હાજરી સાચવો${toSend.length ? ` · ${gu(toSend.length)} SMS` : ''}</button></div></section>`;
     }
     return head + `<section class="card"><div class="card-h">${summary}<button class="btn sm ghost" data-act="attAllP">બધા હાજર</button></div>
-    <ul class="roll">${all.map((s, i) => { const lv = approvedLeave(s.id, T); const v = m[i]; return `<li><span class="rn">${gu(s.roll)}</span><span class="nm">${esc(fullName(s))}${lv ? `<br><span class="xs muted">રજા અરજી મંજૂર (${esc(lv.type)}) — લૉક</span>` : ''}</span><span class="seg" role="group" aria-label="${esc(shortName(s))} હાજરી">${['P', 'A', 'L'].map(c => `<button data-act="attSet" data-i="${i}" data-v="${c}" aria-pressed="${v === c}" ${lv ? 'disabled' : ''} title="${c === 'P' ? 'હાજર' : c === 'A' ? 'ગેરહાજર' : 'રજા'}">${ATT_LBL[c]}</button>`).join('')}</span></li>`; }).join('')}</ul>
+    <ul class="roll">${all.map((s, i) => { if (s.leftOn) return ''; const lv = approvedLeave(s.id, T); const v = m[i]; return `<li><span class="rn">${gu(s.roll)}</span><span class="nm">${esc(fullName(s))}${lv ? `<br><span class="xs muted">રજા અરજી મંજૂર (${esc(lv.type)}) — લૉક</span>` : ''}</span><span class="seg" role="group" aria-label="${esc(shortName(s))} હાજરી">${['P', 'A', 'L'].map(c => `<button data-act="attSet" data-i="${i}" data-v="${c}" aria-pressed="${v === c}" ${lv ? 'disabled' : ''} title="${c === 'P' ? 'હાજર' : c === 'A' ? 'ગેરહાજર' : 'રજા'}">${ATT_LBL[c]}</button>`).join('')}</span></li>`; }).join('')}</ul>
     <button class="btn pri block mt" data-act="attReview">આગળ — સમીક્ષા</button></section>`;
   }
 };
-ACT.attSet = el => { UI.att.marks[+el.dataset.i] = el.dataset.v; const li = el.closest('li'); $$('button', li).forEach(b => b.setAttribute('aria-pressed', b === el)); const m = UI.att.marks; const st = $('[role=status]'); if (st) st.innerHTML = `<span class="chip ok">હાજર ${gu(m.filter(x => x === 'P').length)}</span><span class="chip bad">ગેરહાજર ${gu(m.filter(x => x === 'A').length)}</span><span class="chip warn">રજા ${gu(m.filter(x => x === 'L').length)}</span>`; };
-ACT.attAllP = () => { const T = today(); allRoster('5A').forEach((s, i) => { if (!approvedLeave(s.id, T)) UI.att.marks[i] = 'P'; }); rerender(); };
+ACT.attSet = el => { if (UI.att.marks[+el.dataset.i] === '-') return; UI.att.marks[+el.dataset.i] = el.dataset.v; const li = el.closest('li'); $$('button', li).forEach(b => b.setAttribute('aria-pressed', b === el)); const m = UI.att.marks; const st = $('[role=status]'); if (st) st.innerHTML = `<span class="chip ok">હાજર ${gu(m.filter(x => x === 'P').length)}</span><span class="chip bad">ગેરહાજર ${gu(m.filter(x => x === 'A').length)}</span><span class="chip warn">રજા ${gu(m.filter(x => x === 'L').length)}</span>`; };
+ACT.attAllP = () => { const T = today(); allRoster('5A').forEach((s, i) => { if (!s.leftOn && !approvedLeave(s.id, T)) UI.att.marks[i] = 'P'; }); rerender(); };
 ACT.attReview = () => { UI.att.step = 'review'; rerender(); };
 ACT.attUndo = () => { UI.att.step = 'mark'; rerender(); };
 ACT.attEdit = () => { UI.att.step = 'mark'; rerender(); };
@@ -2231,12 +2300,12 @@ ACT.attSubmit = () => {
   commit(() => {
     const sent = new Set((prev && prev.sms) || []); const marks = UI.att.marks.join('');
     const rec = { marks, by: 'T05', at: nowISO(), edited: !!prev, sms: [...sent] };
-    all.forEach((s, i) => { if (marks[i] === 'A' && !sent.has(s.id)) { sendSms(s.parentPhone, `આનંદવન શાળા: આપનું બાળક ${s.name} આજે તા. ${fmtDate(T)} ના રોજ શાળામાં ગેરહાજર છે. – વર્ગ શિક્ષક`, 'absence'); rec.sms.push(s.id); if (s.id === 'S507') notify('parent', 'absence', T, `હેતવી આજે ગેરહાજર તરીકે નોંધાઈ છે (${fmtDate(T)})`, '#/parent'); } });
+    all.forEach((s, i) => { if (marks[i] === 'A' && !s.leftOn && !sent.has(s.id)) { sendSms(s.parentPhone, `આનંદવન શાળા: આપનું બાળક ${s.name} આજે (${fmtDate(T)}) શાળામાં ગેરહાજર છે. કારણ હોય તો વર્ગશિક્ષકને જણાવશો. – વર્ગશિક્ષક`, 'absence'); rec.sms.push(s.id); if (s.id === 'S507') notify('parent', 'absence', T, `હેતવી આજે ગેરહાજર તરીકે નોંધાઈ છે (${fmtDate(T)})`, '#/parent'); } });
     S.attendance['5A'][T] = rec; UI.att.step = 'done';
     notify('principal', 'attendance', '5A/' + T, `ધો. ૫-અની હાજરી ${prev ? 'સુધારી' : 'પૂરી'}: ${gu((marks.match(/P/g) || []).length)}/${gu(marks.length)}`, '#/principal');
     log(prev ? 'attendance.edit' : 'attendance.submit', `૫-અ હાજરી ${prev ? 'સુધારી' : 'પૂરી'}`, '5A/' + T);
   });
-  toast('ધો. ૫-અની હાજરી પૂરી થઈ — આચાર્યના ડૅશબોર્ડમાં દેખાય છે', 'ok');
+  toast('ધો. ૫-અની હાજરી પૂરી થઈ — આચાર્યની "આજની ઝલક"માં દેખાય છે', 'ok');
 };
 
 VIEWS['teacher/leaves'] = {
@@ -2257,7 +2326,7 @@ ACT.leaveDecide = el => {
     if (v === 'approved') { const idx = allRoster(s.sectionId).findIndex(x => x.id === s.id); Object.entries(S.attendance[s.sectionId] || {}).forEach(([d, r]) => { if (d >= l.from && d <= l.to && r.marks[idx] !== 'L') { r.marks = r.marks.slice(0, idx) + 'L' + r.marks.slice(idx + 1); r.edited = true; } }); if (UI.att) UI.att = null; }
     const txt = `રજા અરજી (${fmtDate(l.from)}–${fmtDate(l.to)}) ${v === 'approved' ? 'મંજૂર' : 'નામંજૂર'}${c ? ': ' + c : ''}`;
     if (s.id === 'S507') notify('parent', 'leave', l.id, txt, '#/parent/leave');
-    sendSms(s.parentPhone, `આનંદવન શાળા: ${s.name}ની ${txt}. – વર્ગ શિક્ષક`, 'leave');
+    sendSms(s.parentPhone, `આનંદવન શાળા: ${s.name}ની ${txt}. – વર્ગશિક્ષક`, 'leave');
     log('leave.' + (v === 'approved' ? 'approve' : 'reject'), `${shortName(s)} — ${txt}`, l.id);
   });
   toast(v === 'approved' ? 'રજા મંજૂર — વાલીને જાણ કરી' : 'રજા નામંજૂર — વાલીને જાણ કરી', 'ok');
@@ -2294,10 +2363,10 @@ ACT.hwEdit = el => { const h = S.homework.find(x => x.id === el.dataset.id); ope
 ACT.hwDel = el => confirmDlg('ગૃહકાર્ય કાઢી નાખવું?', 'વિદ્યાર્થીઓ અને વાલીઓની યાદીમાંથી પણ નીકળી જશે.', 'કાઢી નાખો', () => commit(() => { S.homework = S.homework.filter(h => h.id !== el.dataset.id); log('homework.delete', 'ગૃહકાર્ય કાઢ્યું', el.dataset.id); }), true);
 
 VIEWS['teacher/marks'] = {
-  title: 'ગુણ અને પરિણામ', en: 'Marks',
+  title: 'ગુણ અને પરિણામ', en: 'Marks & results',
   render() {
     const ex = S.exams.find(e => e.id === UI.marksEx) || S.exams[1]; const rs = roster('5A'); const mk = S.marks['5A'][ex.id];
-    return pageHead('ધો. ૫-અ', 'ગુણ પત્રક', 'Tab / Enter થી આગળ વધો. ગ્રેડ આપમેળે ગણાય છે.', `<div class="f" style="min-width:220px"><label for="mx">પરીક્ષા</label><select id="mx" data-chg="marksEx">${S.exams.map(e => `<option value="${e.id}" ${e.id === ex.id ? 'selected' : ''}>${esc(e.label)} (/${gu(e.max)})</option>`).join('')}</select></div>`) +
+    return pageHead('ધો. ૫-અ', 'ગુણપત્રક', 'Tab / Enter થી આગળ વધો. ગ્રેડ આપમેળે ગણાય છે.', `<div class="f" style="min-width:220px"><label for="mx">પરીક્ષા</label><select id="mx" data-chg="marksEx">${S.exams.map(e => `<option value="${e.id}" ${e.id === ex.id ? 'selected' : ''}>${esc(e.label)} (/${gu(e.max)})</option>`).join('')}</select></div>`) +
       `<div class="tw"><table class="reg" id="mgrid"><thead><tr><th>રોલ · નામ</th>${SUBJ5.map(s => `<th class="num">${esc(s)}<br><span class="xs">/${gu(ex.max)}</span></th>`).join('')}<th class="num">કુલ</th><th>ગ્રેડ</th><th></th></tr></thead><tbody>${rs.map(s => { const r = resultOf(s.id, ex.id); return `<tr><td>${gu(s.roll)} · ${esc(shortName(s))}</td>${SUBJ5.map(sub => `<td class="num"><input type="text" inputmode="numeric" aria-label="${esc(shortName(s))} ${esc(sub)}" value="${mk[sub].byStudent[s.id] == null ? '' : gu(mk[sub].byStudent[s.id])}" data-chg="mark" data-s="${s.id}" data-sub="${esc(sub)}" style="width:62px;min-height:38px;text-align:right;padding:4px 8px"></td>`).join('')}<td class="num" id="tot-${s.id}">${gu(r.got)}</td><td id="gr-${s.id}"><b>${r.g}</b></td><td><button class="btn sm ghost" data-act="report" data-id="${s.id}">પત્રક</button></td></tr>`; }).join('')}</tbody></table></div>
       <p class="xs muted mt">ગ્રેડ પદ્ધતિ (ડેમો સેટિંગ, આચાર્ય બદલી શકે): ${S.settings.gradeBands.map(b => `${b.grade} ${gu(b.min)}–${gu(b.max)}`).join(' · ')}</p>`;
   },
@@ -2325,7 +2394,7 @@ VIEWS['teacher/notices'] = { title: 'સૂચનાઓ', en: 'Notices', render(
    ========================================================= */
 function lastAckNotice() { return sortNotices(S.notices.filter(n => n.ackRequired)).sort((a, b) => a.publishedAt < b.publishedAt ? 1 : -1)[0]; }
 VIEWS.principal = {
-  title: 'આજની ઝલક', en: 'Today',
+  title: 'આજની ઝલક', en: 'Today at a glance',
   render() {
     const T = today(); const sc = schoolToday(); const notMarked = S.sections.filter(s => !sectionToday(s.id)); const open = isSchoolDay(T);
     const late = new Date().getHours() >= 11;
@@ -2339,9 +2408,9 @@ VIEWS.principal = {
     return pageHead(fmtLong(T), 'આજની ઝલક', 'શાળા એક નજરે — દરેક ટાઇલ પર ટૅપ કરી વિગત જુઓ.') + `
     <div class="kpis">
       <a class="kpi ok" href="#/principal"><div class="k">આજની હાજરી <span class="demo-chip">અન્ય વર્ગો ડેમો</span></div><div class="v">${open && sc.n ? gu(Math.round(sc.pct * 100)) + '%' : '—'}</div>${bdots(sc.pct * 100, 'ok')}<div class="s">${gu(sc.P)} / ${gu(sc.n)} · ${gu(sc.marked)}/${gu(sc.total)} વર્ગ</div></a>
-      <a class="kpi ${notMarked.length && late ? 'bad' : 'warn'}" href="#/principal"><div class="k">હાજરી બાકી વર્ગો</div><div class="v">${gu(open ? notMarked.length : 0)}</div><div class="s">${open ? (notMarked.map(s => secLabel(s.id)).join(', ') || 'બધા ભરાયા ✓') + (late && notMarked.length ? ' · ૧૧:૦૦ વીતી ગયા' : '') : 'આજે રજા'}</div></a>
+      <a class="kpi ${notMarked.length && late ? 'bad' : 'warn'}" href="#/principal"><div class="k">હાજરી બાકી વર્ગો</div><div class="v">${gu(open ? notMarked.length : 0)}</div><div class="s">${open ? (notMarked.map(s => secLabel(s.id)).join(', ') || 'બધા ભરાયા ✓') + (late && notMarked.length ? ' · ૧૧ વાગી ગયા' : '') : 'આજે રજા'}</div></a>
       <a class="kpi" href="#/principal/admissions"><div class="k">પ્રવેશ મંજૂરી બાકી</div><div class="v">${gu(pendAdm.length)}</div><div class="s">આચાર્ય પાસે</div></a>
-      <a class="kpi" href="#/principal"><div class="k">રજા અરજી બાકી</div><div class="v">${gu(pendLv.length)}</div><div class="s">વર્ગ શિક્ષક પાસે</div></a>
+      <a class="kpi" href="#/principal"><div class="k">રજા અરજી બાકી</div><div class="v">${gu(pendLv.length)}</div><div class="s">વર્ગશિક્ષક પાસે</div></a>
       <a class="kpi ok" href="#/principal"><div class="k">આજે ફી જમા</div><div class="v">${money(ft)}</div><div class="s">${gu(feesToday.length)} પાવતી · રોકડ ${money(sum(feesToday.filter(p => p.mode === 'cash').map(p => p.amount)))} · UPI ${money(sum(feesToday.filter(p => p.mode === 'upi').map(p => p.amount)))}</div></a>
       <a class="kpi warn" href="#/principal/notices"><div class="k">છેલ્લી સૂચના વાંચી</div><div class="v">${gu(akR)}<span class="small muted">/${gu(akT)}</span></div><div class="s">${ln ? esc(ln.title.slice(0, 30)) : '—'}</div></a>
       <a class="kpi" href="#/principal/sms"><div class="k">આજના ડેમો SMS</div><div class="v">${gu(smsToday)}</div><div class="s">કોઈ સાચો SMS નહીં</div></a>
@@ -2356,7 +2425,7 @@ VIEWS.principal = {
         ${concP.map(c => `<li>${icon('rupee')}<div class="grow"><a href="#/principal/approvals">ફી રાહત: ${esc(shortName(stu(c.studentId)))}</a> — ${money(c.amount)}</div></li>`).join('')}
         ${jobsP.map(j => `<li>${icon('brief')}<div class="grow"><a href="#/principal/staff">${esc(j.name)}</a> — ${JOB_LABEL[j.status]}</div></li>`).join('')}
         ${!pendAdm.length && !concP.length && !jobsP.length ? `<li class="empty" style="display:block">${kolamEmpty()}બધું પૂર્ણ ✓</li>` : ''}</ul></section>
-      <section class="card" style="background:var(--paper-2)"><h2>બાળ સુરક્ષા ${demo()}</h2><p class="small mb0">સમિતિ: આચાર્ય, ${esc(staffBy('T08').name)}, ${esc(staffBy('T14').name)}, વાલી પ્રતિનિધિ (કાલ્પનિક). POCSO કલમ ૧૯: જાણ થાય તો તરત અધિકારીને જાણ કરવી ફરજિયાત. સ્ટાફ પોલીસ વેરિફિકેશન: ${gu(S.staff.length)}/${gu(S.staff.length)} (ડેમો). ચાઇલ્ડલાઇન ૧૦૯૮.</p></section>
+      <section class="card" style="background:var(--paper-2)"><h2>બાળ સુરક્ષા ${demo()}</h2><p class="small mb0">સમિતિ: આચાર્ય, ${esc(staffBy('T08').name)}, ${esc(staffBy('T14').name)}, વાલી પ્રતિનિધિ (કાલ્પનિક). POCSO કલમ ૧૯: બાળ શોષણની જાણ થાય તો તરત પોલીસને જણાવવું ફરજિયાત. સ્ટાફ પોલીસ વેરિફિકેશન: ${gu(S.staff.length)}/${gu(S.staff.length)} (ડેમો). ચાઇલ્ડલાઇન ૧૦૯૮.</p></section>
       </div></div>`;
   }
 };
@@ -2369,11 +2438,11 @@ VIEWS['principal/admissions'] = {
     return pageHead('પ્રવેશ ' + gu(S.meta.nextAdmissionYear), 'પ્રવેશ મંજૂરી', 'કોઈ કસોટી કે ઇન્ટરવ્યૂ નહીં. જન્મનો દાખલો બાકી હોય તો પણ પ્રવેશ અટકતો નથી.') +
       (list.length ? `<div class="g2">${list.map(e => { const s = seat(e.stdSought); const over = s.used + 1 > s.cap; return `<section class="card"><div class="card-h"><h2>${esc(e.childName)}</h2><span class="chip ${ENQ_CHIP[e.status]}">${ENQ_LABEL[e.status]}</span></div>
       <p class="small muted">${gu(esc(e.id))} · ધો. ${gu(e.stdSought)} · જન્મ ${fmtDate(e.dob)} (${gu(ageOn(e.dob, (S.meta.ay + 1) + '-06-01'))} વર્ષ, ૧ જૂને) · ${esc(e.village)}</p>
-      <ul class="small" style="padding-left:18px">${DOCS.map(([k, t]) => `<li>${esc(t)}: <b>${e.docs[k] === 'received' ? '✓ મળ્યું' : e.docs[k] === 'na' ? 'લાગુ નથી' : '⏳ બાકી'}</b></li>`).join('')}</ul>
+      <ul class="small" style="padding-left:18px">${DOCS.map(([k, t]) => `<li>${esc(t)}: <b>${e.docs[k] === 'received' ? '✓ જમા' : e.docs[k] === 'na' ? 'આપ્યું નથી (ફરજિયાત નથી)' : '⏳ બાકી'}</b></li>`).join('')}</ul>
       ${e.clerkNote ? `<div class="note">કારકુન: ${esc(e.clerkNote)}</div>` : ''}
       <p class="small mt ${over ? '' : 'muted'}" style="${over ? 'color:var(--kumkum);font-weight:600' : ''}">બેઠક: ધો. ${gu(e.stdSought)} — ${gu(s.used)} / ${gu(s.cap)} ભરાઈ${over ? ' · ચેતવણી: મંજૂર કરવાથી નિયત સંખ્યા વટાશે (અટકાવતું નથી)' : ''}</p>
-      <div class="f"><label for="dn-${e.id}" class="small">નોંધ / કારણ (રાહ યાદી કે અસ્વીકાર માટે જરૂરી)</label><input id="dn-${e.id}" type="text" maxlength="150"></div>
-      <div class="row mt"><button class="btn sm ok" data-act="enqDecide" data-id="${e.id}" data-v="approved">${icon('check')} મંજૂર</button>${e.status !== 'waitlisted' ? `<button class="btn sm" data-act="enqDecide" data-id="${e.id}" data-v="waitlisted">રાહ યાદી</button>` : ''}<button class="btn sm danger" data-act="enqDecide" data-id="${e.id}" data-v="rejected">અસ્વીકાર</button></div></section>`; }).join('')}</div>` : `<div class="card empty">${kolamEmpty()}<p>કોઈ અરજી મંજૂરી માટે બાકી નથી.</p></div>`) +
+      <div class="f"><label for="dn-${e.id}" class="small">નોંધ / કારણ (પ્રતીક્ષા યાદી કે નામંજૂર માટે જરૂરી)</label><input id="dn-${e.id}" type="text" maxlength="150"></div>
+      <div class="row mt"><button class="btn sm ok" data-act="enqDecide" data-id="${e.id}" data-v="approved">${icon('check')} મંજૂર</button>${e.status !== 'waitlisted' ? `<button class="btn sm" data-act="enqDecide" data-id="${e.id}" data-v="waitlisted">પ્રતીક્ષા યાદી</button>` : ''}<button class="btn sm danger" data-act="enqDecide" data-id="${e.id}" data-v="rejected">નામંજૂર</button></div></section>`; }).join('')}</div>` : `<div class="card empty">${kolamEmpty()}<p>કોઈ અરજી મંજૂરી માટે બાકી નથી.</p></div>`) +
       `<section class="card mt"><h2>તાજેતરના નિર્ણયો</h2>${done.length ? `<div class="tw"><table class="reg"><thead><tr><th>નામ</th><th>ધોરણ</th><th>સ્થિતિ</th><th>તારીખ</th></tr></thead><tbody>${done.map(e => `<tr><td>${esc(e.childName)}</td><td>${gu(e.stdSought)}</td><td><span class="chip ${ENQ_CHIP[e.status]}">${ENQ_LABEL[e.status]}</span>${e.gr ? ' GR ' + gu(e.gr) : ''}</td><td>${fmtDate(e.history[e.history.length - 1].at)}</td></tr>`).join('')}</tbody></table></div>` : `<div class="empty">${kolamEmpty()}<p>હજી નિર્ણય નથી.</p></div>`}</section>`;
   }
 };
@@ -2394,7 +2463,7 @@ VIEWS['principal/notices'] = {
   title: 'સૂચનાઓ', en: 'Notices',
   render() {
     const list = S.notices.slice().sort((a, b) => a.publishedAt < b.publishedAt ? 1 : -1);
-    return pageHead('પરિપત્ર', 'સૂચના બનાવો અને ટ્રૅક કરો', '') + `<div class="g2" style="align-items:start"><form class="card" data-form="notice" novalidate><h2>નવી સૂચના</h2><div class="fgrid">
+    return pageHead('સૂચનાઓ', 'સૂચના મોકલો અને કોણે વાંચી તે જુઓ', '') + `<div class="g2" style="align-items:start"><form class="card" data-form="notice" novalidate><h2>નવી સૂચના</h2><div class="fgrid">
       <div class="f"><label for="nt-t">શીર્ષક *</label><input id="nt-t" name="title" type="text" maxlength="100" required data-inp="ntPrev"></div>
       <div class="f"><label for="nt-b">વિગત * <span class="muted xs">(૧૦૦૦ અક્ષર સુધી)</span></label><textarea id="nt-b" name="body" maxlength="1000" required data-inp="ntPrev"></textarea></div>
       <div class="f"><label for="nt-c">પ્રકાર</label><select id="nt-c" name="category">${Object.entries(NOTICE_CAT).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></div>
@@ -2404,9 +2473,9 @@ VIEWS['principal/notices'] = {
       <div class="f mt"><span class="flabel">WhatsApp લખાણ (પૂર્વાવલોકન)</span><pre id="ntprev" class="small" style="white-space:pre-wrap;background:var(--neem-wash);padding:10px;border-radius:10px;margin:0;font-family:var(--font-ui)">—</pre></div>
       <button class="btn pri block mt" type="submit">${icon('send')} પ્રકાશિત કરો</button></form>
       <section class="card"><h2>વાંચ્યાની સ્થિતિ</h2>${list.length ? `<ul class="list">${list.map(n => { const st = ackStats(n); return `<li><div class="grow"><div class="ttl">${esc(n.title)}</div><div class="meta">${fmtDate(n.publishedAt)} · ${n.audience.map(a => AUD[a]).join(', ')}${n.stds.length ? ' · ધો. ' + n.stds.map(gu).join(',') : ''}${n.sections.length ? ' · ' + n.sections.map(secLabel).join(',') : ''}</div>
-      ${n.ackRequired || Object.keys(st).length ? Object.entries(st).map(([r, x]) => `<div class="small mt" style="margin-top:6px">${AUD[r]}: <b>વાંચ્યું ${gu(x.read)} / ${gu(x.total)}</b>${bdots(x.total ? x.read * 100 / x.total : 0)}</div>`).join('') : ''}
-      ${st.parent && st.parent.unread && st.parent.unread.length ? `<details class="small mt"><summary style="cursor:pointer">૫-અના ${gu(st.parent.unread.length)} વાલીએ હજી વાંચ્યું નથી</summary><ul>${st.parent.unread.map(s => `<li>${esc(s.motherName)} (${esc(shortName(s))}) · ${phoneHtml(s.parentPhone, 'student', s.id)}</li>`).join('')}</ul><p class="xs muted">અન્ય વર્ગો: માત્ર સંખ્યા.</p></details>` : ''}
-      ${Object.keys(st).length ? `<div class="row mt"><button class="btn sm" data-act="remind" data-id="${n.id}">${icon('bell')} ફરી યાદ અપાવો</button>${waPair(waText(n), true)}</div>` : `<div class="row mt">${waPair(waText(n), true)}</div>`}</div></li>`; }).join('')}</ul>` : `<div class="empty">${kolamEmpty()}<p>હજી સૂચના નથી.</p></div>`}</section></div>`;
+      ${n.ackRequired || Object.keys(st).length ? Object.entries(st).map(([r, x]) => `<div class="small mt" style="margin-top:6px">${AUD[r]}${r === 'teacher' ? ' (આચાર્ય સિવાય)' : ''}: <b>વાંચ્યું ${gu(x.read)} / ${gu(x.total)}</b>${bdots(x.total ? x.read * 100 / x.total : 0)}</div>`).join('') : ''}
+      ${st.parent && st.parent.unread && st.parent.unread.length ? `<details class="small mt"><summary style="cursor:pointer">૫-અના ${gu(st.parent.unread.length)} વાલીઓએ હજી વાંચ્યું નથી</summary><ul>${st.parent.unread.map(s => `<li>${esc(s.motherName)} (${esc(shortName(s))}) · ${phoneHtml(s.parentPhone, 'student', s.id)}</li>`).join('')}</ul><p class="xs muted">અન્ય વર્ગો: માત્ર સંખ્યા.</p></details>` : ''}
+      ${Object.keys(st).length ? `<div class="row mt"><button class="btn sm" data-act="remind" data-id="${n.id}" ${n.lastRemindAt && Date.now() - new Date(n.lastRemindAt).getTime() < 864e5 ? 'disabled' : ''}>${icon('bell')} ફરી યાદ અપાવો</button>${n.lastRemindAt ? `<span class="xs muted">છેલ્લે યાદ: ${fmtDT(n.lastRemindAt)}</span>` : ''}${waPair(waText(n), true)}</div>` : `<div class="row mt">${waPair(waText(n), true)}</div>`}</div></li>`; }).join('')}</ul>` : `<div class="empty">${kolamEmpty()}<p>હજી સૂચના નથી.</p></div>`}</section></div>`;
   },
   after() { ntPreview(); }
 };
@@ -2431,8 +2500,10 @@ FORMS.notice = (form, d) => {
 };
 ACT.remind = el => {
   const n = S.notices.find(x => x.id === el.dataset.id); const st = ackStats(n);
+  if (n.lastRemindAt && Date.now() - new Date(n.lastRemindAt).getTime() < 864e5) { toast('આજે યાદ મોકલાઈ ગઈ છે (' + fmtDT(n.lastRemindAt) + '). ૨૪ કલાક પછી ફરી મોકલી શકાશે.', 'bad'); return; }
+  n.lastRemindAt = nowISO();
   commit(() => { let c = 0; if (st.parent && st.parent.unread) st.parent.unread.forEach(s => { sendSms(s.parentPhone, `આનંદવન શાળા — યાદી: "${n.title}" વાંચીને પોર્ટલમાં "વાંચ્યું" દબાવો.`, 'reminder'); c++; }); const other = st.parent ? st.parent.total - st.parent.read - (st.parent.unread || []).length : 0; if (other > 0) sendSms(`+${gu(other)} અન્ય વાલીઓ (સારાંશ)`, `યાદી: ${n.title}`, 'reminder'); log('notice.remind', `યાદી મોકલી: ${n.title} (${c} + ${other})`, n.id); });
-  toast('ન વાંચનારને ડેમો SMS યાદી મોકલી', 'ok');
+  toast('ન વાંચનાર વાલીઓને યાદ-સંદેશ મોકલ્યો (ડેમો SMS)', 'ok');
 };
 
 /* staff + recruitment */
@@ -2485,8 +2556,8 @@ ACT.jobMove = el => {
 };
 ACT.jobSlot = el => { const a = S.applications.find(x => x.id === el.dataset.id); const d = $('#sl-d').value, t = $('#sl-t').value; if (!d || !t) return toast('તારીખ અને સમય પસંદ કરો', 'bad'); if (!moveJob(a, 'interview', '', 'principal')) return; a.slot = d + 'T' + t; sendSms(a.mobile, `આનંદવન શાળા: ડેમો લેસન ${fmtDate(d)} ${gu(t)} વાગ્યે. અરજી ${gu(a.id)}.`, 'job'); log('job.interview', `${a.name} — ડેમો લેસન ${d} ${t}`, a.id); toast('સમય નક્કી — ઉમેદવારને ડેમો SMS', 'ok'); jobRefresh(a); };
 ACT.jobToTrustee = el => { const a = S.applications.find(x => x.id === el.dataset.id); const sal = +toAscii($('#rb-sal').value).replace(/\D/g, ''); if (!sal || sal < 5000 || sal > 200000) return toast('યોગ્ય પગાર લખો', 'bad'); a.rubric = {}; RUBRIC.forEach(([k]) => a.rubric[k] = +$('#rb-' + k).value); a.salary = sal; if (!moveJob(a, 'trustee', '', 'principal')) return; notify('trustee', 'job', a.id, `ભરતી મંજૂરી: ${a.name} (પગાર ${money(sal)})`, '#/trustee/hiring'); log('job.trustee', `${a.name} — ટ્રસ્ટી મંજૂરી માટે`, a.id); toast('ટ્રસ્ટીને મંજૂરી માટે મોકલ્યું', 'ok'); jobRefresh(a); };
-ACT.jobTrustee = el => { const a = S.applications.find(x => x.id === el.dataset.id); const v = el.dataset.v; const note = ($('#tr-n') && $('#tr-n').value.trim()) || ''; if (!moveJob(a, v, note, 'trustee')) return; notify('principal', 'job', a.id, `ટ્રસ્ટી: ${a.name} — ${v === 'offer' ? 'પગાર અને જગ્યા મંજૂર, ઓફર લેટર આપો' : 'પાછું મોકલ્યું'}`, '#/principal/staff'); log('job.' + v, `${a.name} — ${JOB_LABEL[v]}`, a.id); toast(v === 'offer' ? 'મંજૂર — આચાર્ય ઓફર લેટર આપશે' : 'આચાર્યને પાછું મોકલ્યું', 'ok'); jobRefresh(a); };
-ACT.jobReject = el => { const a = S.applications.find(x => x.id === el.dataset.id); const r = $('#rj-n').value.trim(); if (!r) { $('#rj-n').setAttribute('aria-invalid', 'true'); return toast('કારણ જરૂરી છે', 'bad'); } if (!moveJob(a, 'rejected', r, SES.role)) return; a.decisionNote = r; log('job.reject', `${a.name} — અસ્વીકાર`, a.id); toast('અરજી અસ્વીકાર', 'ok'); jobRefresh(a); };
+ACT.jobTrustee = el => { const a = S.applications.find(x => x.id === el.dataset.id); const v = el.dataset.v; const note = ($('#tr-n') && $('#tr-n').value.trim()) || ''; if (!moveJob(a, v, note, 'trustee')) return; notify('principal', 'job', a.id, `ટ્રસ્ટી: ${a.name} — ${v === 'offer' ? 'પગાર અને જગ્યા મંજૂર, નિમણૂક પત્ર આપો' : 'પાછું મોકલ્યું'}`, '#/principal/staff'); log('job.' + v, `${a.name} — ${JOB_LABEL[v]}`, a.id); toast(v === 'offer' ? 'મંજૂર — આચાર્ય નિમણૂક પત્ર આપશે' : 'આચાર્યને પાછું મોકલ્યું', 'ok'); jobRefresh(a); };
+ACT.jobReject = el => { const a = S.applications.find(x => x.id === el.dataset.id); const r = $('#rj-n').value.trim(); if (!r) { $('#rj-n').setAttribute('aria-invalid', 'true'); return toast('કારણ જરૂરી છે', 'bad'); } if (!moveJob(a, 'rejected', r, SES.role)) return; a.decisionNote = r; log('job.reject', `${a.name} — અસ્વીકાર`, a.id); toast('અરજી નામંજૂર કરી', 'ok'); jobRefresh(a); };
 function offerDoc(a) { const v = vacBy(a.vacancyId) || {}; return `<div class="doc cert">${wm()}<div class="dh"><b>આનંદવન કેળવણી મંડળ સંચાલિત<br>આનંદવન પ્રાથમિક શાળા</b><div class="small">${esc(S.school.address)}</div></div><p style="text-align:right">તા. ${fmtDate(today())}</p><p>પ્રતિ,<br><b>${esc(a.name)}</b></p><p><b>વિષય: નિમણૂક ઓફર — ${esc(v.title || '')}</b></p><p>આપની અરજી (${gu(esc(a.id))}), દસ્તાવેજ ચકાસણી અને ડેમો લેસન પછી ટ્રસ્ટ મંડળે આપને <b>${esc(v.title || '')}</b> તરીકે માસિક <b>${money(a.salary)}</b> (${esc(rupeeWords(a.salary))}) પગારે નિમણૂક આપવાનું મંજૂર કર્યું છે.</p><p>જોડાતાં પહેલાં પોલીસ વેરિફિકેશન અને શાળાની આચારસંહિતા પર સહી જરૂરી છે. પ્રથમ વર્ષ અજમાયશી સમયગાળો રહેશે.</p><div class="sig"><div>મંત્રી, ટ્રસ્ટ મંડળ</div><div>આચાર્ય</div></div><p class="fine">${esc(HIRE_NOTE)} નમૂનો / ડેમો — માન્ય નથી.</p></div>`; }
 ACT.offerLetter = el => { const a = S.applications.find(x => x.id === el.dataset.id); openDlg('ઓફર લેટર', `<div class="preview">${offerDoc(a)}</div>`, `<button class="btn ghost" data-act="jobOpenBack" data-id="${a.id}">← પાછા</button><button class="btn pri" data-act="printOffer" data-id="${a.id}">${icon('print')} છાપો</button>`, { wide: true }); };
 ACT.jobOpenBack = el => ACT.jobOpen(el);
@@ -2504,7 +2575,7 @@ ACT.jobJoin = el => {
 };
 
 VIEWS['principal/approvals'] = {
-  title: 'ફી રાહત', en: 'Concessions',
+  title: 'ફી રાહત', en: 'Fee concessions',
   render() {
     const pend = S.concessions.filter(c => c.status === 'pending'), done = S.concessions.filter(c => c.status !== 'pending');
     return pageHead('મંજૂરીઓ', 'ફી રાહત મંજૂરી', 'રાહત માત્ર શિક્ષણ ફીમાં — બાકી હપ્તાઓમાં સમાયોજિત થાય છે.') + `<section class="card"><h2>બાકી (${gu(pend.length)})</h2>${pend.length ? `<ul class="list">${pend.map(c => { const s = stu(c.studentId); const t = S.settings.concessionTypes.find(x => x.key === c.type); return `<li><div class="grow"><b>${esc(fullName(s))}</b> <span class="small muted">ધો. ${secLabel(s.sectionId)} · GR ${gu(s.gr)}</span><div class="small">${esc(t ? t.label : c.type)} — <b>${money(c.amount)}</b></div><div class="small muted">કારણ: ${esc(c.reason)}</div><div class="f mt"><label for="cn-${c.id}" class="small">નોંધ</label><input id="cn-${c.id}" type="text" maxlength="120"></div><div class="row mt"><button class="btn sm ok" data-act="concDecide" data-id="${c.id}" data-v="approved">${icon('check')} મંજૂર</button><button class="btn sm danger" data-act="concDecide" data-id="${c.id}" data-v="rejected">નામંજૂર</button></div></div></li>`; }).join('')}</ul>` : `<div class="empty">${kolamEmpty()}<p>કોઈ રાહત અરજી બાકી નથી.</p></div>`}</section>
@@ -2545,7 +2616,7 @@ VIEWS['principal/sms'] = {
   render() {
     return pageHead('પારદર્શિતા', 'SMS આઉટબોક્સ, પ્રવૃત્તિ અને ઓડિટ લોગ', '') + `<div class="note bad">કોઈ સાચો SMS મોકલાતો નથી. ${demo()}</div>
     <section class="card mt"><h2>ડેમો SMS આઉટબોક્સ (${gu(S.sms.length)})</h2>${smsTable(S.sms.slice(0, 40))}</section>
-    <div class="g2 mt" style="align-items:start"><section class="card"><h2>પ્રવૃત્તિ (છેલ્લી ૨૦)</h2>${S.log.length ? `<ol class="tl">${S.log.slice(0, 20).map(l => `<li><time>${fmtDT(l.at)} · ${esc((ROLES[l.role] || {}).gu || l.role)}</time>${esc(l.text)}</li>`).join('')}</ol>` : `<div class="empty">${kolamEmpty()}<p>કોઈ પ્રવૃત્તિ નથી.</p></div>`}</section>
+    <div class="g2 mt" style="align-items:start"><section class="card"><h2>પ્રવૃત્તિ (છેલ્લી ૨૦)</h2>${S.log.length ? `<ol class="tl">${S.log.slice(0, 20).map(l => `<li><time>${fmtDT(l.at)} · ${esc((ROLES[l.role] || {}).gu || (l.role === 'system' ? 'સિસ્ટમ' : l.role))}</time>${esc(l.text)}</li>`).join('')}</ol>` : `<div class="empty">${kolamEmpty()}<p>કોઈ પ્રવૃત્તિ નથી.</p></div>`}</section>
     <section class="card"><h2>ઓડિટ લોગ</h2><p class="xs muted">નંબર જોવા, છાપવા અને ડાઉનલોડની નોંધ.</p>${(S.audit || []).length ? `<div class="tw"><table class="reg"><thead><tr><th>સમય</th><th>ભૂમિકા</th><th>ક્રિયા</th><th>વિગત</th></tr></thead><tbody>${S.audit.slice(0, 40).map(a => `<tr><td>${fmtDT(a.at)}</td><td>${esc((ROLES[a.role] || {}).gu || a.role)}</td><td>${a.action === 'reveal' ? 'નંબર જોયો' : a.action === 'export' ? 'છાપ/ડાઉનલોડ' : esc(a.action)}</td><td>${esc(a.ref)} ${esc(a.purpose)}</td></tr>`).join('')}</tbody></table></div>` : `<div class="empty">${kolamEmpty()}<p>હજી કોઈ નોંધ નથી.</p></div>`}</section></div>`;
   }
 };
@@ -2556,35 +2627,35 @@ VIEWS['principal/sms'] = {
 function monthlyChart(monthly) {
   const ms = Object.keys(monthly).sort(); const vals = ms.map(m => monthly[m].cash + monthly[m].upi + monthly[m].cheque); const mx = Math.max(1, ...vals);
   const W = 340, H = 170, bw = Math.min(30, (W - 40) / ms.length - 8);
-  return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="મહિના પ્રમાણે વસૂલાત">${[0, .5, 1].map(f => `<line x1="30" x2="${W}" y1="${140 - f * 120}" y2="${140 - f * 120}" stroke="var(--rule)" stroke-dasharray="${f ? '2 4' : ''}"/>`).join('')}<text x="0" y="24">${gu(Math.round(mx / 1000))}k</text>
+  return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="મહિના પ્રમાણે વસૂલાત">${[0, .5, 1].map(f => `<line x1="30" x2="${W}" y1="${140 - f * 120}" y2="${140 - f * 120}" stroke="var(--rule)" stroke-dasharray="${f ? '2 4' : ''}"/>`).join('')}<text x="30" y="12" font-size="10">મહત્તમ ₹${gu((mx / 1e5).toFixed(1))} લાખ</text>
   ${ms.map((m, i) => { const x = 36 + i * ((W - 40) / ms.length); let y = 140; return ['cash', 'upi', 'cheque'].map((k, j) => { const h = monthly[m][k] / mx * 120; y -= h; return `<rect x="${x}" y="${y}" width="${bw}" height="${Math.max(0, h)}" fill="${['var(--accent)', 'var(--haldi)', 'var(--rule-strong)'][j]}" ${j === 0 ? 'rx="2"' : ''}><title>${MONTHS[+m.slice(5) - 1]}: ${MODE_GU[k]} ${money(monthly[m][k])}</title></rect>`; }).join('') + `<text x="${x + bw / 2}" y="156" text-anchor="middle">${MON_S[+m.slice(5) - 1]}</text>`; }).join('')}</svg></div>
   <div class="legend"><span><i style="background:var(--accent)"></i>રોકડ</span><span><i style="background:var(--haldi)"></i>UPI</span><span><i style="background:var(--rule-strong)"></i>ચેક</span></div>`;
 }
 VIEWS.trustee = {
-  title: 'નાણાકીય ઝલક', en: 'Finance',
+  title: 'નાણાકીય ઝલક', en: 'Finance overview',
   render() {
     const f = feeTotals(); const pc = f.due ? f.collected * 100 / f.due : 0; const r = S.rteReimbursement.find(x => x.year === AYS()); const df = defaulters();
     const tot = f.mode.cash + f.mode.upi + f.mode.cheque; const bf = S.buildingFund; const raised = bf.raisedBefore + sum(S.donations.filter(d => d.purpose === 'building').map(d => d.amount));
     return pageHead('શૈક્ષણિક વર્ષ ' + gu(AYS()), 'નાણાકીય ઝલક', 'દરેક ચુકવણી પછી તરત અપડેટ થાય છે. માત્ર સારાંશ — કોઈ બાળકનું નામ નહીં.') + `
     <div class="kpis"><div class="kpi"><div class="k">વાર્ષિક અપેક્ષિત ફી <span class="xs">(RTE સિવાય)</span></div><div class="v">${money(f.expected)}</div><div class="s">આજ સુધી ભરવાપાત્ર ${money(f.due)}</div></div>
     <div class="kpi ok"><div class="k">મળેલ ફી</div><div class="v" id="t-coll">${money(f.collected)}</div><div class="s">${gu(f.receipts)} પાવતી</div></div>
-    <div class="kpi bad"><div class="k">બાકી (મુદત વીતી)</div><div class="v">${money(f.outstanding)}</div><div class="s">${gu(sum(Object.values(df.by).map(x => x.count)))} વિદ્યાર્થી</div></div>
+    <div class="kpi bad"><div class="k">બાકી (મુદત વીતી)</div><div class="v">${money(sum(Object.values(df.by).map(x => x.amount)))}</div><div class="s">${gu(sum(Object.values(df.by).map(x => x.count)))} વિદ્યાર્થી</div></div>
     <div class="kpi"><div class="k">વસૂલાત</div><div class="v">${gu(Math.round(pc))}%</div>${bdots(pc, 'ok')}</div></div>
     <div class="g2 mt" style="align-items:start"><section class="card"><h2>મહિના પ્રમાણે વસૂલાત</h2>${monthlyChart(f.monthly)}</section>
     <section class="card"><h2>ચુકવણી રીત</h2><div class="stack-bar" role="img" aria-label="રોકડ ${pctS(f.mode.cash, tot)}, UPI ${pctS(f.mode.upi, tot)}, ચેક ${pctS(f.mode.cheque, tot)}"><i style="width:${f.mode.cash * 100 / tot}%;background:var(--accent)"></i><i style="width:${f.mode.upi * 100 / tot}%;background:var(--haldi)"></i><i style="width:${f.mode.cheque * 100 / tot}%;background:var(--rule-strong)"></i></div>
       <table class="reg mt"><tbody>${['cash', 'upi', 'cheque'].map(k => `<tr><td>${MODE_GU[k]}</td><td class="num">${money(f.mode[k])}</td><td class="num">${pctS(f.mode[k], tot)}</td></tr>`).join('')}</tbody></table>
       <h3 class="mt2">ફી પ્રકાર પ્રમાણે</h3><table class="reg"><tbody>${Object.entries(f.heads).map(([h, v]) => `<tr><td>${HEAD_GU[h]}${h === 'tuition' ? ' (રાહત બાદ)' : ''}</td><td class="num">${money(v)}</td></tr>`).join('')}</tbody></table>
       <p class="small mt mb0">ફી રાહત: <b>${money(f.concT)}</b> (${gu(f.concN)} વિદ્યાર્થી) · આગામી વર્ષ પ્રવેશ ફી: ${money(f.nextYear)} (${gu(f.nextYearN)})</p></section>
-    <section class="card"><h2>રાજ્ય તરફથી મળવાપાત્ર (RTE) ${demo()}</h2><table class="reg"><tbody><tr><td>RTE વિદ્યાર્થીઓ</td><td class="num">${gu(r.students)}</td></tr><tr><td>દાવો કરેલ</td><td class="num">${money(r.claimedAmount)}</td></tr><tr><td>મળેલ</td><td class="num">${money(r.receivedAmount)}</td></tr><tr><td>બાકી</td><td class="num">${money(r.students * r.ratePerStudent - r.receivedAmount)}</td></tr><tr><td>સ્થિતિ</td><td>${rteStatusChip(r.status)}</td></tr></tbody></table><p class="xs muted mt mb0">દર વિદ્યાર્થી દીઠ ${money(r.ratePerStudent)} — કાલ્પનિક દર, સાચો સરકારી દર નથી.</p></section>
+    <section class="card"><h2>રાજ્ય તરફથી મળવાપાત્ર (RTE) ${demo()}</h2><table class="reg"><tbody><tr><td>RTE વિદ્યાર્થીઓ</td><td class="num">${gu(r.students)}</td></tr><tr><td>દાવો કરેલ</td><td class="num">${money(r.claimedAmount)}</td></tr><tr><td>મળેલ</td><td class="num">${money(r.receivedAmount)}</td></tr><tr><td>બાકી</td><td class="num">${money(r.students * r.ratePerStudent - r.receivedAmount)}</td></tr><tr><td>સ્થિતિ</td><td>${rteStatusChip(r.status)}</td></tr></tbody></table><p class="xs muted mt mb0">વિદ્યાર્થી દીઠ ${money(r.ratePerStudent)} — કાલ્પનિક દર, સાચો સરકારી દર નથી.</p></section>
     <section class="card"><h2>મકાન ભંડોળ</h2><p class="display" style="font-size:1.6rem;margin:0">${money(raised)} <span class="small muted">/ ${money(bf.target)}</span></p>${bdots(raised * 100 / bf.target, 'haldi')}<p class="small muted mt">${gu(Math.round(raised * 100 / bf.target))}% · દાન વિગત "સંખ્યા અને દાન" ટૅબમાં.</p></section></div>`;
   }
 };
 function rteStatusChip(s) { return `<span class="chip ${s === 'received' ? 'ok' : s === 'claimed' ? 'warn' : ''}">${s === 'received' ? '✓ રકમ મળી' : s === 'claimed' ? 'દાવો મોકલ્યો' : 'દાવો બાકી'}</span>`; }
 VIEWS['trustee/defaulters'] = {
-  title: 'બાકીદારો', en: 'Defaulters',
+  title: 'બાકીદારો', en: 'Fees overdue',
   render() {
     const df = defaulters(); const rows = Object.entries(df.by).sort((a, b) => a[0] - b[0]);
-    return pageHead('સારાંશ', 'બાકીદારો (ધોરણ પ્રમાણે)', 'ટ્રસ્ટીને માત્ર સંખ્યા અને રકમ — નામ કારકુન અને આચાર્ય પાસે રહે છે.') + `<div class="tw"><table class="reg"><thead><tr><th>ધોરણ</th><th class="num">મુદત વીતેલ વિદ્યાર્થી</th><th class="num">અંદાજિત બાકી</th></tr></thead><tbody>${rows.map(([s, x]) => `<tr><td>${stdName(s)}</td><td class="num">${gu(x.count)}</td><td class="num">${money(x.amount)}</td></tr>`).join('')}</tbody><tfoot><tr><td>કુલ</td><td class="num">${gu(sum(rows.map(r => r[1].count)))}</td><td class="num">${money(sum(rows.map(r => r[1].amount)))}</td></tr></tfoot></table></div>`;
+    return pageHead('સારાંશ', 'બાકીદારો (ધોરણ પ્રમાણે)', 'ટ્રસ્ટીને માત્ર સંખ્યા અને રકમ — નામ કારકુન અને આચાર્ય પાસે રહે છે.') + `<div class="tw"><table class="reg"><thead><tr><th>ધોરણ</th><th class="num">મુદત વીતી હોય તેવા વિદ્યાર્થી</th><th class="num">અંદાજિત બાકી</th></tr></thead><tbody>${rows.map(([s, x]) => `<tr><td>${stdName(s)}</td><td class="num">${gu(x.count)}</td><td class="num">${money(x.amount)}</td></tr>`).join('')}</tbody><tfoot><tr><td>કુલ</td><td class="num">${gu(sum(rows.map(r => r[1].count)))}</td><td class="num">${money(sum(rows.map(r => r[1].amount)))}</td></tr></tfoot></table></div>`;
   }
 };
 VIEWS['trustee/hiring'] = {
@@ -2611,7 +2682,7 @@ VIEWS['trustee/enrolment'] = {
     const pipe = {}; S.enquiries.forEach(e => pipe[e.status] = (pipe[e.status] || 0) + 1);
     const bySt = [1, 2, 3, 4, 5, 6, 7, 8].map(n => [n, sum(S.sections.filter(s => s.std === n).map(secCount))]);
     return pageHead('વલણ', 'સંખ્યા અને દાન', '') + `<div class="g2" style="align-items:start"><section class="card"><h2>૫ વર્ષની વિદ્યાર્થી સંખ્યા</h2><div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="વિદ્યાર્થી સંખ્યાનું વલણ"><polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>${pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"/><text x="${p[0]}" y="${p[1] - 10}" text-anchor="middle" font-weight="700" fill="var(--ink)">${gu(tr[i][1])}</text><text x="${p[0]}" y="146" text-anchor="middle">${gu(tr[i][0])}</text>`).join('')}</svg></div></section>
-    <section class="card"><h2>પ્રવેશ ${gu(S.meta.nextAdmissionYear)} — પાઇપલાઇન</h2><table class="reg"><tbody>${Object.entries(ENQ_LABEL).map(([k, t]) => `<tr><td>${t}</td><td class="num">${gu(pipe[k] || 0)}</td></tr>`).join('')}</tbody><tfoot><tr><td>કુલ પૂછપરછ</td><td class="num">${gu(S.enquiries.length)}</td></tr></tfoot></table></section>
+    <section class="card"><h2>પ્રવેશ ${gu(S.meta.nextAdmissionYear)} — અરજીઓની સ્થિતિ</h2><table class="reg"><tbody>${Object.entries(ENQ_LABEL).map(([k, t]) => `<tr><td>${t}</td><td class="num">${gu(pipe[k] || 0)}</td></tr>`).join('')}</tbody><tfoot><tr><td>કુલ પૂછપરછ</td><td class="num">${gu(S.enquiries.length)}</td></tr></tfoot></table></section>
     <section class="card"><h2>ધોરણ પ્રમાણે</h2><div class="hbars">${bySt.map(([n, c]) => `<div class="hbar"><span>ધો. ${gu(n)}</span><span class="tr"><i style="width:${c / 60 * 100}%"></i></span><span class="v">${gu(c)}</span></div>`).join('')}</div><p class="small mt mb0">કુલ <b>${gu(totalStudents())}</b></p></section>
     <section class="card"><h2>દાન રજિસ્ટર <span class="xs muted">(કાલ્પનિક દાતાઓ)</span></h2><ul class="list">${S.donations.map(d => `<li><div class="grow"><b>${esc(d.donor)}</b> <span class="small muted">${esc(d.village)}</span><div class="meta">${{ building: 'મકાન ભંડોળ', library: 'પુસ્તકાલય', prize: 'ઇનામ ભંડોળ' }[d.purpose]} · ${fmtDate(d.date)} · ${gu(d.receiptNo)}</div></div><b>${money(d.amount)}</b></li>`).join('')}</ul><p class="xs muted mb0">કર-મુક્તિ વિગત ડેમોમાં નથી.</p></section></div>`;
   }
@@ -2629,7 +2700,7 @@ VIEWS.clerk = {
     const cols = [['submitted', 'નવી'], ['doc_check', 'દસ્તાવેજ ચકાસણી'], ['principal_review', 'આચાર્ય પાસે'], ['approved', 'મંજૂર — ફી બાકી'], ['waitlisted', 'રાહ યાદી / અસ્વીકાર'], ['admitted', 'પ્રવેશ નિશ્ચિત']];
     return pageHead('પ્રવેશ ' + gu(S.meta.nextAdmissionYear), 'પ્રવેશ પૂછપરછ યાદી', 'કાર્ડ ખોલો → દસ્તાવેજ ટિક કરો → આચાર્યને મોકલો → મંજૂર થાય પછી GR આપો.') +
       `<div class="fgrid two" style="max-width:640px"><div class="f"><label for="eqq">શોધો (નામ / નંબર)</label><input id="eqq" type="search" value="${esc(UI.enqQ || '')}" data-inp="enqQ"></div><div class="f"><label for="eqs">ધોરણ</label><select id="eqs" data-chg="enqStd"><option value="">બધાં</option>${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option value="${n}" ${fs === String(n) ? 'selected' : ''}>${stdName(n)}</option>`).join('')}</select></div></div>
-      <div class="kanban mt" id="enqk">${cols.map(([k, t]) => { const it = list.filter(e => e.status === k || (k === 'waitlisted' && e.status === 'rejected')); return `<div class="kcol"><h3><span>${t}</span><span>${gu(it.length)}</span></h3>${it.map(e => `<button class="kitem" data-act="enqOpen" data-id="${e.id}"><b>${esc(e.childName)}</b><span class="xs muted">${gu(esc(e.id))}</span><span class="meta"><span class="chip">ધો. ${gu(e.stdSought)}</span>${e.docs.birth === 'pending' && k !== 'submitted' ? '<span class="chip warn">જન્મ દાખલો બાકી</span>' : ''}${e.gr ? `<span class="chip ok">GR ${gu(e.gr)}</span>` : ''}${e.status === 'rejected' ? '<span class="chip bad">અસ્વીકાર</span>' : ''}</span></button>`).join('') || `<p class="xs muted" style="text-align:center;padding:12px 0">ખાલી</p>`}</div>`; }).join('')}</div>`;
+      <div class="kanban mt" id="enqk">${cols.map(([k, t]) => { const it = list.filter(e => e.status === k || (k === 'waitlisted' && e.status === 'rejected')); return `<div class="kcol"><h3><span>${t}</span><span>${gu(it.length)}</span></h3>${it.map(e => `<button class="kitem" data-act="enqOpen" data-id="${e.id}"><b>${esc(e.childName)}</b><span class="xs muted">${gu(esc(e.id))}</span><span class="meta"><span class="chip">ધો. ${gu(e.stdSought)}</span>${e.docs.birth === 'pending' && k !== 'submitted' ? '<span class="chip warn">જન્મનો દાખલો બાકી</span>' : ''}${e.gr ? `<span class="chip ok">GR ${gu(e.gr)}</span>` : ''}${e.status === 'rejected' ? '<span class="chip bad">અસ્વીકાર</span>' : ''}</span></button>`).join('') || `<p class="xs muted" style="text-align:center;padding:12px 0">ખાલી</p>`}</div>`; }).join('')}</div>`;
   }
 };
 INP.enqQ = el => { UI.enqQ = el.value; const pos = el.selectionStart; rerender(); const n = $('#eqq'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } };
@@ -2665,7 +2736,7 @@ ACT.enqAdmit = el => {
   S.newStudents.push(s);
   S.feeLedger[s.id] = { year: S.meta.nextAdmissionYear, std: e.stdSought, van: null, rte: e.rte, heads: { admission: 500 }, concession: null, installments: [{ no: 0, due: today(), breakup: e.rte ? {} : { admission: 500 }, amount: e.rte ? 0 : 500, paid: 0, free: e.rte }] };
   let p = null;
-  if (fee === 'cash' || fee === 'upi') { const it = S.feeLedger[s.id].installments[0]; it.paid = 500; p = { receiptNo: 'AVR/' + AYS() + '/' + pad(++S.meta.counters.receipt, 4), studentId: s.id, year: S.meta.nextAdmissionYear, items: [{ no: 0, amount: 500, head: 'admission' }], amount: 500, mode: fee, ref: '', channel: 'counter', by: 'C01', at: nowISO(), printCount: 0 }; S.payments.push(p); }
+  if (fee === 'cash' || fee === 'upi') { const it = S.feeLedger[s.id].installments[0]; it.paid = 500; p = { receiptNo: nextReceiptNo(S.meta.nextAdmissionYear), studentId: s.id, year: S.meta.nextAdmissionYear, items: [{ no: 0, amount: 500, head: 'admission' }], amount: 500, mode: fee, ref: '', channel: 'counter', by: 'C01', at: nowISO(), printCount: 0 }; S.payments.push(p); }
   sendSms(e.mobile, `આનંદવન શાળા: ${e.childName}નો પ્રવેશ નિશ્ચિત. GR નં. ${gu(gr)}. સ્વાગત છે!`, 'admission');
   notify('principal', 'admission', e.id, `પ્રવેશ નિશ્ચિત: ${e.childName} — GR ${gu(gr)}`, '#/principal/admissions');
   notify('trustee', 'admission', e.id, `નવો પ્રવેશ ${gu(S.meta.nextAdmissionYear)}: ધો. ${gu(e.stdSought)}`, '#/trustee/enrolment');
@@ -2694,12 +2765,12 @@ VIEWS['clerk/fees'] = {
         <div class="tw"><table class="reg"><thead><tr><th>હપ્તો</th><th>મુદત</th><th class="num">બાકી</th><th>સ્થિતિ</th></tr></thead><tbody>${l.installments.map(it => { const left = it.amount - it.paid; return `<tr><td><label class="check" style="min-height:32px"><input type="checkbox" name="inst" value="${it.no}" data-chg="ctrAmt" ${pre.includes(it) && left > 0 ? 'checked' : ''} ${left <= 0 ? 'disabled' : ''}> ${it.no ? 'હપ્તો ' + gu(it.no) : 'પ્રવેશ'}</label></td><td>${fmtDate(it.due)}</td><td class="num">${money(left)}</td><td>${instChip(it)}</td></tr>`; }).join('')}</tbody></table></div>
         <div class="fgrid two mt"><div class="f"><label for="ct-amt">રકમ (₹)</label><input id="ct-amt" name="amount" type="text" inputmode="numeric" value="${gu(sum(pre.map(it => it.amount - it.paid)))}"><div class="hint">આંશિક રકમ પણ ચાલશે.</div></div>
         <fieldset class="f" style="border:0;padding:0;margin:0"><legend class="flabel">રીત</legend><div class="row">${['cash', 'upi', 'cheque'].map((m, i) => `<label class="check" style="border:1px solid var(--rule-strong);border-radius:10px;padding:0 10px"><input type="radio" name="mode" value="${m}" ${i === 0 ? 'checked' : ''}> ${MODE_GU[m]}</label>`).join('')}</div></fieldset>
-        <div class="f span2"><label for="ct-ref">સંદર્ભ (UPI ref / ચેક નં. અને બેંક)</label><input id="ct-ref" name="ref" type="text" maxlength="60"></div></div>
+        <div class="f span2"><label for="ct-ref">સંદર્ભ નંબર (UPI નંબર / ચેક નં. અને બેંક)</label><input id="ct-ref" name="ref" type="text" maxlength="60"></div></div>
         <button class="btn pri block mt" type="submit">${icon('print')} પાવતી બનાવો</button></form>`}`;
     }
     return pageHead('કાઉન્ટર', 'ફી કાઉન્ટર', 'શોધો → પસંદ કરો → પાવતી. ગુજરાતી કે અંગ્રેજી અંક ચાલશે.') + `<div class="g2" style="align-items:start"><section class="card"><div class="f"><label for="ctq">વિદ્યાર્થી શોધો</label><input id="ctq" type="search" value="${esc(UI.counterQ || '')}" data-inp="ctrQ" placeholder="દા.ત. હેતવી, ૪૫૧૨, ૭" autocomplete="off"></div>
       <ul class="list" id="ctres">${res.map(x => `<li><button class="btn ghost block" style="justify-content:flex-start" data-act="counterPick" data-id="${x.id}">${esc(fullName(x))} <span class="xs muted">GR ${gu(x.gr)} · ${x.sectionId === 'NEW' ? 'નવો' : secLabel(x.sectionId)}</span></button></li>`).join('')}${UI.counterQ && !res.length ? `<li class="empty" style="display:block">કોઈ વિદ્યાર્થી મળ્યો નથી.</li>` : ''}</ul></section><section class="card">${panel}</section></div>
-      <section class="card mt"><div class="card-h"><h2>બાકીદાર યાદી — ૫-અ</h2><span class="xs muted">અન્ય વર્ગો: સારાંશ (${gu(sum(Object.values(df.by).map(x => x.count)) - df.names.length)} વિદ્યાર્થી)</span></div>${df.names.length ? `<ul class="list">${df.names.map(x => `<li><div class="grow"><b>${esc(fullName(x.s))}</b> <span class="small muted">GR ${gu(x.s.gr)}</span><div class="small">મુદત વીતેલ: <b>${money(x.overdue)}</b></div><div class="row mt">${waPair(`આનંદવન શાળા: ${x.s.name}ની ફીનો હપ્તો ${money(x.overdue)} બાકી છે. અનુકૂળતાએ કચેરીમાં (સોમ–શનિ ૧૧–૧) અથવા પોર્ટલ પરથી ભરશો. આભાર.`, true)}<button class="btn sm" data-act="counterPick" data-id="${x.s.id}">કાઉન્ટર પર ખોલો</button></div></div></li>`).join('')}</ul>` : `<div class="empty">${kolamEmpty()}<p>૫-અમાં કોઈ બાકીદાર નથી.</p></div>`}<p class="xs muted mb0">યાદ-સંદેશમાં ફોન નંબર ભરાતો નથી — વાલી પસંદ કરીને મોકલો.</p></section>`;
+      <section class="card mt"><div class="card-h"><h2>બાકીદાર યાદી — ૫-અ</h2><span class="xs muted">અન્ય વર્ગો: સારાંશ (${gu(sum(Object.values(df.by).map(x => x.count)) - df.names.length)} વિદ્યાર્થી)</span></div>${df.names.length ? `<ul class="list">${df.names.map(x => `<li><div class="grow"><b>${esc(fullName(x.s))}</b> <span class="small muted">GR ${gu(x.s.gr)}</span><div class="small">મુદત વીતી: <b>${money(x.overdue)}</b></div><div class="row mt">${waPair(`આનંદવન શાળા: ${x.s.name}ની ફીનો હપ્તો ${money(x.overdue)} બાકી છે. અનુકૂળતાએ કચેરીમાં (સોમ–શનિ ૧૧–૧) અથવા પોર્ટલ પરથી ભરશો. આભાર.`, true)}<button class="btn sm" data-act="counterPick" data-id="${x.s.id}">કાઉન્ટર પર ખોલો</button></div></div></li>`).join('')}</ul>` : `<div class="empty">${kolamEmpty()}<p>૫-અમાં કોઈ બાકીદાર નથી.</p></div>`}<p class="xs muted mb0">યાદ-સંદેશમાં ફોન નંબર ભરાતો નથી — વાલી પસંદ કરીને મોકલો.</p></section>`;
   }
 };
 INP.ctrQ = el => { UI.counterQ = el.value; const res = searchStudents(el.value); $('#ctres').innerHTML = res.map(x => `<li><button class="btn ghost block" style="justify-content:flex-start" data-act="counterPick" data-id="${x.id}">${esc(fullName(x))} <span class="xs muted">GR ${gu(x.gr)} · ${x.sectionId === 'NEW' ? 'નવો' : secLabel(x.sectionId)}</span></button></li>`).join('') + (el.value && !res.length ? '<li class="empty" style="display:block">કોઈ વિદ્યાર્થી મળ્યો નથી.</li>' : ''); };
@@ -2707,8 +2778,8 @@ ACT.counterPick = el => { UI.counterSid = el.dataset.id; if (location.hash !== '
 ACT.counterClear = () => { UI.counterSid = null; rerender(); };
 CHG.ctrAmt = el => { const f = el.form; const l = ledger(f.sid.value); const nos = $$('input[name=inst]:checked', f).map(x => +x.value); $('#ct-amt').value = gu(sum(l.installments.filter(it => nos.includes(it.no)).map(it => it.amount - it.paid))); };
 FORMS.counter = (form, d) => {
-  const sid = d.sid; const nos = [].concat(d.inst || []).map(Number).sort(); const amt = +toAscii(d.amount || '').replace(/[^\d]/g, ''); const l = ledger(sid); const max = sum(l.installments.filter(it => nos.includes(it.no)).map(it => it.amount - it.paid));
-  if (!nos.length) return toast('હપ્તો પસંદ કરો', 'bad'); if (!amt || amt > max) { fieldErr(form, 'amount', `૧ થી ${gu(max)} વચ્ચે રકમ લખો.`); return; }
+  const sid = d.sid; const nos = [].concat(d.inst || []).map(Number).sort(); const rawAmt = toAscii(d.amount || '').replace(/[\s,₹]/g, ''); const amt = /^\d+$/.test(rawAmt) ? +rawAmt : NaN; const l = ledger(sid); const max = sum(l.installments.filter(it => nos.includes(it.no)).map(it => it.amount - it.paid));
+  if (!nos.length) return toast('હપ્તો પસંદ કરો', 'bad'); if (!Number.isFinite(amt) || amt <= 0 || amt > max) { fieldErr(form, 'amount', `₹૧ થી ${money(max)} વચ્ચેની રકમ ફક્ત અંકમાં લખો.`); return; }
   if (d.mode !== 'cash' && !String(d.ref || '').trim()) { fieldErr(form, 'ref', 'UPI / ચેક માટે સંદર્ભ જરૂરી.'); return; }
   const p = recordPayment(sid, nos, amt, d.mode, String(d.ref || '').trim().slice(0, 60), 'counter'); save();
   openDlg('પાવતી ' + gu(p.receiptNo), `<div class="preview">${receiptDoc(p)}</div>`, `<button class="btn ghost" data-act="closeDlg">બંધ કરો</button><button class="btn pri" data-act="printReceipt" data-no="${p.receiptNo}">${icon('print')} છાપો</button>`, { wide: true, onClose: () => rerender() });
@@ -2731,8 +2802,8 @@ VIEWS['clerk/register'] = {
     const q = toAscii(UI.regQ || '').toLowerCase(); const list = S.students.concat(S.newStudents).filter(s => !q || (fullName(s) + ' ' + s.gr).toLowerCase().includes(q)).sort((a, b) => a.gr - b.gr);
     return pageHead('જનરલ રજિસ્ટર', 'વિદ્યાર્થી રજિસ્ટર', 'વિગતવાર: ૫-અ અને નવા પ્રવેશ. બાકી વિદ્યાર્થીઓ ડેમોમાં સારાંશરૂપે.', `<div class="row"><button class="btn" data-act="addStudent">${icon('plus')} વિદ્યાર્થી ઉમેરો</button><button class="btn ghost" data-act="regCsv">${icon('download')} CSV</button></div>`) +
       `<div class="f" style="max-width:360px"><label for="rgq">શોધો</label><input id="rgq" type="search" value="${esc(UI.regQ || '')}" data-inp="regQ"></div>
-      <div class="tw mt"><table class="reg"><thead><tr><th>GR · નામ</th><th>ધોરણ</th><th>જાતિ</th><th>જન્મ તારીખ</th><th>પ્રવેશ</th><th>વર્ગ</th><th>RTE</th><th>મોબાઇલ</th><th>છોડ્યા</th></tr></thead><tbody id="rgbody">${regRows(list)}</tbody></table></div>
-      <section class="card mt"><h2>વર્ગવાર સંખ્યા</h2><div class="tw"><table class="reg"><thead><tr><th>વર્ગ</th><th class="num">છોકરા</th><th class="num">છોકરી</th><th class="num">કુલ</th><th>વર્ગ શિક્ષક</th></tr></thead><tbody>${S.sections.map(s => { const det = s.detailed ? roster(s.id) : []; const b = s.detailed ? det.filter(x => x.gender === 'M').length : s.strength.boys, g = s.detailed ? det.filter(x => x.gender === 'F').length : s.strength.girls; return `<tr><td>${secLabel(s.id)}</td><td class="num">${gu(b)}</td><td class="num">${gu(g)}</td><td class="num">${gu(secCount(s))}</td><td>${esc((staffBy(s.classTeacherId) || {}).name || '')}</td></tr>`; }).join('')}</tbody><tfoot><tr><td>કુલ</td><td></td><td></td><td class="num">${gu(totalStudents())}</td><td></td></tr></tfoot></table></div></section>`;
+      <div class="tw mt"><table class="reg"><thead><tr><th>GR · નામ</th><th>ધોરણ</th><th>લિંગ</th><th>જન્મ તારીખ</th><th>પ્રવેશ</th><th>સામાજિક વર્ગ</th><th>RTE</th><th>મોબાઇલ</th><th>શાળા છોડ્યાની તારીખ</th></tr></thead><tbody id="rgbody">${regRows(list)}</tbody></table></div>
+      <section class="card mt"><h2>વર્ગવાર સંખ્યા</h2><div class="tw"><table class="reg"><thead><tr><th>વર્ગ</th><th class="num">છોકરા</th><th class="num">છોકરી</th><th class="num">કુલ</th><th>વર્ગશિક્ષક</th></tr></thead><tbody>${S.sections.map(s => { const det = s.detailed ? roster(s.id) : []; const b = s.detailed ? det.filter(x => x.gender === 'M').length : s.strength.boys, g = s.detailed ? det.filter(x => x.gender === 'F').length : s.strength.girls; return `<tr><td>${secLabel(s.id)}</td><td class="num">${gu(b)}</td><td class="num">${gu(g)}</td><td class="num">${gu(secCount(s))}</td><td>${esc((staffBy(s.classTeacherId) || {}).name || '')}</td></tr>`; }).join('')}</tbody><tfoot><tr><td>કુલ</td><td></td><td></td><td class="num">${gu(totalStudents())}</td><td></td></tr></tfoot></table></div></section>`;
   }
 };
 function regRows(list) { return list.length ? list.map(s => `<tr><td>${gu(s.gr)} · ${esc(fullName(s))}</td><td>${s.sectionId === 'NEW' ? gu(s.std) + ' (' + gu(s.year) + ')' : secLabel(s.sectionId)}</td><td>${s.gender === 'F' ? 'છોકરી' : 'છોકરો'}</td><td>${fmtDate(s.dob)}</td><td>${fmtDate(s.admittedOn)}</td><td>${canMe('category', s) ? esc(CAT_GU[s.category] || '—') : ''}</td><td>${canMe('rte', s) && s.rte ? 'હા' : '—'}</td><td>${phoneHtml(s.parentPhone, 'student', s.id)}</td><td>${s.leftOn ? fmtDate(s.leftOn) : '—'}</td></tr>`).join('') : `<tr><td colspan="9" class="empty">કોઈ વિદ્યાર્થી મળ્યો નથી.</td></tr>`; }
@@ -2770,7 +2841,7 @@ VIEWS['clerk/certs'] = {
       <div class="f"><label for="cf-s">વિદ્યાર્થી *</label><select id="cf-s" name="sid">${opts.map(s => `<option value="${s.id}" ${UI.certSid === s.id ? 'selected' : ''}>${gu(s.gr)} · ${esc(fullName(s))} (${secLabel(s.sectionId)})</option>`).join('')}</select></div>
       <fieldset class="f" style="border:0;padding:0;margin:0"><legend class="flabel">પ્રકાર</legend><div class="row"><label class="check"><input type="radio" name="type" value="bonafide" checked data-chg="certType"> બોનાફાઇડ</label><label class="check"><input type="radio" name="type" value="lc" data-chg="certType"> શાળા છોડ્યાનું (LC)</label></div></fieldset>
       <div class="f" id="cf-bona"><label for="cf-p">હેતુ</label><select id="cf-p" name="purpose"><option>બેંક ખાતા માટે</option><option>શિષ્યવૃત્તિ માટે</option><option>આધાર માટે</option><option>અન્ય</option></select></div>
-      <div id="cf-lc" hidden class="fgrid"><div class="f"><label for="cf-r">છોડવાનું કારણ *</label><select id="cf-r" name="reason"><option>વાલીની બદલી / સ્થળાંતર</option><option>અન્ય શાળામાં પ્રવેશ</option><option>અભ્યાસ પૂર્ણ</option><option>અન્ય</option></select></div><div class="f"><label for="cf-pr">અભ્યાસમાં પ્રગતિ</label><select id="cf-pr" name="progress"><option>સારી</option><option>ખૂબ સારી</option><option>સંતોષકારક</option></select></div><div class="f"><label for="cf-c">વર્તણૂક</label><select id="cf-c" name="conduct"><option>સારી</option><option>ખૂબ સારી</option></select></div><div class="f"><label for="cf-d">છોડ્યાની તારીખ</label><input id="cf-d" name="leftOn" type="date" value="${today()}"></div><div class="f"><label for="cf-rm">શેરો</label><input id="cf-rm" name="remarks" type="text" maxlength="80"></div></div>
+      <div id="cf-lc" hidden class="fgrid"><div class="f"><label for="cf-r">છોડવાનું કારણ *</label><select id="cf-r" name="reason"><option>વાલીની બદલી / સ્થળાંતર</option><option>અન્ય શાળામાં પ્રવેશ</option><option>અભ્યાસ પૂર્ણ</option><option>અન્ય</option></select></div><div class="f"><label for="cf-pr">અભ્યાસમાં પ્રગતિ</label><select id="cf-pr" name="progress"><option>સારી</option><option>ખૂબ સારી</option><option>સંતોષકારક</option></select></div><div class="f"><label for="cf-c">વર્તન</label><select id="cf-c" name="conduct"><option>સારી</option><option>ખૂબ સારી</option></select></div><div class="f"><label for="cf-d">છોડ્યાની તારીખ</label><input id="cf-d" name="leftOn" type="date" value="${today()}"></div><div class="f"><label for="cf-rm">શેરો</label><input id="cf-rm" name="remarks" type="text" maxlength="80"></div></div>
       </div><button class="btn pri block mt" type="submit">${icon('file')} પૂર્વાવલોકન</button><p class="xs muted mt mb0">ધર્મ અને જાતિ ખાનું મૂળભૂત રીતે ખાલી રહે છે.</p></form>
       <section class="card"><h2>આપેલાં પ્રમાણપત્ર</h2>${S.certificates.length ? `<ul class="list">${S.certificates.slice().reverse().map(c => `<li><div class="grow"><b>${c.type === 'lc' ? 'LC' : 'બોનાફાઇડ'} ${gu(c.no)}</b> — ${esc(shortName(stu(c.studentId)))}<div class="meta">${fmtDT(c.createdAt)} · છાપ ${gu(c.printCount)}</div></div><button class="btn sm ghost" data-act="certView" data-id="${c.id}">જુઓ</button></li>`).join('')}</ul>` : `<div class="empty">${kolamEmpty()}<p>હજી કોઈ પ્રમાણપત્ર નથી.</p></div>`}</section></div>`;
   }
@@ -2779,9 +2850,9 @@ CHG.certType = el => { const lc = el.value === 'lc' && el.checked; $('#cf-lc').h
 function certDoc(c) {
   const s = stu(c.studentId); const f = c.fields; const dup = c.printCount > 0;
   const head = `${wm()}${dup ? '<div class="dup">નકલ</div>' : ''}<div class="dh"><b>આનંદવન પ્રાથમિક શાળા</b><div class="small">${esc(S.school.trust)} · ${esc(S.school.address)} · UDISE ${gu(S.school.udise)} (કાલ્પનિક)</div></div>`;
-  if (c.type === 'bonafide') return `<div class="doc cert">${head}<h2>બોનાફાઇડ પ્રમાણપત્ર</h2><p style="text-align:right">નં. ${gu(c.no)} · તા. ${fmtDate(c.createdAt)}</p><p style="line-height:2">આથી પ્રમાણિત કરવામાં આવે છે કે <b>${esc(fullName(s))}</b> આ શાળામાં ધોરણ <b>${secLabel(s.sectionId)}</b> માં શૈક્ષણિક વર્ષ ${gu(AYS())} દરમિયાન અભ્યાસ કરે છે. GR નં. <b>${gu(s.gr)}</b>. જન્મ તારીખ <b>${fmtDate(s.dob)}</b> (${esc(dateWords(s.dob))}) (શાળાના રેકોર્ડ મુજબ).</p><p>આ પ્રમાણપત્ર <b>${esc(f.purpose)}</b> આપવામાં આવે છે.</p><div class="sig"><div>કારકુન</div><div>આચાર્ય</div></div><p class="fine">નમૂનો (ડેમો) — માન્ય નથી.</p></div>`;
+  if (c.type === 'bonafide') return `<div class="doc cert">${head}<h2>બોનાફાઇડ પ્રમાણપત્ર</h2><p style="text-align:right">નં. ${gu(c.no)} · તા. ${fmtDate(c.createdAt)}</p><p style="line-height:2">આથી પ્રમાણિત કરવામાં આવે છે કે <b>${esc(fullName(s))}</b> આ શાળામાં ધોરણ <b>${secLabel(s.sectionId)}</b>માં શૈક્ષણિક વર્ષ ${gu(AYS())} દરમિયાન અભ્યાસ કરે છે. GR નં. <b>${gu(s.gr)}</b>. જન્મ તારીખ <b>${fmtDate(s.dob)}</b> (શબ્દોમાં: ${esc(dateWords(s.dob))}), શાળાના રેકોર્ડ મુજબ.</p><p>આ પ્રમાણપત્ર <b>${esc(f.purpose)}</b> આપવામાં આવે છે.</p><div class="sig"><div>કારકુન</div><div>આચાર્ય</div></div><p class="fine">નમૂનો (ડેમો) — માન્ય નથી.</p></div>`;
   const R = (a, b) => `<tr><td style="width:42%">${a}</td><td>${b}</td></tr>`;
-  return `<div class="doc cert">${head}<h2>શાળા છોડ્યાનું પ્રમાણપત્ર</h2><p style="text-align:right">LC નં. ${gu(c.no)}</p><table><tbody>${R('GR નં.', gu(s.gr))}${R('વિદ્યાર્થીનું પૂરું નામ', '<b>' + esc(fullName(s)) + '</b>')}${R('માતાનું નામ', esc(s.motherName))}${R('રાષ્ટ્રીયતા', 'ભારતીય')}${R('ધર્મ / જાતિ', '')}${R('જન્મ તારીખ (અંકમાં)', fmtDate(s.dob))}${R('જન્મ તારીખ (શબ્દોમાં)', esc(dateWords(s.dob)))}${R('જન્મ સ્થળ', esc(s.birthPlace))}${R('અગાઉની શાળા', esc(s.prevSchool || '—'))}${R('પ્રવેશ તારીખ અને ધોરણ', fmtDate(s.admittedOn) + ' · ધોરણ ' + gu(s.admittedStd))}${R('અભ્યાસમાં પ્રગતિ', esc(f.progress))}${R('વર્તણૂક', esc(f.conduct))}${R('શાળા છોડ્યાની તારીખ', fmtDate(f.leftOn))}${R('કયા ધોરણમાં અભ્યાસ કરતા', 'ધોરણ ' + secLabel(s.sectionId) + ' (' + gu(AYS()) + ')')}${R('છોડવાનું કારણ', esc(f.reason))}${R('શેરો', esc(f.remarks || '—'))}${R('UDISE કોડ / PEN', gu(S.school.udise) + ' / ' + (s.pen ? maskId(s.pen) : '—'))}${R('આપ્યા તારીખ', fmtDate(c.createdAt))}</tbody></table><div class="sig"><div>કારકુન</div><div>આચાર્ય</div></div><p class="fine">નમૂનો (ડેમો) — ફોર્મેટ જિલ્લા પ્રમાણે બદલાય છે. માન્ય નથી.</p></div>`;
+  return `<div class="doc cert">${head}<h2>શાળા છોડ્યાનું પ્રમાણપત્ર</h2><p style="text-align:right">LC નં. ${gu(c.no)}</p><table><tbody>${R('GR નં.', gu(s.gr))}${R('વિદ્યાર્થીનું પૂરું નામ', '<b>' + esc(fullName(s)) + '</b>')}${R('માતાનું નામ', esc(s.motherName))}${R('રાષ્ટ્રીયતા', 'ભારતીય')}${R('ધર્મ / જાતિ', '')}${R('જન્મ તારીખ (અંકમાં)', fmtDate(s.dob))}${R('જન્મ તારીખ (શબ્દોમાં)', esc(dateWords(s.dob)))}${R('જન્મ સ્થળ', esc(s.birthPlace))}${R('અગાઉની શાળા', esc(s.prevSchool || '—'))}${R('પ્રવેશ તારીખ અને ધોરણ', fmtDate(s.admittedOn) + ' · ધોરણ ' + gu(s.admittedStd))}${R('અભ્યાસમાં પ્રગતિ', esc(f.progress))}${R('વર્તન', esc(f.conduct))}${R('શાળા છોડ્યાની તારીખ', fmtDate(f.leftOn))}${R('કયા ધોરણમાં અભ્યાસ કરતા હતા', 'ધોરણ ' + secLabel(s.sectionId) + ' (' + gu(AYS()) + ')')}${R('છોડવાનું કારણ', esc(f.reason))}${R('શેરો', esc(f.remarks || '—'))}${R('UDISE કોડ / PEN', gu(S.school.udise) + ' / ' + (s.pen ? maskId(s.pen) : '—'))}${R('પ્રમાણપત્ર આપ્યાની તારીખ', fmtDate(c.createdAt))}</tbody></table><div class="sig"><div>કારકુન</div><div>આચાર્ય</div></div><p class="fine">નમૂનો (ડેમો) — ફોર્મેટ જિલ્લા પ્રમાણે બદલાય છે. માન્ય નથી.</p></div>`;
 }
 FORMS.cert = (form, d) => {
   const s = stu(d.sid); if (!s) return; UI.certSid = d.sid;
@@ -2813,8 +2884,8 @@ VIEWS['clerk/udise'] = {
   title: 'UDISE+', en: 'UDISE+',
   render() {
     const rows = udiseRows(); const T = k => sum(rows.map(r => typeof k === 'function' ? k(r) : r[k]));
-    return pageHead('ડેમો', 'UDISE+ નોંધણી સારાંશ', 'સત્તાવાર UDISE+ પોર્ટલમાં જાતે દાખલ કરવું. આ પાનું પોર્ટલ સાથે જોડાયેલું નથી.', `<div class="row"><button class="btn" data-act="udiseCopy">${icon('copy')} કોપી કરો</button><button class="btn ghost" data-act="udiseCsv">${icon('download')} CSV</button></div>`) +
-      `<p class="small">UDISE કોડ ${gu(S.school.udise)} (કાલ્પનિક) ${demo()}</p><div class="tw"><table class="reg"><thead><tr><th>ધોરણ</th>${CATS.map(c => `<th class="num">છો. ${CAT_GU[c]}</th>`).join('')}${CATS.map(c => `<th class="num">છોકરી ${CAT_GU[c]}</th>`).join('')}<th class="num">છોકરા</th><th class="num">છોકરી</th><th class="num">કુલ</th><th class="num">RTE</th></tr></thead><tbody>${rows.map(r => `<tr><td>${stdName(r.std)}</td>${CATS.map(c => `<td class="num">${gu(r.M[c])}</td>`).join('')}${CATS.map(c => `<td class="num">${gu(r.F[c])}</td>`).join('')}<td class="num">${gu(r.tm)}</td><td class="num">${gu(r.tf)}</td><td class="num"><b>${gu(r.t)}</b></td><td class="num">${gu(r.rte)}</td></tr>`).join('')}</tbody><tfoot><tr><td>કુલ</td>${CATS.map(c => `<td class="num">${gu(T(r => r.M[c]))}</td>`).join('')}${CATS.map(c => `<td class="num">${gu(T(r => r.F[c]))}</td>`).join('')}<td class="num">${gu(T('tm'))}</td><td class="num">${gu(T('tf'))}</td><td class="num">${gu(T('t'))}</td><td class="num">${gu(T('rte'))}</td></tr></tfoot></table></div><p class="small mt">કુલ ${gu(T('t'))} = શાળાની સક્રિય સંખ્યા ${gu(totalStudents())} ${T('t') === totalStudents() ? '✓' : '⚠'}</p>`;
+    return pageHead('ડેમો', 'UDISE+ નોંધણી સારાંશ', 'સત્તાવાર UDISE+ પોર્ટલમાં જાતે દાખલ કરવું. આ પાનું પોર્ટલ સાથે જોડાયેલું નથી.', `<div class="row"><button class="btn" data-act="udiseCopy">${icon('copy')} કૉપી કરો</button><button class="btn ghost" data-act="udiseCsv">${icon('download')} CSV</button></div>`) +
+      `<p class="small">UDISE કોડ ${gu(S.school.udise)} (કાલ્પનિક) ${demo()}</p><div class="tw"><table class="reg"><thead><tr><th>ધોરણ</th>${CATS.map(c => `<th class="num">કુમાર ${CAT_GU[c]}</th>`).join('')}${CATS.map(c => `<th class="num">છોકરી ${CAT_GU[c]}</th>`).join('')}<th class="num">છોકરા</th><th class="num">છોકરી</th><th class="num">કુલ</th><th class="num">RTE</th></tr></thead><tbody>${rows.map(r => `<tr><td>${stdName(r.std)}</td>${CATS.map(c => `<td class="num">${gu(r.M[c])}</td>`).join('')}${CATS.map(c => `<td class="num">${gu(r.F[c])}</td>`).join('')}<td class="num">${gu(r.tm)}</td><td class="num">${gu(r.tf)}</td><td class="num"><b>${gu(r.t)}</b></td><td class="num">${gu(r.rte)}</td></tr>`).join('')}</tbody><tfoot><tr><td>કુલ</td>${CATS.map(c => `<td class="num">${gu(T(r => r.M[c]))}</td>`).join('')}${CATS.map(c => `<td class="num">${gu(T(r => r.F[c]))}</td>`).join('')}<td class="num">${gu(T('tm'))}</td><td class="num">${gu(T('tf'))}</td><td class="num">${gu(T('t'))}</td><td class="num">${gu(T('rte'))}</td></tr></tfoot></table></div><p class="small mt">કુલ ${gu(T('t'))} = શાળાની સક્રિય સંખ્યા ${gu(totalStudents())} ${T('t') === totalStudents() ? '✓' : '⚠'}</p>`;
   }
 };
 function udiseTable() { const rows = udiseRows(); const h = ['Std'].concat(CATS.map(c => 'Boys ' + c), CATS.map(c => 'Girls ' + c), ['Boys', 'Girls', 'Total', 'RTE']); return [h].concat(rows.map(r => [r.std].concat(CATS.map(c => r.M[c]), CATS.map(c => r.F[c]), [r.tm, r.tf, r.t, r.rte]))); }
@@ -2836,7 +2907,7 @@ ACT.rteRecv = el => { const r = S.rteReimbursement[+el.dataset.i]; commit(() => 
 
 /* concessions (CLK-10) */
 VIEWS['clerk/concessions'] = {
-  title: 'ફી રાહત', en: 'Concessions',
+  title: 'ફી રાહત', en: 'Fee concessions',
   render() {
     const elig = roster('5A').filter(s => !s.rte && !(ledger(s.id).concession) && !S.concessions.some(c => c.studentId === s.id && c.status === 'pending'));
     return pageHead('ફી રાહત', 'ફી રાહત અરજી', 'કારકુન દાખલ કરે, આચાર્ય મંજૂર કરે. માત્ર શિક્ષણ ફીમાં.') + `<div class="g2" style="align-items:start"><form class="card" data-form="conc" novalidate><div class="fgrid">
@@ -2861,7 +2932,7 @@ VIEWS['clerk/hiring'] = {
   title: 'ભરતી ચકાસણી', en: 'Hiring documents',
   render() {
     const mine = S.applications.filter(a => ['new', 'verify'].includes(a.status));
-    return pageHead('ભરતી', 'ઉમેદવારોના દસ્તાવેજ ચકાસણી', 'પ્રમાણપત્ર જોઈને ટિક કરો — કોઈ પ્રમાણપત્ર નંબર કે આધાર નોંધવો નહીં.') + `<div class="g2">${mine.map(a => `<section class="card"><div class="card-h"><h2>${esc(a.name)}</h2><span class="chip ${a.status === 'new' ? 'info' : 'warn'}">${JOB_LABEL[a.status]}</span></div><p class="small muted">${esc((vacBy(a.vacancyId) || {}).title || '')} · ${esc(a.qualification)} · ${esc(a.tet)}</p><p class="small">દસ્તાવેજ: ${gu(Object.values(a.docs).filter(x => x === 'received').length)}/૪</p><button class="btn pri" data-act="jobOpen" data-id="${a.id}">ખોલો અને ચકાસો</button></section>`).join('') || `<div class="card empty">${kolamEmpty()}<p>ચકાસણી માટે કોઈ અરજી બાકી નથી.</p></div>`}</div>
+    return pageHead('ભરતી', 'ઉમેદવારોના દસ્તાવેજોની ચકાસણી', 'પ્રમાણપત્ર જોઈને ટિક કરો — કોઈ પ્રમાણપત્ર નંબર કે આધાર નોંધવો નહીં.') + `<div class="g2">${mine.map(a => `<section class="card"><div class="card-h"><h2>${esc(a.name)}</h2><span class="chip ${a.status === 'new' ? 'info' : 'warn'}">${JOB_LABEL[a.status]}</span></div><p class="small muted">${esc((vacBy(a.vacancyId) || {}).title || '')} · ${esc(a.qualification)} · ${esc(a.tet)}</p><p class="small">દસ્તાવેજ: ${gu(Object.values(a.docs).filter(x => x === 'received').length)}/૪</p><button class="btn pri" data-act="jobOpen" data-id="${a.id}">ખોલો અને ચકાસો</button></section>`).join('') || `<div class="card empty">${kolamEmpty()}<p>ચકાસણી માટે કોઈ અરજી બાકી નથી.</p></div>`}</div>
     <section class="card mt"><h2>બધી અરજીઓ</h2>${jobKanban('clerk')}</section>`;
   }
 };
