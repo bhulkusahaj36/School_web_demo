@@ -71,3 +71,7 @@ The v1.2 pickup/gate-pass item merges with v1.1 item 3.
 ## Improvement round 2 winners (05-improvement-round-2.md §3), scheduled for v1.3
 Fee calculator `#/fees` → open-day booking `#/visit` → parent referral (thanks with a certificate and a library book, never money) → worry cards backed by live evidence → admission funnel → FLN tracker for Std 1–3 (ડેમો, aligned with NIPUN) → home activity cards ("ઘરે ૧૦ મિનિટ") → capacity planner (default 40 children per division, editable).
 UX items 1–8 from round 2 were sent to the developer for v1: totals reconcile at 412 across Std 1–8 in 2 divisions each, 3 fonts only, a "ફોન કરો" demo sheet with no tel: link, a 2-step enquiry form, review/undo before attendance SMS, a "હમણાં" (now) label on the timetable, empty states, and a copy fallback next to WhatsApp.
+
+## Improvement round 3 winners (05-improvement-round-3.md), scheduled for v1.4
+One entry, many outputs (એક નોંધ, અનેક ઉપયોગ) → 2-minute end-of-day wrap-up (દિવસનું સમાપન) → question bank and paper builder → lesson plans (ડેમો) → reading practice (વાંચન ઝરૂખો) → portfolio and class newspaper → the child's own page (મારું પાનું) → seasons and the first 10 seconds.
+Round-3 v1 fixes were sent to the developer: contrast tokens, anti-shame rules, festival neutrality, the seed (16 sections), the hero line, and houses named after birds. **v1 scope is now frozen.**

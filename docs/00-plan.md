@@ -57,3 +57,10 @@
   - The FLN tracker covers Std 1–3 only.
   - Default capacity is 40 per division, editable. This follows the spirit of RTE pupil-teacher norms; 50 was too high.
   - No `tel:` links to fictional numbers.
+- **D9:**
+  - Voice notes are a simulated recorder only. There is no real microphone, as 07 requires.
+  - The hero line is "માતૃભાષામાં મજબૂત પાયો, દુનિયા માટે ખુલ્લી બારી."
+  - The 4 houses are named after Gujarat birds.
+  - There are 16 sections.
+  - The v1 scope is frozen.
+  - Improvement rounds pause until v1 exists. Round 4 = a critique of the real build, run in parallel with QA.
