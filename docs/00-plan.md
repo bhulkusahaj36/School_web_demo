@@ -64,3 +64,8 @@
   - There are 16 sections.
   - The v1 scope is frozen.
   - Improvement rounds pause until v1 exists. Round 4 = a critique of the real build, run in parallel with QA.
+- **D10 (PM, QA B-10):** RTE wording.
+  - **Allowed:** general RTE policy text on the public admission and fee-policy pages. Schools must publish the quota.
+  - **Not allowed:** the word "RTE" in notices or circulars, on any per-child screen, or on teacher or student screens.
+- **D11:** v1.1 scope follows round 4 §5.2 (13 items) plus the privacy basics. Moved to v1.2: gate pass, support plan, quiet hours, remark bank, read-aloud, PTM, ID cards. The trustee cash-flow what-if moves into v1.1.
+- **Release v1.0.1:** fix pass combining QA (17 bugs), the copy review (68 fixes) and round-4 items 1–4.
