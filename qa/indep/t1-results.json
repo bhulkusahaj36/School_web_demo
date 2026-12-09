@@ -1,0 +1,44 @@
+[
+ {
+  "area": "render",
+  "name": "NAV list matches QA list (no untested tab)",
+  "pass": true,
+  "info": "{\"visitor\":[\"\",\"notices\",\"enquiry\",\"teachers\",\"track\",\"about\",\"events\",\"gallery\",\"careers\",\"contact\"],\"student\":[\"student\",\"student/homework\",\"student/games\",\"student/results\",\"student/notices\"],\"parent\":[\"parent\",\"parent/attendance\",\"parent/fees\",\"parent/leave\",\"parent/homework\",\"parent/notices\",\"parent/results\",\"parent/van\"],\"teacher\":[\"teacher\",\"teacher/leaves\",\"teacher/homework\",\"teacher/marks\",\"teacher/register\",\"teacher/notices\"],\"principal\":[\"principal\",\"principal/admissions\",\"principal/notices\",\"principal/staff\",\"principal/approvals\",\"principal/grades\",\"principal/sms\"],\"trustee\":[\"trustee\",\"trustee/defaulters\",\"trustee/hiring\",\"trustee/rte\",\"trustee/enrolment\",\"trustee/notices\"],\"clerk\":[\"clerk\",\"clerk/fees\",\"clerk/receipts\",\"clerk/register\",\"clerk/certs\",\"clerk/hiring\",\"clerk/udise\",\"clerk/rte\",\"clerk/concessions\"]}"
+ },
+ {
+  "area": "render",
+  "name": "views visited (204)",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "render",
+  "name": "zero pageerror / console.error on every view",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "render",
+  "name": "zero console warnings (DoD #3)",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "render",
+  "name": "no horizontal scroll at 360/768/1440 (+A+ at 360)",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "render",
+  "name": "no render fallback / 404 / gate on own-role tabs",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "render",
+  "name": "footer disclaimer on every view",
+  "pass": true,
+  "info": ""
+ }
+]

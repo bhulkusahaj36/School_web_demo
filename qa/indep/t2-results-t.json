@@ -1,0 +1,458 @@
+[
+ {
+  "area": "wf-t",
+  "name": "seed written to localStorage key anandvan.v1",
+  "pass": true,
+  "info": "35 keys"
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-1 age hint shows standard after DOB",
+  "pass": true,
+  "info": "ઉંમર પ્રમાણે ધોરણ ૧ યોગ્ય છે (૨૦૨૭-૨૮)."
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-1 age rule: DOB 2021-05-20 -> Std 1 auto-selected",
+  "pass": true,
+  "info": "std=1"
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-1 enquiry created with ID ANV-YYYY-xxxx",
+  "pass": true,
+  "info": "ANV-2027-0013"
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-1 Gujarati-digit mobile normalised",
+  "pass": true,
+  "info": "90000 12345"
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-1 demo SMS logged for enquiry",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-1 clerk notified",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-1 clerk open -> doc_check",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-1 clerk -> principal_review",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-1 tracking (lower-case ASCII id + Gujarati last4) shows step 3 with clerk note",
+  "pass": true,
+  "info": "ધ્રુવ કિરીટભાઈ પ્રજાપતિ આચાર્ય પાસે  નં. ANV-૨૦૨૭-૦૦૧૩ · ધોરણ ૧ · ૨૦૨૭-૨૮  ✓ અરજી મળી ૦૯/૧૨/૨૦૨૬ ✓ દસ્તાવેજ ચકાસણી ૦૯/૧૨/૨૦૨૬ ૩ આચાર્ય મંજૂરી ૦૯/૧૨/૨૦૨૬ હાલ અહી"
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-1 tracking with Gujarati-digit ID + ASCII last4",
+  "pass": true,
+  "info": "ANV-૨૦૨૭-૦૦૧૩"
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-1 tracking wrong last4 -> not found",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-1 waitlist without reason is blocked",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-1 principal approves",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-1 approval SMS",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-1 clerk confirms admission with next GR",
+  "pass": true,
+  "info": "GR 4871"
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-1 history has 5 entries {status,at,by,note}",
+  "pass": true,
+  "info": "submitted>doc_check>principal_review>approved>admitted"
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-1 tracker shows \"પ્રવેશ નિશ્ચિત · GR\"",
+  "pass": true,
+  "info": "ધ્રુવ કિરીટભાઈ પ્રજાપતિ પ્રવેશ નિશ્ચિત  નં. ANV-૨૦૨૭-૦૦૧૩ · ધોરણ ૧ · ૨૦૨૭-૨૮  ✓ અરજી મળી ૦૯/૧૨/૨૦૨૬ ✓ દસ્તાવેજ ચકાસણી ૦૯"
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-1 tracker contains no RTE",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-2 parent submits leave (pending)",
+  "pass": true,
+  "info": "LV-0004"
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-2 teacher notified",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-2 reject without comment blocked",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-2 teacher approves with comment",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-2 parent notification + SMS for decision",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-2/3 approved leave pre-sets Hetvi to ર and locks it",
+  "pass": true,
+  "info": "L=true locked=true"
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-3 one absence SMS per absent child",
+  "pass": true,
+  "info": "2 sms for 2 absent"
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-3 no absence SMS for Hetvi (on leave)",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-3 editing attendance does not duplicate SMS",
+  "pass": true,
+  "info": "8 -> 8"
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-3 child changed back to present gets no further SMS",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-3 principal dashboard shows 5-અ % (no longer \"હજી નથી\")",
+  "pass": true,
+  "info": "૫-અ ૯૨%"
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-3 principal KPI text changed after submit",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-2 parent calendar shows ર for today",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-4 principal publishes notice",
+  "pass": true,
+  "info": "NT-0009"
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-4 notice SMS: per 5-અ parent + one aggregate line",
+  "pass": true,
+  "info": "25 sms"
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-4 non-targeted trustee does not see notice",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-4 parent sees notice",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-4 parent ack stored once (double click)",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-4 teacher sees notice",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-4 principal parent-read count updates after ack",
+  "pass": true,
+  "info": "૦ -> ૧"
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-4 reminder sends demo SMS",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-5 parent has a payable instalment",
+  "pass": true,
+  "info": "2 pay buttons"
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-5 UPI double-click creates exactly one payment",
+  "pass": true,
+  "info": "456 -> 457"
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-5 receipt number AVR/2026-27/nnnn sequential",
+  "pass": true,
+  "info": "AVR/2026-27/0457"
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-5 receipt shows amount in Gujarati words and watermark",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-5 counter search accepts Gujarati GR digits",
+  "pass": true,
+  "info": "૪૫૦૬"
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-5 counter payment (Gujarati amount, double-click) -> one receipt",
+  "pass": true,
+  "info": "counter 458"
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-5 counter receipt same series",
+  "pass": true,
+  "info": "AVR/2026-27/0458 1000"
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-5 day book lists both receipts",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-5 trustee collected total updated and equals sum",
+  "pass": true,
+  "info": "₹૧૭,૭૭,૨૧૧"
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-5 trustee total == seeded aggregates + payments (independent sum)",
+  "pass": true,
+  "info": "1777211 vs 1777211"
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-5 trustee dashboard has no student names",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-6 teacher posts homework",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-6 student + parent notified",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-6 student marks done",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-6 parent sees \"હેતવીએ પૂર્ણ કર્યું\"",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-6 parent marks seen",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-6 teacher sees counts ૧ done / ૧ seen",
+  "pass": true,
+  "info": "ગુજરાતી જમા ૧૦/૧૨/૨૦૨૬ QA ગૃહકાર્ય: પાઠ ૭ પ્રશ્નો પૂર્ણ: ૧/૨૪ · વાલીએ જોયું: ૧/૨૪ સુધારો કાઢી નાખો"
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-8 apply creates exactly one ANV-JOB id (double-click)",
+  "pass": true,
+  "info": "ANV-JOB-0005"
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-8 applicant tracks with Gujarati digits",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-8 clerk applicant mobile masked",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-8 clerk doc check -> shortlist",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-8 principal schedules demo lesson",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-8 rubric score -> trustee",
+  "pass": true,
+  "info": "score={\"subject\":4,\"pedagogy\":4,\"communication\":4,\"classroom\":4}"
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-8 trustee approval dialog has no mobile number",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-8 trustee approves -> offer",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-8 offer letter shows watermark",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-8 join is blocked until police verification ticked",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-8 joined and added to staff",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "WF-8 new teacher appears on public \"અમારા શિક્ષકો\"",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "Reload: role remembered",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "Reload: all workflow data persisted",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "Reload: public teachers page still lists new teacher",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "Reload: notice ack count persists",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "No page/console errors during workflows",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "No console warnings during workflows",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "wf-t",
+  "name": "No horizontal overflow at end",
+  "pass": true,
+  "info": ""
+ }
+]

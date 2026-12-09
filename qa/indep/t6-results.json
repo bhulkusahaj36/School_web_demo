@@ -1,0 +1,128 @@
+[
+ {
+  "area": "print",
+  "name": "Receipt print button calls window.print",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "print",
+  "name": "receipt: print shows only the document",
+  "pass": true,
+  "info": "[]"
+ },
+ {
+  "area": "print",
+  "name": "receipt: watermark \"નમૂનો / ડેમો — માન્ય નથી\" present in print",
+  "pass": true,
+  "info": "નમૂનો / ડેમો — માન્ય નથી rgba(180, 42, 48, 0.16)"
+ },
+ {
+  "area": "print",
+  "name": "receipt: fits on one A4 page",
+  "pass": true,
+  "info": "1 pages (qa/indep/shots/pr-receipt.png)"
+ },
+ {
+  "area": "print",
+  "name": "Receipt reprint marked \"નકલ\" (duplicate)",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "print",
+  "name": "Certificate print shows the personal-data warning dialog first",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "print",
+  "name": "Bonafide: birth date in Gujarati words",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "print",
+  "name": "bonafide: print shows only the document",
+  "pass": true,
+  "info": "[]"
+ },
+ {
+  "area": "print",
+  "name": "bonafide: watermark \"નમૂનો / ડેમો — માન્ય નથી\" present in print",
+  "pass": true,
+  "info": "નમૂનો / ડેમો — માન્ય નથી rgba(180, 42, 48, 0.16)"
+ },
+ {
+  "area": "print",
+  "name": "bonafide: fits on one A4 page",
+  "pass": true,
+  "info": "1 pages (qa/indep/shots/pr-bonafide.png)"
+ },
+ {
+  "area": "print",
+  "name": "lc: print shows only the document",
+  "pass": true,
+  "info": "[]"
+ },
+ {
+  "area": "print",
+  "name": "lc: watermark \"નમૂનો / ડેમો — માન્ય નથી\" present in print",
+  "pass": true,
+  "info": "નમૂનો / ડેમો — માન્ય નથી rgba(180, 42, 48, 0.16)"
+ },
+ {
+  "area": "print",
+  "name": "lc: fits on one A4 page",
+  "pass": true,
+  "info": "1 pages (qa/indep/shots/pr-lc.png)"
+ },
+ {
+  "area": "print",
+  "name": "offer: print shows only the document",
+  "pass": true,
+  "info": "[]"
+ },
+ {
+  "area": "print",
+  "name": "offer: watermark \"નમૂનો / ડેમો — માન્ય નથી\" present in print",
+  "pass": true,
+  "info": "નમૂનો / ડેમો — માન્ય નથી rgba(180, 42, 48, 0.16)"
+ },
+ {
+  "area": "print",
+  "name": "offer: fits on one A4 page",
+  "pass": true,
+  "info": "1 pages (qa/indep/shots/pr-offer.png)"
+ },
+ {
+  "area": "print",
+  "name": "After role switch, #print no longer holds previous role's document (browser Ctrl+P leak)",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "print",
+  "name": "Browser Ctrl+P on a normal page prints content (not a blank sheet)",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "print",
+  "name": "Receipt dialog at 360: document not clipped (fits or scrolls)",
+  "pass": true,
+  "info": "{\"docW\":282,\"docSW\":283,\"btnCovered\":false,\"coveredBy\":\"BUTTON\"}"
+ },
+ {
+  "area": "print",
+  "name": "Receipt dialog at 360: footer \"છાપો\" button not covered by receipt content",
+  "pass": true,
+  "info": "{\"docW\":282,\"docSW\":283,\"btnCovered\":false,\"coveredBy\":\"BUTTON\"}"
+ },
+ {
+  "area": "print",
+  "name": "No errors in print tests",
+  "pass": true,
+  "info": ""
+ }
+]

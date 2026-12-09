@@ -1,0 +1,14 @@
+[
+ {
+  "area": "visual",
+  "name": "[m] no text clipped by overflow:hidden containers",
+  "pass": true,
+  "info": "0 views; "
+ },
+ {
+  "area": "visual",
+  "name": "[t] no text clipped by overflow:hidden containers",
+  "pass": true,
+  "info": "0 views; "
+ }
+]

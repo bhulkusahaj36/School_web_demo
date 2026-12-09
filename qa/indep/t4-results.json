@@ -1,0 +1,134 @@
+[
+ {
+  "area": "privacy",
+  "name": "PS-02: \"RTE\" absent from teacher/student/parent/public DOM text",
+  "pass": false,
+  "info": "visitor #/enquiry: \"…સ્તાવેજ જન્મનો દાખલો — ન હોય તો પ્રવેશ અટકતો નથી (RTE કલમ ૧૪) રહેઠાણનો પુરાવો (લાઇટ બિલ / …\" || visitor #/about: \"…(FRC), ગુજરાત દ્વારા મંજૂર ફી માળખું – ડેમો નોંધ RTE ૨૫% હેઠળ ધોરણ ૧ પ્રવેશ માત્ર રાજ્ય સ…\""
+ },
+ {
+  "area": "privacy",
+  "name": "PS-03: no unmasked 10-digit mobile in any role view (default state)",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "privacy",
+  "name": "Parent/student/public views show no other 5-અ child names",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "privacy",
+  "name": "PS-05: trustee sees no student names",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "privacy",
+  "name": "Teacher register: masked numbers with \"છેલ્લા ચાર અંક\" aria-label",
+  "pass": true,
+  "info": "24 labelled"
+ },
+ {
+  "area": "privacy",
+  "name": "Clerk reveal (\"બતાવો\") writes an audit entry",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "privacy",
+  "name": "Parent Ctrl+K cannot surface other children or staff registers",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "privacy",
+  "name": "Parent deep-link to #/teacher/register shows gate (no roster)",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "privacy",
+  "name": "PS-04: SMS log gated for parent",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "privacy",
+  "name": "PS-04: footer has no public SMS-outbox link",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "privacy",
+  "name": "Teacher palette lists only own class (5-અ) students",
+  "pass": true,
+  "info": "26 items"
+ },
+ {
+  "area": "privacy",
+  "name": "Network: only fonts.googleapis.com / fonts.gstatic.com contacted",
+  "pass": true,
+  "info": "hosts=fonts.googleapis.com,fonts.gstatic.com total requests=10"
+ },
+ {
+  "area": "privacy",
+  "name": "Source: no fetch/XHR/geolocation/beacon/analytics calls",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "privacy",
+  "name": "CSP meta present (07 §3.7; scheduled PS v1.1)",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "privacy",
+  "name": "No tel: links except 1098/112 (D8 + PM)",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "privacy",
+  "name": "wa.me links never carry a phone number",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "privacy",
+  "name": "DoD #15: every phone number in seed matches 90000 00xxx pattern",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "theme",
+  "name": "No prefers-color-scheme / dark-mode / theme toggle code",
+  "pass": true,
+  "info": " (raw counts: \"theme\"=1 [meta theme-color], \"dark\"=0)"
+ },
+ {
+  "area": "theme",
+  "name": "No theme/dark toggle control in UI",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "theme",
+  "name": "color-scheme meta is \"light\" only",
+  "pass": true,
+  "info": "light"
+ },
+ {
+  "area": "theme",
+  "name": "OS dark mode does not change the page (no auto dark)",
+  "pass": true,
+  "info": "rgb(251, 246, 236) vs rgb(251, 246, 236)"
+ },
+ {
+  "area": "privacy",
+  "name": "No errors during privacy tour",
+  "pass": true,
+  "info": ""
+ }
+]

@@ -1,0 +1,94 @@
+
+/* =========================================================
+   PRIVACY (07 §2): one access matrix + can()
+   F full · O own · C own class · M masked · R masked+audited reveal · A aggregates · T type only · S approval items · - none
+   ========================================================= */
+const ACCESS = {
+  name: { visitor: '-', student: 'O', parent: 'O', teacher: 'C', principal: 'F', clerk: 'F', trustee: 'A' },
+  dob: { student: 'O', parent: 'O', teacher: 'C', principal: 'F', clerk: 'F' },
+  gr: { student: 'O', parent: 'O', teacher: 'C', principal: 'F', clerk: 'F' },
+  penApaar: { parent: 'M', principal: 'M', clerk: 'R' },
+  aadhaar: { parent: 'M', principal: 'M', clerk: 'M' },
+  parentNames: { student: 'O', parent: 'O', teacher: 'C', principal: 'F', clerk: 'F' },
+  parentPhone: { parent: 'M', teacher: 'M', principal: 'R', clerk: 'R' },
+  address: { parent: 'O', teacher: 'C', principal: 'F', clerk: 'F', trustee: 'A' },
+  category: { parent: 'O', principal: 'F', clerk: 'F', trustee: 'A' },
+  rte: { parent: 'O', principal: 'F', clerk: 'F', trustee: 'A' },
+  fees: { parent: 'O', principal: 'F', clerk: 'F', trustee: 'A' },
+  concession: { parent: 'O', principal: 'F', clerk: 'F', trustee: 'A' },
+  defaulterNames: { principal: 'F', clerk: 'F', trustee: 'A' },
+  attendance: { student: 'O', parent: 'O', teacher: 'C', principal: 'F', clerk: 'A', trustee: 'A' },
+  leaveReason: { student: 'O', parent: 'O', teacher: 'C', principal: 'T' },
+  marks: { student: 'O', parent: 'O', teacher: 'C', principal: 'F', trustee: 'A' },
+  homework: { student: 'O', parent: 'O', teacher: 'C', principal: 'A' },
+  noticeAcks: { student: 'O', parent: 'O', teacher: 'C', principal: 'F', trustee: 'A' },
+  enquiry: { visitor: 'O', principal: 'F', clerk: 'F', trustee: 'A' },
+  applicant: { visitor: 'O', principal: 'F', clerk: 'F', trustee: 'S' },
+  applicantScore: { principal: 'F', trustee: 'S' },
+  staffPrivate: { principal: 'F', clerk: 'F' },
+  sms: { parent: 'O', principal: 'F', clerk: 'F' },
+  audit: { principal: 'F' },
+  van: { parent: 'O', principal: 'F', clerk: 'F' },
+  studentSearch: { teacher: 'C', principal: 'F', clerk: 'F' },
+};
+const level = (role, field) => (ACCESS[field] && ACCESS[field][role]) || '-';
+const MY_SECTION = { teacher: '5A' };
+function ownsRecord(role, rec) {
+  if (!rec) return false;
+  if (role === 'student' || role === 'parent') { const linked = (S.users[role] || {}).linkedStudentIds || []; return linked.includes(rec.id) || linked.includes(rec.studentId) || rec.userId === ME[role] || rec.to === (stu('S507') || {}).parentPhone; }
+  if (role === 'visitor') return !!rec.__own;
+  return false;
+}
+/* can(role, field, record): record = null asks "aggregate / screen-level" access */
+function can(role, field, rec) {
+  const l = level(role, field);
+  if (l === '-') return false;
+  if (l === 'F' || l === 'M' || l === 'R' || l === 'T') return true;
+  if (l === 'A') return rec == null;
+  if (l === 'S') return rec == null || (rec.status === 'trustee' || rec.status === 'offer' || rec.status === 'joined');
+  if (l === 'O') return rec == null ? true : ownsRecord(role, rec);
+  if (l === 'C') { if (rec == null) return true; const sec = rec.sectionId || (stu(rec.studentId) || {}).sectionId; return sec === MY_SECTION[role]; }
+  return false;
+}
+const canMe = (field, rec) => can(SES.role, field, rec);
+
+/* masking (07 §3.5) */
+function maskPhone(p) { const d = toAscii(p).replace(/\D/g, ''); if (!d) return ''; return '×××××-×' + gu(d.slice(-4)); }
+function maskId(v, keep = 4) { const d = toAscii(v).replace(/\D/g, ''); if (!d) return '—'; return '×××× ×××× ' + gu(d.slice(-keep)); }
+let revealSeq = 0;
+/* phoneHtml: masked by default; principal/clerk get an audited "બતાવો" */
+function phoneHtml(phone, kind, id, field = 'parentPhone') {
+  const l = level(SES.role, field); if (l === '-' || !phone) return '—';
+  if (l === 'F') return gu(esc(phone));
+  const m = maskPhone(phone); const last = gu(toAscii(phone).replace(/\D/g, '').slice(-4));
+  if (l === 'R') { const rid = 'rv' + (++revealSeq); return `<span class="row" style="gap:4px;flex-wrap:nowrap"><span id="${rid}" aria-label="છેલ્લા ચાર અંક ${last}">${m}</span><button class="linkbtn xs" data-act="reveal" data-kind="${kind}" data-id="${esc(id)}" data-field="${field}" data-target="${rid}" aria-label="પૂરો નંબર બતાવો (ઓડિટ થશે)">બતાવો</button></span>`; }
+  return `<span aria-label="છેલ્લા ચાર અંક ${last}">${m}</span>`;
+}
+function phoneOf(kind, id) {
+  if (kind === 'student') { const s = stu(id); return s && s.parentPhone; }
+  if (kind === 'enquiry') { const e = S.enquiries.find(x => x.id === id); return e && e.mobile; }
+  if (kind === 'app') { const a = S.applications.find(x => x.id === id); return a && a.mobile; }
+  if (kind === 'staff') { const s = staffBy(id); return s && s.phone; }
+  return '';
+}
+function audit(action, field, ref, purpose) { (S.audit = S.audit || []).unshift({ at: nowISO(), role: SES.role, action, field: field || '', ref: ref || '', purpose: purpose || '' }); if (S.audit.length > 300) S.audit.length = 300; }
+ACT.reveal = el => {
+  const l = level(SES.role, el.dataset.field); if (l !== 'R') return;
+  const ph = phoneOf(el.dataset.kind, el.dataset.id); const t = document.getElementById(el.dataset.target); if (!t || !ph) return;
+  audit('reveal', el.dataset.field, el.dataset.id); save();
+  t.textContent = gu(ph); el.hidden = true; toast('પૂરો નંબર ૩૦ સેકન્ડ માટે દેખાય છે — ઓડિટ લોગમાં નોંધાયું');
+  setTimeout(() => { if (t.isConnected) { t.textContent = maskPhone(ph); el.hidden = false; } }, 30000);
+};
+
+/* print / export warning (07 §3.11) */
+let exportFn = null;
+function guardedExport(what, fn) {
+  exportFn = fn;
+  openDlg('અંગત માહિતી — ધ્યાન રાખો', `<p>આ દસ્તાવેજમાં બાળકોની અંગત માહિતી છે.</p><ul class="small"><li>જરૂર હોય તેટલી જ નકલ છાપો/સાચવો</li><li>કામ પૂરું થાય પછી ફાઇલ કાઢી નાખો</li><li>વોટ્સએપ ગ્રુપમાં કે જાહેરમાં શેર ન કરો</li></ul>
+    <div class="f"><label for="xpurpose">હેતુ</label><select id="xpurpose"><option>પ્રમાણપત્ર</option><option>ઓફિસ રેકોર્ડ</option><option>સરકારી રિપોર્ટ</option><option>અન્ય</option></select></div>
+    <label class="check mt"><input type="checkbox" id="xok" data-chg="xok"> હું સમજું છું</label><p class="xs muted">(${esc(what)} · ઓડિટ લોગમાં નોંધાશે)</p>`,
+    `<button class="btn ghost" data-act="closeDlg">રદ કરો</button><button class="btn pri" id="xgo" data-act="exportGo" disabled>છાપો / ડાઉનલોડ</button>`);
+}
+CHG.xok = el => { $('#xgo').disabled = !el.checked; };
+ACT.exportGo = () => { const p = $('#xpurpose') ? $('#xpurpose').value : ''; const f = exportFn; exportFn = null; audit('export', '', '', p); save(); closeDlg(); if (f) setTimeout(f, 60); };
+const confFooter = () => `<p class="fine">ગોપનીય · છાપનાર: ${esc(ROLES[SES.role].gu)} (ડેમો) · તા. ${fmtDate(today())} ${fmtTime(nowISO())}</p>`;

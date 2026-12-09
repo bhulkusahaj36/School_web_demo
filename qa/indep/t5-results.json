@@ -1,0 +1,170 @@
+[
+ {
+  "area": "a11y",
+  "name": "Contrast: text >= 4.5:1 (3:1 large) on all views",
+  "pass": true,
+  "info": "0 distinct failures; worst: "
+ },
+ {
+  "area": "a11y",
+  "name": "Every input/select/textarea has a label",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "a11y",
+  "name": "Every SVG is aria-hidden or has role=img + label",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "a11y",
+  "name": "Every button/link has an accessible name",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "a11y",
+  "name": "Every <img> has alt",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "a11y",
+  "name": "No duplicate ids",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "a11y",
+  "name": "Exactly one h1 in #main per view",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "a11y",
+  "name": "Touch targets >= 24x24 px (WCAG 2.5.8) at 360",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "a11y",
+  "name": "<html lang=\"gu\">",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "a11y",
+  "name": "[m] First Tab lands on visible skip link",
+  "pass": true,
+  "info": "{\"cls\":\"skip\",\"txt\":\"મુખ્ય વિભાગ પર જાઓ\",\"vis\":true}"
+ },
+ {
+  "area": "a11y",
+  "name": "[m] Visible focus indicator on every tab stop (45 stops)",
+  "pass": false,
+  "info": "BODY:મુખ્ય વિભાગ પર જાઓ"
+ },
+ {
+  "area": "a11y",
+  "name": "[m] Focused element never hidden behind sticky header/bottom nav (2.4.11)",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "a11y",
+  "name": "[d] First Tab lands on visible skip link",
+  "pass": true,
+  "info": "{\"cls\":\"skip\",\"txt\":\"મુખ્ય વિભાગ પર જાઓ\",\"vis\":true}"
+ },
+ {
+  "area": "a11y",
+  "name": "[d] Visible focus indicator on every tab stop (45 stops)",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "a11y",
+  "name": "[d] Focused element never hidden behind sticky header/bottom nav (2.4.11)",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "a11y",
+  "name": "Keyboard-only enquiry: step 2 focuses parent name and submit works",
+  "pass": true,
+  "info": "focus=eq-p id=ANV-2027-0013"
+ },
+ {
+  "area": "a11y",
+  "name": "Keyboard-only tracking works and moves focus to result",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "a11y",
+  "name": "No errors in keyboard run",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "a11y",
+  "name": "Role-picker modal traps focus (25 Tabs stay inside)",
+  "pass": true,
+  "info": "0 stops outside: BUTTON,BUTTON,BUTTON,BUTTON,BUTTON,BUTTON,BUTTON,BUTTON,BODY,DIALOG,BUTTON,BUTTON,BUTTON,BUTTON,BUTTON,BUTTON,BUTTON,BUTTON,BUTTON,BODY,DIALOG,BUTTON,BUTTON,BUTTON,BUTTON"
+ },
+ {
+  "area": "a11y",
+  "name": "Esc closes modal and focus returns to trigger",
+  "pass": true,
+  "info": "{\"open\":false,\"act\":\"rolePicker\"}"
+ },
+ {
+  "area": "a11y",
+  "name": "Ctrl+K opens palette with focus in search box",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "a11y",
+  "name": "Palette arrow + Enter navigates",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "a11y",
+  "name": "Dialog has accessible name (aria-labelledby)",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "a11y",
+  "name": "Toast shown while a modal is open is exposed to AT (not inert)",
+  "pass": true,
+  "info": "dialogOpen=true toastNode=exposed"
+ },
+ {
+  "area": "a11y",
+  "name": "prefers-reduced-motion: no long/infinite animations running on home",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "a11y",
+  "name": "prefers-reduced-motion: reveal content visible immediately, line art fully drawn",
+  "pass": true,
+  "info": "{\"running\":[],\"rvHidden\":0,\"draw\":0}"
+ },
+ {
+  "area": "a11y",
+  "name": "prefers-reduced-motion: van tracker has no running animation",
+  "pass": true,
+  "info": "anims=0 dot=static"
+ },
+ {
+  "area": "a11y",
+  "name": "(info) without reduce, below-fold .rv sections start hidden until scrolled",
+  "pass": true,
+  "info": "13 hidden .rv"
+ }
+]

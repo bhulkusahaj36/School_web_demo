@@ -1,0 +1,59 @@
+[
+ {
+  "tRendered": 780,
+  "tResp": 178,
+  "tti": 958,
+  "dcl": 681,
+  "load": 0,
+  "fcp": 364,
+  "longTasks": 8,
+  "longest": 109,
+  "totalBlocking": 275,
+  "routeTimes": {
+   "principal": 124,
+   "trustee": 78,
+   "teacher/marks": 150,
+   "clerk/register": 205,
+   "teachers": 119,
+   "parent/attendance": 17
+  }
+ },
+ {
+  "tRendered": 911,
+  "tResp": 168,
+  "tti": 1079,
+  "dcl": 816,
+  "load": 0,
+  "fcp": 388,
+  "longTasks": 9,
+  "longest": 176,
+  "totalBlocking": 242,
+  "routeTimes": {
+   "principal": 74,
+   "trustee": 76,
+   "teacher/marks": 149,
+   "clerk/register": 94,
+   "teachers": 90,
+   "parent/attendance": 101
+  }
+ },
+ {
+  "tRendered": 870,
+  "tResp": 234,
+  "tti": 1104,
+  "dcl": 777,
+  "load": 0,
+  "fcp": 396,
+  "longTasks": 10,
+  "longest": 155,
+  "totalBlocking": 248,
+  "routeTimes": {
+   "principal": 103,
+   "trustee": 143,
+   "teacher/marks": 106,
+   "clerk/register": 158,
+   "teachers": 122,
+   "parent/attendance": 65
+  }
+ }
+]

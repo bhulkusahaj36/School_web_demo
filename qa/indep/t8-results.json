@@ -1,0 +1,8 @@
+[
+ {
+  "area": "content",
+  "name": "DoD #4: no raw ASCII digits in displayed numbers",
+  "pass": true,
+  "info": "0 views; "
+ }
+]

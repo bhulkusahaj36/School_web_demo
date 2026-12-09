@@ -1,0 +1,26 @@
+[
+ {
+  "area": "perf",
+  "name": "index.html size 403 KB raw, 111 KB gzip (budget 500 KB raw / 150 KB gz)",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "perf",
+  "name": "Time to interactive (navigation -> first UI response) median 1079 ms < 3000 ms (4x CPU, slow 4G fonts)",
+  "pass": true,
+  "info": "FCP 388 ms, DCL 777 ms, load 0 ms, role-picker response 178 ms"
+ },
+ {
+  "area": "perf",
+  "name": "Longest task median 155 ms < 250 ms",
+  "pass": true,
+  "info": "long tasks per run: 8/9/10, TBT 275/242/248 ms"
+ },
+ {
+  "area": "perf",
+  "name": "Route render under throttle < 200 ms (worst teacher/marks 149 ms)",
+  "pass": true,
+  "info": "{\"principal\":74,\"trustee\":76,\"teacher/marks\":149,\"clerk/register\":94,\"teachers\":90,\"parent/attendance\":101}"
+ }
+]

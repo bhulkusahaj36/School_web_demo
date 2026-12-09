@@ -1,0 +1,422 @@
+[
+ {
+  "area": "edge",
+  "name": "Enquiry step 1 empty -> inline errors on all required fields",
+  "pass": true,
+  "info": "childName,gender,dob,stdSought"
+ },
+ {
+  "area": "edge",
+  "name": "Enquiry errors linked via aria-describedby with text",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "edge",
+  "name": "Enquiry focus moves to first invalid field",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "edge",
+  "name": "Enquiry Std>=2 requires previous school",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "edge",
+  "name": "Age hint flags too-young child",
+  "pass": true,
+  "info": "બાળક ૧ જૂને ૨ વર્ષનું થશે — ધોરણ ૧ માટે હજી નાનું છે (અમારી શાળામાં બાલવાટિકા નથી)."
+ },
+ {
+  "area": "edge",
+  "name": "Age rule boundary 01-06-2021 -> Std 1",
+  "pass": true,
+  "info": "{\"std\":1,\"age\":6,\"msg\":\"ok\"}"
+ },
+ {
+  "area": "edge",
+  "name": "Age rule boundary 02-06-2021 -> too young",
+  "pass": true,
+  "info": "{\"std\":0,\"age\":5,\"msg\":\"young\"}"
+ },
+ {
+  "area": "edge",
+  "name": "Enquiry step 2 whitespace name / short mobile / no village / no consent rejected",
+  "pass": true,
+  "info": "parentName,mobile,village,consent"
+ },
+ {
+  "area": "edge",
+  "name": "Mobile starting with 5 rejected",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "edge",
+  "name": "No enquiry stored after invalid submits",
+  "pass": true,
+  "info": "12"
+ },
+ {
+  "area": "edge",
+  "name": "Tracking empty -> \"not found\" message (no crash)",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "edge",
+  "name": "Leave: past date rejected",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "edge",
+  "name": "Leave: to < from rejected",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "edge",
+  "name": "Leave: > 15 days rejected",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "edge",
+  "name": "Leave: empty dates rejected",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "edge",
+  "name": "No leave stored after invalid submits",
+  "pass": true,
+  "info": "3"
+ },
+ {
+  "area": "edge",
+  "name": "Homework: empty title rejected",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "edge",
+  "name": "Homework: past due date rejected",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "edge",
+  "name": "Marks: value above max rejected (aria-invalid)",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "edge",
+  "name": "Marks: Gujarati digits accepted",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "edge",
+  "name": "Notice: empty title/body/audience rejected",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "edge",
+  "name": "Grade bands: gap/overlap rejected",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "edge",
+  "name": "Grade bands: empty \"from\" cell is rejected (not silently 0)",
+  "pass": true,
+  "info": "{\"grade\":\"A1\",\"min\":91,\"max\":100}"
+ },
+ {
+  "area": "edge",
+  "name": "Counter: amount above due rejected",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "edge",
+  "name": "Counter: zero amount rejected",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "edge",
+  "name": "Counter: UPI without reference rejected",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "edge",
+  "name": "Counter: negative amount \"-500\" rejected (not read as 500)",
+  "pass": true,
+  "info": "payments 40 -> 40"
+ },
+ {
+  "area": "edge",
+  "name": "Add student: empty required fields rejected",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "edge",
+  "name": "Add student: 11-digit Aadhaar rejected",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "edge",
+  "name": "Job form: empty + letters in experience rejected",
+  "pass": true,
+  "info": "name,qualification,tet,exp,subject,mobile,resume"
+ },
+ {
+  "area": "edge",
+  "name": "No errors during validation tests",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "edge",
+  "name": "Palette closes with ONE Esc when query typed",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "edge",
+  "name": "XSS: no onerror executed anywhere (16 free-text fields + palette)",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "edge",
+  "name": "XSS: no injected <img> elements in any view",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "edge",
+  "name": "XSS: no request for injected src=x",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "edge",
+  "name": "XSS: payload rendered as literal text",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "edge",
+  "name": "XSS student exists for CSV/register check",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "edge",
+  "name": "No page errors during XSS run",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "edge",
+  "name": "Double submit: enquiry (Enter + click) creates one record",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "edge",
+  "name": "Double submit: leave form double-click creates one leave",
+  "pass": true,
+  "info": "1 leaves created"
+ },
+ {
+  "area": "edge",
+  "name": "Double submit: homework double-click creates one item",
+  "pass": true,
+  "info": "1 created"
+ },
+ {
+  "area": "edge",
+  "name": "Double submit: notice double-click publishes once",
+  "pass": true,
+  "info": "1 published"
+ },
+ {
+  "area": "edge",
+  "name": "Double submit: concession double-click creates one request",
+  "pass": true,
+  "info": "1 created"
+ },
+ {
+  "area": "edge",
+  "name": "Double submit: add student creates one record",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "edge",
+  "name": "Double click \"ફરી યાદ અપાવો\" sends one batch of reminder SMS",
+  "pass": false,
+  "info": "single click sends 25; 26 SMS added by a double-click"
+ },
+ {
+  "area": "edge",
+  "name": "LC issued: student removed from teacher attendance roll",
+  "pass": true,
+  "info": "ક્રિષ્ના"
+ },
+ {
+  "area": "edge",
+  "name": "Reset restores seed exactly (all top-level keys equal, ignoring seededAt)",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "edge",
+  "name": "Reset keeps role",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "edge",
+  "name": "Reset: totals reconcile to 412 students",
+  "pass": true,
+  "info": "412"
+ },
+ {
+  "area": "edge",
+  "name": "Reset via palette entry exists",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "edge",
+  "name": "No errors on reset",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "edge",
+  "name": "Back goes to previous view (h1 + hash match)",
+  "pass": true,
+  "info": "{\"hash\":\"#/teachers\",\"h1\":\"અમારા શિક્ષકો\",\"cur\":\"#/teachers\"}"
+ },
+ {
+  "area": "edge",
+  "name": "Second back",
+  "pass": true,
+  "info": "{\"hash\":\"#/enquiry\",\"h1\":\"પ્રવેશ પૂછપરછ\",\"cur\":\"#/enquiry\"}"
+ },
+ {
+  "area": "edge",
+  "name": "Forward",
+  "pass": true,
+  "info": "{\"hash\":\"#/teachers\",\"h1\":\"અમારા શિક્ષકો\",\"cur\":\"#/teachers\"}"
+ },
+ {
+  "area": "edge",
+  "name": "Page title updates per route",
+  "pass": true,
+  "info": "અમારા શિક્ષકો · આનંદવન પ્રાથમિક શાળા (ડેમો)"
+ },
+ {
+  "area": "edge",
+  "name": "Back with palette open closes dialog",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "edge",
+  "name": "Back into another role's page shows gate, not data",
+  "pass": true,
+  "info": "આ પાનું વાલી માટે છે  ડેમોમાં પાસવર્ડ નથી — ભૂમિકા બદલીને આગળ વધો.  વાલી તરીકે જ"
+ },
+ {
+  "area": "edge",
+  "name": "Unknown hash shows 404 view",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "edge",
+  "name": "Deep link #/teachers loads directly",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "edge",
+  "name": "No errors during history tests",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "edge",
+  "name": "blockStorage: page renders home",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "edge",
+  "name": "blockStorage: storage warning banner shown",
+  "pass": true,
+  "info": "ડેટા સાચવી શકાતો નથી — આ ટૅબ બંધ થતાં ડેમો ફેરફારો જતા રહેશે."
+ },
+ {
+  "area": "edge",
+  "name": "blockStorage: role switch works and in-memory data flows across roles",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "edge",
+  "name": "blockStorage: UPI payment works in memory",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "edge",
+  "name": "blockStorage: zero page errors / console errors",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "edge",
+  "name": "denyStorage: page renders home",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "edge",
+  "name": "denyStorage: storage warning banner shown",
+  "pass": true,
+  "info": "ડેટા સાચવી શકાતો નથી — આ ટૅબ બંધ થતાં ડેમો ફેરફારો જતા રહેશે."
+ },
+ {
+  "area": "edge",
+  "name": "denyStorage: role switch works and in-memory data flows across roles",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "edge",
+  "name": "denyStorage: UPI payment works in memory",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "area": "edge",
+  "name": "denyStorage: zero page errors / console errors",
+  "pass": true,
+  "info": ""
+ }
+]
