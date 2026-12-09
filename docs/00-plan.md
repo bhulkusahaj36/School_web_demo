@@ -75,3 +75,4 @@
   - Round 5 (go-to-market) is kept only as background reading.
   - Business-only items (pricing, DLT, payment gateway, rollover, usage reports) are dropped from the backlog.
   - Demo-visible items that impress viewers stay: the guided tour with presentation mode, the white-label name preview, and a mocked Excel import and data export.
+- **D13:** v1.1 spec (10-v1.1-spec.md) accepted: 14 items in batches A and B. Accepted defaults: one late-payment slider, a demo open-day override, a separate brand key, and locks paused during the tour.
