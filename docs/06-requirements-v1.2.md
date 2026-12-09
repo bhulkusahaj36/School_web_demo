@@ -22,6 +22,8 @@ Inputs: `00-plan.md` (D1–D5), `01-requirements.md` (v1 spec, §5 data model), 
 | C-8 | **Disclaimers** (exact copy, shown as a `.demo-note` box on the screen and on the print where relevant): payroll "આંકડા કાલ્પનિક છે. PF/વ્યવસાય વેરાના સાચા નિયમો સંસ્થા અને સમય મુજબ બદલાય છે — ફક્ત સમજૂતી માટે."; calendar "રજાની તારીખો ઉદાહરણ (ડેમો) છે. સત્તાવાર સરકારી ઠરાવ/પરિપત્ર સાથે ચકાસો."; health "આ ડેમો નોંધ છે, તબીબી નિદાન નથી. ચિંતા હોય તો ડૉક્ટરની સલાહ લો."; van "વાહન નંબર, ક્ષમતા અને ફોન કાલ્પનિક છે — ડેમો." |
 | C-9 | **People**: fictional north-Gujarat names; phones only `90000 00xxx` shown "(ડેમો)"; no photos (initials avatar). No Aadhaar, no ID-document numbers, no bank account numbers anywhere. |
 | C-10 | **Escaping**: every free-text field passes v1 `esc()`; max lengths given per field; inputs accept Gujarati or ASCII digits via `toAscii()`. |
+| C-11 | **Privacy rules from `07-privacy-safety.md` are binding.** Every new field is added to the `ACCESS[role][field]` constant and read through `can()`; that covers renderers, the command palette, print and CSV (07 §2). Phones show through `maskPhone()` by default (07 §3.5). Opening health records, revealing phones, and every print or CSV with personal data write to `audit` (07 §3.9). Lists with children's or staff personal data (P-01, P-05, P-13, P-15, P-19, P-21, P-24) go through the 07 §3.11 print dialog and carry the "ગોપનીય · છાપનાર …" footer. Staff screens, the gate screen included, sit under the staff lock (07 §3.10). |
+| C-12 | **v1.1 helpers are reused**: the demo clock (`now()` / "ડેમો સમય", from teacher quiet hours) for every check-in time, cut-off and SLA; the daily digest (R1-01) for non-urgent parent items (see §4); the RTE dignity rule ("RTE" never renders on teacher, student or other-parent routes). |
 
 ### 0.1 Reference staff roster used by all seeds (extends v1 `staff`)
 
@@ -94,8 +96,11 @@ Story-level Could/Won't items are marked inline. **Won't (v1.2)**: biometric/GPS
 | `leaves` (student leave) | F12 | unchanged; pickup is a separate entity |
 | `notifications`, `sms`, `log` | all | new `kind` values listed per feature |
 | `notices` | F4 F5 F13 | auto-draft notices on publish (exam timetable, calendar change, PTM) |
+| **v1.1** `pickupPersons`, `gatePasses`, `gateAttempts`, `attendanceNotes` | F12 F10 | reused as-is; F12 only adds fields |
+| **v1.1** demo clock, daily digest, quiet hours | F1 F2 F13 F14 | time source and notification routing |
+| **07** `ACCESS`/`can()`, `audit`, `maskPhone()`, print dialog, staff lock | all | new fields registered; sensitive views audited |
 
-**Storage**: keep the single key `anandvan.v1` (it is a namespace). Bump `meta.version` 1 → **2** and add `migrateV1toV2()` that **adds** the new collections and staff fields with seed data **without wiping** v1 data; only re-seed fully when `version` is unknown. New counters in `meta.counters`: `staffLeave, payroll, exam, gatePass, visitor, pr, ticket, issue, ptm`. Size budget raised to **≤ 450 KB** serialised (check in DoD). New top-level keys: `staffAttendance, staffLeaves, substitutions, payroll, payrollSettings, exams, calendar, periods, timetable, ttDraft, vanRoutes, vehicles, library, libIssues, readingLog, inventory, stockTxns, purchaseRequests, visitors, health, pickup, gatePasses, ptm, tickets`.
+**Storage**: keep the single key `anandvan.v1` (it is a namespace). Bump `meta.version` 1 → **2** and add `migrateV1toV2()` that **adds** the new collections and staff fields with seed data **without wiping** v1 data; only re-seed fully when `version` is unknown. New counters in `meta.counters`: `staffLeave, payroll, exam, gatePass, visitor, pr, ticket, issue, ptm`. Size budget raised to **≤ 450 KB** serialised (check in DoD). New top-level keys: `staffAttendance, staffLeaves, substitutions, payroll, payrollSettings, exams, calendar, periods, timetable, ttDraft, subjectPlan, vanRoutes, vehicles, vanAgg, library, libIssues, readingLog, inventory, stockTxns, purchaseRequests, visitors, health, healthAgg, emergencyContacts, ptm, tickets` (pickup and gate-pass keys already exist from v1.1). If v1.1 bumped `meta.version` to 2, v1.2 uses **3** and migrates from 1 or 2.
 
 Dependency graph (build order follows it): `calendar → timetable → staffAttendance → staffLeaves/substitutions → payroll`; `calendar + timetable → exams`; `sections/students → pickup, health, ptm, van, library, inventory`; `staff → tickets assignment`.
 
@@ -116,7 +121,7 @@ Dependency graph (build order follows it): `calendar → timetable → staffAtte
 **Workflow**: TEA check-in → `staffAttendance[date][staffId]` → PRN board recount → (no check-in by cutoff) PRN alert → optional unplanned substitution (F2) → month end: register → LWP candidates → F3 payroll.
 
 **Data** `staffAttendance: {[date]: {[staffId]: {in:"10:32", out:"17:05", status:"P"|"A"|"HD"|"OD"|"L", late:bool, early:bool, by, edited:bool, history:[]}}}`; settings in `payrollSettings.attendance {lateAfter:{wk:"10:40",sat:"07:40"}, earlyBefore:{wk:"16:45",sat:"11:15"}, cutoff:{wk:"10:45",sat:"07:45"}}`.
-Seed: last 20 school days for all 21 staff, ~95% P; T08 late 3 times; T05 `A` on 2026-11-27 (becomes LWP in F3); today: 13 teachers checked in between 10:18–10:39, T03 on approved SL, T08 not yet in (demo alert), PR01 in at 10:05.
+Seed: last 20 school days for all 23 staff, ~95% P; T08 late 3 times; T05 `A` on 2026-11-27 (becomes LWP in F3); today: 14 teachers checked in between 10:18–10:39, T03 on approved SL, T08 not yet in (demo alert), PR01 in at 10:05.
 
 **UI**: TEA → new tab **"મારી હાજરી"** (also a sticky button on the teacher home: "આવ્યા ✓ ૧૦:૩૨"). PRN → **"સ્ટાફ"** tab (from D4) gets sub-tabs "આજની હાજરી" / "માસિક રજિસ્ટર". CLK → "કર્મચારી હાજરી".
 **Print**: P-01 monthly staff attendance register (A4 landscape).
@@ -142,7 +147,7 @@ Seed: last 20 school days for all 21 staff, ~95% P; T08 late 3 times; T05 `A` on
 **Data**
 `staffLeaves: [{id, staffId, type, from, to, halfDay, days, reason, status:"pending"|"approved"|"rejected"|"cancelled", lwpDays, decidedBy, decidedAt, note, history}]`
 `substitutions: [{id, date, period, sectionId, subject, absentId, leaveId|null, subId|null, mode:"teacher"|"merge"|"principal"|"activity", status:"assigned"|"done", by, at}]`
-Seed: `SLV-2026-0005` T05 LWP 2026-11-27 approved (past); `SLV-2026-0006` T03 SL today approved, 5 periods with 4 assigned + 1 open (demo of the builder); `SLV-2026-0007` T08 CL D+1 `pending`; balances CL 12/SL 10 per year (illustrative trust rule) minus seeded use.
+Seed: `SLV-2026-0005` T05 LWP 2026-11-27 approved (past; recorded after the fact by PRN, a seed-only exception to the "today or future" rule); `SLV-2026-0006` T03 SL today approved, 5 periods with 4 assigned + 1 open (demo of the builder); `SLV-2026-0007` T08 CL D+1 `pending`; balances CL 12/SL 10 per year (illustrative trust rule) minus seeded use.
 
 **UI**: TEA → **"રજા અને અવેજી"** (apply · my requests · my substitution duties). PRN → **"સ્ટાફ" › "રજા મંજૂરી"** and **"અવેજી પત્રક"**; PRN-01 tile "આજે અવેજી બાકી: ૧".
 **Print**: P-02 substitution sheet for a date (period × section × absent × substitute × signature column; A4 portrait). P-03 leave application copy with decision (A5, Could).
@@ -314,10 +319,10 @@ Seed: a **complete, clash-free** published timetable for all 12 sections generat
 | ID | Story | Acceptance criteria |
 |---|---|---|
 | VAN-01 (S) | Route master. | Route: name, vehicle, driver, attendant, zone mix, ordered stops with morning pick-up and afternoon drop times; vehicle: fictional registration "GJ-02-ZZ-0001 (ડેમો)", type, **capacity** (seated, per permit — fictional), fitness/permit expiry (demo dates; amber within 30 days). |
-| VAN-02 (S) | Driver and attendant profiles. | Name, role, years with school, licence "નોંધાયેલ (ડેમો)" (no number), phone `90000 00xxx (ડેમો)`, initials avatar. Shown to PAR of children on that route, CLK, PRN. |
+| VAN-02 (S) | Driver and attendant profiles. | Name, role, years with school, licence "નોંધાયેલ (ડેમો)" (no number), initials avatar, phone `90000 00xxx (ડેમો)` stored for CLK/PRN only (masked, audited reveal). Parents on that route see names and roles plus **"વાન સંપર્ક: શાળા કચેરી ૯૦૦૦૦ ૦૦૧૭૮ (ડેમો)"**, the school's published number; staff phones are never shown to parents (07 row 27, §3.5). |
 | VAN-03 (S) | Assign student to stop. | Picking a stop sets `students.vanStopId` and `feeLedger.van` = the stop's zone (A ≤ 3 km, B 3–8 km, v1 fees ₹3,000/₹4,500). **Fee link**: the van share is added only to **unpaid** installments (equal split across remaining unpaid ones); removal drops the share from unpaid installments; paid amounts are never changed (no refunds in v1.2). RTE students: flag "ચકાસો" per v1, never auto-charged. Over capacity: blocked with "ક્ષમતા પૂર્ણ – પ્રતીક્ષા યાદી" unless PRN overrides with reason. |
-| VAN-04 (S) | Parent view and change request. | PAR "વાન" (extends v1 simulated tracker): route, stop, times, driver/attendant cards, "આજે વાન નથી લેવાની" (today not travelling, notifies attendant list) and "સ્ટોપ બદલવા વિનંતી" → CLK task. |
-| VAN-05 (S) | Route lists. | Per route: students by stop with section, parent phone (demo), pickup-authorised flag (F12); utilisation bar "૧૨/૧૪". TRU sees utilisation and expected van fee per route. |
+| VAN-04 (S) | Parent view and change request. | PAR "વાન" (extends the v1 simulated tracker, which must follow 07 §3.12: van not child, no geolocation, no history): route, stop, times, driver/attendant cards, "આજે વાન નથી લેવાની" (today not travelling, notifies attendant list) and "સ્ટોપ બદલવા વિનંતી" → CLK task. |
+| VAN-05 (S) | Route lists. | Per route (CLK/PRN): students by stop with section, parent phone **masked**, pickup-person count (F12); utilisation bar "૧૨/૧૪". TRU sees **aggregates only**: utilisation, students by zone, expected van fee per route, no names. RTE "ચકાસો" flags are CLK/PRN only. |
 
 **Data** `vehicles:[{id:"V1", reg:"GJ-02-ZZ-0001", type:"વાન", capacity:14, permitTill, fitnessTill}]`; `vanRoutes:[{id:"R1", name, vehicleId, driverId, attendantId, stops:[{id, name, zone, am:"09:40", pm:"17:20", order}]}]`; `vanAgg:{R1:{others:10}}` (seats taken by non-detailed students).
 Seed: **રૂટ ૧ – શહેર** (V1, DR01, AT01): સ્ટેશન રોડ (A, 09:55/17:10), કાંસા ચાર રસ્તા (A, 09:48/17:17), ગંજ બજાર (A, 09:42/17:23), બસ સ્ટેશન પાછળ (A, 09:36/17:30); 12/14 seats. **રૂટ ૨ – ગામડાં** (V2, DR02, AT02): આનંદપુરા (B, 09:20/17:35), રામપુરા (B, 09:30/17:25), ગામ–૧ પાટિયું (B, 09:38/17:15); 14/14 (full → waitlist demo). 5-અ detailed users: 2 on R1, 2 on R2 (matches v1 seed). Saturday times shift −3h (shown as a note).
@@ -375,13 +380,13 @@ Seed (16 items): ગુજરાતી પાઠ્યપુસ્તક ધો.
 
 | ID | Story | Acceptance criteria |
 |---|---|---|
-| GATE-01 (S) | Visitor entry. | Fields: name (required), mobile (10 digits, demo), coming from (village/organisation), purpose (પ્રવેશ પૂછપરછ / ફી / વાલી મીટિંગ / વિક્રેતા / સરકારી કચેરી / અન્ય), whom to meet (staff dropdown or "કચેરી"), linked student (optional), persons count, vehicle no. (optional, free text). In-time auto. ID `VIS-20261209-004` (daily sequence). No ID-document number fields. Host gets a bell "મુલાકાતી આવ્યા: …". |
+| GATE-01 (S) | Visitor entry. | Fields: name (required), mobile (type 10 digits; **only the last 4 are stored**, per R1-16), coming from (village/organisation), purpose (પ્રવેશ પૂછપરછ / ફી / વાલી મીટિંગ / વિક્રેતા / સરકારી કચેરી / અન્ય), whom to meet (staff dropdown or "કચેરી"), linked student (optional), persons count, vehicle no. (optional, free text). In-time auto. ID `VIS-20261209-004` (daily sequence). No ID-document number fields. Host gets a bell "મુલાકાતી આવ્યા: …". |
 | GATE-02 (S) | Visitor slip. | Print P-20 immediately (A6/half-A5): pass no., name, purpose, whom to meet, in-time, "બહાર જતી વખતે પરત કરો", watermark. |
 | GATE-03 (S) | Exit. | "બહાર ગયા" records out-time; on-campus list at the top with elapsed minutes; > 90 min shows amber "લાંબો સમય". End of day: un-exited visitors listed for the clerk to close with a note. |
-| GATE-04 (S) | Register. | Filter by date/purpose/host; export CSV (ASCII digits, BOM, like v1); PRN sees today's count tile. |
+| GATE-04 (S) | Register. | Filter by date/purpose/host; export CSV (ASCII digits, BOM, like v1, through the 07 §3.11 dialog); PRN tile "હાલ કેમ્પસમાં: ૩ મુલાકાતી". Pickup handovers from F12 appear here with purpose "પિક-અપ". |
 | GATE-05 (C) | Pre-registered appointment. | VIS books a 15-min office slot from the public contact page; appears in the gate's expected list; check-in converts it. |
 
-**Data** `visitors:[{id, date, name, mobile, from, purpose, hostId, studentId, persons, vehicle, in:"11:05", out:null, by, note}]`. Seed: today 4 visitors (2 still inside: "રાજુભાઈ ચૌધરી – પ્રવેશ પૂછપરછ – કચેરી", "વિક્રેતા – નોટબુક સપ્લાય (કાલ્પનિક) – કારકુન"), last 10 days ~3/day.
+**Data** `visitors:[{id, date, name, mobileLast4, from, purpose, hostId, studentId, persons, vehicle, in:"11:05", out:null, by, note}]`. Seed: today 4 visitors (2 still inside: "રાજુભાઈ ચૌધરી – પ્રવેશ પૂછપરછ – કચેરી", "વિક્રેતા – નોટબુક સપ્લાય (કાલ્પનિક) – કારકુન"), last 10 days ~3/day.
 **UI**: CLK → **"ગેટ"** (sub-tabs: મુલાકાતી · ગેટ પાસ ચકાસણી (F12) · આજનું રજિસ્ટર); PRN → "ગેટ નોંધ" read-only; TEA → bell only.
 **Print**: P-20 visitor slip; P-21 daily gate register (A4 landscape).
 
@@ -389,14 +394,14 @@ Seed (16 items): ગુજરાતી પાઠ્યપુસ્તક ધો.
 
 ## F11 · Student health records "આરોગ્ય કાર્ડ" (S)
 
-**Roles**: TEA class teacher (enter check-up for own class), PAR (view card, edit allergies/conditions/blood group), PRN (school summary, all records), STU (simplified own card, Could). **CLK and TRU have no access.**
+**Roles**: TEA class teacher (enter check-up for own class), PAR (view card, edit allergies/conditions/blood group), PRN (school summary, all records), STU (simplified own card, Could). **CLK and TRU have no access** (07 rows 14–15). Teachers see allergies, emergency medicine and measurements for their own class; for other conditions they see only the "શું કરવું" (what to do) line. Opening an individual health record is audited.
 
 | ID | Story | Acceptance criteria |
 |---|---|---|
 | HLT-01 (S) | Annual check-up entry. | Per student per year: date, height (cm, 80–190), weight (kg, 12–90), vision R/L (6/6, 6/9, 6/12, 6/18, 6/24, 6/36, 6/60), dental (સારું / સડો – n / સફાઈ સલાહ / અન્ય), general note (≤ 200), examined by "શાળા આરોગ્ય તપાસ ટીમ (ડેમો)". Class-grid entry (one row per student) at 360px as one card per student. Out-of-range values blocked with Gujarati message. |
 | HLT-02 (S) | BMI band. | BMI = kg ÷ m² (1 decimal). Band from a **simplified demo lookup by age group** (below) — labels neutral: ઓછું / સામાન્ય / થોડું વધુ / વધુ. Never shown to other students; no class ranking. Vision worse than 6/9 or a dental issue → "તપાસ સલાહ" flag. |
 | HLT-03 (S) | Allergies and conditions. | Parent-editable: allergies (chips: મગફળી, દૂધ, ધૂળ, દવા – નામ, અન્ય), conditions (અસ્થમા, આંચકી, ડાયાબિટીસ, અન્ય), blood group (optional, "ખબર નથી" default), emergency note. A severe-allergy flag shows a small ⚠ "એલર્જી" chip on TEA-01 roll list and in the teacher's class register (no details off the health screen). |
-| HLT-04 (S) | Parent health card. | PAR "આરોગ્ય" shows the latest card + a growth list across years (height/weight per year), flags with plain-language advice ("આંખની તપાસ કરાવો"), the C-8 health disclaimer. Print P-22. |
+| HLT-04 (S) | Parent health card. | PAR "આરોગ્ય" (if v1.1/07 adds a health consent in "મારી મંજૂરીઓ", respect it) shows the latest card + a growth list across years (height/weight per year), flags with plain-language advice ("આંખની તપાસ કરાવો"), the C-8 health disclaimer. Print P-22. |
 | HLT-05 (S) | Principal summary. | Counts by band and flags per section (aggregates for non-detailed sections), list of students with "તપાસ સલાહ" for 5-અ; no export of individual health data. |
 
 **BMI demo bands (both genders, demo only — not WHO/IAP percentiles)**
@@ -414,25 +419,28 @@ Seed: 5-અ all 24 checked on 2026-08-20; **Hetvi**: 138 cm, 31 kg → BMI 16.3 
 
 ---
 
-## F12 · Emergency contacts and pickup authorisation "સુરક્ષિત સોંપણી" (M)
+## F12 · Emergency contacts and pickup authorisation "સુરક્ષિત પિક-અપ" (M)
 
-**Roles**: PAR (maintain contacts and authorised persons; request early pickup), TEA class teacher (approve gate pass), CLK at gate (verify code + person, record exit), PRN (view, override, audit).
+> **This builds on v1.1 R1-15** (`05-improvement-round-1.md` §4.3, plus privacy rule PS-32 in `07-privacy-safety.md`), per the PM note in 03-backlog. Keep v1.1's data names, statuses, code rules and lock-out unchanged. v1.2 **adds** emergency contacts, a fourth person slot that only the principal can approve, the printable pass, the gate-register link and a principal audit view. If v1.1 hasn't shipped when v1.2 starts, build §4.3 first, then these deltas.
+
+**Roles**: PAR (contacts, authorised persons, early-pickup request), TEA class teacher (confirms new persons, approves passes), CLK at the "ગેટ" tab (verifies the code and hands over), PRN (override, audit, dashboard tile).
 
 | ID | Story | Acceptance criteria |
 |---|---|---|
-| PCK-01 (M) | Emergency contacts. | Up to 3 contacts in priority order: name, relation, phone (demo). At least 1 required; shown to class teacher, CLK, PRN in an "ઇમરજન્સી" card on the student record. |
-| PCK-02 (M) | Authorised pickup persons. | Up to 4 per child: name, relation, phone (demo), "ઓળખ નિશાની" (short note, e.g. "ભૂરી સ્કૂટી"); no ID numbers or photos. Parent adds/removes; each change creates a class-teacher bell and an audit line. Mother/father seeded as default. |
-| PCK-03 (M) | Early-pickup request. | Parent: date (today or future school day), time, reason (ડૉક્ટર / પ્રસંગ / તબિયત / અન્ય), who will pick up (must be from the authorised list). ID `GP-2026-0014`, status `requested`, class teacher bell + priority badge if for today. |
-| PCK-04 (M) | Teacher approval and code. | Teacher approves (optional note) or rejects (note required). Approve generates a **4-digit demo code** (random, not sequential), status `approved`, parent sees the code large with "ડેમો કોડ – સાચો OTP નથી" + a demo SMS: "આનંદવન: હેતવીનો ગેટ પાસ GP-2026-0014 મંજૂર. કોડ ૪૮૨૭. લેનાર: કિરણભાઈ (પિતા)." Code valid **that date only**, single use. |
-| PCK-05 (M) | Gate verification. | CLK "ગેટ પાસ ચકાસો": enter pass no. or child name → shows child, section, approved person + relation + note, time window; clerk enters the code (Gujarati or ASCII digits) and ticks "વ્યક્તિ ઓળખી". Correct → `released` with exit time; parent + teacher bell ("હેતવી ૧૨:૪૦ વાગ્યે કિરણભાઈ સાથે ગઈ"). Wrong code: error; 3 wrong tries lock the pass → PRN bell. Expired/used pass shows the reason. Different person → not allowed; "આચાર્ય મંજૂરી" path: PRN override with reason (audited). |
-| PCK-06 (S) | Attendance link. | A released pass after period 3 keeps the day P (half-day note "વહેલા ગયા ૧૨:૪૦" on TEA-01 and PAR-02); before period 3 marks HD. No absence SMS. |
+| PCK-01 (M, new) | Emergency contacts. | 1–3 contacts in priority order: name, relation, phone (demo). At least 1 is required, and the parents are prefilled. Visibility: class teacher **C** read, PRN **F**, CLK **R** (masked; "બતાવો" reveals for 30 s and is audited, needed for an emergency call), TRU and others none. **Deviation from 07 row 14** (CLK "—"): flagged for the privacy reviewer in §8. |
+| PCK-02 (M, v1.1) | Authorised persons. | As in v1.1: up to **3 active** (the parents are implicit), name, relation, description note, `pending` until the class teacher confirms. Notice "આ વ્યક્તિની માહિતી ફક્ત બાળક સોંપવા માટે વપરાશે" (PS-32). A removed person is erased after 30 days. No phone, ID number or photo is required. |
+| PCK-03 (M, v1.1) | Early-pickup request. | As in v1.1: date (today or tomorrow), window (start + 30 min), person (confirmed list or "હું પોતે"), reason. ID `GP-0014`. A `pending` person can't be chosen. |
+| PCK-04 (M, v1.1) | Approval and code. | As in v1.1: the teacher approves (reject needs a comment). A 4-digit code from `crypto.getRandomValues` is unique among the day's active passes and valid on that date within the window ±30 min. The parent sees it large with "ડેમો કોડ – સાચો OTP નથી" and a demo SMS. |
+| PCK-05 (M, v1.1 + delta) | Gate verification. | As in v1.1: code entry → card (child, class, initials, person, relation, note, **no phone**) → "સોંપ્યું ✓" / "ઓળખ મેળ નથી". 3 wrong codes lock the gate screen for 2 min and notify PRN. The card auto-clears after 30 s. Every lookup is audited. The screen sits under the staff lock. **Delta**: a handover also writes a gate-register line in F10 (`purpose:"પિક-અપ"`, linked pass id). "ઓળખ મેળ નથી" offers "આચાર્યને બોલાવો", and a PRN override needs a reason and is audited. |
+| PCK-06 (M, v1.1) | Attendance link. | As in v1.1: the attendance char stays `P`; `attendanceNotes[section][date][roll] = "early_pickup"`, shown as "વહેલી રજા ૧૨:૧૦" on TEA-01 and PAR-02. No absence SMS. |
+| PCK-07 (S, new) | Printable pass and audit. | P-23 prints after approval. PRN "ગેટ પાસ" list: today's passes, handovers, lock events and overrides, filterable by date. The dashboard tile "આજે વહેલી રજા: ૨ · સોંપ્યા: ૧" is unchanged from v1.1. |
 
-**Workflow**: PAR requests → TEA bell → TEA approves (code) → PAR bell + demo SMS → person arrives → CLK verifies code + person → released → PAR + TEA bell, attendance note, gate register line (F10 `purpose: પિકઅપ`). Rejection → PAR bell with note.
+**Workflow**: PAR adds a person → TEA confirms → PAR requests a pass → TEA approves (code) → PAR bell + demo SMS → the person arrives → CLK types the code and checks identity → `handed_over` → PAR + TEA bell, demo SMS, attendance note, gate-register line. Rejection or an unused pass → `rejected` / `expired`.
 
-**Data** `pickup:{[studentId]:{emergency:[{name,relation,phone,priority}], authorised:[{id,name,relation,phone,note,addedAt}], audit:[{at,by,action}]}}`; `gatePasses:[{id, studentId, date, time, reason, personId, status:"requested"|"approved"|"rejected"|"released"|"expired"|"locked", code, tries, approvedBy, releasedAt, releasedBy, override, history}]`.
-Seed for Hetvi: emergency 1 ગીતાબેન પટેલ (માતા) 90000 00507, 2 કિરણભાઈ પટેલ (પિતા) 90000 00508, 3 રમીલાબેન પટેલ (દાદી) 90000 00509; authorised: કિરણભાઈ (પિતા), ગીતાબેન (માતા), રમીલાબેન (દાદી, "ચાલતાં આવે છે"). Passes: `GP-2026-0012` released last week; `GP-2026-0013` another 5-અ child, today, `approved`, code 3916 (gate demo); none open for Hetvi (parent creates one live).
-**UI**: PAR → **"સુરક્ષિત સોંપણી"** (contacts · authorised persons · gate pass request); TEA → **"ગેટ પાસ મંજૂરી"** (inside "રજા અરજીઓ" area); CLK → "ગેટ" › "ગેટ પાસ ચકાસણી"; PRN → "ગેટ પાસ" audit list.
-**Print**: P-23 early-pickup gate pass (A6: pass no., child, section, person, time, approved by, verified by, exit time; **code is never printed**).
+**Data** (v1.1 names kept): `pickupPersons[studentId] = [{id:"PP-0001", name, relation, note, status:"pending"|"active"|"removed", addedAt, confirmedBy, confirmedAt, removedAt}]`; `gatePasses[] = {id:"GP-0001", studentId, date, from, to, personId|"parent", reason, note, status:"requested"|"approved"|"rejected"|"handed_over"|"expired", code, decidedBy, decidedAt, comment, handedAt, handedBy, override:{by, reason}|null, attempts:[]}`; `gateAttempts[]`; `attendanceNotes`. **New**: `emergencyContacts[studentId] = [{name, relation, phone, priority}]`.
+Seed (keep v1.1's): Hetvi has 1 active person "ભરતભાઈ (કાલ્પનિક) – મામા" and 1 past `handed_over` pass. **Add**: emergency contacts ગીતાબેન પટેલ (માતા) 90000 00507, કિરણભાઈ પટેલ (પિતા) 90000 00508, રમીલાબેન પટેલ (દાદી) 90000 00509; a pending person "રમીલાબેન (દાદી)" awaiting the teacher; another 5-અ child with an `approved` pass for today (code shown only in that parent's view) so the gate can be demonstrated without a parent action.
+**UI**: PAR → **"સુરક્ષા"** (v1.1 tab: authorised persons · વહેલી રજા પાસ · **ઇમરજન્સી સંપર્ક**); TEA → approvals list, chip "પાસ" (v1.1); CLK → **"ગેટ" › "ગેટ પાસ"**; PRN → dashboard tile + "ગેટ પાસ" audit list under "વધુ".
+**Print**: P-23 early-pickup gate pass (A6: pass no., child, section, person + relation, window, approved by; after handover also handed-over time and by). **The code is never printed** and never shown on the clerk's screen.
 
 ---
 
@@ -461,7 +469,7 @@ Seed: 19-12-2026 (Sat) 5-અ, 11:45–13:15, 10-min slots with a 15-min break �
 
 | ID | Story | Acceptance criteria |
 |---|---|---|
-| FBK-01 (S) | Submit. | Type (સૂચન / ફરિયાદ / પ્રશંસા), category (અભ્યાસ, ફી, વાન, સ્વચ્છતા, સલામતી, સ્ટાફ વર્તન, સુવિધા, અન્ય), text (20–1000 chars), optional child link, **"નામ વગર (અનામી)"** toggle. Ticket ID `FB-2026-0021` shown with copy button. Anonymous: the submitter's identity is **not stored** on the ticket; a 6-character tracking secret is shown once ("આ કોડ સાચવો") and is the only way to track. |
+| FBK-01 (S) | Submit. | Type (સૂચન / ફરિયાદ / પ્રશંસા), category (અભ્યાસ, ફી, વાન, સ્વચ્છતા, સલામતી, સ્ટાફ વર્તન, સુવિધા, અન્ય), text (20–1000 chars), optional child link, **"નામ વગર (અનામી)"** toggle. Ticket ID `FB-2026-0021` shown with copy button. A fixed note above the form reads "બાળ સુરક્ષા કે ગેરવર્તનની વાત અહીં ન લખો – સીધા આચાર્યને મળો અથવા ચાઇલ્ડલાઇન ૧૦૯૮" (07 §3.13: the portal is not an incident-reporting channel). "સલામતી" means facilities safety only (a broken railing, wiring). Personal-data requests go to the 07 §3.3 grievance officer, not here. Anonymous: the submitter's identity is **not stored** on the ticket; a 6-character tracking secret is shown once ("આ કોડ સાચવો") and is the only way to track. |
 | FBK-02 (S) | Triage and assign. | PRN queue with SLA timers; set priority (સામાન્ય / તાત્કાલિક), assign to a staff member with a due date; status `new` → `assigned`. "સલામતી" category defaults to તાત્કાલિક and stays with the principal. |
 | FBK-03 (S) | Work and resolve. | Assignee adds updates (`in_progress`), proposes resolution text; PRN marks `resolved` with a public resolution note. Submitter (or anonymous tracker) sees the timeline; can **reopen within 7 days** with a reason, else auto `closed`. |
 | FBK-04 (S) | SLA. | Acknowledge (first status change) within **2 school days**; resolve within **7 school days** (સામાન્ય) / **2 school days** (તાત્કાલિક), computed with `schoolDaysBetween()`. Chips: "સમયસર", "આજે મુદત", "SLA વીત્યું (૩ દિવસ)". PRN-01 tile shows breached count. SLA values are demo settings. |
@@ -477,18 +485,23 @@ Seed (8): `FB-2026-0014` ફરિયાદ/વાન "રૂટ ૨ સવા�
 
 ## 3. Visibility of sensitive data (QA must test each "✗")
 
+These rows extend the 07 §2 `ACCESS` matrix. Where they differ, 07 wins, except for the emergency-contact row, which is pending the privacy reviewer (§8).
+
 | Data | VIS | STU | PAR | TEA | PRN | TRU | CLK |
 |---|---|---|---|---|---|---|---|
 | Payroll / payslips | ✗ | ✗ | ✗ | own only | ✓ | ✓ | ✓ |
 | Staff leave reasons | ✗ | ✗ | ✗ | own only | ✓ | ✗ | non-login staff only |
-| Health records | ✗ | own (C, limited) | own child | own class | ✓ | ✗ | ✗ |
-| Pickup persons / emergency | ✗ | ✗ | own child | own class | ✓ | ✗ | ✓ (gate) |
+| Health records | ✗ | own (C, limited) | own child | own class (conditions: what-to-do line only) | ✓ | ✗ | ✗ |
+| Pickup persons | ✗ | ✗ | own child | own class | ✓ | ✗ | gate card only (no phone) |
+| Emergency contacts | ✗ | ✗ | own child | own class | ✓ | ✗ | masked, audited reveal |
 | Gate-pass code | ✗ | ✗ | own child | ✗ (approves only) | ✗ | ✗ | verifies, never sees until typed |
 | Complaint submitter | ✗ | ✗ | own tickets | if assigned + revealed | ✓ (non-anon) | ✗ | if assigned + revealed |
-| Driver/attendant phone (demo) | ✗ | ✗ | own route | ✓ | ✓ | ✗ | ✓ |
+| Driver/attendant phone (demo) | ✗ | ✗ | ✗ (school number only) | ✗ | masked | ✗ | masked |
 | Visitor log | ✗ | ✗ | ✗ | own visitors | ✓ | ✗ | ✓ |
 
 ## 4. Notification matrix (new `notifications.kind` values)
+
+**Instant** (bypass the v1.1 digest): `gate_pass`, `staff_missing`, `substitution` on the day itself, and an urgent or safety `ticket`. Every other parent-facing item goes into the daily summary (R1-01).
 
 | kind | Trigger | To | Demo SMS |
 |---|---|---|---|
@@ -544,7 +557,7 @@ Seed (8): `FB-2026-0014` ફરિયાદ/વાન "રૂટ ૨ સવા�
 4. **Clash detection**: seeded draft shows exactly 1 hard clash; publish blocked until fixed; the published seed has 0 hard clashes; a teacher can never be assigned two classes in one period (timetable or substitution).
 5. **Payroll arithmetic** matches the F3 seed table exactly; LWP dates listed; PT 0 below ₹12,000; PF capped at ₹1,800; amounts in words correct for 27,967 ("સત્તાવીસ હજાર નવસો સડસઠ રૂપિયા પૂરા").
 6. **Calendar**: `isSchoolDay()` false for Sundays, 14-01-2027, and every day 02–22 Nov 2026; library due dates and SLA deadlines skip non-school days; every illustrative holiday shows the ડેમો chip and the disclaimer appears on screen and P-09.
-7. **Gate pass**: code works once, only on its date; 3 wrong tries lock; a person not on the authorised list cannot be released without a PRN override; the code never appears in print or in CLK views before entry.
+7. **Gate pass** (v1.1 §4.3 ACs 1–8 plus deltas): the code works once, only on its date and window; 3 wrong tries lock the gate for 2 min and notify PRN; a `pending` person can't be chosen; a mismatch can't be released without an audited PRN override; the code never appears in print or on the clerk's screen; a handover writes exactly one gate-register line, one SMS and one log line; emergency contacts are masked for CLK.
 8. **Visibility matrix §3**: every ✗ verified by switching roles (including deep links `#/<role>/<tab>` typed by hand).
 9. **Print**: every P-xx in §5 marked Must/Should prints only the document, with the exact watermark "નમૂનો / ડેમો — માન્ય નથી" on every page, fits its paper size, and uses Gujarati numerals.
 10. **Disclaimers**: C-8 text present on payroll screens + P-04/P-05, calendar + P-09, health + P-22, van + P-13.
@@ -561,7 +574,7 @@ Seed (8): `FB-2026-0014` ફરિયાદ/વાન "રૂટ ૨ સવા�
 | Batch | Scope | Rationale | Exit check |
 |---|---|---|---|
 | **1 · Foundations** | Storage migration v2 · nav "વધુ ⋯" sheet · shared `printDoc` + watermark · **F5 calendar** (`isSchoolDay`) · **F6 timetable builder** · **F1 staff attendance** · **F2 leave + substitution** | Everything else reads the calendar and timetable; substitution is the top principal pain | DoD 1, 3a–b, 4, 6 |
-| **2 · Academic and safety** | **F4 exams + hall tickets** · **F12 pickup + gate pass** · **F10 visitor log** (shares the CLK "ગેટ" tab) · **F13 PTM** · **F3 payroll** (now that F1/F2 provide LWP) | All Musts done; payroll and gate are the strongest demo moments | DoD 3c–f, 5, 7 |
+| **2 · Academic and safety** | **F4 exams + hall tickets** · **F12 deltas on v1.1 pickup** (emergency contacts, print, gate-register link, audit list) · **F10 visitor log** (shares the CLK "ગેટ" tab) · **F13 PTM** · **F3 payroll** (now that F1/F2 provide LWP) | All Musts done; payroll and gate are the strongest demo moments | DoD 3c–f, 5, 7 |
 | **3 · Campus and voice** | **F14 complaints + SLA** · **F11 health** · **F7 van routes + fee link** · **F8 library** · **F9 inventory + PR** · Could items as time allows | Mostly self-contained modules reusing approval/print patterns | DoD 3g–i, full regression |
 
 ---
@@ -579,3 +592,6 @@ Seed (8): `FB-2026-0014` ફરિયાદ/વાન "રૂટ ૨ સવા�
 9. **The "OTP" is a visible demo code** with no security value. It is not a real OTP or SMS.
 10. **Open question for the PM**: v1 (D4) seeds about 15 teachers. With Std 1–8 only, the realistic count is 16 teachers plus the principal (§0.1). If v1's seed differs, the developer keeps v1's names and maps them, but the timetable seed needs at least 16 teaching staff to keep 2 or more teachers free in every period.
 11. **Open question**: should a parent's allergy edit need teacher acknowledgement before the ⚠ chip shows? The current spec shows it immediately and notifies the teacher.
+12. **Privacy deviation for review**: 07 row 14 gives the clerk no access to emergency contacts. PCK-01 proposes masked access with an audited reveal, because the office makes the emergency call. The privacy reviewer must confirm or reject this before Batch 2.
+13. **Sequencing risk**: F12 assumes v1.1 R1-15 has shipped. If it hasn't, Batch 2 grows by the whole v1.1 §4.3 spec. The storage version (2 or 3) depends on whether v1.1 bumped it.
+14. **Complaint box ≠ grievance or incident channel**: FBK is for general feedback. DPDP data requests go to the 07 §3.3 grievance officer, and child-protection concerns go offline (07 §3.13). The UI copy says so.

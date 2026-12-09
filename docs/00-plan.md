@@ -46,3 +46,9 @@
     - the top 8 ideas with full specs
   - **Cadence:** a new round starts whenever the previous one finishes, alongside every build/QA cycle. The PM moves the winning ideas into the backlog for the next release.
 - **D6 (user):** Publish the site as a private claude.ai artifact and push it to GitHub. Add all the missing features as release v1.2: staff attendance, leave/substitution, payroll, exam timetable/hall tickets, calendar, timetable builder, van routes, library, inventory, gate log, health records, pickup authorisation/gate pass, PTM booking, feedback box. New team members: a privacy and safety reviewer (07-privacy-safety.md), a Gujarati copy editor (after v1) and QA (after v1).
+- **D7 (PM, v1.2 open points):**
+  - Staff seed is at least 16 teachers plus the principal (sent to the developer).
+  - The clerk/gate gets **masked, audited** access to emergency contacts. This overrides 07, because the gate office needs it in an emergency.
+  - When a parent edits a child's allergy, the warning chip shows **at once**, tagged "નવું" (new) until the teacher acknowledges it.
+  - The storage schema version goes up one step per release: v1 = 1, v1.1 = 2, v1.2 = 3.
+  - Release order: v1 → v1.1 (round-1 winners plus privacy PS-06 to PS-19) → v1.2 in three batches as listed in 06.
