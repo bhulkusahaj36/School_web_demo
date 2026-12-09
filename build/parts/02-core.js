@@ -74,7 +74,9 @@ function ageOn(dob, onIso) { const b = pd(dob), o = pd(onIso); let a = o.getFull
 function stdForDob(dob, year) { const a = ageOn(dob, year + '-06-01'); const s = a - 5; if (s < 1) return { std: 0, age: a, msg: 'young' }; if (s > 8) return { std: 9, age: a, msg: 'old' }; return { std: s, age: a, msg: 'ok' }; }
 
 /* language (interface labels only) */
-let SES = { role: 'visitor', textScale: 'm', lang: 'gu' };
+/* session v:2 (V11-01): per-viewer presentation state; never shared data */
+const SES_DEFAULTS = () => ({ role: 'visitor', textScale: 'm', lang: 'gu', present: false, dataSaver: 'auto', tour: { active: false, step: 0, startedAt: null }, forecastWhatIf: { tuitionPct: 0, enrolPct: 0, rteDelay: 0, latePct: 20 }, lastActiveAt: null, kpiPrev: {}, consentPrompted: {}, bytesSavedEst: 0 });
+let SES = SES_DEFAULTS();
 const L = (g, e) => (SES.lang === 'en' && e) ? e : g;
 
 /* ---------- icons ---------- */
@@ -122,8 +124,23 @@ const IC = {
   game: 'M6 9h12a3 3 0 0 1 3 3v2a3 3 0 0 1-5 2l-1-1H9l-1 1a3 3 0 0 1-5-2v-2a3 3 0 0 1 3-3zM8 11v3M6.5 12.5h3M16 12h.01M18 13.5h.01',
   map: 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14',
   sms: 'M4 4h16v12H8l-4 4zM8 9h8M8 12h5',
+  /* v1.1 (V11-02) */
+  pin: 'M9 4h6l-1 6 3 3H7l3-3zM12 13v8',
+  wave: 'M7 12V6a1.5 1.5 0 0 1 3 0v5M10 11V4.5a1.5 1.5 0 0 1 3 0V11M13 11V5.5a1.5 1.5 0 0 1 3 0V12M16 12V8.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-3l-2.5-4a1.5 1.5 0 0 1 2.5-1.6L7 14',
+  clock: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 7v5l3 2',
+  alert: 'M12 3l10 18H2zM12 10v5M12 18h.01',
+  shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4',
+  lock: 'M6 11h12v10H6zM8 11V8a4 4 0 0 1 8 0v3M12 15v2',
+  eyeOff: 'M3 3l18 18M10.6 6.1A10 10 0 0 1 12 6c5 0 9 6 9 6a17 17 0 0 1-2.6 3.2M6.6 6.6C4.1 8.2 3 12 3 12s4 6 9 6a9 9 0 0 0 4.4-1.2M9.9 10a3 3 0 0 0 4.2 4.2',
+  seal: 'M12 2.5l2.1 2.6 3.3-.4.4 3.3 2.6 2.1-2.6 2.1-.4 3.3-3.3-.4-2.1 2.6-2.1-2.6-3.3.4-.4-3.3-2.6-2.1 2.6-2.1.4-3.3 3.3.4zM9 10.5l2 2 4-4',
+  play: 'M7 4l13 8-13 8z',
+  flag: 'M5 21V4M5 4h11l-2 4 2 4H5',
+  sparkle: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z',
+  undo: 'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',
+  verify: 'M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13zM20 20l-4.5-4.5M7.5 10.5l2 2 3.5-3.5',
+  wifiOff: 'M3 3l18 18M8.5 16.5a5 5 0 0 1 7 0M5 12.5a10 10 0 0 1 4-2.4M19 12.5a10 10 0 0 0-3-2M2 8.8a15 15 0 0 1 5-2.9M22 8.8A15 15 0 0 0 11 4.3M12 20h.01',
 };
-const icon = (k, cls = '') => `<svg viewBox="0 0 24 24" class="${cls}" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${IC[k] || IC.info}"/></svg>`;
+const icon = (k, cls = '') => `<svg viewBox="0 0 24 24" class="${cls}" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="${IC[k] || IC.info}"/></svg>`;
 const demo = (t = 'ડેમો') => `<span class="demo-chip">${esc(t)}</span>`;
 
 /* ---------- roles ---------- */

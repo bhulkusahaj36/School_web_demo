@@ -2,7 +2,7 @@
 /* =========================================================
    STORE + SEED
    ========================================================= */
-const KEY = 'anandvan.v1', SKEY = 'anandvan.session', VERSION = 3, STORE_V = 1;
+const KEY = 'anandvan.v1', SKEY = 'anandvan.session', VERSION = 3, STORE_V = 2; /* key name kept; v bumps per release (D7) */
 let S = null, storageOK = true;
 
 function makeEvents(ay) {
@@ -54,7 +54,7 @@ function seed() {
   const T = today(); const ay = ayStartOf(T); const AY = ayLabel(ay), NY = ayLabel(ay + 1);
   const events = makeEvents(ay);
   const d = {
-    v: 1, meta: { version: VERSION, seededAt: nowISO(), seedDay: T, ay, academicYear: AY, nextAdmissionYear: NY, counters: { enquiry: 12, gr: 4870, receipt: 456, lc: 11, bonafide: 7, notice: 8, sms: 0, leave: 3, hw: 5, notif: 0, job: 4, vac: 3, staff: 19, conc: 3, cert: 0, log: 0 } },
+    v: STORE_V, meta: { version: VERSION, seededAt: nowISO(), seedDay: T, ay, academicYear: AY, nextAdmissionYear: NY, counters: { enquiry: 12, gr: 4870, receipt: 456, lc: 11, bonafide: 7, notice: 8, sms: 0, leave: 3, hw: 5, notif: 0, job: 4, vac: 3, staff: 19, conc: 3, cert: 0, log: 0, audit: 0, dpr: 0, digest: 0 } },
     school: { name: 'આનંદવન પ્રાથમિક શાળા', nameEn: 'Anandvan Primary School', trust: 'આનંદવન કેળવણી મંડળ', address: 'સ્ટેશન રોડ, વિસનગર, જિ. મહેસાણા, ગુજરાત', phone: '90000 00178', email: 'office@anandvan.example', udise: '24020000000', founded: 1978, type: 'private_unaided' },
     settings: { gradeBands: DEFAULT_BANDS.map(b => ({ ...b })), rteEntryStd: 1, rteRate: 10000, concessionTypes: [{ key: 'sibling', label: 'ભાઈ-બહેન રાહત (શિક્ષણ ફીના ૧૦%)', kind: 'pct', value: 10 }, { key: 'staff', label: 'સ્ટાફ સંતાન (શિક્ષણ ફીના ૫૦%)', kind: 'pct', value: 50 }, { key: 'trust', label: 'ટ્રસ્ટ સહાય (નિશ્ચિત રકમ)', kind: 'fixed', value: 0 }] },
     events,
@@ -288,21 +288,30 @@ function seed() {
   sendSms('90000 00620', 'આનંદવન શાળા: આપની પ્રવેશ પૂછપરછ નં. ANV-' + (ay + 1) + '-0010 મળી છે. દસ્તાવેજો સાથે કચેરીમાં આવો (સોમ–શનિ ૧૧–૧).', 'enquiry', addDays(T, -3) + 'T11:20:00');
   log('seed', 'ડેમો ડેટા તૈયાર', '', 'system', addDays(T, -1) + 'T07:00:00');
   log('notice.publish', 'સૂચના પ્રકાશિત: ઉત્તરાયણ રજા', 'NT-0001', 'principal', addDays(T, -1) + 'T09:30:00');
+  seedV2Extras(d);
   S = null;
   return d;
 }
 
 /* ---------- persistence ---------- */
-function loadSession() { try { const r = localStorage.getItem(SKEY); if (r) { const o = JSON.parse(r); if (o && ROLES[o.role]) SES = Object.assign(SES, o); } } catch (e) { storageOK = false; } }
-function saveSession() { try { localStorage.setItem(SKEY, JSON.stringify(Object.assign({ v: STORE_V }, SES))); } catch (e) { storageOK = false; } }
+function loadSession() {
+  try { const r = localStorage.getItem(SKEY); if (r) { const o = JSON.parse(r); if (o && ROLES[o.role]) { const d = SES_DEFAULTS(); Object.keys(d).forEach(k => { if (o[k] !== undefined && o[k] !== null && typeof o[k] === typeof d[k]) d[k] = o[k]; else if (k === 'lastActiveAt' && o[k]) d[k] = o[k]; }); SES = d; } } } catch (e) { /* defaults */ }
+}
+function saveSession() { try { localStorage.setItem(SKEY, JSON.stringify(Object.assign({ v: 2 }, SES))); } catch (e) { storageOK = false; } }
+/* V11-01: v:2 is used as is; a valid v:1 store is migrated (never re-seeded); anything else re-seeds v:2. */
 function load() {
-  let ok = false;
-  try { const raw = localStorage.getItem(KEY); if (raw) { const o = JSON.parse(raw); if (o && o.v === STORE_V && o.meta && o.meta.version === VERSION && o.students) { S = o; ok = true; } } }
-  catch (e) { storageOK = false; }
-  if (!ok) { S = seed(); save(); }
+  let raw = null, o = null;
+  try { raw = localStorage.getItem(KEY); } catch (e) { storageOK = false; }
+  if (raw) { try { o = JSON.parse(raw); } catch (e) { o = null; } }
+  const valid = x => x && typeof x === 'object' && x.meta && Array.isArray(x.students) && x.students.length && x.feeLedger;
+  let fresh = true;
+  if (valid(o) && o.v === STORE_V) { S = o; fresh = false; try { seedV2Extras(S); } catch (e) { /* keep */ } }
+  else if (valid(o) && o.v === 1) { try { S = migrate1to2(o); fresh = false; } catch (e) { fresh = true; } }
+  if (fresh) S = seed();
+  save();
   simulateOthersToday();
 }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { if (storageOK) { storageOK = false; renderStorageWarn(); } } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { if (storageOK) { storageOK = false; if (typeof renderStorageWarn === 'function' && document.getElementById('swarn')) renderStorageWarn(); } } }
 function resetData() { S = seed(); simulateOthersToday(); save(); }
 
 /* Other sections' attendance today is simulated (two are deliberately "not yet marked"). */
@@ -313,6 +322,6 @@ function simulateOthersToday() {
 
 /* ---------- cross-role plumbing ---------- */
 function nid(prefix, key, w = 4) { S.meta.counters[key] = (S.meta.counters[key] || 0) + 1; return prefix + pad(S.meta.counters[key], w); }
-function notify(role, kind, ref, text, href, at) { S.notifications.unshift({ id: nid('NF-', 'notif', 5), role, kind, ref, text, href: href || '', at: at || nowISO(), read: false }); }
+function notify(role, kind, ref, text, href, at) { S.notifications.unshift({ id: nid('NF-', 'notif', 5), role, kind, ref, text, href: href || '', at: at || nowISO(), read: false, batched: false, urgent: ['absence', 'leave', 'emergency'].includes(kind) }); }
 function sendSms(to, text, trigger, at) { S.sms.unshift({ id: nid('SMS-', 'sms', 5), to, text, trigger, at: at || nowISO() }); }
 function log(action, text, ref, role, at) { S.log.unshift({ at: at || nowISO(), role: role || SES.role, action, text, ref: ref || '' }); if (S.log.length > 200) S.log.length = 200; }

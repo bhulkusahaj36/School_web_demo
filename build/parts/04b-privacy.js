@@ -66,29 +66,44 @@ function phoneHtml(phone, kind, id, field = 'parentPhone') {
 }
 function phoneOf(kind, id) {
   if (kind === 'student') { const s = stu(id); return s && s.parentPhone; }
+  if (kind === 'dpr') { const r = (S.dataRequests || []).find(x => x.id === id); return r && r.newValue; }
   if (kind === 'enquiry') { const e = S.enquiries.find(x => x.id === id); return e && e.mobile; }
   if (kind === 'app') { const a = S.applications.find(x => x.id === id); return a && a.mobile; }
   if (kind === 'staff') { const s = staffBy(id); return s && s.phone; }
   return '';
 }
-function audit(action, field, ref, purpose) { (S.audit = S.audit || []).unshift({ at: nowISO(), role: SES.role, action, field: field || '', ref: ref || '', purpose: purpose || '' }); if (S.audit.length > 300) S.audit.length = 300; }
+/* audit v2 (07 §3.9): append-only, cap 500 FIFO. extra = purpose string or {fields, purpose, note} */
+const AUDIT_CAP = 500;
+function audit(action, entity, recordId, extra) {
+  const x = typeof extra === 'string' ? { purpose: extra } : (extra || {}); if (!Array.isArray(S.audit)) S.audit = [];
+  S.meta.counters.audit = (S.meta.counters.audit || 0) + 1;
+  S.audit.unshift({ id: auditId(S.meta.counters.audit), at: nowISO(), role: SES.role, userId: ME[SES.role] || SES.role, action, entity: entity || '', recordId: recordId || '', fields: x.fields || [], purpose: x.purpose || '', note: x.note || '' });
+  if (S.audit.length > AUDIT_CAP) S.audit.length = AUDIT_CAP;
+}
 ACT.reveal = el => {
   const l = level(SES.role, el.dataset.field); if (l !== 'R') return;
   const ph = phoneOf(el.dataset.kind, el.dataset.id); const t = document.getElementById(el.dataset.target); if (!t || !ph) return;
-  audit('reveal', el.dataset.field, el.dataset.id); save();
+  audit('reveal', el.dataset.kind, el.dataset.id, { fields: [el.dataset.field] }); save();
   t.textContent = gu(ph); el.hidden = true; toast('પૂરો નંબર ૩૦ સેકન્ડ માટે દેખાય છે — ઓડિટ લોગમાં નોંધાયું');
   setTimeout(() => { if (t.isConnected) { t.textContent = maskPhone(ph); el.hidden = false; } }, 30000);
 };
 
-/* print / export warning (07 §3.11) */
-let exportFn = null;
-function guardedExport(what, fn) {
-  exportFn = fn;
-  openDlg('અંગત માહિતી — ધ્યાન રાખો', `<p>આ દસ્તાવેજમાં બાળકોની અંગત માહિતી છે.</p><ul class="small"><li>જરૂર હોય તેટલી જ નકલ છાપો/સાચવો</li><li>કામ પૂરું થાય પછી ફાઇલ કાઢી નાખો</li><li>વોટ્સએપ ગ્રુપમાં કે જાહેરમાં શેર ન કરો</li></ul>
+/* print / export warning (07 §3.11) · V11-07: opts {action:'print'|'export', entity, recordId, extra(html), collect()} */
+let exportFn = null, exportOpts = {};
+function guardedExport(what, fn, opts) {
+  exportFn = fn; exportOpts = opts || {};
+  openDlg('અંગત માહિતી — ધ્યાન રાખો', `${exportOpts.extra || ''}<p class="mb0"><b>આ દસ્તાવેજમાં બાળકોની અંગત માહિતી છે.</b></p><ul class="small"><li>જરૂર હોય તેટલી જ નકલ છાપો/સાચવો</li><li>કામ પૂરું થાય પછી ફાઇલ કાઢી નાખો</li><li>વોટ્સએપ ગ્રુપમાં કે જાહેરમાં શેર ન કરો</li></ul>
     <div class="f"><label for="xpurpose">હેતુ</label><select id="xpurpose"><option>પ્રમાણપત્ર</option><option>ઓફિસ રેકોર્ડ</option><option>સરકારી રિપોર્ટ</option><option>અન્ય</option></select></div>
     <label class="check mt"><input type="checkbox" id="xok" data-chg="xok"> હું સમજું છું</label><p class="xs muted">(${esc(what)} · ઓડિટ લોગમાં નોંધાશે)</p>`,
-    `<button class="btn ghost" data-act="closeDlg">રદ કરો</button><button class="btn pri" id="xgo" data-act="exportGo" disabled>છાપો / ડાઉનલોડ</button>`);
+    `<button class="btn ghost" data-act="closeDlg">રદ કરો</button><button class="btn pri" id="xgo" data-act="exportGo" disabled>${exportOpts.action === 'export' ? icon('download') + ' ડાઉનલોડ' : icon('print') + ' છાપો'}</button>`);
 }
 CHG.xok = el => { $('#xgo').disabled = !el.checked; };
-ACT.exportGo = () => { const p = $('#xpurpose') ? $('#xpurpose').value : ''; const f = exportFn; exportFn = null; audit('export', '', '', p); save(); closeDlg(); if (f) setTimeout(f, 60); };
+ACT.exportGo = () => {
+  if (!$('#xok') || !$('#xok').checked) return;
+  const p = $('#xpurpose') ? $('#xpurpose').value : ''; const f = exportFn; const o = exportOpts; const data = o.collect ? o.collect() : undefined; exportFn = null; exportOpts = {};
+  audit(o.action || 'print', o.entity || 'document', o.recordId || '', { purpose: p, fields: (data && data.fields) || [] }); save(); closeDlg(); if (f) setTimeout(() => f(data), 60);
+};
+/* view logging with a 60 s de-dup so re-renders don't flood the log */
+const AV_SEEN = {};
+function auditView(entity, id, fields) { const k = SES.role + entity + id; if (AV_SEEN[k] && Date.now() - AV_SEEN[k] < 60000) return; AV_SEEN[k] = Date.now(); audit('view', entity, id, { fields: fields || [] }); save(); }
 const confFooter = () => `<p class="fine">ગોપનીય · છાપનાર: ${esc(ROLES[SES.role].gu)} (ડેમો) · તા. ${fmtDate(today())} ${fmtTime(nowISO())}</p>`;

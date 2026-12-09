@@ -7,6 +7,8 @@
   try { load(); } catch (e) { S = seed(); }
   document.documentElement.lang = SES.lang === 'en' ? 'en' : 'gu';
   wireEvents();
+  lockBoot();
+  saverBoot();
   renderStorageWarn();
   render();
 })();

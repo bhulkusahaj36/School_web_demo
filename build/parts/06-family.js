@@ -35,12 +35,12 @@ function starsOf(sid) {
 function receiptDoc(p) {
   const s = stu(p.studentId); const lines = receiptLines(p); const dup = p.printCount > 0;
   const sec = s.sectionId === 'NEW' ? 'ધો. ' + gu(s.std) + ' (નવો પ્રવેશ)' : 'ધો. ' + secLabel(s.sectionId);
-  return `<div class="doc">${wm()}${dup ? '<div class="dup">નકલ</div>' : ''}<div class="dh"><b>આનંદવન પ્રાથમિક શાળા</b><div class="small">${esc(S.school.trust)} · ${esc(S.school.address)}</div><h3 style="margin-top:6px">ફી પાવતી</h3></div>
+  return `<div class="doc sealed">${wm()}${dup ? '<div class="dup">નકલ</div>' : ''}<div class="dh"><b>આનંદવન પ્રાથમિક શાળા</b><div class="small">${esc(S.school.trust)} · ${esc(S.school.address)}</div><h3 style="margin-top:6px">ફી પાવતી</h3></div>
   <table><tbody><tr><td>પાવતી નં.</td><td><b>${gu(esc(p.receiptNo)).replace(/\//g, '/<wbr>')}</b></td><td>તારીખ</td><td>${fmtDate(p.at)}</td></tr><tr><td>વિદ્યાર્થી</td><td colspan="3"><b>${esc(fullName(s))}</b></td></tr><tr><td>GR નં.</td><td>${gu(s.gr)}</td><td>ધોરણ</td><td>${sec}</td></tr><tr><td>શૈક્ષણિક વર્ષ</td><td>${gu(p.year)}</td><td>હપ્તો</td><td>${p.items.map(i => i.no ? gu(i.no) : 'પ્રવેશ').join(', ')}</td></tr></tbody></table>
   <table style="margin-top:8px"><thead><tr><th>વિગત</th><th class="num">રકમ</th></tr></thead><tbody>${lines.map(([t, v]) => `<tr><td>${esc(t)}</td><td class="num">${v < 0 ? '− ' + money(-v) : money(v)}</td></tr>`).join('')}<tr><th>કુલ</th><th class="num">${money(p.amount)}</th></tr></tbody></table>
   <p style="margin:8px 0 0"><b>અંકે:</b> ${esc(rupeeWords(p.amount))}</p><p class="small" style="margin:4px 0 0">ચુકવણી: ${MODE_GU[p.mode]}${p.ref ? ' · ' + esc(gu(p.ref)) : ''} · ${p.channel === 'online' ? 'ઓનલાઈન (ડેમો UPI)' : 'કાઉન્ટર'}</p>
   <div class="sig"><span class="small">${FRC_NOTE}</span><div>મેળવનાર: કારકુન (ડેમો)</div></div>
-  <p class="fine">આ કમ્પ્યુટર જનરેટેડ ડેમો પાવતી છે – કાલ્પનિક. માન્ય નથી.</p></div>`;
+  <p class="fine">આ કમ્પ્યુટર જનરેટેડ ડેમો પાવતી છે – કાલ્પનિક. માન્ય નથી.</p>${sealSvg({ stampKey: p.receiptNo, dup })}</div>`;
 }
 function showReceipt(no) {
   const p = S.payments.find(x => x.receiptNo === no); if (!p) return;
@@ -48,7 +48,7 @@ function showReceipt(no) {
   openDlg('પાવતી ' + gu(esc(no)), `<div class="preview">${receiptDoc(p)}</div>`, `<button class="btn ghost" data-act="closeDlg">બંધ કરો</button><button class="btn pri" data-act="printReceipt" data-no="${esc(no)}">${icon('print')} છાપો</button>`, { wide: true });
 }
 ACT.receipt = el => showReceipt(el.dataset.no);
-ACT.printReceipt = el => { const p = S.payments.find(x => x.receiptNo === el.dataset.no); if (!p) return; printDoc(receiptDoc(p)); p.printCount++; save(); };
+ACT.printReceipt = el => { const p = S.payments.find(x => x.receiptNo === el.dataset.no); if (!p) return; printDoc(receiptDoc(p)); p.printCount++; audit('print', 'receipt', p.studentId, { note: p.receiptNo }); save(); };
 function reportDoc(sid) {
   const s = stu(sid); const a = attStats(sid);
   const rows = SUBJ5.map((sub, i) => { const r1 = resultOf(sid, 'UT1').subs[i], r2 = resultOf(sid, 'SEM1').subs[i]; return `<tr><td>${esc(sub)}</td><td class="num">${r1.v == null ? '—' : gu(r1.v) + '/' + gu(r1.max)}</td><td>${r1.g}</td><td class="num">${r2.v == null ? '—' : gu(r2.v) + '/' + gu(r2.max)}</td><td>${r2.g}</td></tr>`; }).join('');
@@ -61,7 +61,7 @@ function reportDoc(sid) {
   <div class="sig"><div>વર્ગશિક્ષક</div><div>વાલીની સહી</div><div>આચાર્ય</div></div><p class="fine">ડેમો પ્રગતિ પત્રક — કાલ્પનિક</p></div>`;
 }
 ACT.report = el => { const sid = el.dataset.id; const s = stu(sid); if (!canMe('marks', s)) return; openDlg('પ્રગતિ પત્રક', `<div class="preview">${reportDoc(sid)}</div>`, `<button class="btn ghost" data-act="closeDlg">બંધ કરો</button><button class="btn pri" data-act="printReport" data-id="${sid}">${icon('print')} છાપો</button>`, { wide: true }); };
-ACT.printReport = el => { const sid = el.dataset.id; const run = () => printDoc(reportDoc(sid)); if (SES.role === 'parent' || SES.role === 'student') run(); else { closeDlg(); guardedExport('પ્રગતિ પત્રક', run); } };
+ACT.printReport = el => { const sid = el.dataset.id; const run = () => printDoc(reportDoc(sid)); if (SES.role === 'parent' || SES.role === 'student') run(); else { closeDlg(); guardedExport('પ્રગતિ પત્રક', run, { action: 'print', entity: 'reportCard', recordId: sid }); } };
 
 function resultsHtml(sid, withRemark) {
   const ex = S.exams.map(e => ({ e, r: resultOf(sid, e.id) }));
@@ -81,14 +81,14 @@ ACT.ack = el => {
   commit(() => { n.acks.push({ role: SES.role, userId: ME[SES.role], at: nowISO() }); log('notice.ack', `${ROLES[SES.role].gu}: "${n.title}" વાંચ્યું`, n.id); });
   toast('આભાર — વાંચ્યાની નોંધ થઈ', 'ok');
 };
-ACT.hwDone = el => { const h = S.homework.find(x => x.id === el.dataset.id); if (!h) return; commit(() => { if (h.done.S507) delete h.done.S507; else { h.done.S507 = nowISO(); notify('parent', 'homework', h.id, `હેતવીએ "${h.title}" પૂર્ણ કર્યું`, '#/parent/homework'); log('homework.done', `હેતવીએ ${h.title} પૂર્ણ કર્યું`, h.id); } }); toast(h.done.S507 ? 'શાબાશ! ⭐ સ્ટાર મળ્યો' : 'પૂર્ણ નિશાની હટાવી', h.done.S507 ? 'ok' : ''); };
+ACT.hwDone = el => { const h = S.homework.find(x => x.id === el.dataset.id); if (!h) return; commit(() => { if (h.done.S507) delete h.done.S507; else { h.done.S507 = nowISO(); notify('parent', 'homework', h.id, `હેતવીએ "${h.title}" પૂર્ણ કર્યું`, '#/parent/homework'); log('homework.done', `હેતવીએ ${h.title} પૂર્ણ કર્યું`, h.id); } }); toast(h.done.S507 ? 'શાબાશ! એક સ્ટાર મળ્યો' : 'પૂર્ણ નિશાની હટાવી', h.done.S507 ? 'ok' : ''); };
 ACT.hwSeen = el => { const h = S.homework.find(x => x.id === el.dataset.id); if (!h || h.parentSeen.S507) return; commit(() => { h.parentSeen.S507 = nowISO(); log('homework.seen', `વાલીએ ${h.title} જોયું`, h.id); }); toast('વાલીની સહી નોંધાઈ', 'ok'); };
 function hwCard(h, mode) {
   const sid = 'S507'; const done = !!h.done[sid]; const late = hwLate(h, sid); const seen = !!h.parentSeen[sid];
-  return `<li class="rv"><div class="datebox ${late ? 'hol' : ''}"><b>${gu(pd(h.due).getDate())}</b><span>${MON_S[pd(h.due).getMonth()]}</span></div><div class="grow"><div class="row" style="gap:6px"><span class="chip">${esc(h.subject)}</span>${done ? '<span class="chip ok">✓ પૂર્ણ</span>' : late ? '<span class="chip bad">! મોડું</span>' : h.due === today() ? '<span class="chip warn">આજે</span>' : ''}${mode === 'parent' && seen ? '<span class="chip info">વાલીએ જોયું</span>' : ''}</div>
+  return `<li class="rv"><div class="datebox ${late && mode !== 'student' ? 'hol' : ''}"><b>${gu(pd(h.due).getDate())}</b><span>${MON_S[pd(h.due).getMonth()]}</span></div><div class="grow"><div class="row" style="gap:6px"><span class="chip">${esc(h.subject)}</span>${done ? '<span class="chip ok">' + icon('check') + ' પૂર્ણ</span>' : late ? (mode === 'student' ? '<span class="chip soft">હજી બાકી</span>' : '<span class="chip bad">' + icon('alert') + ' મોડું</span>') : h.due === today() ? '<span class="chip warn">આજે</span>' : ''}${mode === 'parent' && seen ? '<span class="chip info">વાલીએ જોયું</span>' : ''}</div>
   <div class="ttl" style="margin-top:4px">${esc(h.title)}</div><p class="small muted mb0">${esc(h.details)}</p><div class="meta">આપ્યું ${fmtDate(h.assignedOn)} · જમા ${fmtDate(h.due)}</div>
   ${mode === 'student' ? `<button class="btn sm ${done ? 'ghost' : 'pri'} mt" data-act="hwDone" data-id="${h.id}" aria-pressed="${done}">${done ? 'પૂર્ણ નિશાની હટાવો' : icon('check') + ' પૂર્ણ કર્યું'}</button>` : ''}
-  ${mode === 'parent' ? `<p class="small mt mb0">${done ? `✓ હેતવીએ પૂર્ણ કર્યું (${fmtDate(h.done[sid])})` : 'હજી પૂર્ણ નથી'}</p>${seen ? `<p class="xs muted mb0">આપે ${fmtDate(h.parentSeen[sid])}એ જોયું</p>` : `<button class="btn sm ok mt" data-act="hwSeen" data-id="${h.id}">${icon('pen')} વાલીએ જોયું</button>`}` : ''}</div></li>`;
+  ${mode === 'parent' ? `<p class="small mt mb0">${done ? `${icon('check')} હેતવીએ પૂર્ણ કર્યું (${fmtDate(h.done[sid])})` : 'હજી પૂર્ણ નથી'}</p>${seen ? `<p class="xs muted mb0">આપે ${fmtDate(h.parentSeen[sid])}એ જોયું</p>` : `<button class="btn sm ok mt" data-act="hwSeen" data-id="${h.id}">${icon('pen')} વાલીએ જોયું</button>`}` : ''}</div></li>`;
 }
 
 /* =========================================================
@@ -100,13 +100,14 @@ VIEWS.student = {
     const s = hetvi(); const T = today(); const [a] = monthRange(0); const st = attStats(s.id, a); const stars = starsOf(s.id);
     const hw = hwFor('5A').filter(h => !h.done[s.id] && h.due <= nextSchoolDay(T, 1));
     const cn = noticesFor('student')[0];
-    return `<div class="ph"><div><div class="kick play">${icon('sun')} ${fmtLong(T)}</div><h1 class="play" style="font-family:var(--font-play)">નમસ્તે, ${esc(s.name)}! 👋</h1><p>ધોરણ ${secLabel(s.sectionId)} · રોલ નં. ${gu(s.roll)} · <span class="chip" style="gap:4px">${houseCrest(houseOf(s), 18)} ${HOUSES[houseOf(s)].gu} ગૃહ</span></p></div><div class="stars play" title="ગૃહકાર્ય કરવાના પ્રયત્ન માટે સ્ટાર" aria-label="ગૃહકાર્ય પ્રયત્ન માટે ${gu(stars)} સ્ટાર" style="font-size:1.4rem">${icon('star')} <b>${gu(stars)}</b> <span class="small muted">સ્ટાર</span></div></div>
+    return `<div class="ph"><div><div class="kick play">${icon('sun')} ${fmtLong(T)}</div><h1 class="play" style="font-family:var(--font-play)">નમસ્તે, ${esc(s.name)}! <span data-emoji-ok aria-hidden="true">👋</span></h1><p>ધોરણ ${secLabel(s.sectionId)} · રોલ નં. ${gu(s.roll)} · <span class="chip" style="gap:4px">${houseCrest(houseOf(s), 18)} ${HOUSES[houseOf(s)].gu} ગૃહ</span></p></div><div class="stars play" title="ગૃહકાર્ય કરવાના પ્રયત્ન માટે સ્ટાર" aria-label="ગૃહકાર્ય પ્રયત્ન માટે ${gu(stars)} સ્ટાર" style="font-size:1.4rem">${icon('star')} <b>${gu(stars)}</b> <span class="small muted">સ્ટાર</span></div></div>
     <div class="g3">
       <section class="card" style="grid-row:span 2"><div class="card-h"><h2 class="play" style="font-family:var(--font-play)">આજનું સમયપત્રક</h2></div>${ttHtml(T)}</section>
-      <section class="card"><div class="card-h"><h2 class="play" style="font-family:var(--font-play)">આજે–કાલે જમા</h2><a href="#/student/homework" class="small">બધું →</a></div>${hw.length ? `<ul class="list">${hw.map(h => hwCard(h, 'student')).join('')}</ul>` : `<div class="empty">${kolamEmpty()}<p>બધું ગૃહકાર્ય પૂર્ણ! શાબાશ ⭐</p></div>`}</section>
+      <section class="card"><div class="card-h"><h2 class="play" style="font-family:var(--font-play)">આજે–કાલે જમા</h2><a href="#/student/homework" class="small">બધું →</a></div>${hw.length ? `<ul class="list">${hw.map(h => hwCard(h, 'student')).join('')}</ul>` : `<div class="empty">${kolamEmpty()}<p>${icon('star')} બધું ગૃહકાર્ય પૂર્ણ! શાબાશ</p></div>`}</section>
       <section class="card" style="text-align:center"><h2 class="play" style="font-family:var(--font-play)">આ મહિને મારી હાજરી</h2>${ring(st.pct, 130, 'હાજરી')}<p class="small muted mb0">${gu(st.P)} દિવસ હાજર · ${gu(st.n)} શાળા દિવસ</p></section>
       ${cn ? `<section class="card"><h2 class="play" style="font-family:var(--font-play)">વર્ગની તાજી સૂચના</h2><p class="ttl mb0">${esc(cn.title)}</p><p class="small muted">${esc(cn.body)}</p><a class="small" href="#/student/notices">સૂચનાઓ →</a></section>` : `<section class="card empty">${kolamEmpty()}<p>નવી સૂચના નથી.</p></section>`}
       <section class="card" style="background:var(--neem-wash);border-color:#BCD8B8"><h2 class="play" style="font-family:var(--font-play)">${icon('heart')} મદદ</h2><p class="mb0">તને કોઈ વાતે ડર લાગે, કોઈ ખોટી રીતે અડકે કે હેરાન કરે તો — વિશ્વાસુ શિક્ષક, આચાર્ય કે ઘરે કહે. તું એકલી/એકલો નથી.</p><p class="mt mb0"><b>ચાઇલ્ડલાઇન <a href="tel:1098">૧૦૯૮</a></b> (૨૪ કલાક, મફત) · <b>કટોકટી <a href="tel:112">૧૧૨</a></b></p></section>
+      <section class="card"><h2 class="play" style="font-family:var(--font-play)">${icon('shield')} મારી માહિતી</h2><p class="mb0">તારા ફોટા અને માહિતી વિશે તારાં મમ્મી-પપ્પાએ પસંદગી કરી છે. કંઈ ન ગમે તો શિક્ષક કે ઘરે કહેજે.</p></section>
     </div>`;
   }
 };
@@ -131,7 +132,7 @@ VIEWS['student/games'] = {
     const g = UI.game;
     let gh;
     if (!g) gh = `<p class="play">કયો ઘડિયો રમવો છે?</p><div class="row" style="justify-content:center">${Array.from({ length: 19 }, (_, i) => i + 2).map(t => `<button class="btn sm ghost play" style="min-width:52px;font-size:1.1rem" data-act="ghStart" data-t="${t}">${gu(t)}</button>`).join('')}</div>`;
-    else if (g.i >= g.qs.length) { const sc = g.res.filter(Boolean).length; gh = `<p class="qbig">${gu(sc)} / ${gu(10)}</p><p class="play" style="font-size:1.3rem">${sc >= 9 ? 'વાહ! ઉત્તમ! 🌟' : sc >= 6 ? 'સરસ! થોડો વધુ અભ્યાસ 👍' : 'ચાલો, ફરી પ્રયત્ન કરીએ 💪'}</p><div class="rangoli">${g.res.map(r => `<i class="${r ? 'on' : 'miss'}"></i>`).join('')}</div><div class="row" style="justify-content:center"><button class="btn pri" data-act="ghStart" data-t="${g.t}">ફરી રમો</button><button class="btn ghost" data-act="ghReset">બીજો ઘડિયો</button></div><p class="xs muted">ગુણ ક્યાંય સચવાતા નથી.</p>`; }
+    else if (g.i >= g.qs.length) { const sc = g.res.filter(Boolean).length; gh = `<p class="qbig">${gu(sc)} / ${gu(10)}</p><p class="play" style="font-size:1.3rem">${sc >= 9 ? icon('star') + ' વાહ! ઉત્તમ!' : sc >= 6 ? icon('sparkle') + ' સરસ! થોડો વધુ અભ્યાસ' : icon('sparkle') + ' ચાલો, ફરી પ્રયત્ન કરીએ'}</p><div class="rangoli">${g.res.map(r => `<i class="${r ? 'on' : 'miss'}"></i>`).join('')}</div><div class="row" style="justify-content:center"><button class="btn pri" data-act="ghStart" data-t="${g.t}">ફરી રમો</button><button class="btn ghost" data-act="ghReset">બીજો ઘડિયો</button></div><p class="xs muted">ગુણ ક્યાંય સચવાતા નથી.</p>`; }
     else { const q = g.qs[g.i]; gh = `<p class="small muted">${gu(g.t)}નો ઘડિયો · પ્રશ્ન ${gu(g.i + 1)} / ${gu(10)}</p><div class="rangoli" aria-hidden="true">${g.qs.map((_, i) => `<i class="${g.res[i] === true ? 'on' : g.res[i] === false ? 'miss' : ''}"></i>`).join('')}</div><p class="qbig" aria-live="polite">${gu(q.a)} × ${gu(q.b)} = ?</p><div class="opts">${q.opts.map(o => `<button data-act="ghAns" data-v="${o}">${gu(o)}</button>`).join('')}</div>`; }
     const k = UI.kakko || KAKKO[0];
     return pageHead('રમતાં રમતાં શીખીએ', 'રમતો', '') + `<div class="g2"><section class="card gamebox"><h2 class="play" style="font-family:var(--font-play)">ઘડિયાની રમત</h2>${gh}</section>
@@ -185,17 +186,18 @@ VIEWS.parent = {
       if (s.van) items.push([tt[tt.length - 1][1], 'શાળા છૂટે — વાન રૂટ શરૂ (ડેમો સમય)', 'wait']);
     } else items.push(['', k.t, '']);
     if (pendLeave.length) items.push(['', `રજા અરજી શિક્ષક પાસે મંજૂરી માટે (${fmtDate(pendLeave[0].from)})`, 'wait']);
-    return `<div class="ph"><div><div class="kick">${icon('heart')} ${fmtLong(T)}</div><h1>મારું બાળક આજે</h1></div></div>
-    <section class="card" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span class="av" style="width:64px;height:64px;background:var(--accent-wash);color:var(--accent);font-size:28px;font-family:var(--font-display)" aria-hidden="true">${esc(Array.from(s.name)[0])}</span><div class="grow"><div class="display" style="font-size:1.35rem">${esc(fullName(s))}</div><div class="small muted">ધોરણ ${secLabel(s.sectionId)} · રોલ ${gu(s.roll)} · GR ${gu(s.gr)} · વર્ગશિક્ષક: ${esc(staffBy('T05').name)}</div></div><span class="chip ${tc}" style="font-size:.95rem">આજે: ${esc(ts)}</span></section>
+    return `<div class="ph"><div><div class="kick">${icon('heart')} ${fmtLong(T)}</div><h1>મારું બાળક આજે</h1></div></div>${consentPrompt()}
+    <section class="card${SES.consentPrompted.P507 ? '' : ' mt'}" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span class="av" style="width:64px;height:64px;background:var(--accent-wash);color:var(--accent);font-size:28px;font-family:var(--font-display)" aria-hidden="true">${esc(Array.from(s.name)[0])}</span><div class="grow"><div class="display" style="font-size:1.35rem">${esc(fullName(s))}</div><div class="small muted">ધોરણ ${secLabel(s.sectionId)} · રોલ ${gu(s.roll)} · GR ${gu(s.gr)} · વર્ગશિક્ષક: ${esc(staffBy('T05').name)}</div></div><span class="chip ${tc}" style="font-size:.95rem">આજે: ${esc(ts)}</span></section>
+    ${quickRow(s, ds, l)}
     <div class="kpis mt">
       <a class="kpi ok" href="#/parent/attendance"><div class="k">આ મહિને હાજરી</div><div class="v">${gu(Math.round(st.pct))}%</div>${bdots(st.pct, 'ok')}<div class="s">${gu(st.P)}/${gu(st.n)} દિવસ</div></a>
       <a class="kpi warn" href="#/parent/homework"><div class="k">બાકી ગૃહકાર્ય</div><div class="v">${gu(hwDue.length)}</div><div class="s">${hwFor('5A').some(h => hwLate(h, s.id)) ? '! એક મોડું છે' : 'સમયસર'}</div></a>
-      <a class="kpi ${ds.overdue ? 'bad' : ''}" href="#/parent/fees"><div class="k">ફી</div><div class="v">${l.installments.every(i => i.free) ? 'માફ' : money(ds.remaining)}</div><div class="s">${ds.overdue ? 'મુદત વીતી: ' + money(ds.overdue) : l.installments.every(i => i.free) ? 'સરકારી યોજના હેઠળ' : ds.next ? 'આગામી: ' + fmtDate(ds.next.due) : 'બધું ભરેલ ✓'}</div></a>
-      <a class="kpi" href="#/parent/notices"><div class="k">વાંચવાની બાકી સૂચના</div><div class="v">${gu(unread.length)}</div><div class="s">${unread[0] ? esc(unread[0].title.slice(0, 28)) + '…' : 'બધી વાંચી ✓'}</div></a>
+      <a class="kpi ${ds.overdue ? 'bad' : ''}" href="#/parent/fees"><div class="k">ફી</div><div class="v">${l.installments.every(i => i.free) ? 'માફ' : money(ds.remaining)}</div><div class="s">${ds.overdue ? 'મુદત વીતી: ' + money(ds.overdue) : l.installments.every(i => i.free) ? 'સરકારી યોજના હેઠળ' : ds.next ? 'આગામી: ' + fmtDate(ds.next.due) : icon('check') + ' બધું ભરેલ'}</div></a>
+      <a class="kpi" href="#/parent/notices"><div class="k">વાંચવાની બાકી સૂચના</div><div class="v">${gu(unread.length)}</div><div class="s">${unread[0] ? esc(unread[0].title.slice(0, 28)) + '…' : icon('check') + ' બધી વાંચી'}</div></a>
     </div>
     <div class="g2 mt"><section class="card"><h2>આજની સમયરેખા</h2><ol class="tl">${items.map(([t, x, c]) => `<li class="${c}">${t ? `<time>${fmtTime12(t)}</time>` : ''}${esc(x)}</li>`).join('')}</ol><p class="xs muted mb0">સમય શાળાના સમયપત્રક મુજબ છે; બાળકનું સ્થાન કે આગમન સમય નોંધાતો નથી.</p></section>
     <section class="card"><h2>છેલ્લી પાવતી</h2>${lastP ? `<p class="mb0"><b>${money(lastP.amount)}</b> · ${fmtDate(lastP.at)} · ${MODE_GU[lastP.mode]}</p><p class="small muted">પાવતી નં. ${gu(esc(lastP.receiptNo))}</p><button class="btn sm" data-act="receipt" data-no="${esc(lastP.receiptNo)}">${icon('file')} પાવતી જુઓ</button>` : `<div class="empty">${kolamEmpty()}<p>હજી કોઈ પાવતી નથી.</p></div>`}
-      <div class="rule-d"></div><div class="row"><a class="btn pri" href="#/parent/leave">${icon('door')} રજા અરજી</a><a class="btn ghost" href="#/parent/fees">${icon('rupee')} ફી ભરો</a>${s.van ? `<a class="btn ghost" href="#/parent/van">${icon('bus')} વાન</a>` : ''}</div></section></div>`;
+      <div class="rule-d"></div><div class="row"><a class="btn ghost" href="#/parent/leave">${icon('door')} રજા અરજી (તારીખ પસંદ કરો)</a></div></section></div>`;
   }
 };
 VIEWS['parent/attendance'] = {
@@ -227,7 +229,7 @@ VIEWS['parent/leave'] = {
       <div class="f span2"><span class="flabel" id="lvtype">કારણ *</span><div class="row" role="radiogroup" aria-labelledby="lvtype">${LEAVE_TYPES.map((t, i) => `<label class="check" style="border:1px solid var(--rule-strong);border-radius:10px;padding:0 12px"><input type="radio" name="type" value="${t}" ${i === 0 ? 'checked' : ''}> ${t}</label>`).join('')}</div></div>
       <div class="f span2"><label for="lv-n">નોંધ (વૈકલ્પિક)</label><textarea id="lv-n" name="note" maxlength="200" placeholder="દા.ત. તાવ આવ્યો છે"></textarea></div></div>
       <button class="btn pri block mt" type="submit">${icon('send')} અરજી મોકલો</button><p class="xs muted mt mb0">વધુમાં વધુ ૧૫ દિવસ. ભૂતકાળની તારીખ માટે અરજી થતી નથી.</p></form>
-      <section class="card"><h2>અગાઉની અરજીઓ</h2>${list.length ? `<ul class="list">${list.map(l => `<li><div class="grow"><div class="row between"><b>${fmtDate(l.from)}${l.to !== l.from ? ' – ' + fmtDate(l.to) : ''}</b><span class="chip ${l.status === 'approved' ? 'ok' : l.status === 'rejected' ? 'bad' : 'warn'}">${l.status === 'approved' ? '✓ મંજૂર' : l.status === 'rejected' ? '✗ નામંજૂર' : '⏳ બાકી'}</span></div><div class="small">${esc(l.type)}${l.note ? ' — ' + esc(l.note) : ''}</div>${l.comment ? `<div class="small muted">શિક્ષક: "${esc(l.comment)}"</div>` : ''}<div class="meta">મોકલી ${fmtDT(l.createdAt)}</div></div></li>`).join('')}</ul>` : `<div class="empty">${kolamEmpty()}<p>હજી કોઈ અરજી નથી.</p></div>`}</section></div>`;
+      <section class="card"><h2>અગાઉની અરજીઓ</h2>${list.length ? `<ul class="list">${list.map(l => `<li><div class="grow"><div class="row between"><b>${fmtDate(l.from)}${l.to !== l.from ? ' – ' + fmtDate(l.to) : ''}</b><span class="chip ${l.status === 'approved' ? 'ok' : l.status === 'rejected' ? 'bad' : 'warn'}">${l.status === 'approved' ? icon('check') + ' મંજૂર' : l.status === 'rejected' ? icon('x') + ' નામંજૂર' : icon('clock') + ' બાકી'}</span></div><div class="small">${esc(l.type)}${l.note ? ' — ' + esc(l.note) : ''}</div>${l.comment ? `<div class="small muted">શિક્ષક: "${esc(l.comment)}"</div>` : ''}<div class="meta">મોકલી ${fmtDT(l.createdAt)}</div></div></li>`).join('')}</ul>` : `<div class="empty">${kolamEmpty()}<p>હજી કોઈ અરજી નથી.</p></div>`}</section></div>`;
   }
 };
 FORMS.leave = (form, d) => {
@@ -236,14 +238,32 @@ FORMS.leave = (form, d) => {
   if (!d.to || d.to < d.from) err('to', '"ક્યાં સુધી" તારીખ "ક્યારથી" પછીની હોવી જોઈએ.');
   else if (daysBetween(d.from, d.to) > 14) err('to', 'વધુમાં વધુ ૧૫ દિવસની રજા માગી શકાય.');
   if (bad) { form.querySelector(`[name="${bad}"]`).focus(); return; }
+  leaveRequest(d.from, d.to, d.type, d.note);
+  toast('અરજી વર્ગશિક્ષકને મોકલાઈ', 'ok');
+};
+function leaveRequest(from, to, type, note) {
+  const d = { from, to, type, note };
   const id = 'LV-' + pad(++S.meta.counters.leave, 4);
   commit(() => {
     S.leaves.push({ id, studentId: 'S507', from: d.from, to: d.to, type: d.type || 'અન્ય', note: String(d.note || '').trim().slice(0, 200), status: 'pending', decidedBy: null, decidedAt: null, comment: '', createdAt: nowISO() });
     notify('teacher', 'leave', id, `હેતવી પટેલ (૫-અ)ની રજા અરજી: ${fmtDate(d.from)} – ${fmtDate(d.to)}`, '#/teacher/leaves');
     log('leave.request', `રજા અરજી ${id} — હેતવી`, id);
   });
-  toast('અરજી વર્ગશિક્ષકને મોકલાઈ', 'ok');
-};
+  return id;
+}
+/* V11-03 parent home quick row: leave in 3 taps, pay now, van */
+const QL_TYPES = [['તાવ', 'બીમારી'], ['લગ્ન', 'પ્રસંગ'], ['બહારગામ', 'બહારગામ']];
+function qlDates() { const T = today(); const f = isSchoolDay(T) ? T : nextSchoolDay(T); return [f, nextSchoolDay(f)]; }
+function quickRow(s, ds, l) {
+  const free = l.installments.every(i => i.free); const q = UI.qLeave; const [f, t] = qlDates();
+  let panel = '';
+  if (q === 'pick') panel = `<div class="qpanel" role="group" aria-label="રજાનું કારણ"><span class="small">કારણ પસંદ કરો:</span>${QL_TYPES.map(([g]) => `<button class="btn sm" data-act="qLeaveType" data-t="${g}">${g}</button>`).join('')}<button class="btn sm ghost" data-act="qLeave" data-v="">રદ</button></div>`;
+  else if (q) panel = `<div class="qpanel" role="group" aria-label="રજા અરજીની ખાતરી"><span class="grow small"><b>${esc(q)}</b> · ${fmtDate(f)} – ${fmtDate(t)} · વર્ગશિક્ષકને જશે</span><button class="btn sm pri" data-act="qLeaveSend">${icon('send')} મોકલો</button><button class="btn sm ghost" data-act="qLeave" data-v="pick">બદલો</button></div>`;
+  return `<div class="quick mt"><button class="qbtn" data-act="qLeave" data-v="${q ? '' : 'pick'}" aria-expanded="${!!q}">${icon('door')}<span>આજે રજા જોઈએ?</span></button>${free ? '' : `<a class="qbtn${ds.remaining ? ' due' : ''}" href="#/parent/fees">${icon('rupee')}<span>${ds.remaining ? money(ds.remaining) + ' હમણાં ભરો' : 'ફી ભરેલ છે'}</span></a>`}${s.van ? `<a class="qbtn" href="#/parent/van">${icon('bus')}<span>વાન</span></a>` : ''}</div>${panel}`;
+}
+ACT.qLeave = el => { UI.qLeave = el.dataset.v || null; rerender(); const b = $(UI.qLeave ? '.qpanel button' : '.quick .qbtn'); if (b) b.focus(); };
+ACT.qLeaveType = el => { UI.qLeave = el.dataset.t; rerender(); const b = $('[data-act=qLeaveSend]'); if (b) b.focus(); };
+ACT.qLeaveSend = () => { const g = UI.qLeave; const ty = (QL_TYPES.find(x => x[0] === g) || [g, 'અન્ય'])[1]; const [f, t] = qlDates(); UI.qLeave = null; leaveRequest(f, t, ty, g); toast('અરજી વર્ગશિક્ષકને મોકલાઈ', 'ok'); };
 VIEWS['parent/fees'] = {
   title: 'ફી', en: 'Fees',
   render() {
@@ -267,7 +287,7 @@ ACT.upiPaid = el => {
   el.disabled = true; el.textContent = 'પ્રક્રિયા ચાલુ…';
   setTimeout(() => {
     const p = recordPayment('S507', [no], amt, 'upi', 'UPI-DEMO-' + String(Date.now()).slice(-8), 'online'); save();
-    openDlg('ચુકવણી સફળ ✓', `<div class="note ok">${money(p.amount)} મળ્યા. પાવતી નં. ${gu(esc(p.receiptNo))}. ડેમો SMS મોકલાયો.</div><div class="preview mt">${receiptDoc(p)}</div>`, `<button class="btn ghost" data-act="closeDlg">બંધ કરો</button><button class="btn pri" data-act="printReceipt" data-no="${esc(p.receiptNo)}">${icon('print')} છાપો</button>`, { wide: true, onClose: () => rerender() });
+    openDlg(icon('check') + ' ચુકવણી સફળ', `<div class="note ok">${money(p.amount)} મળ્યા. પાવતી નં. ${gu(esc(p.receiptNo))}. ડેમો SMS મોકલાયો.</div><div class="preview mt">${receiptDoc(p)}</div>`, `<button class="btn ghost" data-act="closeDlg">બંધ કરો</button><button class="btn pri" data-act="printReceipt" data-no="${esc(p.receiptNo)}">${icon('print')} છાપો</button>`, { wide: true, onClose: () => rerender() });
   }, 900);
 };
 VIEWS['parent/homework'] = {
@@ -296,15 +316,16 @@ VIEWS['parent/van'] = {
   title: 'સ્કૂલ વાન', en: 'School van',
   render() {
     const s = hetvi();
+    if (s.van && canMe('van', s) && !consentOn(s.id, 'vanLocation')) return pageHead('ઝોન ' + esc(s.van) + ' રૂટ', 'સ્કૂલ વાન', '') + `<div class="card empty" data-van-hidden>${icon('eyeOff')}<p><b>વાનનું સ્થાન બતાવવાની મંજૂરી બંધ છે.</b></p><p class="small muted">ચાલુ કરશો તો રૂટના સમયે (સવારે ૯:૪૦–૧૦:૨૫, સાંજે ૫:૦૫–૫:૫૦) ફક્ત <b>વાનનું</b> અંદાજિત સ્થાન દેખાશે — બાળકનું નહીં. કોઈ ઇતિહાસ સચવાતો નથી.</p><a class="btn pri" href="#/parent/consent">${icon('shield')} મારી મંજૂરીઓ</a></div>`;
     if (!s.van || !canMe('van', s)) return pageHead('', 'સ્કૂલ વાન', '') + `<div class="card empty">${kolamEmpty()}<p>આપનું બાળક શાળાની વાનમાં આવતું નથી.</p></div>`;
-    return pageHead('ઝોન ' + esc(s.van) + ' રૂટ', 'સ્કૂલ વાન ક્યાં છે? (ડેમો)', '') + `<div class="note bad"><b>વાન, બાળક નહીં — ડેમો.</b> આ ડેમો વાનનું અંદાજિત સ્થાન બતાવે છે, બાળકનું નહીં. કોઈ સાચું GPS કે આપના ફોનનું સ્થાન વપરાતું નથી, અને કોઈ ઇતિહાસ સચવાતો નથી.</div>
+    return pageHead('ઝોન ' + esc(s.van) + ' રૂટ', 'સ્કૂલ વાન ક્યાં છે? (ડેમો)', '') + `<div class="note calm"><b>વાન, બાળક નહીં — ડેમો.</b> આ ડેમો વાનનું અંદાજિત સ્થાન બતાવે છે, બાળકનું નહીં. કોઈ સાચું GPS કે આપના ફોનનું સ્થાન વપરાતું નથી, અને કોઈ ઇતિહાસ સચવાતો નથી.</div>
     <div class="g2 mt" style="align-items:start"><section class="card"><div class="chart"><svg viewBox="0 0 340 200" id="vanmap" role="img" aria-label="વાન રૂટનું રેખાચિત્ર"><rect width="340" height="200" rx="14" fill="var(--paper-2)"/><path id="vanpath" d="M30 160C80 160 90 110 130 105S190 120 220 80S290 40 310 40" fill="none" stroke="var(--surface)" stroke-width="12" stroke-linecap="round"/><path d="M30 160C80 160 90 110 130 105S190 120 220 80S290 40 310 40" fill="none" stroke="var(--rule-strong)" stroke-dasharray="2 6" stroke-width="2" stroke-linecap="round"/><g id="stops"></g><g id="van"><circle r="11" fill="var(--accent)"/><path d="M-6 -3h12v6h-12z M-4 3v2M4 3v2" stroke="#fff" stroke-width="1.4" fill="none"/></g></svg></div>
       <p class="small mt mb0" id="vanstat" aria-live="polite"></p><button class="btn sm ghost mt" data-act="vanFast">${icon('refresh')} ઝડપી ડેમો (૨૦ સેકન્ડમાં આખો રૂટ)</button></section>
     <section class="card"><h2>આપનો સ્ટોપ</h2><p class="display" style="font-size:1.3rem">${esc(s.area)}</p><p class="small muted">સવારે આશરે ${gu('9:57')} · સાંજે આશરે ${gu('5:33')} (ડેમો સમય)</p><div class="rule-d"></div><p class="small mb0">વાનમાં મહિલા સહાયક, વાહન ફિટનેસ અને ડ્રાઇવર ચકાસણી — ડેમો માહિતી. ${demo()}</p></section></div>`;
   },
   after() {
     const path = $('#vanpath'); if (!path) return; const len = path.getTotalLength();
-    $('#stops').innerHTML = VAN_STOPS.map(([n, f], i) => { const pt = path.getPointAtLength(len * f); const mine = n === hetvi().area; return `<circle cx="${pt.x}" cy="${pt.y}" r="${mine ? 7 : 5}" fill="${mine ? 'var(--haldi)' : 'var(--surface)'}" stroke="var(--ink-2)" stroke-width="1.5"/><text x="${pt.x}" y="${pt.y + (i % 2 ? -14 : 22)}" text-anchor="middle" font-size="11">${esc(n)}${mine ? ' ★' : ''}</text>`; }).join('');
+    $('#stops').innerHTML = VAN_STOPS.map(([n, f], i) => { const pt = path.getPointAtLength(len * f); const mine = n === hetvi().area; return `<circle cx="${pt.x}" cy="${pt.y}" r="${mine ? 7 : 5}" fill="${mine ? 'var(--haldi)' : 'var(--surface)'}" stroke="var(--ink-2)" stroke-width="1.5"/><text x="${pt.x}" y="${pt.y + (i % 2 ? -14 : 22)}" text-anchor="middle" font-size="11">${esc(n)}${mine ? ' (આપનો)' : ''}</text>`; }).join('');
     const place = () => {
       let st; if (UI.vanFast) { const e = (Date.now() - UI.vanFast) / 20000; if (e >= 1) UI.vanFast = 0; st = { f: Math.min(1, e), dir: 'શાળા તરફ (ઝડપી ડેમો)', live: true }; } else st = vanFrac(new Date());
       const pt = path.getPointAtLength(len * st.f); $('#van').setAttribute('transform', `translate(${pt.x} ${pt.y})`);

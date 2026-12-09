@@ -82,10 +82,10 @@ function isNew(n) { return daysBetween(n.publishedAt.slice(0, 10), today()) <= 7
 function noticeItem(n, opts = {}) {
   const d = pd(n.publishedAt);
   const ack = opts.role ? myAck(n, opts.role) : null;
-  return `<li class="rv"><div class="datebox ${n.category === 'holiday' ? 'hol' : ''}"><b>${gu(d.getDate())}</b><span>${MON_S[d.getMonth()]}</span></div><div class="grow"><div class="row" style="gap:6px">${n.pinned ? '<span class="chip acc">📌 પિન</span>' : ''}<span class="chip">${esc(NOTICE_CAT[n.category] || n.category)}</span>${isNew(n) ? '<span class="chip new">નવું</span>' : ''}</div>
+  return `<li class="rv"><div class="datebox ${n.category === 'holiday' ? 'hol' : ''}"><b>${gu(d.getDate())}</b><span>${MON_S[d.getMonth()]}</span></div><div class="grow"><div class="row" style="gap:6px">${n.pinned ? '<span class="chip acc">' + icon('pin') + ' પિન</span>' : ''}<span class="chip">${esc(NOTICE_CAT[n.category] || n.category)}</span>${isNew(n) ? '<span class="chip new">નવું</span>' : ''}</div>
     <div class="ttl mt" style="margin-top:4px">${esc(n.title)}</div><p class="small muted mb0">${esc(n.body)}</p>
     <div class="meta">${fmtDate(n.publishedAt)} · ${esc((staffBy(n.by) || {}).name || 'આચાર્યશ્રી')}</div>
-    ${opts.role && n.ackRequired !== undefined ? (ack ? `<p class="small" style="color:var(--neem-ink);margin:6px 0 0">✓ આપે ${fmtDate(ack.at)}એ વાંચ્યું</p>` : `<button class="btn sm ok mt" data-act="ack" data-id="${n.id}">${icon('check')} વાંચ્યું ✓</button>`) : ''}
+    ${opts.role && n.ackRequired !== undefined ? (ack ? `<p class="small" style="color:var(--neem-ink);margin:6px 0 0">${icon('check')} આપે ${fmtDate(ack.at)}એ વાંચ્યું</p>` : `<button class="btn sm ok mt" data-act="ack" data-id="${n.id}">${icon('check')} વાંચ્યું</button>`) : ''}
   </div></li>`;
 }
 function eventItem(e) {
@@ -183,7 +183,7 @@ ACT.evWhen = el => { UI.evWhen = el.dataset.v; rerender(); };
 
 VIEWS.gallery = {
   title: 'ઝલક', en: 'Gallery',
-  render() { return pageHead('શાળાની ઝલક', 'ઝલક', 'ફોટાને બદલે રેખાચિત્રો — ઝડપી લોડ અને બાળકોની ગોપનીયતા માટે.') + `<div class="gal">${GALLERY.map((g, i) => `<button class="tile rv" data-act="lightbox" data-i="${i}" aria-label="${esc(g[0])} — મોટું જુઓ">${galSvg(g)}<span>${esc(g[0])}</span></button>`).join('')}</div>`; }
+  render() { return pageHead('શાળાની ઝલક', 'ઝલક', 'ફોટાને બદલે રેખાચિત્રો — ઝડપી લોડ અને બાળકોની ગોપનીયતા માટે. બાળકનો સાચો ફોટો ફક્ત વાલીની "વેબસાઇટ ગેલેરી" મંજૂરી હોય તો જ, અને નામ વગર.') + `<div class="gal">${GALLERY.map((g, i) => `<button class="tile rv" data-act="lightbox" data-i="${i}" aria-label="${esc(g[0])} — મોટું જુઓ">${galSvg(g)}<span>${esc(g[0])}</span></button>`).join('')}</div>`; }
 };
 ACT.lightbox = el => { const g = GALLERY[+el.dataset.i]; openDlg(esc(g[0]), galSvg(g, true) + `<p class="mt mb0">${esc(g[1])}</p>`); };
 
@@ -240,7 +240,7 @@ VIEWS.enquiry = {
         <div class="f span2"><label class="check" style="font-weight:400"><input type="checkbox" name="consent" value="1" id="eq-c"> શાળા આ માહિતી માત્ર પ્રવેશ માટે વાપરે — તે માટે મારી સંમતિ છે.</label></div>
       </div>
       <div class="note info mt">${esc(RTE_NOTE)}</div>
-      <div class="row mt"><button class="btn ghost" type="button" data-act="enqBack">← પાછળ</button><button class="btn pri" type="submit" style="flex:1">${icon('send')} પૂછપરછ મોકલો</button></div>
+      <div class="row mt"><button class="btn ghost" type="button" data-act="enqBack">← પાછળ</button><button class="btn pri" type="submit" style="flex:1">${icon('send')} પૂછપરછ મોકલો</button></div><p class="xs muted mt mb0">આપની માહિતી ફક્ત પ્રવેશ માટે વપરાશે — <a href="#/privacy">ગોપનીયતા સૂચના</a>.</p>
       <p class="xs muted mt mb0">આ ફોર્મમાં આધાર નંબર માગવામાં આવતો નથી. ${demo()}</p></fieldset>
     </form>
     <aside class="stack"><section class="card"><h2>ઉંમરનો નિયમ</h2><p class="small">ધોરણ ૧ માટે <b>૧ જૂન ${gu(S.meta.ay + 1)} સુધીમાં ૬ વર્ષ પૂરાં</b> હોવાં જોઈએ. ધોરણ N માટે (૫ + N) વર્ષ. અમારી શાળામાં બાલવાટિકા નથી.</p><p class="small muted mb0">ઉદા.: જન્મ ૧/૬/${gu(S.meta.ay - 5)} → ધોરણ ૧ · જન્મ ૨/૬/${gu(S.meta.ay - 5)} → આવતા વર્ષે ધોરણ ૧.</p></section>
@@ -325,7 +325,7 @@ function trackCard(e) {
   const final = e.status === 'admitted' ? `પ્રવેશ નિશ્ચિત · GR નં. ${gu(e.gr)}` : e.status === 'approved' ? 'મંજૂર — ફી ભરી પ્રવેશ નિશ્ચિત કરો' : e.status === 'waitlisted' ? 'રાહ યાદી' : e.status === 'rejected' ? 'અસ્વીકાર' : 'પ્રવેશ નિશ્ચિત / પ્રતીક્ષા યાદી / નામંજૂર';
   const steps = [['અરજી મળી', when('submitted')], ['દસ્તાવેજ ચકાસણી', when('doc_check')], ['આચાર્ય મંજૂરી', when('principal_review')], [final, ['approved', 'admitted', 'waitlisted', 'rejected'].includes(e.status) ? when(e.status) : '']];
   return `<section class="card" aria-live="polite"><div class="card-h"><h2>${esc(e.childName)}</h2><span class="chip ${ENQ_CHIP[e.status]}">${ENQ_LABEL[e.status]}</span></div><p class="small muted">નં. ${gu(esc(e.id))} · ધોરણ ${gu(e.stdSought)} · ${gu(S.meta.nextAdmissionYear)}</p>
-  <ol class="stepper">${steps.map(([t, d], i) => `<li class="${i < cur || (i === 3 && ['admitted', 'approved'].includes(e.status)) ? 'done' : i === cur ? (['rejected'].includes(e.status) && i === 3 ? 'stop' : 'cur') : ''}"><span class="sd">${i < cur || (i === 3 && e.status === 'admitted') ? '✓' : gu(i + 1)}</span><b>${esc(t)}</b>${d ? `<div class="meta">${d}</div>` : ''}${i === cur && i < 3 ? '<div class="meta">હાલ અહીં</div>' : ''}</li>`).join('')}</ol>
+  <ol class="stepper">${steps.map(([t, d], i) => `<li class="${i < cur || (i === 3 && ['admitted', 'approved'].includes(e.status)) ? 'done' : i === cur ? (['rejected'].includes(e.status) && i === 3 ? 'stop' : 'cur') : ''}"><span class="sd">${i < cur || (i === 3 && e.status === 'admitted') ? icon('check') : gu(i + 1)}</span><b>${esc(t)}</b>${d ? `<div class="meta">${d}</div>` : ''}${i === cur && i < 3 ? '<div class="meta">હાલ અહીં</div>' : ''}</li>`).join('')}</ol>
   ${e.clerkNote ? `<div class="note">કચેરીની નોંધ: ${esc(e.clerkNote)}</div>` : ''}${e.decisionNote && ['waitlisted', 'rejected'].includes(e.status) ? `<div class="note bad mt">કારણ: ${esc(e.decisionNote)}</div>` : ''}</section>`;
 }
 
@@ -337,7 +337,7 @@ VIEWS.contact = {
     <p><button class="btn pri" style="min-height:56px;font-size:1.1rem;padding:10px 26px" data-act="callSheet">${icon('phone')} ફોન કરો</button></p><p class="small muted">ફોન: ${gu('90000 00178')} (ડેમો)</p>
     <p class="small">ઈમેલ: <a class="contact-link" href="mailto:office@anandvan.example">office@anandvan.example</a></p>
     <p class="small"><b>કચેરી સમય:</b> સોમ–શનિ ૧૧:૦૦–૧:૦૦ (પ્રવેશ અને ફી), રવિવારે બંધ.</p>
-    <p class="small"><b>રસ્તો:</b> બસ સ્ટેશનથી ૫ મિનિટ ચાલતાં — સ્ટેશન રોડ પર સીધા, બગીચા પછી ડાબી બાજુ.</p></section>
+    <p class="small"><b>રસ્તો:</b> બસ સ્ટેશનથી ૫ મિનિટ ચાલતાં — સ્ટેશન રોડ પર સીધા, બગીચા પછી ડાબી બાજુ.</p><div class="rule-d"></div>${officerHtml()}</section>
     <section class="card rv"><h2>નકશો ${demo('રેખાચિત્ર')}</h2>${mapArt()}<p class="xs muted mt mb0">કોઈ બાહ્ય નકશો લોડ થતો નથી.</p></section></div>`;
   }
 };
@@ -365,7 +365,7 @@ VIEWS.careers = {
       <div class="f"><label for="jb-m">મોબાઇલ *</label><input id="jb-m" name="mobile" type="tel" inputmode="numeric" maxlength="14" required><div class="hint">સ્થિતિ જોવા છેલ્લા ૪ અંક જોઈશે.</div></div>
       <div class="f span2"><label for="jb-note">ટૂંકી નોંધ</label><textarea id="jb-note" name="note" maxlength="300" placeholder="આપ શા માટે ભણાવવા માગો છો?"></textarea></div>
       <div class="f span2"><label for="jb-r">રિઝ્યુમે (ડેમો — લખાણ જ, ફાઇલ નહીં) *</label><textarea id="jb-r" name="resume" maxlength="800" required placeholder="અભ્યાસ, અનુભવ, વિશેષ આવડત…"></textarea></div></div>
-      <button class="btn pri block mt" type="submit">${icon('send')} અરજી મોકલો</button><p class="xs muted mt mb0">આધાર કે પ્રમાણપત્ર નંબર ન લખશો. ${demo()}</p></form>` : '<div></div>'}
+      <button class="btn pri block mt" type="submit">${icon('send')} અરજી મોકલો</button><p class="xs muted mt mb0">આધાર કે પ્રમાણપત્ર નંબર ન લખશો. <a href="#/privacy">ગોપનીયતા સૂચના</a>. ${demo()}</p></form>` : '<div></div>'}
     <section class="card"><h2>અરજીની સ્થિતિ</h2><form data-form="jobTrack" novalidate><div class="f"><label for="jt-id">અરજી નંબર</label><input id="jt-id" name="id" type="text" value="${esc(UI.jtId || '')}" placeholder="ANV-JOB-0004" required></div><div class="f mt"><label for="jt-m">મોબાઇલના છેલ્લા ૪ અંક</label><input id="jt-m" name="last4" type="text" inputmode="numeric" maxlength="4" required></div><button class="btn block mt" type="submit">${icon('search')} સ્થિતિ જુઓ</button></form><p class="xs muted mt">ડેમો માટે: ANV-JOB-0003 + ૦૭૦૩</p><div id="jobOut"></div></section></div>`;
   }
 };
@@ -394,5 +394,5 @@ FORMS.jobTrack = (form, d) => {
   const out = $('#jobOut');
   if (!a) { out.innerHTML = '<div class="note bad mt" role="alert">અરજી મળી નથી. નંબર અને છેલ્લા ૪ અંક ફરી તપાસો.</div>'; return; }
   const order = JOB_STEPS.map(x => x[0]); const cur = a.status === 'rejected' ? order.indexOf(a.history[a.history.length - 2].status) : order.indexOf(a.status);
-  out.innerHTML = `<div class="mt" aria-live="polite"><p><b>${esc(a.name)}</b> · ${esc((vacBy(a.vacancyId) || {}).title || '')}</p><ol class="stepper">${JOB_STEPS.map(([k, t], i) => `<li class="${i < cur || (a.status === 'joined' && i === cur) ? 'done' : i === cur ? (a.status === 'rejected' ? 'stop' : 'cur') : ''}"><span class="sd">${i < cur ? '✓' : gu(i + 1)}</span><b>${esc(t)}</b>${i === cur && a.status === 'interview' && a.slot ? `<div class="meta">ડેમો લેસન: ${fmtDate(a.slot)} · ${fmtTime12(a.slot)}</div>` : ''}${i === cur && a.status === 'rejected' ? '<div class="meta">આ વખતે પસંદગી થઈ નથી. આભાર.</div>' : ''}</li>`).join('')}</ol><p class="xs muted">ગુણ કે આંતરિક નોંધ અહીં બતાવાતી નથી.</p></div>`;
+  out.innerHTML = `<div class="mt" aria-live="polite"><p><b>${esc(a.name)}</b> · ${esc((vacBy(a.vacancyId) || {}).title || '')}</p><ol class="stepper">${JOB_STEPS.map(([k, t], i) => `<li class="${i < cur || (a.status === 'joined' && i === cur) ? 'done' : i === cur ? (a.status === 'rejected' ? 'stop' : 'cur') : ''}"><span class="sd">${i < cur ? icon('check') : gu(i + 1)}</span><b>${esc(t)}</b>${i === cur && a.status === 'interview' && a.slot ? `<div class="meta">ડેમો લેસન: ${fmtDate(a.slot)} · ${fmtTime12(a.slot)}</div>` : ''}${i === cur && a.status === 'rejected' ? '<div class="meta">આ વખતે પસંદગી થઈ નથી. આભાર.</div>' : ''}</li>`).join('')}</ol><p class="xs muted">ગુણ કે આંતરિક નોંધ અહીં બતાવાતી નથી.</p></div>`;
 };
