@@ -69,3 +69,9 @@
   - **Not allowed:** the word "RTE" in notices or circulars, on any per-child screen, or on teacher or student screens.
 - **D11:** v1.1 scope follows round 4 §5.2 (13 items) plus the privacy basics. Moved to v1.2: gate pass, support plan, quiet hours, remark bank, read-aloud, PTM, ID cards. The trustee cash-flow what-if moves into v1.1.
 - **Release v1.0.1:** fix pass combining QA (17 bugs), the copy review (68 fixes) and round-4 items 1–4.
+- **D12 (user, corrected):** This is a **showcase / portfolio demo**, not a business launch. Consequences:
+  - Polish, wow factor and a smooth guided demo come first.
+  - No real backend, architecture or pricing work. The architect task was stopped.
+  - Round 5 (go-to-market) is kept only as background reading.
+  - Business-only items (pricing, DLT, payment gateway, rollover, usage reports) are dropped from the backlog.
+  - Demo-visible items that impress viewers stay: the guided tour with presentation mode, the white-label name preview, and a mocked Excel import and data export.

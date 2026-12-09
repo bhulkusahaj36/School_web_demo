@@ -75,3 +75,7 @@ UX items 1–8 from round 2 were sent to the developer for v1: totals reconcile 
 ## Improvement round 3 winners (05-improvement-round-3.md), scheduled for v1.4
 One entry, many outputs (એક નોંધ, અનેક ઉપયોગ) → 2-minute end-of-day wrap-up (દિવસનું સમાપન) → question bank and paper builder → lesson plans (ડેમો) → reading practice (વાંચન ઝરૂખો) → portfolio and class newspaper → the child's own page (મારું પાનું) → seasons and the first 10 seconds.
 Round-3 v1 fixes were sent to the developer: contrast tokens, anti-shame rules, festival neutrality, the seed (16 sections), the hero line, and houses named after birds. **v1 scope is now frozen.**
+
+## Round 5 additions (showcase only, per D12)
+- **v1.1:** a 5-minute guided demo tour (`#/tour`) with presentation mode, and a white-label preview of the school name and colours.
+- **v1.2:** a mocked Excel register import with a mapping preview, and a one-click data export (JSON/CSV).
