@@ -28,10 +28,8 @@ function ring(p, size = 120, label = '') {
 function bdots(p, cls = '') { return `<div class="bd ${cls}" role="img" aria-label="${gu(Math.round(p))}%"><i style="width:${clamp(p, 0, 100)}%"></i></div>`; }
 function monthRange(off = 0) { const d = pd(today()); d.setDate(1); d.setMonth(d.getMonth() + off); const a = iso(d); const e = new Date(d.getFullYear(), d.getMonth() + 1, 0); return [a, iso(e), d]; }
 function starsOf(sid) {
-  let st = 0; S.homework.forEach(h => { if (h.done[sid] && h.done[sid].slice(0, 10) <= h.due) st++; });
-  const s = stu(sid); const recs = S.attendance[s.sectionId] || {}; const idx = allRoster(s.sectionId).findIndex(x => x.id === sid); const weeks = {};
-  Object.keys(recs).forEach(d => { const dt = pd(d); const mon = iso(new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() - ((dt.getDay() + 6) % 7))); weeks[mon] = (weeks[mon] !== false) && recs[d].marks[idx] === 'P'; });
-  return st + Object.values(weeks).filter(Boolean).length;
+  /* round 3: stars only for homework attempted (any time); attendance never earns or costs stars */
+  return S.homework.filter(h => h.done[sid]).length;
 }
 
 function receiptDoc(p) {
@@ -102,7 +100,7 @@ VIEWS.student = {
     const s = hetvi(); const T = today(); const [a] = monthRange(0); const st = attStats(s.id, a); const stars = starsOf(s.id);
     const hw = hwFor('5A').filter(h => !h.done[s.id] && h.due <= nextSchoolDay(T, 1));
     const cn = noticesFor('student')[0];
-    return `<div class="ph"><div><div class="kick play">${icon('sun')} ${fmtLong(T)}</div><h1 class="play" style="font-family:var(--font-play)">નમસ્તે, ${esc(s.name)}! 👋</h1><p>ધોરણ ${secLabel(s.sectionId)} · રોલ નં. ${gu(s.roll)}</p></div><div class="stars play" aria-label="${gu(stars)} સ્ટાર" style="font-size:1.4rem">${icon('star')} <b>${gu(stars)}</b> <span class="small muted">સ્ટાર</span></div></div>
+    return `<div class="ph"><div><div class="kick play">${icon('sun')} ${fmtLong(T)}</div><h1 class="play" style="font-family:var(--font-play)">નમસ્તે, ${esc(s.name)}! 👋</h1><p>ધોરણ ${secLabel(s.sectionId)} · રોલ નં. ${gu(s.roll)} · <span class="chip" style="gap:4px">${houseCrest(houseOf(s), 18)} ${HOUSES[houseOf(s)].gu} ગૃહ</span></p></div><div class="stars play" title="ગૃહકાર્ય કરવાના પ્રયત્ન માટે સ્ટાર" aria-label="ગૃહકાર્ય પ્રયત્ન માટે ${gu(stars)} સ્ટાર" style="font-size:1.4rem">${icon('star')} <b>${gu(stars)}</b> <span class="small muted">સ્ટાર</span></div></div>
     <div class="g3">
       <section class="card" style="grid-row:span 2"><div class="card-h"><h2 class="play" style="font-family:var(--font-play)">આજનું સમયપત્રક</h2></div>${ttHtml(T)}</section>
       <section class="card"><div class="card-h"><h2 class="play" style="font-family:var(--font-play)">આજે–કાલે જમા</h2><a href="#/student/homework" class="small">બધું →</a></div>${hw.length ? `<ul class="list">${hw.map(h => hwCard(h, 'student')).join('')}</ul>` : `<div class="empty">${kolamEmpty()}<p>બધું ગૃહકાર્ય પૂર્ણ! શાબાશ ⭐</p></div>`}</section>

@@ -193,3 +193,14 @@ function staffSeed() {
     P('T19', 'ઇમરાનભાઈ સૈયદ', 'M', 'વર્ગ શિક્ષક — ધો. ૪-બ', 'PTC (D.El.Ed.), B.A.', 'TET-1 પાસ', ['ગુજરાતી', 'પર્યાવરણ'], ['૪'], 10, 2016, ['ગુજરાતી', 'હિન્દી', 'ઉર્દૂ'], 'સુલેખન, ક્રિકેટ', 'સુંદર અક્ષર અને મેદાનમાં ટીમ-ભાવના — બંને પર સરખું ધ્યાન.', 'સુલેખન કાર્યશાળાનું સંચાલન (કાલ્પનિક)', '4B'),
   ];
 }
+
+/* Round 3 · R3-18: four houses named after Gujarat birds (secular, local). Group points only, no per-child ranking. */
+const HOUSES = {
+  surkhab: { gu: 'સુરખાબ', en: 'Flamingo', col: 'kumkum', note: 'ગુજરાતનું રાજ્ય પક્ષી', crest: 'M20 36c0-8 6-10 6-16s-4-8-8-6M18 14l-4 2M26 36h-10M22 36v6' },
+  saras: { gu: 'સારસ', en: 'Sarus crane', col: 'gali', note: 'જોડીમાં રહેતું, વફાદાર પક્ષી', crest: 'M14 40l6-12M26 40l-6-12M20 28c-6 0-8-6-4-10l6-6 6 2-6 2M22 12l8-4' },
+  mor: { gu: 'મોર', en: 'Peacock', col: 'neem', note: 'રંગો અને ઉત્સાહ', crest: 'M20 40V24M20 24c-6-2-8-8-6-12M20 24c6-2 8-8 6-12M14 10a2 2 0 1 0 .1 0M20 7a2 2 0 1 0 .1 0M26 10a2 2 0 1 0 .1 0' },
+  chakli: { gu: 'ચકલી', en: 'House sparrow', col: 'geru', note: 'નાની પણ મહેનતુ', crest: 'M10 26c0-8 8-12 16-10l6-2-4 5c2 8-6 13-12 13s-6-2-6-6zM26 18a1.4 1.4 0 1 0 .1 0M14 36l-2 6M20 36l0 6' }
+};
+const HOUSE_KEYS = Object.keys(HOUSES);
+function houseOf(s) { if (!s) return null; if (s.house && HOUSES[s.house]) return s.house; let h = 0; String(s.id).split('').forEach(c => { h = (h * 31 + c.charCodeAt(0)) >>> 0; }); return HOUSE_KEYS[h % 4]; }
+function houseCrest(k, size = 40) { const H = HOUSES[k]; return `<svg width="${size}" height="${size}" viewBox="0 0 40 48" aria-hidden="true"><path d="M4 4h32v24c0 10-8 15-16 18C12 43 4 38 4 28z" fill="var(--${H.col}-wash)" stroke="var(--${H.col})" stroke-width="1.6"/><path d="${H.crest}" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`; }

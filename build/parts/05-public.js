@@ -2,6 +2,19 @@
 /* =========================================================
    ART (line drawings, all aria-hidden)
    ========================================================= */
+/* Round 3 · §4.8.1 secular season engine (date driven, no faith symbols) */
+const SEASONS = [
+  { id: 'pravesh', from: '06-01', to: '06-30', name: 'પ્રવેશોત્સવ', line: 'નવું વર્ષ, નવી પાટી. આનંદવનમાં સ્વાગત!', care: 'પહેલા દિવસે વાલી સાથે આવે', m: '<rect x="96" y="20" width="34" height="26" rx="3" fill="var(--paper-2)" stroke="var(--ink-2)" stroke-width="1.4"/><path d="M136 18l10 28" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/>' },
+  { id: 'varsha', from: '07-01', to: '09-15', name: 'વર્ષા', line: 'વરસાદની મોસમ: કાગળની હોડી અને નવી વાર્તાઓ.', care: 'છત્રી/રેઇનકોટ સાથે મોકલશો', m: '<g stroke="var(--gali)" stroke-width="1.6" stroke-linecap="round"><path d="M100 14v8M120 24v8M140 12v8M160 26v8M112 40v8"/></g><path d="M118 58h30l-6 8h-18z M133 58V44l10 12" fill="none" stroke="var(--ink-2)" stroke-width="1.4"/>' },
+  { id: 'sharad', from: '09-16', to: '10-31', name: 'શરદ', line: 'સ્વચ્છ આકાશ, તારા ગણવાની મોસમ.', care: '', m: '<g fill="var(--haldi)"><circle cx="110" cy="24" r="2"/><circle cx="140" cy="16" r="1.6"/><circle cx="160" cy="34" r="2"/><circle cx="124" cy="44" r="1.4"/></g>' },
+  { id: 'vacation', from: '11-01', to: '11-22', name: 'વેકેશન', line: 'સૌને આનંદમય રજાઓ! ઘરે રોજ ૧૦ મિનિટ વાંચીએ.', care: '', m: '<g fill="var(--ink-2)"><circle cx="110" cy="20" r="1.6"/><circle cx="130" cy="20" r="1.6"/><circle cx="110" cy="40" r="1.6"/><circle cx="130" cy="40" r="1.6"/></g><path d="M110 30c0-10 20-10 20 0s-20 10-20 0" fill="none" stroke="var(--accent)" stroke-width="1.4"/>' },
+  { id: 'hemant', from: '11-23', to: '01-10', name: 'હેમંત / શિયાળો', line: 'સોનેરી તડકો, તાજું મન.', care: 'સવારે ગરમ કપડાં', m: '<path d="M96 48h70" stroke="var(--ink-2)" stroke-width="1.2"/><path d="M104 48a16 16 0 0 1 32 0" fill="var(--haldi-wash)" stroke="var(--haldi-ink)" stroke-width="1.4"/><path d="M146 30h22M146 36h22" stroke="var(--kumkum)" stroke-width="2" stroke-dasharray="4 3"/>' },
+  { id: 'uttarayan', from: '01-11', to: '01-17', name: 'ઉત્તરાયણ', line: 'આકાશ રંગીન, મન મોકળું.', care: 'ધાબે સાવધાન; ઘાયલ પક્ષી દેખાય તો મોટાને કહો.', kites: true, m: '' },
+  { id: 'vasant', from: '01-18', to: '03-15', name: 'વસંત', line: 'વાર્ષિકોત્સવ અને વિજ્ઞાન મેળાની મોસમ.', care: '', m: '<g fill="var(--neem-wash)" stroke="var(--neem)" stroke-width="1.2"><ellipse cx="118" cy="30" rx="6" ry="3"/><ellipse cx="132" cy="22" rx="6" ry="3"/><ellipse cx="146" cy="32" rx="6" ry="3"/></g>' },
+  { id: 'pariksha', from: '03-16', to: '05-02', name: 'પરીક્ષા / ગ્રીષ્મ', line: 'શાંત મન, પૂરી ઊંઘ, પૂરતું પાણી.', care: 'લૂ: પાણી પીતા રહો, બપોરે તડકો ટાળો', m: '<path d="M110 50c-8 0-10-14 0-18h12c10 4 8 18 0 18z" fill="var(--geru-wash)" stroke="var(--geru)" stroke-width="1.4"/><path d="M140 16l12 34" stroke="var(--ink-2)" stroke-width="2" stroke-linecap="round"/>' },
+  { id: 'summer', from: '05-03', to: '05-31', name: 'ઉનાળુ વેકેશન', line: 'રજાની મજા, વાર્તાની સજા નહીં!', care: '', m: '<path d="M120 22c12-2 18 10 10 22-8 4-18-2-16-12 1-6 3-9 6-10z" fill="var(--haldi-wash)" stroke="var(--haldi-ink)" stroke-width="1.4"/>' }
+];
+function seasonFor(date) { const md = date.slice(5, 10); return SEASONS.find(x => x.from <= x.to ? (md >= x.from && md <= x.to) : (md >= x.from || md <= x.to)) || SEASONS[4]; }
 function schoolArt() {
   const P = []; let i = 0; const p = (d, c = '') => P.push(`<path class="d ${c}" pathLength="1" style="--i:${i++}" d="${d}"/>`);
   p('M8 232H412');
@@ -25,8 +38,8 @@ function schoolArt() {
   p('M52 214a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M58 220v12M52 226l6-3 6 3');
   p('M74 212a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M80 218v14M86 222h10v8h-10z', 'g');
   p('M240 50c10-8 22-8 30 0M254 44c6-5 12-5 16 0', '');
-  const month = pd(today()).getMonth(), day = pd(today()).getDate();
-  const kites = (month === 11 || (month === 0 && day <= 16)) ? `<g class="kite" aria-hidden="true"><path d="M110 40l12-16 12 16-12 16z" fill="var(--haldi-wash)" stroke="var(--haldi)" stroke-width="1.4"/><path d="M122 56c-4 10 4 18-2 28" fill="none" stroke="var(--rule-strong)" stroke-width="1"/></g><g class="kite" style="animation-delay:-2s"><path d="M330 30l9-12 9 12-9 12z" fill="var(--kumkum-wash)" stroke="var(--kumkum)" stroke-width="1.3"/><path d="M339 42c-3 8 3 14-1 22" fill="none" stroke="var(--rule-strong)" stroke-width="1"/></g>` : '';
+  const sea = seasonFor(today());
+  const kites = sea.kites ? `<g class="kite" aria-hidden="true"><path d="M110 40l12-16 12 16-12 16z" fill="var(--haldi-wash)" stroke="var(--haldi)" stroke-width="1.4"/><path d="M122 56c-4 10 4 18-2 28" fill="none" stroke="var(--rule-strong)" stroke-width="1"/></g><g class="kite" style="animation-delay:-2s"><path d="M330 30l9-12 9 12-9 12z" fill="var(--kumkum-wash)" stroke="var(--kumkum)" stroke-width="1.3"/><path d="M339 42c-3 8 3 14-1 22" fill="none" stroke="var(--rule-strong)" stroke-width="1"/></g>` : `<g class="motif" data-motif="${sea.id}">${sea.m}</g>`;
   return `<svg class="school-art draw" id="schoolArt" viewBox="0 0 420 250" role="img" aria-label="શાળાના મકાનનું રેખાચિત્ર: લીમડાનું ઝાડ, ધજા અને પાટી લઈને ઊભેલાં બાળકો"><circle cx="352" cy="62" r="26" fill="var(--haldi-wash)"/>${kites}${P.join('')}</svg>`;
 }
 const GALLERY = [
@@ -37,7 +50,7 @@ const GALLERY = [
   ['વૃક્ષારોપણ', 'શાળાના પ્રાંગણમાં લીમડાના રોપા', 'neem', 'M20 110h120M80 110V70M80 80c-14-2-20-12-18-24c12 0 18 10 18 24M80 74c12-2 18-12 16-24c-12 0-16 10-16 24M50 110c0-10 8-14 14-14M110 110c0-10-8-14-14-14'],
   ['પુસ્તકાલય', 'વાચન સપ્તાહ — પુસ્તકાલયમાં વાર્તાનો કલાક', 'kumkum', 'M20 110h120M30 110V40h14v70M48 110V50h12v60M64 110V36h16v74M86 110l10-66 14 2-10 66M116 110V56h14v54'],
   ['પ્રાર્થના સભા', 'સવારની પ્રાર્થના સભા', 'gali', 'M20 30h120M40 60h80M30 80h100M24 100h112M52 58v4M68 58v4M84 58v4M100 58v4M40 78v4M60 78v4M80 78v4M100 78v4M120 78v4'],
-  ['નવરાત્રી ગરબા', 'શાળાના પ્રાંગણમાં ગરબા', 'haldi', 'M80 70a34 34 0 1 0 0.1 0M80 56v-6M80 90v-6M66 70h-6M100 70h-6M80 36a4 4 0 1 0 0.1 0M80 104a4 4 0 1 0 0.1 0M46 70a4 4 0 1 0 0.1 0M114 70a4 4 0 1 0 0.1 0'],
+  ['સાંસ્કૃતિક કાર્યક્રમ: લોકનૃત્ય', 'વાર્ષિક સાંસ્કૃતિક કાર્યક્રમમાં લોકનૃત્ય', 'haldi', 'M80 70a34 34 0 1 0 0.1 0M80 56v-6M80 90v-6M66 70h-6M100 70h-6M80 36a4 4 0 1 0 0.1 0M80 104a4 4 0 1 0 0.1 0M46 70a4 4 0 1 0 0.1 0M114 70a4 4 0 1 0 0.1 0'],
   ['રંગોળી સ્પર્ધા', 'ટપકાંની રંગોળી — ધો. ૬ની ટીમ', 'kumkum', 'M80 30l40 40-40 40-40-40zM80 50l20 20-20 20-20-20zM40 70h80M80 30v80'],
 ];
 function galSvg(g, big) {
@@ -63,7 +76,7 @@ function avatar(st, size = 56) {
 function pageHead(kick, title, sub, right = '') { return `<div class="ph"><div><div class="kick">${kick}</div><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${right}</div>`; }
 function todayStrip() {
   const T = today(); const k = dayKind(T); const next = S.events.filter(e => (e.endDate || e.date) >= T).sort((a, b) => a.date < b.date ? -1 : 1)[0];
-  return `<div class="today ${k.k === 'sun' || k.k === 'hol' ? 'off' : k.k === 'sat' ? 'sat' : ''}" role="status"><span class="dot" aria-hidden="true"></span><div class="grow"><b>આજે ${fmtLong(T)}</b><div class="small muted">${esc(k.t)}</div></div>${next ? `<div class="small"><span class="muted">આગામી:</span> <b>${esc(next.title)}</b> · ${fmtDM(next.date)}</div>` : ''}</div>`;
+  return `<div class="today ${k.k === 'sun' || k.k === 'hol' ? 'off' : k.k === 'sat' ? 'sat' : ''}" role="status"><span class="dot" aria-hidden="true"></span><div class="grow"><b>આજે ${fmtLong(T)}</b><div class="small muted">${esc(k.t)}</div><div class="small" data-season="${seasonFor(T).id}"><b>${esc(seasonFor(T).name)}:</b> ${esc(seasonFor(T).line)}${seasonFor(T).care ? ` <span class="muted">· ${esc(seasonFor(T).care)}</span>` : ''}</div></div>${next ? `<div class="small"><span class="muted">આગામી:</span> <b>${esc(next.title)}</b> · ${fmtDM(next.date)}</div>` : ''}</div>`;
 }
 function isNew(n) { return daysBetween(n.publishedAt.slice(0, 10), today()) <= 7; }
 function noticeItem(n, opts = {}) {
@@ -72,7 +85,7 @@ function noticeItem(n, opts = {}) {
   return `<li class="rv"><div class="datebox ${n.category === 'holiday' ? 'hol' : ''}"><b>${gu(d.getDate())}</b><span>${MON_S[d.getMonth()]}</span></div><div class="grow"><div class="row" style="gap:6px">${n.pinned ? '<span class="chip acc">📌 પિન</span>' : ''}<span class="chip">${esc(NOTICE_CAT[n.category] || n.category)}</span>${isNew(n) ? '<span class="chip new">નવું</span>' : ''}</div>
     <div class="ttl mt" style="margin-top:4px">${esc(n.title)}</div><p class="small muted mb0">${esc(n.body)}</p>
     <div class="meta">${fmtDate(n.publishedAt)} · ${esc((staffBy(n.by) || {}).name || 'આચાર્યશ્રી')}</div>
-    ${opts.role && n.ackRequired !== undefined ? (ack ? `<p class="small" style="color:var(--neem);margin:6px 0 0">✓ આપે ${fmtDate(ack.at)} તારીખે વાંચ્યું</p>` : `<button class="btn sm ok mt" data-act="ack" data-id="${n.id}">${icon('check')} વાંચ્યું ✓</button>`) : ''}
+    ${opts.role && n.ackRequired !== undefined ? (ack ? `<p class="small" style="color:var(--neem-ink);margin:6px 0 0">✓ આપે ${fmtDate(ack.at)} તારીખે વાંચ્યું</p>` : `<button class="btn sm ok mt" data-act="ack" data-id="${n.id}">${icon('check')} વાંચ્યું ✓</button>`) : ''}
   </div></li>`;
 }
 function eventItem(e) {
@@ -88,7 +101,7 @@ VIEWS[''] = {
     return `<section class="hero">
       <div><span class="eyebrow">${icon('leaf')} આનંદવન કેળવણી મંડળ સંચાલિત · સ્થાપના ${gu(1978)}</span>
         <h1>આનંદવન પ્રાથમિક શાળા</h1>
-        <p class="lead">ધોરણ ૧ થી ૮ · ગુજરાતી માધ્યમ · વિસનગર. વડની છાયા જેવી હૂંફ, અને રોજ કંઈક નવું શીખવાનો આનંદ.</p>
+        <p class="lead">માતૃભાષામાં મજબૂત પાયો, દુનિયા માટે ખુલ્લી બારી.</p><p class="small muted">ગુજરાતી માધ્યમ · ધોરણ ૧–૮ · વિસનગર · સ્થાપના ૧૯૭૮</p>
         <div class="facts"><div><b>${gu(totalStudents())}</b>વિદ્યાર્થીઓ</div><div><b>${gu(S.staff.length)}</b>શિક્ષકો</div><div><b>ધો. ${gu(1)}–${gu(8)}</b>ગુજરાતી માધ્યમ</div><div><b>${gu(new Date().getFullYear() - 1978)}</b>વર્ષની સફર</div></div>
         <div class="row"><a class="btn pri" href="#/enquiry">${icon('form')} પ્રવેશ પૂછપરછ</a><a class="btn" href="#/track">${icon('search')} અરજી સ્થિતિ જુઓ</a><a class="btn ghost" href="#/contact">${icon('phone')} સંપર્ક</a></div>
       </div>
@@ -129,6 +142,7 @@ VIEWS.about = {
       <section class="card rv"><h2>અમારી વાત</h2><p>૧૯૭૮માં વિસનગરના થોડા શિક્ષણપ્રેમી પરિવારોએ સ્ટેશન રોડ પરના બે ઓરડામાં આ શાળા શરૂ કરી. આજે ${gu(totalStudents())} બાળકો, ${gu(S.staff.length)} શિક્ષકો અને એક જ ધ્યેય — દરેક બાળક આનંદથી, સમજીને શીખે.</p><p>શાળા <b>આનંદવન કેળવણી મંડળ</b> (ટ્રસ્ટ) દ્વારા ચાલે છે. <i>(કાલ્પનિક ઇતિહાસ)</i></p><p class="display" style="font-size:1.15rem;color:var(--accent-text)">"ભાર વગરનું ભણતર, મૂલ્યો સાથેનું જીવન."</p></section>
       <section class="card rv"><h2>આચાર્યશ્રીનો સંદેશ</h2><div class="row" style="align-items:flex-start;flex-wrap:nowrap">${avatar(S.staff[0], 56)}<p class="mb0">"બાળક શાળામાં ભણવા આવે છે, પણ સાથે જીવતાં શીખે છે. વાલી અને શાળા સાથે ચાલે ત્યારે જ આ શક્ય બને. આપના સહકાર માટે આભાર."<br><b>— ${esc(S.staff[0].name)}</b>, આચાર્ય</p></div></section>
       <section class="card rv"><h2>સુવિધાઓ</h2><ul class="small">${['પુસ્તકાલય (૩,૦૦૦+ પુસ્તકો)', 'કમ્પ્યુટર ખંડ', 'રમતનું મેદાન', 'RO પીવાનું પાણી', 'CCTV (માત્ર પ્રવેશદ્વાર અને પરિસર)', 'છોકરાઓ અને છોકરીઓ માટે અલગ શૌચાલય', 'વૈકલ્પિક સ્કૂલ વાન'].map(x => `<li>${x}</li>`).join('')}</ul></section>
+      <section class="card rv span2"><h2>ચાર ગૃહ — ગુજરાતનાં પક્ષીઓ</h2><p class="small muted">દરેક બાળક એક ગૃહમાં (ભાઈ-બહેન એક જ ગૃહમાં). ગુણ માત્ર <b>જૂથ</b>ની સહકારી પ્રવૃત્તિ માટે — કોઈ બાળકના વ્યક્તિગત ગુણ કે ક્રમ (રેન્કિંગ) બતાવાતા નથી.</p><div class="houses">${HOUSE_KEYS.map(k => `<div class="house">${houseCrest(k, 44)}<div><b>${HOUSES[k].gu}</b><div class="xs muted">${esc(HOUSES[k].note)}</div></div></div>`).join('')}</div></section>
       <section class="card rv"><h2>ફી માળખું ${esc(AYS() ? gu(AYS()) : '')}</h2>
         <div class="tw"><table class="reg"><thead><tr><th>ફી</th><th class="num">ધો. ૧–૫</th><th class="num">ધો. ૬–૮</th></tr></thead><tbody>
         <tr><td>પ્રવેશ ફી (એક વાર)</td><td class="num">${money(500)}</td><td class="num">${money(500)}</td></tr>
@@ -352,7 +366,7 @@ VIEWS.careers = {
       <div class="f span2"><label for="jb-note">ટૂંકી નોંધ</label><textarea id="jb-note" name="note" maxlength="300" placeholder="આપ શા માટે ભણાવવા માગો છો?"></textarea></div>
       <div class="f span2"><label for="jb-r">રિઝ્યુમે (ડેમો — લખાણ જ, ફાઇલ નહીં) *</label><textarea id="jb-r" name="resume" maxlength="800" required placeholder="અભ્યાસ, અનુભવ, વિશેષ આવડત…"></textarea></div></div>
       <button class="btn pri block mt" type="submit">${icon('send')} અરજી મોકલો</button><p class="xs muted mt mb0">આધાર કે પ્રમાણપત્ર નંબર ન લખશો. ${demo()}</p></form>` : '<div></div>'}
-    <section class="card"><h2>અરજીની સ્થિતિ</h2><form data-form="jobTrack" novalidate><div class="f"><label for="jt-id">અરજી નંબર</label><input id="jt-id" name="id" type="text" placeholder="ANV-JOB-0004" required></div><div class="f mt"><label for="jt-m">મોબાઇલના છેલ્લા ૪ અંક</label><input id="jt-m" name="last4" type="text" inputmode="numeric" maxlength="4" required></div><button class="btn block mt" type="submit">${icon('search')} સ્થિતિ જુઓ</button></form><p class="xs muted mt">ડેમો માટે: ANV-JOB-0003 + ૦૭૦૩</p><div id="jobOut"></div></section></div>`;
+    <section class="card"><h2>અરજીની સ્થિતિ</h2><form data-form="jobTrack" novalidate><div class="f"><label for="jt-id">અરજી નંબર</label><input id="jt-id" name="id" type="text" value="${esc(UI.jtId || '')}" placeholder="ANV-JOB-0004" required></div><div class="f mt"><label for="jt-m">મોબાઇલના છેલ્લા ૪ અંક</label><input id="jt-m" name="last4" type="text" inputmode="numeric" maxlength="4" required></div><button class="btn block mt" type="submit">${icon('search')} સ્થિતિ જુઓ</button></form><p class="xs muted mt">ડેમો માટે: ANV-JOB-0003 + ૦૭૦૩</p><div id="jobOut"></div></section></div>`;
   }
 };
 ACT.jobPick = el => { UI.jobVac = el.dataset.v; const s = $('#jb-v'); if (s) { s.value = el.dataset.v; $('#jobform').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); $('#jb-n').focus({ preventScroll: true }); } };
@@ -373,7 +387,7 @@ FORMS.job = (form, d) => {
   save(); UI.jobDone = id; rerender(); toast('અરજી મળી ગઈ', 'ok');
 };
 function jobDone(a) { return pageHead('કારકિર્દી / ભરતી', 'આભાર! અરજી મળી ગઈ', '') + `<section class="card" style="text-align:center;max-width:620px"><p class="muted">આપનો અરજી નંબર</p><p class="display" style="font-size:clamp(1.6rem,6vw,2.4rem);color:var(--accent-text);margin:.2em 0">${gu(esc(a.id))}</p><div class="row" style="justify-content:center"><button class="btn" data-act="copy" data-v="${esc(a.id)}">${icon('copy')} કોપી કરો</button><button class="btn pri" data-act="jobAgain">સ્થિતિ જુઓ / બીજી અરજી</button></div><p class="small muted mt mb0">${esc(HIRE_NOTE)}</p></section>`; }
-ACT.jobAgain = () => { UI.jobDone = null; rerender(); };
+ACT.jobAgain = () => { UI.jtId = UI.jobDone; UI.jobDone = null; rerender(); const f = $('#jt-m'); if (f) f.focus(); };
 FORMS.jobTrack = (form, d) => {
   const id = toAscii(d.id || '').trim().toUpperCase().replace(/\s+/g, ''); const l4 = toAscii(d.last4 || '').replace(/\D/g, '');
   const a = S.applications.find(x => x.id === id && x.mobile.replace(/\D/g, '').slice(-4) === l4);

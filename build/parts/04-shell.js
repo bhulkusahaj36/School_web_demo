@@ -55,7 +55,7 @@ function recordPayment(sid, nos, amount, mode, ref, channel) {
   S.payments.push(p);
   const s = stu(sid);
   sendSms(s.parentPhone, `આનંદવન શાળા: ${money(p.amount)} મળ્યા. પાવતી નં. ${gu(receiptNo)}. આભાર.`, 'fee');
-  notify('trustee', 'fee', receiptNo, `ફી જમા: ${shortName(s)} — ${money(p.amount)} (${MODE_GU[mode]})`, '#/trustee');
+  notify('trustee', 'fee', receiptNo, `ફી જમા: ધો. ${secLabel(s.sectionId)} — ${money(p.amount)} (${MODE_GU[mode]})`, '#/trustee');
   if (channel === 'online') notify('clerk', 'fee', receiptNo, `ઓનલાઈન ફી: ${shortName(s)} — ${money(p.amount)}`, '#/clerk/receipts');
   else if (sid === 'S507') notify('parent', 'fee', receiptNo, `ફી પાવતી ${gu(receiptNo)} — ${money(p.amount)}`, '#/parent/fees');
   log('fee.pay', `ફી ${money(p.amount)} — ${shortName(s)} (${MODE_GU[mode]}, ${channel === 'online' ? 'ઓનલાઈન' : 'કાઉન્ટર'})`, receiptNo);
@@ -152,6 +152,7 @@ function roleOfPath(p) { const r = p.split('/')[0]; return NAV[r] && r !== 'visi
 
 let lastPath = null;
 function render() {
+  if (typeof clearTimers === 'function') clearTimers();
   const { path, q } = route();
   document.body.dataset.role = SES.role;
   document.documentElement.dataset.scale = SES.textScale;

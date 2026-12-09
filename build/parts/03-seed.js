@@ -86,7 +86,7 @@ function seed() {
   d.students = L5.map(([roll, name, father, surname, mother, g], i) => {
     const id = 'S5' + pad(roll);
     let dob = roll === 7 ? '2016-08-21' : iso(new Date(2015, 6 + Math.floor(R() * 13), 1 + Math.floor(R() * 28)));
-    return { id, gr: 4505 + roll, roll, name, fatherName: father, motherName: mother, surname, gender: g, dob, sectionId: '5A', admittedOn: (ay - 4) + '-06-' + pad(8 + (roll % 10)), admittedStd: 1, rte: RTE5.includes(roll), category: CAT5[i], religion: '', birthPlace: roll % 3 ? 'વિસનગર' : 'મહેસાણા', prevSchool: '', parentPhone: '90000 00' + (500 + roll), area: roll === 7 ? 'કાંસા ચાર રસ્તા' : AREAS[roll % AREAS.length], van: VAN[roll] || null, pen: '', apaar: '', leftOn: null };
+    return { id, gr: 4505 + roll, roll, name, fatherName: father, motherName: mother, surname, gender: g, dob, sectionId: '5A', admittedOn: (ay - 4) + '-06-' + pad(8 + (roll % 10)), admittedStd: 1, rte: RTE5.includes(roll), category: CAT5[i], religion: '', birthPlace: roll % 3 ? 'વિસનગર' : 'મહેસાણા', prevSchool: '', parentPhone: '90000 00' + (500 + roll), area: roll === 7 ? 'કાંસા ચાર રસ્તા' : AREAS[roll % AREAS.length], van: VAN[roll] || null, house: HOUSE_KEYS[roll % 4], pen: '', apaar: '', leftOn: null };
   });
 
   d.users = { student: { userId: 'S507', displayName: 'હેતવી પટેલ', linkedStudentIds: ['S507'] }, parent: { userId: 'P507', displayName: 'ગીતાબેન પટેલ', linkedStudentIds: ['S507'] } };
