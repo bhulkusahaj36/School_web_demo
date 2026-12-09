@@ -52,3 +52,8 @@
   - When a parent edits a child's allergy, the warning chip shows **at once**, tagged "નવું" (new) until the teacher acknowledges it.
   - The storage schema version goes up one step per release: v1 = 1, v1.1 = 2, v1.2 = 3.
   - Release order: v1 → v1.1 (round-1 winners plus privacy PS-06 to PS-19) → v1.2 in three batches as listed in 06.
+- **D8 (PM defaults, user may override):**
+  - Referral thank-you is non-monetary.
+  - The FLN tracker covers Std 1–3 only.
+  - Default capacity is 40 per division, editable. This follows the spirit of RTE pupil-teacher norms; 50 was too high.
+  - No `tel:` links to fictional numbers.

@@ -67,3 +67,7 @@ The v1.2 pickup/gate-pass item merges with v1.1 item 3.
 - **PM decisions:**
   - The van tracker stays in as a simulation, labelled "વાન, બાળક નહીં — ડેમો". Only parents on that route can see it, and it keeps no history.
   - The only real phone numbers allowed are 1098 and 112. This updates rule 15 of the Definition of Done.
+
+## Improvement round 2 winners (05-improvement-round-2.md §3), scheduled for v1.3
+Fee calculator `#/fees` → open-day booking `#/visit` → parent referral (thanks with a certificate and a library book, never money) → worry cards backed by live evidence → admission funnel → FLN tracker for Std 1–3 (ડેમો, aligned with NIPUN) → home activity cards ("ઘરે ૧૦ મિનિટ") → capacity planner (default 40 children per division, editable).
+UX items 1–8 from round 2 were sent to the developer for v1: totals reconcile at 412 across Std 1–8 in 2 divisions each, 3 fonts only, a "ફોન કરો" demo sheet with no tel: link, a 2-step enquiry form, review/undo before attendance SMS, a "હમણાં" (now) label on the timetable, empty states, and a copy fallback next to WhatsApp.
