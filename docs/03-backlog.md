@@ -79,3 +79,7 @@ Round-3 v1 fixes were sent to the developer: contrast tokens, anti-shame rules, 
 ## Round 5 additions (showcase only, per D12)
 - **v1.1:** a 5-minute guided demo tour (`#/tour`) with presentation mode, and a white-label preview of the school name and colours.
 - **v1.2:** a mocked Excel register import with a mapping preview, and a one-click data export (JSON/CSV).
+
+## Round 6 (portfolio packaging), scheduled for v1.2-showcase
+- In progress, separate files: case-study.html, design-system.html, README rewrite and site-assets/.
+- After batch B: Playwright-scripted 90 s tour film and a 12 s GIF; P-01 `#/roles` "one child, seven views"; P-04 English viewer subtitles; P-08 a network-request badge; P-09 a live quality panel; the other P-ideas by priority.
