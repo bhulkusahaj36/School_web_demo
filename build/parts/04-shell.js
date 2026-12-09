@@ -1,0 +1,373 @@
+
+/* =========================================================
+   DOMAIN
+   ========================================================= */
+const stu = id => S.students.find(s => s.id === id) || S.newStudents.find(s => s.id === id);
+const fullName = s => s ? [s.name, s.fatherName, s.surname].filter(Boolean).join(' ') : '';
+const shortName = s => s ? s.name + ' ' + s.surname : '';
+const roster = sec => S.students.filter(s => s.sectionId === sec && !s.leftOn).sort((a, b) => a.roll - b.roll);
+const allRoster = sec => S.students.filter(s => s.sectionId === sec).sort((a, b) => a.roll - b.roll);
+const staffBy = id => S.staff.find(s => s.id === id);
+const teachers = () => S.staff.filter(s => s.role === 'teacher');
+function secCount(sec) { if (sec.detailed) return roster(sec.id).length; return sec.strength.boys + sec.strength.girls + S.students.filter(s => s.sectionId === sec.id && !s.leftOn).length; }
+const totalStudents = () => sum(S.sections.map(secCount));
+const hetvi = () => stu('S507');
+const AYS = () => S.meta.academicYear;
+
+/* attendance */
+function markOf(sid, day) { const s = stu(sid); if (!s) return null; const rec = (S.attendance[s.sectionId] || {})[day]; if (!rec) return null; const idx = allRoster(s.sectionId).findIndex(x => x.id === sid); return rec.marks[idx] || null; }
+function approvedLeave(sid, day) { return S.leaves.find(l => l.studentId === sid && l.status === 'approved' && day >= l.from && day <= l.to) || null; }
+function attStats(sid, from, to) {
+  const s = stu(sid); const recs = S.attendance[s.sectionId] || {}; const idx = allRoster(s.sectionId).findIndex(x => x.id === sid);
+  let P = 0, A = 0, Lv = 0; Object.keys(recs).forEach(d => { if ((from && d < from) || (to && d > to)) return; const c = recs[d].marks[idx]; if (c === 'P') P++; else if (c === 'A') A++; else if (c === 'L') Lv++; });
+  const n = P + A + Lv; return { P, A, L: Lv, n, pct: n ? Math.round(P * 1000 / n) / 10 : 0 };
+}
+function sectionToday(secId) {
+  const T = today(); const sec = S.sections.find(s => s.id === secId);
+  if (sec.detailed) { const r = (S.attendance[secId] || {})[T]; if (!r) return null; const P = (r.marks.match(/P/g) || []).length; return { pct: P / r.marks.length, P, n: r.marks.length, A: (r.marks.match(/A/g) || []).length, L: (r.marks.match(/L/g) || []).length }; }
+  const v = (S.attendanceAgg[secId] || {})[T]; if (v == null) return null; const n = secCount(sec); return { pct: v, P: Math.round(v * n), n };
+}
+function schoolToday() { let P = 0, n = 0, marked = 0; S.sections.forEach(s => { const t = sectionToday(s.id); if (t) { P += t.P; n += t.n; marked++; } }); return { P, n, pct: n ? P / n : 0, marked, total: S.sections.length }; }
+
+/* fees */
+const ledger = sid => S.feeLedger[sid];
+function instStatus(it) { if (it.free) return 'free'; if (it.paid >= it.amount) return 'paid'; if (it.due < today()) return 'overdue'; return it.paid > 0 ? 'partial' : 'due'; }
+const ST_LABEL = { free: 'RTE – માફ', paid: 'ભરેલ', overdue: 'મુદત વીતી', partial: 'આંશિક', due: 'બાકી' };
+const ST_CHIP = { free: 'info', paid: 'ok', overdue: 'bad', partial: 'warn', due: 'warn' };
+const instChip = it => { const s = instStatus(it); return `<span class="chip ${ST_CHIP[s]}">${s === 'paid' ? '✓ ' : s === 'overdue' ? '! ' : ''}${ST_LABEL[s]}</span>`; };
+function dueSummary(sid) { const l = ledger(sid); if (!l) return { remaining: 0, overdue: 0, next: null }; let remaining = 0, overdue = 0, next = null; l.installments.forEach(it => { const r = Math.max(0, it.amount - it.paid); remaining += r; if (instStatus(it) === 'overdue') overdue += r; if (r > 0 && !next) next = it; }); return { remaining, overdue, next }; }
+function receiptLines(p) {
+  const lines = {}; const l = ledger(p.studentId);
+  p.items.forEach(item => {
+    const it = l && l.installments.find(x => x.no === item.no);
+    if (item.full && it) Object.entries(it.breakup).forEach(([h, v]) => lines[h] = (lines[h] || 0) + v);
+    else if (item.head) lines[item.head] = (lines[item.head] || 0) + item.amount;
+    else lines['inst' + item.no] = (lines['inst' + item.no] || 0) + item.amount;
+  });
+  const order = ['admission', 'tuition', 'activity', 'exam', 'van', 'concession'];
+  return Object.entries(lines).sort((a, b) => (order.indexOf(a[0]) + 99) % 99 - (order.indexOf(b[0]) + 99) % 99).map(([h, v]) => [HEAD_GU[h] || ('હપ્તો ' + gu(h.slice(4)) + ' (આંશિક)'), v]);
+}
+function recordPayment(sid, nos, amount, mode, ref, channel) {
+  const l = ledger(sid); let left = amount; const items = [];
+  nos.forEach(no => { const it = l.installments.find(x => x.no === no); const need = it.amount - it.paid; if (left <= 0 || need <= 0) return; const take = Math.min(left, need); items.push({ no, amount: take, full: take === need && it.paid === 0 }); it.paid += take; left -= take; });
+  const receiptNo = 'AVR/' + AYS() + '/' + pad(++S.meta.counters.receipt, 4);
+  const p = { receiptNo, studentId: sid, year: AYS(), items, amount: amount - left, mode, ref: ref || '', channel, by: channel === 'online' ? 'P507' : 'C01', at: nowISO(), printCount: 0 };
+  S.payments.push(p);
+  const s = stu(sid);
+  sendSms(s.parentPhone, `આનંદવન શાળા: ${money(p.amount)} મળ્યા. પાવતી નં. ${gu(receiptNo)}. આભાર.`, 'fee');
+  notify('trustee', 'fee', receiptNo, `ફી જમા: ${shortName(s)} — ${money(p.amount)} (${MODE_GU[mode]})`, '#/trustee');
+  if (channel === 'online') notify('clerk', 'fee', receiptNo, `ઓનલાઈન ફી: ${shortName(s)} — ${money(p.amount)}`, '#/clerk/receipts');
+  else if (sid === 'S507') notify('parent', 'fee', receiptNo, `ફી પાવતી ${gu(receiptNo)} — ${money(p.amount)}`, '#/parent/fees');
+  log('fee.pay', `ફી ${money(p.amount)} — ${shortName(s)} (${MODE_GU[mode]}, ${channel === 'online' ? 'ઓનલાઈન' : 'કાઉન્ટર'})`, receiptNo);
+  return p;
+}
+function feeTotals() {
+  const AY = AYS(); const ag = S.feeAgg; const T = today();
+  let expected = 0, due = 0, collected = 0; const mode = { cash: 0, upi: 0, cheque: 0 }; const heads = { tuition: 0, activity: 0, exam: 0, van: 0 }; let concT = 0, concN = 0;
+  Object.values(ag.sections).forEach(a => { expected += a.expected; due += a.dueToDate; collected += a.collected; Object.keys(heads).forEach(h => heads[h] += a.heads[h] || 0); concT += a.concessionTotal; concN += a.concessionCount; heads.tuition -= a.concessionTotal; });
+  Object.values(ag.monthly).forEach(m => { mode.cash += m.cash; mode.upi += m.upi; mode.cheque += m.cheque; });
+  const monthly = JSON.parse(JSON.stringify(ag.monthly));
+  Object.entries(S.feeLedger).forEach(([sid, l]) => { if (l.year !== AY) return; l.installments.forEach(it => { expected += it.amount; if (it.due <= T) due += it.amount; }); if (l.concession && l.concession.status === 'approved') { concT += l.concession.amount; concN++; } });
+  const pays = S.payments.filter(p => p.year === AY && !p.cancelled);
+  pays.forEach(p => { collected += p.amount; mode[p.mode] += p.amount; const m = p.at.slice(0, 7); monthly[m] = monthly[m] || { cash: 0, upi: 0, cheque: 0 }; monthly[m][p.mode] += p.amount; receiptLines(p).forEach(([lab, v]) => { const h = Object.keys(HEAD_GU).find(k => HEAD_GU[k] === lab); if (h && heads[h] != null) heads[h] += v; else if (h === 'concession') heads.tuition += v; else heads.tuition += v; }); });
+  const nextYear = S.payments.filter(p => p.year !== AY && !p.cancelled);
+  return { expected, due, collected, outstanding: Math.max(0, due - collected), mode, heads, monthly, concT, concN, receipts: ag.receiptsCount + pays.length, nextYear: sum(nextYear.map(p => p.amount)), nextYearN: nextYear.length };
+}
+function defaulters() {
+  const by = {}; S.sections.forEach(s => { by[s.std] = by[s.std] || { count: 0, amount: 0 }; if (!s.detailed) { by[s.std].count += S.feeAgg.sections[s.id].overdueCount; by[s.std].amount += Math.max(0, S.feeAgg.sections[s.id].dueToDate - S.feeAgg.sections[s.id].collected); } });
+  const names = roster('5A').filter(s => dueSummary(s.id).overdue > 0).map(s => ({ s, ...dueSummary(s.id) }));
+  names.forEach(x => { by[5].count++; by[5].amount += x.overdue; });
+  return { by, names };
+}
+
+/* grades */
+function grade(p) { const b = S.settings.gradeBands.find(b => p >= b.min && p <= b.max + .999); return b ? b.grade : 'E'; }
+function resultOf(sid, exId) { const ex = S.exams.find(e => e.id === exId); const m = (S.marks['5A'] || {})[exId] || {}; let got = 0, max = 0; const subs = SUBJ5.map(sub => { const r = m[sub]; const v = r ? r.byStudent[sid] : null; if (v != null && v !== '') { got += +v; max += r.max; } return { sub, v, max: r ? r.max : ex.max, g: v != null && v !== '' ? grade(v * 100 / (r ? r.max : ex.max)) : '—' }; }); const p = max ? got * 100 / max : 0; return { subs, got, max, pct: p, g: grade(p) }; }
+
+/* notices */
+function canSee(n, role) {
+  if (role === 'principal') return true;
+  if (!n.audience.includes(role)) return false;
+  if (role === 'parent' || role === 'student') { const s = hetvi(); const sec = S.sections.find(x => x.id === s.sectionId); if (n.sections.length && !n.sections.includes(s.sectionId)) return false; if (n.stds.length && !n.stds.includes(sec.std)) return false; }
+  if (role === 'teacher' && n.sections.length && !n.sections.includes('5A') && n.audience.length === 1) return false;
+  return true;
+}
+const sortNotices = a => a.slice().sort((x, y) => (y.pinned - x.pinned) || (y.publishedAt > x.publishedAt ? 1 : -1));
+function scopeStudents(n) { return S.sections.filter(s => (!n.sections.length || n.sections.includes(s.id)) && (!n.stds.length || n.stds.includes(s.std))); }
+function ackStats(n) {
+  const out = {};
+  n.audience.filter(r => r !== 'public').forEach(role => {
+    const pctR = n.seededAckPct[role] || 0; let total, read, unread = null;
+    if (role === 'parent' || role === 'student') {
+      const secs = scopeStudents(n); total = sum(secs.map(secCount));
+      const has5A = secs.some(s => s.id === '5A'); const det = has5A ? roster('5A') : [];
+      const readIds = new Set(n.acks.filter(a => a.role === role).map(a => a.userId));
+      const detRead = det.filter(s => readIds.has((role === 'parent' ? 'P' : 'S') + s.id.slice(1)));
+      unread = det.filter(s => !readIds.has((role === 'parent' ? 'P' : 'S') + s.id.slice(1)));
+      read = detRead.length + Math.round(pctR * (total - det.length));
+    } else {
+      total = role === 'teacher' ? teachers().length : role === 'trustee' ? 7 : 1;
+      const mine = n.acks.filter(a => a.role === role).length; read = Math.min(total, mine + Math.round(pctR * (total - 1)));
+    }
+    out[role] = { read, total, unread };
+  });
+  return out;
+}
+const myAck = (n, role) => n.acks.find(a => a.role === role && a.userId === ME[role]);
+
+/* enquiries (WF-1) */
+const ENQ_NEXT = { submitted: ['doc_check'], doc_check: ['principal_review'], principal_review: ['approved', 'waitlisted', 'rejected'], waitlisted: ['approved', 'rejected'], approved: ['admitted'] };
+function moveEnq(e, to, note, by) {
+  if (!(ENQ_NEXT[e.status] || []).includes(to)) { toast('આ ફેરફાર માન્ય નથી', 'bad'); return false; }
+  e.status = to; e.history.push({ status: to, at: nowISO(), by: by || SES.role, note: note || '' }); return true;
+}
+/* recruitment (WF-8) */
+const JOB_NEXT = { new: ['verify', 'rejected'], verify: ['shortlist', 'rejected'], shortlist: ['interview', 'rejected'], interview: ['trustee', 'rejected'], trustee: ['offer', 'interview', 'rejected'], offer: ['joined'] };
+function moveJob(a, to, note, by) {
+  if (!(JOB_NEXT[a.status] || []).includes(to)) { toast('આ ફેરફાર માન્ય નથી', 'bad'); return false; }
+  a.status = to; a.history.push({ status: to, at: nowISO(), by: by || SES.role, note: note || '' }); return true;
+}
+const vacBy = id => S.vacancies.find(v => v.id === id);
+
+/* =========================================================
+   SHELL: router, layout, dialogs, toasts, palette
+   ========================================================= */
+const UI = { calOffset: 0, counterSid: null, counterQ: '', enqFilter: 'all', notFilter: 'all', evWhen: 'up', marksEx: 'SEM1', tFilter: { sub: '', cls: '' }, certSid: '', regQ: '', game: null, kakko: null, vanFast: 0 };
+
+const NAV = {
+  visitor: [['', 'મુખ્ય પૃષ્ઠ', 'Home', 'home'], ['notices', 'સૂચનાઓ', 'Notices', 'bell'], ['enquiry', 'પ્રવેશ પૂછપરછ', 'Admission', 'form'], ['teachers', 'અમારા શિક્ષકો', 'Our teachers', 'users'], ['track', 'અરજી સ્થિતિ', 'Track', 'search'], ['about', 'અમારા વિશે', 'About', 'info'], ['events', 'કાર્યક્રમો', 'Events', 'cal'], ['gallery', 'ઝલક', 'Gallery', 'image'], ['careers', 'કારકિર્દી / ભરતી', 'Careers', 'brief'], ['contact', 'સંપર્ક', 'Contact', 'phone']],
+  student: [['student', 'મારો દિવસ', 'My day', 'sun'], ['student/homework', 'ગૃહકાર્ય', 'Homework', 'book'], ['student/games', 'રમતો', 'Games', 'game'], ['student/results', 'પરિણામ', 'Results', 'star'], ['student/notices', 'સૂચનાઓ', 'Notices', 'bell']],
+  parent: [['parent', 'આજે', 'Today', 'sun'], ['parent/attendance', 'હાજરી', 'Attendance', 'cal'], ['parent/fees', 'ફી', 'Fees', 'rupee'], ['parent/leave', 'રજા અરજી', 'Leave', 'door'], ['parent/homework', 'ગૃહકાર્ય', 'Homework', 'book'], ['parent/notices', 'સૂચનાઓ', 'Notices', 'bell'], ['parent/results', 'પરિણામ', 'Results', 'star'], ['parent/van', 'સ્કૂલ વાન', 'School van', 'bus']],
+  teacher: [['teacher', 'હાજરી', 'Attendance', 'check'], ['teacher/leaves', 'રજા અરજીઓ', 'Leave requests', 'door'], ['teacher/homework', 'ગૃહકાર્ય', 'Homework', 'book'], ['teacher/marks', 'ગુણ અને પરિણામ', 'Marks', 'grade'], ['teacher/register', 'વર્ગ રજિસ્ટર', 'Class register', 'list'], ['teacher/notices', 'સૂચનાઓ', 'Notices', 'bell']],
+  principal: [['principal', 'આજની ઝલક', 'Today', 'chart'], ['principal/admissions', 'પ્રવેશ મંજૂરી', 'Admissions', 'form'], ['principal/notices', 'સૂચનાઓ', 'Notices', 'bell'], ['principal/staff', 'સ્ટાફ', 'Staff', 'users'], ['principal/approvals', 'ફી રાહત', 'Concessions', 'rupee'], ['principal/grades', 'ગ્રેડ પદ્ધતિ', 'Grade bands', 'grade'], ['principal/sms', 'SMS અને લોગ', 'SMS & log', 'sms']],
+  trustee: [['trustee', 'નાણાકીય ઝલક', 'Finance', 'chart'], ['trustee/defaulters', 'બાકીદારો', 'Defaulters', 'list'], ['trustee/hiring', 'ભરતી મંજૂરી', 'Hiring approval', 'brief'], ['trustee/rte', 'RTE વળતર', 'RTE', 'file'], ['trustee/enrolment', 'સંખ્યા અને દાન', 'Enrolment', 'users'], ['trustee/notices', 'સૂચનાઓ', 'Notices', 'bell']],
+  clerk: [['clerk', 'પ્રવેશ', 'Admissions', 'form'], ['clerk/fees', 'ફી કાઉન્ટર', 'Fee counter', 'rupee'], ['clerk/receipts', 'રોજમેળ', 'Day book', 'ledger'], ['clerk/register', 'રજિસ્ટર', 'Register', 'list'], ['clerk/certs', 'પ્રમાણપત્ર', 'Certificates', 'file'], ['clerk/hiring', 'ભરતી ચકાસણી', 'Hiring docs', 'brief'], ['clerk/udise', 'UDISE+', 'UDISE+', 'download'], ['clerk/rte', 'RTE', 'RTE', 'card'], ['clerk/concessions', 'ફી રાહત', 'Concessions', 'pen']],
+};
+const PUBLIC = NAV.visitor.map(x => x[0]);
+const VIEWS = {}; // filled by view files: VIEWS[path] = {title, render, after}
+
+function route() { const h = decodeURIComponent((location.hash || '#/').replace(/^#\/?/, '')); const [path, q] = h.split('?'); return { path: path.replace(/\/$/, ''), q: new URLSearchParams(q || '') }; }
+function go(path) { if (location.hash === '#/' + path) render(); else location.hash = '#/' + path; }
+function roleOfPath(p) { const r = p.split('/')[0]; return NAV[r] && r !== 'visitor' ? r : null; }
+
+let lastPath = null;
+function render() {
+  const { path, q } = route();
+  document.body.dataset.role = SES.role;
+  document.documentElement.dataset.scale = SES.textScale;
+  const v = VIEWS[path];
+  const prole = roleOfPath(path);
+  renderHeader(); renderNav(path, prole);
+  let html;
+  try {
+    if (!v) html = view404();
+    else if (prole && prole !== SES.role) html = viewGate(prole);
+    else html = v.render(q);
+  } catch (err) { console.warn(err); html = `<div class="card"><h1>ક્ષમા કરશો</h1><p>આ પાનું બતાવવામાં તકલીફ આવી.</p><a class="btn" href="#/">હોમ</a></div>`; }
+  const main = $('#main'); main.innerHTML = html + footerHtml();
+  document.title = (v ? L(v.title, v.en) + ' · ' : '') + 'આનંદવન પ્રાથમિક શાળા (ડેમો)';
+  if (path !== lastPath) { window.scrollTo(0, 0); if (lastPath !== null) main.focus({ preventScroll: true }); lastPath = path; }
+  if (v && v.after && !(prole && prole !== SES.role)) { try { v.after(q); } catch (err) { console.warn(err); } }
+  reveal();
+}
+function rerender() { const y = window.scrollY; render(); window.scrollTo(0, y); }
+function commit(fn) { fn(); save(); rerender(); }
+
+function emblem(size = 40) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22.5" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5"/><circle cx="24" cy="24" r="19" fill="none" stroke="var(--haldi)" stroke-width="1" stroke-dasharray="1.5 2.5"/><g fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 36V22M24 27l-5-4M24 25l5-4M21 36c0-3 1-4 1-6M27 36c0-3-1-4-1-6"/><path d="M14 22c-3-6 3-12 10-11 7-1 13 5 10 11-2 3-6 3-10 2-4 1-8 1-10-2z" fill="var(--neem-wash)"/><path d="M12 36h24"/></g></svg>`;
+}
+function renderHeader() {
+  const r = ROLES[SES.role]; const unread = SES.role === 'visitor' ? 0 : S.notifications.filter(n => n.role === SES.role && !n.read).length;
+  $('#hdr').innerHTML = `<div class="toran" aria-hidden="true"></div>
+  <div class="bar">
+    <a class="brand" href="#/${r.home}" aria-label="આનંદવન પ્રાથમિક શાળા — ${esc(L('મુખ્ય પૃષ્ઠ', 'Home'))}">${emblem(40)}<span><b>આનંદવન પ્રાથમિક શાળા</b><small>વિસનગર · સ્થાપના ${gu(1978)}</small></span></a>
+    <div class="tools">
+      <button class="ibtn" data-act="palette" aria-label="${L('શોધો (Ctrl+K)', 'Search (Ctrl+K)')}" title="Ctrl+K">${icon('search')}</button>
+      ${SES.role !== 'visitor' ? `<button class="ibtn" data-act="bell" aria-label="સૂચનાઓ: ${gu(unread)} નવી">${icon('bell')}${unread ? `<span class="badge">${gu(unread > 99 ? '99+' : unread)}</span>` : ''}</button>` : ''}
+      <button class="rolechip" data-act="rolePicker" aria-label="ભૂમિકા બદલો — હાલ ${esc(r.gu)}"><span class="rg">${icon(r.ic)}</span>${esc(L(r.gu, r.en))}</button>
+    </div>
+  </div>
+  <div class="subbar"><span class="demo-chip">ડેમો મોડ</span><span>ભૂમિકા: <b>${esc(L(r.gu, r.en))}</b> · ${esc(r.who)}</span><button class="linkbtn" data-act="rolePicker">ભૂમિકા બદલો</button>
+    <span style="margin-left:auto" class="row" role="group" aria-label="અક્ષર કદ"><span class="seg-mini">${[['s', 'A−'], ['m', 'A'], ['l', 'A+']].map(([k, t]) => `<button data-act="scale" data-v="${k}" aria-pressed="${SES.textScale === k}" aria-label="અક્ષર કદ ${t}">${t}</button>`).join('')}</span>
+    <span class="seg-mini" role="group" aria-label="ભાષા">${[['gu', 'ગુજ'], ['en', 'EN']].map(([k, t]) => `<button data-act="lang" data-v="${k}" aria-pressed="${SES.lang === k}">${t}</button>`).join('')}</span></span>
+  </div>
+  <nav class="pubnav" id="pubnav" aria-label="જાહેર વેબસાઇટ"></nav>`;
+}
+function renderNav(path, prole) {
+  const shell = $('#shell'); const side = $('#side'); const bn = $('#bnav');
+  const isPortal = !!prole;
+  shell.classList.toggle('portal', isPortal);
+  const items = isPortal ? NAV[prole] : NAV.visitor;
+  const cur = p => p === path ? 'aria-current="page"' : '';
+  if (isPortal) {
+    side.innerHTML = `<h4>${esc(L(ROLES[prole].gu, ROLES[prole].en))} ${esc(L('પોર્ટલ', 'portal'))}</h4>` + items.map(([p, g, e, ic]) => `<a class="navlink" href="#/${p}" ${cur(p)}>${icon(ic)}<span>${esc(L(g, e))}</span></a>`).join('') +
+      `<div class="rule-d" aria-hidden="true"></div><a class="navlink" href="#/">${icon('home')}<span>${esc(L('જાહેર વેબસાઇટ', 'Public site'))}</span></a><a class="navlink" href="#/teachers">${icon('users')}<span>${esc(L('અમારા શિક્ષકો', 'Our teachers'))}</span></a>`;
+    $('#pubnav').innerHTML = '';
+  } else {
+    side.innerHTML = '';
+    $('#pubnav').innerHTML = items.map(([p, g, e]) => `<a href="#/${p}" ${cur(p)}>${esc(L(g, e))}</a>`).join('') + (SES.role !== 'visitor' ? `<a href="#/${ROLES[SES.role].home}" style="margin-left:auto;color:var(--accent-text);font-weight:600">${esc(L('મારું પોર્ટલ →', 'My portal →'))}</a>` : '');
+  }
+  let bitems = isPortal ? items : [items[0], items[1], items[2], items[3]];
+  if (!isPortal && SES.role !== 'visitor') bitems = [items[0], items[1], items[3], ['' + ROLES[SES.role].home, 'મારું પોર્ટલ', 'My portal', ROLES[SES.role].ic]];
+  const over = bitems.length > 5; const shown = over ? bitems.slice(0, 4) : bitems;
+  const more = isPortal ? over : true;
+  bn.style.gridTemplateColumns = `repeat(${shown.length + (more ? 1 : 0)},1fr)`;
+  bn.setAttribute('aria-label', 'મુખ્ય મેનુ');
+  bn.innerHTML = shown.map(([p, g, e, ic]) => `<a href="#/${p}" ${cur(p)}>${icon(ic)}<span>${esc(L(g, e))}</span></a>`).join('') + (more ? `<button data-act="moreNav" data-portal="${isPortal ? prole : ''}" ${!shown.some(x => x[0] === path) && VIEWS[path] ? 'aria-current="page"' : ''}>${icon('more')}<span>${L('વધુ', 'More')}</span></button>` : '');
+}
+function footerHtml() {
+  return `<footer class="ft"><div class="in">
+    <div class="row between"><div class="row">${emblem(28)}<b class="display">આનંદવન પ્રાથમિક શાળા</b></div><div class="row small"><button class="linkbtn" data-act="rolePicker">ભૂમિકા બદલો</button><button class="linkbtn" data-act="reset">ડેમો ડેટા રીસેટ કરો</button></div></div>
+    <div class="small">${esc(S.school.address)} · ફોન <button class="linkbtn" data-act="callSheet">${gu('90000 00178')}</button> (ડેમો) · UDISE ${gu(S.school.udise)} (કાલ્પનિક)</div>
+    <p class="small mb0" lang="gu"><b>આ એક કાલ્પનિક ડેમો વેબસાઇટ છે.</b> શાળા, ટ્રસ્ટ, તમામ વ્યક્તિઓ, ફોન નંબર અને દાતાઓ કાલ્પનિક છે. <span lang="en">This is a fictional demo; all people, numbers and donors are invented.</span></p>
+  </div></footer>`;
+}
+function view404() { return `<div class="card" style="text-align:center;padding:40px 16px"><p class="display" style="font-size:4rem;margin:0;color:var(--accent-text)">${gu(404)}</p><h1>આ પાનું મળ્યું નથી</h1><p class="muted">સરનામું ખોટું હોઈ શકે છે.</p><a class="btn pri" href="#/">હોમ</a></div>`; }
+function viewGate(prole) { const r = ROLES[prole]; return `<div class="card" style="max-width:520px;margin:20px auto;text-align:center"><div style="width:56px;height:56px;margin:0 auto 8px;color:var(--accent-text)">${icon(r.ic)}</div><h1>આ પાનું ${esc(r.gu)} માટે છે</h1><p class="muted">ડેમોમાં પાસવર્ડ નથી — ભૂમિકા બદલીને આગળ વધો.</p><button class="btn pri" data-act="setRole" data-role="${prole}" data-stay="1">${esc(r.gu)} તરીકે જુઓ (${esc(r.who)})</button></div>`; }
+function renderStorageWarn() { const el = $('#swarn'); if (el) el.innerHTML = storageOK ? '' : '<div class="storage-warn" role="status">ડેટા સાચવી શકાતો નથી — આ ટૅબ બંધ થતાં ડેમો ફેરફારો જતા રહેશે.</div>'; }
+
+/* toasts */
+function toast(msg, kind = '') { const t = document.createElement('div'); t.className = 'toast ' + kind; t.innerHTML = `<span>${esc(msg)}</span>`; const box = $('#toasts'); box.appendChild(t); setTimeout(() => { t.style.transition = 'opacity .3s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 320); }, 4200); }
+
+/* dialog */
+let dlgOnClose = null;
+function openDlg(title, body, foot = '', opts = {}) {
+  const d = $('#dlg'); d.className = opts.wide ? 'wide' : (opts.cls || '');
+  d.innerHTML = (title ? `<div class="dlg-h"><h2 id="dlgt">${title}</h2><button class="ibtn" data-act="closeDlg" aria-label="બંધ કરો">${icon('x')}</button></div>` : '') + `<div class="dlg-b">${body}</div>` + (foot ? `<div class="dlg-f">${foot}</div>` : '');
+  if (title) d.setAttribute('aria-labelledby', 'dlgt'); else d.removeAttribute('aria-labelledby');
+  dlgOnClose = opts.onClose || null;
+  if (!d.open) d.showModal();
+  const f = d.querySelector(opts.focus || 'input:not([type=hidden]),select,textarea,.dlg-f .btn.pri,.dlg-f .btn'); if (f) f.focus();
+}
+function closeDlg() { const d = $('#dlg'); if (d.open) d.close(); }
+let confirmFn = null;
+function confirmDlg(title, text, okLabel, fn, danger) { confirmFn = fn; openDlg(esc(title), `<p>${text}</p>`, `<button class="btn ghost" data-act="closeDlg">રદ કરો</button><button class="btn ${danger ? 'danger' : 'pri'}" data-act="confirmOk">${esc(okLabel)}</button>`); }
+
+/* print */
+function wm() { return '<div class="wm" aria-hidden="true">નમૂનો / ડેમો — માન્ય નથી</div>'; }
+function printDoc(html) { $('#print').innerHTML = html; try { window.print(); } catch (e) { /* ignore */ } }
+
+/* reveal + draw once */
+let revealObs = null;
+function reveal() {
+  const els = $$('.rv:not(.in)'); if (!els.length) return;
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) { els.forEach(e => e.classList.add('in')); return; }
+  if (!revealObs) revealObs = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); revealObs.unobserve(en.target); } }), { rootMargin: '0px 0px -40px 0px' });
+  els.forEach(e => revealObs.observe(e));
+}
+function drawOnce(el) { let seen = false; try { seen = sessionStorage.getItem('anandvan.drawn') === '1'; sessionStorage.setItem('anandvan.drawn', '1'); } catch (e) { seen = false; } if (seen && el) el.classList.add('drawn'); }
+
+/* role picker */
+function rolePicker() {
+  const body = `<p class="muted small">ડેમોમાં પાસવર્ડ નથી. ભૂમિકા પસંદ કરો — દરેક ભૂમિકાનો ડેટા એક જ સ્ટોરમાં જોડાયેલો છે, એટલે એક ભૂમિકામાં કરેલો ફેરફાર બીજી ભૂમિકામાં તરત દેખાય છે.</p>
+  <div class="rolecards">${Object.entries(ROLES).map(([k, r]) => `<button class="rcard" data-role="${k}" data-act="setRole" ${SES.role === k ? 'aria-current="true"' : ''}><span class="rg">${icon(r.ic)}</span><b>${esc(L(r.gu, r.en))}</b><span>${esc(r.who)}</span></button>`).join('')}</div>
+  <div class="row between mt"><span class="small muted">ભૂમિકા આ ઉપકરણ પર યાદ રહે છે.</span><button class="btn ghost sm" data-act="reset">${icon('refresh')} ડેમો ડેટા રીસેટ કરો</button></div>`;
+  openDlg('ડેમો લૉગિન — ભૂમિકા પસંદ કરો', body, '', { wide: true });
+}
+
+/* notification bell */
+function openBell() {
+  const list = S.notifications.filter(n => n.role === SES.role).slice(0, 40);
+  const body = list.length ? `<ul class="list">${list.map(n => `<li><span style="width:10px;height:10px;border-radius:50%;margin-top:8px;flex:none;background:${n.read ? 'var(--rule-strong)' : 'var(--kumkum)'}" aria-hidden="true"></span><div class="grow"><button class="linkbtn" style="text-align:left;padding:0;${n.read ? 'color:var(--ink-2)' : 'font-weight:700'}" data-act="openNotif" data-id="${n.id}">${esc(n.text)}</button><div class="meta">${fmtDT(n.at)}${n.read ? '' : ' · <b>નવું</b>'}</div></div></li>`).join('')}</ul>` : `<div class="empty">${kolamEmpty()}<p>કોઈ સૂચના નથી.</p></div>`;
+  openDlg('સૂચનાઓ (' + esc(ROLES[SES.role].gu) + ')', body, list.some(n => !n.read) ? `<button class="btn ghost" data-act="readAll">બધી વાંચી</button>` : '');
+}
+function kolamEmpty() { return `<svg viewBox="0 0 120 60" aria-hidden="true">${[0, 1, 2, 3, 4].map(i => [0, 1, 2].map(j => `<circle cx="${20 + i * 20}" cy="${10 + j * 20}" r="2" fill="var(--rule-strong)"/>`).join('')).join('')}<path d="M20 30 C20 10 40 10 40 30 S60 50 60 30 S80 10 80 30 S100 50 100 30" fill="none" stroke="var(--haldi)" stroke-width="1.6" stroke-linecap="round"/></svg>`; }
+
+/* SMS outbox */
+function smsOutbox() {
+  if (level(SES.role, 'sms') !== 'F') { toast('SMS આઉટબોક્સ માત્ર આચાર્ય અને કારકુન માટે છે', 'bad'); return; }
+  const list = S.sms.slice(0, 80);
+  openDlg('ડેમો SMS આઉટબોક્સ ' + demo(), `<div class="note bad">કોઈ સાચો SMS મોકલાતો નથી. અહીં માત્ર ડેમો નકલ સચવાય છે.</div><p class="small muted mt">કુલ ${gu(S.sms.length)} સંદેશ</p>${smsTable(list)}`, '', { wide: true });
+}
+function smsTable(list) { return list.length ? `<div class="tw"><table class="reg wrap"><thead><tr><th>સમય</th><th>કોને</th><th>સંદેશ</th><th>કારણ</th></tr></thead><tbody>${list.map(m => `<tr><td class="num" style="white-space:nowrap">${fmtDT(m.at)}</td><td style="white-space:nowrap">${m.to.startsWith('+') || /સારાંશ|વાલીઓ/.test(m.to) ? esc(gu(m.to)) : maskPhone(m.to)}</td><td style="min-width:240px">${esc(m.text)}</td><td>${esc(m.trigger)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">હજી કોઈ SMS નથી.</p>'; }
+
+/* command palette */
+const TRANSLIT = { 'હાજરી': 'hajri attendance haajri', 'ફી': 'fee fees fi', 'સૂચના': 'suchna notice circular', 'ગૃહકાર્ય': 'homework grihkarya gruhkary', 'પ્રવેશ': 'pravesh admission enquiry', 'પરિણામ': 'parinam result marks', 'રજા': 'raja leave', 'પ્રમાણપત્ર': 'praman certificate lc bonafide', 'શિક્ષક': 'shikshak teacher staff', 'ભરતી': 'bharti recruitment job hiring career', 'વાન': 'van bus', 'રજિસ્ટર': 'register gr', 'ગ્રેડ': 'grade', 'સંપર્ક': 'sampark contact', 'રમત': 'game ghadiya kakko', 'સ્ટાફ': 'staff' };
+function palItems() {
+  const items = [];
+  const addNav = (role, list) => list.forEach(([p, g, e, ic]) => items.push({ label: g, sub: role === 'visitor' ? 'જાહેર' : ROLES[role].gu, ic, href: '#/' + p, kw: e + ' ' + Object.entries(TRANSLIT).filter(([k]) => g.includes(k)).map(x => x[1]).join(' ') }));
+  if (SES.role !== 'visitor') addNav(SES.role, NAV[SES.role]);
+  addNav('visitor', NAV.visitor);
+  if (can(SES.role, 'studentSearch', null)) roster('5A').filter(s => can(SES.role, 'studentSearch', s)).forEach(s => items.push({ label: fullName(s), sub: 'GR ' + gu(s.gr) + ' · ૫-અ', ic: 'card', act: 'palStudent', id: s.id, kw: 'gr ' + s.gr + ' roll ' + s.roll + ' lc ' }));
+  if (SES.role === 'student') items.push({ label: 'મદદ — વિશ્વાસુ વ્યક્તિ, ૧૦૯૮', sub: 'મદદ', ic: 'heart', href: '#/student', kw: 'help madad 1098' });
+  items.push({ label: 'ભૂમિકા બદલો', sub: 'ડેમો', ic: 'users', act: 'rolePicker', kw: 'role login bhumika' });
+  if (level(SES.role, 'sms') === 'F') items.push({ label: 'ડેમો SMS આઉટબોક્સ', sub: 'ડેમો', ic: 'sms', act: 'smsOutbox', kw: 'sms outbox' });
+  items.push({ label: 'ડેમો ડેટા રીસેટ કરો', sub: 'ડેમો', ic: 'refresh', act: 'reset', kw: 'reset' });
+  return items;
+}
+let palSel = 0, palList = [];
+function openPalette() {
+  openDlg('', `<div class="pal"><label class="sr" for="palq">શોધો</label><input id="palq" type="search" placeholder="શોધો… (દા.ત. હાજરી, fee, LC પટેલ)" autocomplete="off" data-inp="palq" role="combobox" aria-expanded="true" aria-controls="pallist"><ul id="pallist" role="listbox"></ul><p class="xs muted" style="padding:4px 14px 10px"><kbd>↑</kbd> <kbd>↓</kbd> પસંદ · <kbd>Enter</kbd> ખોલો · <kbd>Esc</kbd> બંધ</p></div>`, '', { cls: 'palette', focus: '#palq' });
+  $('#dlg .dlg-b').style.padding = '0'; palFilter('');
+}
+function palFilter(q) {
+  q = toAscii(q.trim().toLowerCase()); const words = q.split(/\s+/).filter(Boolean);
+  palList = palItems().filter(it => { const hay = (it.label + ' ' + it.sub + ' ' + it.kw + ' ' + toAscii(it.label)).toLowerCase(); return words.every(w => hay.includes(w)); }).slice(0, 30);
+  palSel = 0; drawPal();
+}
+function drawPal() { const ul = $('#pallist'); if (!ul) return; ul.innerHTML = palList.length ? palList.map((it, i) => `<li><button role="option" aria-selected="${i === palSel}" data-act="palGo" data-i="${i}">${icon(it.ic)}<span>${esc(it.label)}</span><span class="meta">${esc(it.sub)}</span></button></li>`).join('') : '<li class="empty">કંઈ મળ્યું નથી</li>'; const sel = ul.querySelector('[aria-selected="true"]'); if (sel) sel.scrollIntoView({ block: 'nearest' }); }
+function palGo(i) { const it = palList[i]; if (!it) return; closeDlg(); if (it.href) location.hash = it.href; else if (it.act === 'palStudent') { UI.counterSid = it.id; UI.certSid = it.id; if (SES.role === 'clerk') go('clerk/fees'); else go(SES.role === 'teacher' ? 'teacher/marks' : SES.role); } else ACT[it.act] && ACT[it.act]({ dataset: {} }); }
+
+/* =========================================================
+   EVENT DELEGATION
+   ========================================================= */
+const ACT = {}, FORMS = {}, INP = {}, CHG = {};
+ACT.closeDlg = () => closeDlg();
+ACT.confirmOk = () => { const f = confirmFn; confirmFn = null; closeDlg(); if (f) f(); };
+ACT.rolePicker = () => rolePicker();
+ACT.setRole = el => {
+  const r = el.dataset.role; SES.role = r; saveSession(); closeDlg();
+  const unread = S.notifications.filter(n => n.role === r && !n.read).length;
+  toast(`હવે આપ ${ROLES[r].gu} (${ROLES[r].who}) તરીકે છો${unread ? ' · ' + gu(unread) + ' નવી સૂચના' : ''}`, 'ok');
+  if (el.dataset.stay) rerender(); else go(ROLES[r].home);
+};
+ACT.reset = () => confirmDlg('ડેમો ડેટા રીસેટ કરો?', 'બધા ફેરફારો ભૂંસાઈ જશે અને મૂળ ડેમો ડેટા ફરી આવશે. આપની ભૂમિકા યથાવત્ રહેશે.', 'હા, રીસેટ કરો', () => { resetData(); UI.counterSid = null; UI.game = null; toast('ડેમો ડેટા ફરી શરૂ થયો', 'ok'); rerender(); }, true);
+ACT.scale = el => { SES.textScale = el.dataset.v; saveSession(); rerender(); };
+ACT.lang = el => { SES.lang = el.dataset.v; saveSession(); document.documentElement.lang = SES.lang === 'en' ? 'en' : 'gu'; rerender(); };
+ACT.palette = () => openPalette();
+ACT.palGo = el => palGo(+el.dataset.i);
+INP.palq = el => palFilter(el.value);
+ACT.bell = () => openBell();
+ACT.openNotif = el => { const n = S.notifications.find(x => x.id === el.dataset.id); if (!n) return; n.read = true; save(); closeDlg(); if (n.href) { if (location.hash === n.href) rerender(); else location.hash = n.href; } else rerender(); };
+ACT.readAll = () => { S.notifications.forEach(n => { if (n.role === SES.role) n.read = true; }); save(); closeDlg(); rerender(); };
+ACT.smsOutbox = () => smsOutbox();
+ACT.moreNav = el => {
+  const p = el.dataset.portal; const items = p ? NAV[p] : NAV.visitor; const { path } = route();
+  const extra = p ? [['', 'જાહેર વેબસાઇટ', 'Public site', 'home'], ['teachers', 'અમારા શિક્ષકો', 'Our teachers', 'users']] : (SES.role !== 'visitor' ? [[ROLES[SES.role].home, 'મારું પોર્ટલ', 'My portal', ROLES[SES.role].ic]] : []);
+  openDlg(L('મેનુ', 'Menu'), `<nav aria-label="બધાં પાનાં">${items.concat(extra).map(([q, g, e, ic]) => `<a class="navlink" href="#/${q}" data-act="navClose" ${q === path ? 'aria-current="page"' : ''}>${icon(ic)}<span>${esc(L(g, e))}</span></a>`).join('')}</nav>`);
+};
+ACT.navClose = el => { closeDlg(); location.hash = el.getAttribute('href'); };
+ACT.print = () => window.print();
+ACT.go = el => go(el.dataset.to);
+
+function wireEvents() {
+  document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (!el) return; const fn = ACT[el.dataset.act]; if (fn) { e.preventDefault(); fn(el, e); } });
+  document.addEventListener('submit', e => { const f = e.target.closest('form[data-form]'); if (!f) return; e.preventDefault(); const fn = FORMS[f.dataset.form]; if (fn) fn(f, formData(f)); });
+  document.addEventListener('input', e => { const el = e.target.closest('[data-inp]'); if (el && INP[el.dataset.inp]) INP[el.dataset.inp](el, e); });
+  document.addEventListener('change', e => { const el = e.target.closest('[data-chg]'); if (el && CHG[el.dataset.chg]) CHG[el.dataset.chg](el, e); });
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); openPalette(); return; }
+    const d = $('#dlg'); if (d.open && $('#palq') && ['ArrowDown', 'ArrowUp', 'Enter'].includes(e.key) && document.activeElement === $('#palq')) {
+      e.preventDefault(); if (e.key === 'ArrowDown') palSel = Math.min(palList.length - 1, palSel + 1); else if (e.key === 'ArrowUp') palSel = Math.max(0, palSel - 1); else return palGo(palSel); drawPal();
+    }
+  });
+  $('#dlg').addEventListener('close', () => { const f = dlgOnClose; dlgOnClose = null; if (f) f(); });
+  $('#dlg').addEventListener('click', e => { if (e.target === $('#dlg')) closeDlg(); });
+  window.addEventListener('hashchange', () => { closeDlg(); render(); });
+  window.addEventListener('storage', e => { if (e.key === KEY) { try { S = JSON.parse(e.newValue) || S; rerender(); toast('બીજી ટૅબમાં ફેરફાર થયો — પાનું તાજું કર્યું'); } catch (err) { /* ignore */ } } });
+}
+function formData(f) { const o = {}; new FormData(f).forEach((v, k) => { if (k in o) { o[k] = [].concat(o[k], v); } else o[k] = v; }); return o; }
+function fieldErr(form, name, msg) {
+  const el = form.querySelector(`[name="${name}"]`); if (!el) return; const id = (el.id || name) + '-err'; let er = form.querySelector('#' + CSS.escape(id));
+  if (!er) { er = document.createElement('div'); er.className = 'err'; er.id = id; (el.closest('.f') || el.parentElement).appendChild(er); }
+  er.textContent = msg || ''; if (msg) { el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', id); } else { el.removeAttribute('aria-invalid'); }
+}
+function clearErrs(form) { $$('[aria-invalid]', form).forEach(e => e.removeAttribute('aria-invalid')); $$('.err', form).forEach(e => e.textContent = ''); }
+function copyText(t) { const done = () => toast('કોપી થયું', 'ok'); try { if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(t).then(done, () => fallbackCopy(t, done)); } else fallbackCopy(t, done); } catch (e) { fallbackCopy(t, done); } }
+function fallbackCopy(t, done) { const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('કોપી ન થયું — જાતે પસંદ કરો', 'bad'); } ta.remove(); }
+function download(name, text, type = 'text/csv;charset=utf-8') { const blob = new Blob(['﻿' + text], { type }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); toast(name + ' ડાઉનલોડ થઈ', 'ok'); }
+const csvCell = v => { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+const waLink = text => 'https://wa.me/?text=' + encodeURIComponent(text);
+/* every WhatsApp button has a copy fallback next to it; never a phone number in the link */
+const waPair = (text, sm) => `<span class="row" style="gap:6px"><a class="btn ${sm ? 'sm ' : ''}ghost" href="${waLink(text)}" target="_blank" rel="noopener noreferrer">${icon('send')} WhatsApp પર મોકલો</a><button class="btn ${sm ? 'sm ' : ''}ghost" data-act="copy" data-v="${esc(text)}">${icon('copy')} કૉપી કરો</button></span>`;
+ACT.callSheet = () => openDlg('શાળાને ફોન કરો', `<p class="display" style="font-size:2rem;text-align:center;margin:.2em 0">${gu('90000 00178')}</p><div class="note">ડેમો નંબર — વાસ્તવિક શાળામાં અહીંથી સીધો ફોન થશે.</div><p class="small muted mt mb0">કચેરી સમય: સોમ–શનિ ૧૧:૦૦–૧:૦૦</p>`, `<button class="btn" data-act="copy" data-v="90000 00178">${icon('copy')} નંબર કૉપી કરો</button><button class="btn pri" data-act="closeDlg">બરાબર</button>`);
