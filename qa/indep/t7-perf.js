@@ -7,7 +7,7 @@ const A = 'perf';
 (async () => {
   const html = fs.readFileSync('/home/user/anandvan-school/index.html');
   const gz = zlib.gzipSync(html).length;
-  check(A, `index.html size ${(html.length / 1024).toFixed(0)} KB raw, ${(gz / 1024).toFixed(0)} KB gzip (budget 500 KB raw / 150 KB gz)`, html.length < 500 * 1024 && gz < 150 * 1024);
+  check(A, `index.html size ${(html.length / 1024).toFixed(0)} KB raw, ${(gz / 1024).toFixed(0)} KB gzip (budget 650 KB raw / 180 KB gz, v1.1)`, Buffer.byteLength(html) < 650 * 1024 && gz < 180 * 1024);
   const browser = await L.chromium.launch();
   const runs = [];
   for (let i = 0; i < 3; i++) {

@@ -10,7 +10,7 @@ const TT5 = {
   5: ['અંગ્રેજી', 'ગણિત', 'ગુજરાતી', 'પર્યાવરણ', 'હિન્દી', 'પુસ્તકાલય'], 6: ['ગુજરાતી', 'ગણિત', 'અંગ્રેજી', 'ચિત્રકામ'],
 };
 function timetable(d) {
-  const wd = pd(d).getDay(); const k = dayKind(d).k; if (k === 'sun' || k === 'hol') return null; const sub = TT5[wd];
+  const wd = pd(d).getDay() || 1; /* demo open day on a Sunday uses Monday's timetable */ const k = dayKind(d).k; if (k === 'sun' || k === 'hol') return null; const sub = TT5[wd];
   if (wd === 6) return [['07:30', '07:45', 'પ્રાર્થના અને યોગ', 1], ['07:45', '08:30', sub[0]], ['08:30', '09:15', sub[1]], ['09:15', '09:40', 'રિસેસ — ટિફિન', 1], ['09:40', '10:25', sub[2]], ['10:25', '11:10', sub[3]], ['11:10', '11:30', 'સફાઈ અને વિદાય', 1]];
   return [['10:30', '10:45', 'પ્રાર્થના સભા', 1], ['10:45', '11:30', sub[0]], ['11:30', '12:15', sub[1]], ['12:15', '13:00', sub[2]], ['13:00', '13:40', 'રિસેસ — ટિફિન', 1], ['13:40', '14:25', sub[3]], ['14:25', '15:10', sub[4]], ['15:10', '15:20', 'નાનો વિરામ', 1], ['15:20', '16:05', sub[5]], ['16:05', '17:00', 'રમતગમત / પ્રવૃત્તિ', 1]];
 }
@@ -192,7 +192,7 @@ VIEWS.parent = {
     <div class="kpis mt">
       <a class="kpi ok" href="#/parent/attendance"><div class="k">આ મહિને હાજરી</div><div class="v">${gu(Math.round(st.pct))}%</div>${bdots(st.pct, 'ok')}<div class="s">${gu(st.P)}/${gu(st.n)} દિવસ</div></a>
       <a class="kpi warn" href="#/parent/homework"><div class="k">બાકી ગૃહકાર્ય</div><div class="v">${gu(hwDue.length)}</div><div class="s">${hwFor('5A').some(h => hwLate(h, s.id)) ? '! એક મોડું છે' : 'સમયસર'}</div></a>
-      <a class="kpi ${ds.overdue ? 'bad' : ''}" href="#/parent/fees"><div class="k">ફી</div><div class="v">${l.installments.every(i => i.free) ? 'માફ' : money(ds.remaining)}</div><div class="s">${ds.overdue ? 'મુદત વીતી: ' + money(ds.overdue) : l.installments.every(i => i.free) ? 'સરકારી યોજના હેઠળ' : ds.next ? 'આગામી: ' + fmtDate(ds.next.due) : icon('check') + ' બધું ભરેલ'}</div></a>
+      <a class="kpi ${ds.overdue ? 'bad' : ''}" href="#/parent/fees"><div class="k">ફી</div><div class="v" data-track="pa.due">${l.installments.every(i => i.free) ? 'માફ' : money(ds.remaining)}</div><div class="s">${ds.overdue ? 'મુદત વીતી: ' + money(ds.overdue) : l.installments.every(i => i.free) ? 'સરકારી યોજના હેઠળ' : ds.next ? 'આગામી: ' + fmtDate(ds.next.due) : icon('check') + ' બધું ભરેલ'}</div></a>
       <a class="kpi" href="#/parent/notices"><div class="k">વાંચવાની બાકી સૂચના</div><div class="v">${gu(unread.length)}</div><div class="s">${unread[0] ? esc(unread[0].title.slice(0, 28)) + '…' : icon('check') + ' બધી વાંચી'}</div></a>
     </div>
     <div class="g2 mt"><section class="card"><h2>આજની સમયરેખા</h2><ol class="tl">${items.map(([t, x, c]) => `<li class="${c}">${t ? `<time>${fmtTime12(t)}</time>` : ''}${esc(x)}</li>`).join('')}</ol><p class="xs muted mb0">સમય શાળાના સમયપત્રક મુજબ છે; બાળકનું સ્થાન કે આગમન સમય નોંધાતો નથી.</p></section>
@@ -259,7 +259,7 @@ function quickRow(s, ds, l) {
   let panel = '';
   if (q === 'pick') panel = `<div class="qpanel" role="group" aria-label="રજાનું કારણ"><span class="small">કારણ પસંદ કરો:</span>${QL_TYPES.map(([g]) => `<button class="btn sm" data-act="qLeaveType" data-t="${g}">${g}</button>`).join('')}<button class="btn sm ghost" data-act="qLeave" data-v="">રદ</button></div>`;
   else if (q) panel = `<div class="qpanel" role="group" aria-label="રજા અરજીની ખાતરી"><span class="grow small"><b>${esc(q)}</b> · ${fmtDate(f)} – ${fmtDate(t)} · વર્ગશિક્ષકને જશે</span><button class="btn sm pri" data-act="qLeaveSend">${icon('send')} મોકલો</button><button class="btn sm ghost" data-act="qLeave" data-v="pick">બદલો</button></div>`;
-  return `<div class="quick mt"><button class="qbtn" data-act="qLeave" data-v="${q ? '' : 'pick'}" aria-expanded="${!!q}">${icon('door')}<span>આજે રજા જોઈએ?</span></button>${free ? '' : `<a class="qbtn${ds.remaining ? ' due' : ''}" href="#/parent/fees">${icon('rupee')}<span>${ds.remaining ? money(ds.remaining) + ' હમણાં ભરો' : 'ફી ભરેલ છે'}</span></a>`}${s.van ? `<a class="qbtn" href="#/parent/van">${icon('bus')}<span>વાન</span></a>` : ''}</div>${panel}`;
+  return `<div class="quick mt" data-tour="quick-leave"><button class="qbtn" data-act="qLeave" data-v="${q ? '' : 'pick'}" aria-expanded="${!!q}">${icon('door')}<span>આજે રજા જોઈએ?</span></button>${free ? '' : `<a class="qbtn${ds.remaining ? ' due' : ''}" href="#/parent/fees">${icon('rupee')}<span>${ds.remaining ? money(ds.remaining) + ' હમણાં ભરો' : 'ફી ભરેલ છે'}</span></a>`}${s.van ? `<a class="qbtn" href="#/parent/van">${icon('bus')}<span>વાન</span></a>` : ''}</div>${panel}`;
 }
 ACT.qLeave = el => { UI.qLeave = el.dataset.v || null; rerender(); const b = $(UI.qLeave ? '.qpanel button' : '.quick .qbtn'); if (b) b.focus(); };
 ACT.qLeaveType = el => { UI.qLeave = el.dataset.t; rerender(); const b = $('[data-act=qLeaveSend]'); if (b) b.focus(); };
@@ -271,7 +271,7 @@ VIEWS['parent/fees'] = {
     const heads = Object.entries(l.heads).concat(l.van ? [['van', l.van === 'A' ? 3000 : 4500]] : []);
     return pageHead(esc(fullName(s)) + ' · ' + gu(AYS()), 'ફી', '') + (free ? `<section class="card"><h2>ફી: માફ</h2><p class="mb0">સરકારી યોજના હેઠળ આ વર્ષે શાળાની કોઈ ફી ભરવાની નથી.</p></section>` : `
     <div class="g2" style="align-items:start"><section class="card"><h2>હપ્તા</h2><ul class="list">${l.installments.map(it => { const st = instStatus(it); const left = it.amount - it.paid; return `<li><div class="grow"><div class="row between"><b>હપ્તો ${gu(it.no)}</b>${instChip(it)}</div><div class="small muted">મુદત ${fmtDate(it.due)} · ${money(it.amount)}${it.paid && left > 0 ? ' · ભરેલ ' + money(it.paid) : ''}</div><div class="xs muted">${Object.entries(it.breakup).map(([h, v]) => `${HEAD_GU[h]} ${v < 0 ? '−' + money(-v) : money(v)}`).join(' · ')}</div>
-      ${left > 0 ? `<button class="btn sm pri mt" data-act="upi" data-no="${it.no}">${icon('rupee')} હમણાં ફી ભરો ${money(left)} <span class="xs">(ડેમો UPI)</span></button>` : ''}</div></li>`; }).join('')}</ul></section>
+      ${left > 0 ? `<button class="btn sm pri mt" data-act="upi" data-no="${it.no}" data-tour="pay-now">${icon('rupee')} હમણાં ફી ભરો ${money(left)} <span class="xs">(ડેમો UPI)</span></button>` : ''}</div></li>`; }).join('')}</ul></section>
     <section class="card"><h2>ફીની વિગત (વાર્ષિક)</h2><table class="reg"><tbody>${heads.map(([h, v]) => `<tr><td>${HEAD_GU[h]}${h === 'van' ? ' (ઝોન ' + l.van + ')' : ''}</td><td class="num">${money(v)}</td></tr>`).join('')}${l.concession && l.concession.status === 'approved' ? `<tr><td>ફી રાહત</td><td class="num">− ${money(l.concession.amount)}</td></tr>` : ''}</tbody><tfoot><tr><td>કુલ</td><td class="num">${money(sum(l.installments.map(i => i.amount)))}</td></tr></tfoot></table><p class="xs muted mt mb0">${demo('FRC ડેમો')} ${esc(FRC_NOTE)}</p></section></div>`) +
       `<section class="card mt"><div class="card-h"><h2>પાવતીઓ</h2><a class="small" href="#/verify">${icon('verify')} પાવતી ચકાસો</a></div>${pays.length ? `<div class="tw"><table class="reg"><thead><tr><th>પાવતી નં.</th><th>તારીખ</th><th class="num">રકમ</th><th>રીત</th><th></th></tr></thead><tbody>${pays.map(p => `<tr><td>${gu(esc(p.receiptNo))}</td><td>${fmtDate(p.at)}</td><td class="num">${money(p.amount)}</td><td>${MODE_GU[p.mode]} · ${p.channel === 'online' ? 'ઓનલાઈન' : 'કાઉન્ટર'}</td><td><button class="btn sm ghost" data-act="receipt" data-no="${esc(p.receiptNo)}">જુઓ / છાપો</button></td></tr>`).join('')}</tbody></table></div>` : `<div class="empty">${kolamEmpty()}<p>હજી કોઈ પાવતી નથી.</p></div>`}</section>`;
   }
@@ -287,7 +287,7 @@ ACT.upiPaid = el => {
   el.disabled = true; el.textContent = 'પ્રક્રિયા ચાલુ…';
   setTimeout(() => {
     const p = recordPayment('S507', [no], amt, 'upi', 'UPI-DEMO-' + String(Date.now()).slice(-8), 'online'); save();
-    openDlg(icon('check') + ' ચુકવણી સફળ', `<div class="note ok">${money(p.amount)} મળ્યા. પાવતી નં. ${gu(esc(p.receiptNo))}. ડેમો SMS મોકલાયો.</div><div class="preview mt">${receiptDoc(p)}</div>`, `<button class="btn ghost" data-act="closeDlg">બંધ કરો</button><button class="btn pri" data-act="printReceipt" data-no="${esc(p.receiptNo)}">${icon('print')} છાપો</button>`, { wide: true, onClose: () => rerender() });
+    openDlg(icon('check') + ' ચુકવણી સફળ', `<div class="note ok">${money(p.amount)} મળ્યા. પાવતી નં. ${gu(esc(p.receiptNo))}. ડેમો SMS મોકલાયો.</div><div class="preview mt">${receiptDoc(p)}</div>`, `<button class="btn ghost" data-act="closeDlg">બંધ કરો</button><button class="btn" data-act="verifyReceipt" data-no="${esc(p.receiptNo)}" data-tour="verify-btn">${icon('verify')} ચકાસો</button><button class="btn pri" data-act="printReceipt" data-no="${esc(p.receiptNo)}">${icon('print')} છાપો</button>`, { wide: true, onClose: () => rerender() });
   }, 900);
 };
 VIEWS['parent/homework'] = {

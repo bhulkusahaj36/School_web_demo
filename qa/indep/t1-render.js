@@ -1,13 +1,14 @@
 // Area 1: every role x every tab x 3 viewports. Errors, warnings, overflow, render fallbacks, footer.
 const L = require('./lib');
+// v1.1 test maintenance: NAV list updated for v1.1 (privacy, consent, mydata, audit, clerk privacy, approvals first, forecast tabs)
 const NAV_PATHS = {
-  visitor: ['', 'notices', 'enquiry', 'teachers', 'track', 'about', 'events', 'gallery', 'careers', 'contact'],
+  visitor: ['', 'notices', 'enquiry', 'teachers', 'track', 'about', 'events', 'gallery', 'careers', 'contact', 'privacy'],
   student: ['student', 'student/homework', 'student/games', 'student/results', 'student/notices'],
-  parent: ['parent', 'parent/attendance', 'parent/fees', 'parent/leave', 'parent/homework', 'parent/notices', 'parent/results', 'parent/van'],
+  parent: ['parent', 'parent/attendance', 'parent/fees', 'parent/leave', 'parent/homework', 'parent/notices', 'parent/results', 'parent/van', 'parent/consent', 'parent/mydata'],
   teacher: ['teacher', 'teacher/leaves', 'teacher/homework', 'teacher/marks', 'teacher/register', 'teacher/notices'],
-  principal: ['principal', 'principal/admissions', 'principal/notices', 'principal/staff', 'principal/approvals', 'principal/grades', 'principal/sms'],
-  trustee: ['trustee', 'trustee/defaulters', 'trustee/hiring', 'trustee/rte', 'trustee/enrolment', 'trustee/notices'],
-  clerk: ['clerk', 'clerk/fees', 'clerk/receipts', 'clerk/register', 'clerk/certs', 'clerk/hiring', 'clerk/udise', 'clerk/rte', 'clerk/concessions'],
+  principal: ['principal', 'principal/approvals', 'principal/admissions', 'principal/notices', 'principal/staff', 'principal/grades', 'principal/forecast', 'principal/audit', 'principal/sms'],
+  trustee: ['trustee', 'trustee/forecast', 'trustee/defaulters', 'trustee/hiring', 'trustee/rte', 'trustee/enrolment', 'trustee/notices'],
+  clerk: ['clerk', 'clerk/fees', 'clerk/receipts', 'clerk/register', 'clerk/certs', 'clerk/hiring', 'clerk/udise', 'clerk/rte', 'clerk/concessions', 'clerk/privacy'],
 };
 (async () => {
   const browser = await L.chromium.launch();

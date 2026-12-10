@@ -7,6 +7,7 @@
   try { load(); } catch (e) { S = seed(); }
   loadBrand(); applyBrandToken();
   document.documentElement.lang = SES.lang === 'en' ? 'en' : 'gu';
+  kpiPrime(false); document.documentElement.toggleAttribute('data-present', !!SES.present);
   wireEvents();
   lockBoot();
   saverBoot();

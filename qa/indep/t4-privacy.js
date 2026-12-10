@@ -12,12 +12,12 @@ const A = 'privacy';
   const allStudentNames = await page.evaluate(() => S.students.map(s => shortName(s)));
   const phoneRe = /(?:^|[^\d])([6-9]\d{4}[\s-]?\d{5})(?!\d)/g;
   const toAscii = t => t.replace(/[૦-૯]/g, d => '૦૧૨૩૪૫૬૭૮૯'.indexOf(d));
-  const findPhones = t => [...toAscii(t).matchAll(phoneRe)].map(m => m[1].replace(/\D/g, '')).filter(p => p !== '9000000178');
+  const findPhones = t => [...toAscii(t).matchAll(phoneRe)].map(m => m[1].replace(/\D/g, '')).filter(p => p !== '9000000178' && p !== '9000000199') // v1.1: 9000000199 = grievance officer (public by law);
   const out = { rte: [], phones: [], otherKids: [], trusteeNames: [] };
   const domText = () => page.evaluate(() => document.body.innerText + '\n' + (() => { const c = document.body.cloneNode(true); c.querySelectorAll('script,style,dialog:not([open])').forEach(x => x.remove()); return c.textContent; })() + '\n' + [...document.querySelectorAll('[aria-label],[title],[alt],[placeholder]')].map(e => [e.getAttribute('aria-label'), e.getAttribute('title'), e.getAttribute('alt'), e.getAttribute('placeholder')].join(' ')).join(' '));
   const scan = async (role, where) => {
     const t = await domText();
-    if (['teacher', 'student', 'parent', 'visitor'].includes(role)) { const i = t.search(/RTE|આરટીઈ|આર\.ટી\.ઈ/); if (i >= 0) out.rte.push(`${role} ${where}: "…${t.slice(Math.max(0, i - 50), i + 40).replace(/\s+/g, ' ')}…"`); }
+    if (['teacher', 'student', 'parent', 'visitor'].includes(role) && !(role === 'visitor' && /^(#\/)?(enquiry|about)\b/.test(where))) { /* v1.1 (D10): public RTE quota note allowed on enquiry/about */ const i = t.search(/RTE|આરટીઈ|આર\.ટી\.ઈ/); if (i >= 0) out.rte.push(`${role} ${where}: "…${t.slice(Math.max(0, i - 50), i + 40).replace(/\s+/g, ' ')}…"`); }
     const ph = findPhones(t); if (ph.length) out.phones.push(`${role} ${where}: ${[...new Set(ph)].slice(0, 3).join(',')}`);
     if (['parent', 'student', 'visitor'].includes(role)) { const k = names5A.filter(n => t.includes(n)); if (k.length) out.otherKids.push(`${role} ${where}: ${k.slice(0, 3).join(', ')}`); }
     if (role === 'trustee') { const k = allStudentNames.filter(n => t.includes(n)); if (k.length) out.trusteeNames.push(`${where}: ${k.slice(0, 3).join(', ')}`); }

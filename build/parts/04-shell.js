@@ -198,7 +198,7 @@ function renderHeader() {
     <div class="tools">
       <button class="ibtn" data-act="palette" aria-label="${L('શોધો (Ctrl+K)', 'Search (Ctrl+K)')}" title="Ctrl+K">${icon('search')}</button>
       ${SES.role !== 'visitor' ? `<button class="ibtn" data-act="bell" aria-label="${L('નવા સંદેશ', 'New alerts')}: ${gu(unread)}">${icon('bell')}${unread ? `<span class="badge">${gu(unread > 99 ? '99+' : unread)}</span>` : ''}</button>` : ''}
-      ${STAFF_ROLES.includes(SES.role) ? `<button class="ibtn" data-act="lockNow" aria-label="${L('સ્ક્રીન લૉક કરો', 'Lock screen')}" title="${L('લૉક', 'Lock')}">${icon('lock')}</button>` : ''}
+      ${STAFF_ROLES.includes(SES.role) ? `<button class="ibtn" data-act="lockNow" data-tour="lock-btn" aria-label="${L('સ્ક્રીન લૉક કરો', 'Lock screen')}" title="${L('લૉક', 'Lock')}">${icon('lock')}</button>` : ''}
       <button class="rolechip" data-act="rolePicker" aria-label="${L('ભૂમિકા બદલો — હાલ', 'Switch role — now')} ${esc(L(r.gu, r.en))}"><span class="rg">${icon(r.ic)}</span><span class="rl">${esc(L(r.gu, r.en))}</span></button>
       <button class="ibtn hmore" data-act="hdrMore" aria-label="${L('ડેમો, અક્ષર કદ અને ભાષા', 'Demo, text size and language')}">${icon('more')}</button>
     </div>
@@ -314,7 +314,8 @@ function drawOnce(el) { let seen = false; try { seen = sessionStorage.getItem('a
 function rolePicker() {
   const body = `<p class="muted small">${L('ડેમોમાં પાસવર્ડ નથી. ભૂમિકા પસંદ કરો — બધી ભૂમિકાનો ડેટા એક જ જગ્યાએ સચવાય છે, એટલે એક ભૂમિકામાં કરેલો ફેરફાર બીજી ભૂમિકામાં તરત દેખાય છે.', 'No passwords in the demo. Pick a role — all roles share one data store, so a change made in one role shows up in the others at once.')}</p>
   <div class="rolecards">${Object.entries(ROLES).map(([k, r]) => `<button class="rcard" data-role="${k}" data-act="setRole" ${SES.role === k ? 'aria-current="true"' : ''}><span class="rg">${icon(r.ic)}</span><b>${esc(L(r.gu, r.en))}</b><span>${esc(r.who)}</span></button>`).join('')}</div>
-  <div class="row between mt"><span class="small muted">${L('ભૂમિકા આ ઉપકરણ પર યાદ રહે છે.', 'The role is remembered on this device.')}</span>${SES.role !== 'visitor' ? `<button class="btn sm" data-act="logout">${icon('door')} ${L('બહાર નીકળો', 'Sign out')}</button>` : ''}<button class="btn ghost sm" data-act="reset">${icon('refresh')} ${L('ડેમો ડેટા રીસેટ કરો', 'Reset demo data')}</button></div>`;
+  <div class="row between mt"><span class="small muted">${L('ભૂમિકા આ ઉપકરણ પર યાદ રહે છે.', 'The role is remembered on this device.')}</span>${SES.role !== 'visitor' ? `<button class="btn sm" data-act="logout">${icon('door')} ${L('બહાર નીકળો', 'Sign out')}</button>` : ''}<button class="btn ghost sm" data-act="reset">${icon('refresh')} ${L('ડેમો ડેટા રીસેટ કરો', 'Reset demo data')}</button></div>
+  <div class="row mt"><button class="btn sm" data-act="busyDay">${icon('clock')} ${L('વ્યસ્ત દિવસ (ડેમો)', 'Busy day (demo)')}</button><button class="btn sm" data-act="presentToggle" aria-pressed="${!!SES.present}">${icon('play')} ${L('પ્રસ્તુતિ', 'Presentation')}</button><a class="btn sm ghost" href="#/tour" data-act="navClose">${icon('flag')} ${L('પાંચ મિનિટનો પ્રવાસ', '5-minute tour')}</a></div>`;
   openDlg(L('ડેમો — કોના તરીકે જોવું છે?', 'Demo — view as whom?'), body, '', { wide: true });
 }
 
@@ -376,7 +377,7 @@ ACT.setRole = el => {
   toast(`હવે આપ ${ROLES[r].gu} (${ROLES[r].who}) તરીકે છો${unread ? ' · ' + gu(unread) + ' નવા સંદેશ' : ''}`, 'ok');
   if (el.dataset.stay) rerender(); else go(ROLES[r].home);
 };
-ACT.reset = () => confirmDlg('ડેમો ડેટા રીસેટ કરો?', 'બધા ફેરફારો ભૂંસાઈ જશે અને મૂળ ડેમો ડેટા ફરી આવશે. આપની ભૂમિકા યથાવત્ રહેશે.', 'હા, રીસેટ કરો', () => { resetData(); UI.counterSid = null; UI.game = null; toast('ડેમો ડેટા ફરી શરૂ થયો', 'ok'); rerender(); }, true);
+ACT.reset = () => confirmDlg('ડેમો ડેટા રીસેટ કરો?', 'બધા ફેરફારો ભૂંસાઈ જશે અને મૂળ ડેમો ડેટા ફરી આવશે. આપની ભૂમિકા યથાવત્ રહેશે.', 'હા, રીસેટ કરો', () => { resetData(); try { fcCashNow(); kpiPrime(true); } catch (e) {} UI.counterSid = null; UI.game = null; toast('ડેમો ડેટા ફરી શરૂ થયો', 'ok'); rerender(); }, true);
 ACT.scale = el => { SES.textScale = el.dataset.v; saveSession(); rerender(); };
 ACT.lang = el => { SES.lang = el.dataset.v; saveSession(); document.documentElement.lang = SES.lang === 'en' ? 'en' : 'gu'; rerender(); };
 ACT.palette = () => openPalette();
@@ -390,6 +391,8 @@ ACT.hdrMore = () => {
   const r = ROLES[SES.role];
   openDlg(L('ડેમો સેટિંગ', 'Demo settings'), `<div class="hsheet"><div class="hrow"><span><span class="demo-chip">${L('ડેમો મોડ', 'Demo mode')}</span> ${L('ભૂમિકા', 'Role')}: <b>${esc(L(r.gu, r.en))}</b> · ${esc(r.who)}</span><button class="btn sm" data-act="rolePicker">${L('ભૂમિકા બદલો', 'Switch role')}</button></div>
     <div class="hrow"><span>${L('અક્ષર કદ', 'Text size')}</span>${sizeSeg()}</div>
+    <div class="hrow"><span>${L('પ્રસ્તુતિ', 'Presentation')} <span class="xs muted">(${L('નામ છુપાં, અક્ષર મોટા', 'names hidden, larger text')})</span></span><button class="btn sm" data-act="presentToggle" aria-pressed="${!!SES.present}">${SES.present ? L('બંધ કરો', 'Turn off') : L('ચાલુ કરો', 'Turn on')}</button></div>
+    <div class="hrow"><span>${L('ડેમો પ્રવાસ', 'Demo tour')}</span><a class="btn sm" href="#/tour" data-act="navClose">${icon('flag')} ${L('શરૂ કરો', 'Start')}</a></div>
     ${SES.role === 'parent' ? `<div class="hrow"><span>${L('સૂચના પસંદગી', 'Alert preference')} <span class="xs muted">(${notifPref(ME.parent).mode === 'digest' ? 'સારાંશ ' + gu(notifPref(ME.parent).digestAt) : 'તરત'})</span></span><button class="btn sm" data-act="notifPrefs">${L('બદલો', 'Change')}</button></div>` : ''}
     <div class="hrow"><span>${L('ભાષા', 'Language')} <span class="xs muted">(${L('EN: મેનુ અને શીર્ષક જ', 'EN: menus and titles only')})</span></span>${langSeg()}</div>
     <p class="xs muted mt mb0">${L('આ કાલ્પનિક ડેમો છે — કોઈ સાચો ડેટા નથી.', 'This is a fictional demo — no real data.')} <span data-store-v>${L('ડેટા આવૃત્તિ', 'Data version')} v${gu(S.v)}${S.meta.migratedAt ? ' · ' + L('જૂના ડેટામાંથી સ્થળાંતર', 'migrated') + ' ' + fmtDT(S.meta.migratedAt) : ''}</span></p></div>`, '', { cls: 'sheet' });

@@ -98,7 +98,7 @@ VIEWS[''] = {
   render() {
     const T = today(); const pub = sortNotices(S.notices.filter(n => n.audience.includes('public'))).slice(0, 3);
     const evs = S.events.filter(e => (e.endDate || e.date) >= T).sort((a, b) => a.date < b.date ? -1 : 1).slice(0, 3);
-    return `<section class="hero">
+    return `<section class="hero" data-tour="hero">
       <div><span class="eyebrow">${icon('leaf')} આનંદવન કેળવણી મંડળ સંચાલિત · સ્થાપના ${gu(1978)}</span>
         <h1>${esc(brandName())}</h1>
         <p class="lead">માતૃભાષામાં મજબૂત પાયો, દુનિયા માટે ખુલ્લી બારી.</p><p class="small muted">ગુજરાતી માધ્યમ · ધોરણ ૧–૮ · વિસનગર · સ્થાપના ૧૯૭૮</p>
@@ -107,7 +107,7 @@ VIEWS[''] = {
       </div>
       <div>${schoolArt()}</div>
     </section>
-    <div class="mt">${todayStrip()}</div>
+    <div class="mt" data-tour="today-strip">${todayStrip()}</div>
     <div class="rule-d" aria-hidden="true"></div>
     <div class="g2">
       <section class="card rv"><div class="card-h"><h2>તાજી સૂચનાઓ</h2><a href="#/notices" class="small">બધી જુઓ →</a></div><ul class="list">${pub.map(n => noticeItem(n)).join('')}</ul></section>

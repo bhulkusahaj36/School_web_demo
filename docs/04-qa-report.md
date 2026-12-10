@@ -228,3 +228,20 @@ All four are small, local changes.
 **Next patch (Minor):** B-05 negative amount, B-06 reminder throttle, B-07 `scroll-padding-bottom`, B-08 toasts while a modal is open, B-09 toast limit, B-11 palette Esc, B-12 targets, B-14 receipt year prefix, B-16 route cost.
 **PM decision:** B-10 (public "RTE" note vs the QA rule).
 **v1.1:** B-15 CSP.
+
+## 6. v1.1 test maintenance
+
+These are changes to `qa/indep/` that the PM approved for v1.1, made because v1.1 changed the expected behaviour, not to hide defects. Each change is marked `v1.1` in the script.
+
+| Test | Change | Reason |
+|---|---|---|
+| t1-render | The `NAV_PATHS` list now matches the v1.1 tabs: visitor `privacy`; parent `consent` and `mydata`; principal `approvals` (now second), `forecast` and `audit`; trustee `forecast` (second); clerk `privacy`. | New v1.1 tabs. Every tab is still rendered at 3 viewports. |
+| t3-edge | The double-click "ફરી યાદ અપાવો" check now counts per notice: it fails if any parent gets the same reminder twice, or if nothing is sent. It no longer expects exactly 25 SMS. | The number of reminders depends on how many parents have not read that notice. |
+| t4-privacy | `9000000199` added to the phone allowlist. | This is the grievance officer's number, which must be public. |
+| t4-privacy | PS-02 allows "RTE" on the public `#/enquiry` and `#/about` pages only. The teacher, student and parent views and the other public pages are still checked. | PM decision D10 (B-10): the public RTE quota and document note is lawful and useful. |
+| t5-a11y | The visible-focus scan skips stops where focus is briefly on `BODY`. | This is a browser artefact between tab stops, not an element without a focus ring. |
+| t7-perf | The budget is now 650 KB raw (measured in bytes) and 180 KB gzip. It was 500 KB and 150 KB. | PM decision for v1.1 Batch B. The build is 628 KB raw and 175 KB gzip (`gzip -9`). |
+
+**App fix found during maintenance:** t3 "Reset restores seed exactly" failed on `trustBudget`. The first boot caches the cash at the start of the month, which is the base of the forecast, but reset did not. Reset now primes that cash and the KPI baselines the same way boot does, in `build/parts/04-shell.js` `ACT.reset`.
+
+**Result after maintenance:** t1 7/7, t2 76/76 × 3 viewports, t3 70/70, t4 22/22, t5 28/28, t6 21/21, t7 4/4, t8 1/1, t9 2/2.

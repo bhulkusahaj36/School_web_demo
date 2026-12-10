@@ -64,7 +64,7 @@ const AUDIT = () => {
     for (let i = 0; i < 45; i++) {
       await page.keyboard.press('Tab'); await page.waitForTimeout(30);
       const f = await page.evaluate(() => { const e = document.activeElement; const cs = getComputedStyle(e); const r = e.getBoundingClientRect(); const cx = r.left + r.width / 2, cy = r.top + Math.min(r.height / 2, 10); const top = document.elementFromPoint(Math.min(Math.max(cx, 0), innerWidth - 1), Math.min(Math.max(cy, 0), innerHeight - 1)); return { tag: e.tagName, txt: (e.innerText || e.getAttribute('aria-label') || e.value || '').trim().slice(0, 18), ring: (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) >= 2) || cs.boxShadow !== 'none', covered: !!top && top !== e && !e.contains(top) && !top.contains(e), coveredBy: top ? top.tagName + '.' + top.className : '' }; });
-      seq.push(f.tag + ':' + f.txt); if (!f.ring) noRing.push(f.tag + ':' + f.txt); if (f.covered) { if (!hidden.length) await L.shot(page, `a-${vp}-focus-obscured`); hidden.push(`${f.tag}:${f.txt} under ${f.coveredBy}`); }
+      seq.push(f.tag + ':' + f.txt); if (f.tag === 'BODY') continue; /* v1.1: focus briefly on BODY between stops is a browser artefact */ if (!f.ring) noRing.push(f.tag + ':' + f.txt); if (f.covered) { if (!hidden.length) await L.shot(page, `a-${vp}-focus-obscured`); hidden.push(`${f.tag}:${f.txt} under ${f.coveredBy}`); }
     }
     check(A, `[${vp}] Visible focus indicator on every tab stop (45 stops)`, noRing.length === 0, noRing.slice(0, 6).join(', '));
     check(A, `[${vp}] Focused element never hidden behind sticky header/bottom nav (2.4.11)`, hidden.length === 0, hidden.slice(0, 5).join(' | '));

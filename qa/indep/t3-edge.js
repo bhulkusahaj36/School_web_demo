@@ -240,8 +240,10 @@ const X = n => `<img src=x onerror="window.__xss=(window.__xss||[]).concat('${n}
     // remind double click
     await L.nav(page, 'principal', 'principal/notices');
     const sb = (await st(page)).sms.length; await page.locator('[data-act="remind"]').first().dblclick(); await page.waitForTimeout(200);
-    const sa = (await st(page)).sms.length;
-    check(A, 'Double click "ફરી યાદ અપાવો" sends one batch of reminder SMS', sa - sb <= 25, `single click sends 25; ${sa - sb} SMS added by a double-click`);
+    // v1.1 test maintenance: count per notice (each parent reminded at most once per notice), not an absolute 25
+    const all2 = (await st(page)).sms; const added = all2.slice(0, all2.length - sb); const seen = {}; let dup = 0;
+    added.filter(m => m.trigger === 'reminder').forEach(m => { const k = m.to + '|' + m.text; if (seen[k]) dup++; seen[k] = 1; });
+    check(A, 'Double click "ફરી યાદ અપાવો" sends one batch of reminder SMS', dup === 0 && added.length > 0, `${added.length} SMS added by a double-click, ${dup} duplicate recipient(s) per notice`);
     // LC'd student must leave attendance roll
     await L.nav(page, 'clerk', 'clerk/certs');
     const victim = await page.evaluate(() => roster('5A').find(s => s.id !== 'S507'));

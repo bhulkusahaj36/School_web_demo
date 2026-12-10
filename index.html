@@ -574,6 +574,64 @@ html.rv-js .rv:not(.in){opacity:0;transform:translateY(8px)}
   .rv{opacity:1;transform:none}
   .kite{animation:none}
 }
+/* V11-10 verify */
+.vcode{font-size:.8rem;margin-top:2px;color:var(--ink-2)}.vcode b{letter-spacing:.1em;font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}
+.vres{display:flex;gap:10px;align-items:flex-start}.vres>svg{width:22px;height:22px;flex:none}
+.vok{border-left:4px solid var(--neem,#3E7A4C)}.vok .vmark{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--neem-wash);color:var(--neem-ink)}.vok .vmark svg{width:26px;height:26px}.vok .vt{font-size:1.1rem}.vline{margin-top:4px}
+/* V11-11 digest */
+.digest{border-top:3px solid var(--haldi)}.digest h2 svg{width:20px;height:20px;vertical-align:-3px;color:var(--haldi-ink,#8A5A00)}
+.dglist{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}.dglist li{padding:6px 0 6px 14px;border-left:3px solid var(--rule);line-height:1.45}.dglist li[data-k=att]{border-color:var(--neem,#3E7A4C)}.dglist li[data-k=fee]{border-color:var(--kumkum)}.dglist li[data-k=notice]{border-color:var(--accent)}
+.cmsg{white-space:pre-wrap;font:inherit;background:var(--paper-2,#F3EBDD);border:1px dashed var(--rule-strong);border-radius:10px;padding:10px 12px;margin:6px 0;line-height:1.5}
+/* V11-12 forecast */
+.fc-grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}@media (min-width:1000px){.fc-grid{grid-template-columns:340px minmax(0,1fr);align-items:start}.fc-grid>div:first-child{position:sticky;top:96px}}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.fc-row input[type=range]{width:auto!important;flex:1 1 auto;padding:0;border:0;background:none;box-shadow:none}.fc-row input.fc-num{width:84px!important;flex:none}
+.fc-row{display:grid;gap:4px;margin-top:12px}.fc-row label{font-weight:600;font-size:var(--fs-s)}.fc-row input[type=range]{flex:1;min-width:0;min-height:44px;accent-color:var(--accent)}.fc-num{width:76px;min-height:44px;text-align:right;padding:4px 8px}.fc-u{min-width:44px;font-size:.85rem;color:var(--ink-2)}
+.fc-chart svg{width:100%;height:auto;display:block}.fc-fixed{fill:var(--accent)}.fc-exp{fill:var(--accent-wash);stroke:var(--accent);stroke-width:1;stroke-dasharray:3 2}.fc-exp.hatch{fill:url(#fcH);stroke:var(--kumkum)}.fc-rte{fill:var(--haldi)}
+.fc-line{fill:none;stroke:var(--kumkum);stroke-width:2;stroke-linejoin:round}.fc-mon{font-size:11px;fill:var(--ink-2)}.fc-val{font-size:10.5px;fill:var(--ink);font-weight:600}.fc-tight{font-size:11px;fill:var(--kumkum);font-weight:700}.fc-note{font-size:10.5px;fill:var(--ink-2)}
+.fc-future{fill:var(--paper-2,#F3EBDD);opacity:.6}.fc-rtem line{stroke:var(--haldi-ink,#8A5A00);stroke-dasharray:4 3;stroke-width:1.5}.fc-rtem text{font-size:11px;fill:var(--haldi-ink,#8A5A00);font-weight:700}
+.legend .lg-fixed{background:var(--accent)}.legend .lg-exp{background:var(--accent-wash);border:1px dashed var(--accent)}.legend .lg-rte{background:var(--haldi)}.legend .lg-line{background:var(--kumkum);height:3px!important;margin-top:6px}.legend .lg-tight{background:repeating-linear-gradient(45deg,var(--kumkum) 0 2px,var(--kumkum-wash) 2px 6px)}
+.fc-t tr.tight td{background:var(--kumkum-wash)}.fc-t tr.past td{color:var(--ink-2)}.fc-how ul{margin:8px 0 0;padding-left:18px;display:grid;gap:4px}.fc-how summary{cursor:pointer;min-height:32px}
+.fc-doc .fc-chart svg{max-height:230px}.fc-doc table{font-size:.78rem}.fc-doc td,.fc-doc th{padding:2px 6px!important}
+/* V11-13 brand */
+.ft .row{min-width:0}.ft b.display{overflow-wrap:anywhere;min-width:0}.hero h1{overflow-wrap:anywhere}
+.brand .bname{min-width:0;display:flex;flex-direction:column}.brand .bname b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.brand{min-width:0}
+[data-brand] .brand svg circle:first-child{stroke:var(--brand)}[data-brand] .doc .dh b,.bp .doc .dh b{color:var(--brand)}[data-brand] .doc .seal,.bp .doc .seal{color:var(--brand)}
+.pvchip{flex:none;text-decoration:none;font-size:.72rem;background:var(--haldi-wash);border-color:var(--haldi);color:#5C3F00}
+.sw-row{display:flex;flex-wrap:wrap;gap:8px}.swc{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;min-width:52px}.swc input{position:absolute;opacity:0;width:1px;height:1px}.swc .dot{width:44px;height:44px;border-radius:50%;border:3px solid var(--surface);box-shadow:0 0 0 1px var(--rule-strong)}.swc input:checked+.dot{box-shadow:0 0 0 3px var(--ink)}.swc input:focus-visible+.dot{box-shadow:var(--focus-ring)}
+.bad-t{color:var(--kumkum);font-weight:700}.swatches{border:0;padding:0;margin:0;min-width:0}
+.bp{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}.bp-bar .bname{flex:1}.bp figure{margin:0}.bp-bar{overflow:hidden;display:flex;gap:10px;align-items:center;border:1px solid var(--rule);border-radius:12px;padding:8px 10px;background:var(--surface);min-width:0}.bp-bar svg circle:first-child{stroke:var(--brand)}.bp-bar .bname{min-width:0;display:flex;flex-direction:column}.bp-bar b{color:var(--brand);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bp-docs{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.bp-doc{padding:12px!important;font-size:.8rem;min-height:190px;overflow:hidden}.bp-doc .seal{width:64px;height:64px;bottom:10px;right:10px}.bp-doc h3{font-size:.95rem;margin:4px 0 0}.bp-doc .wm{font-size:1.2rem}
+/* V11-14 showcase: presentation, ripple, tour */
+html[data-present]{font-size:112.5%}html[data-present][data-scale="l"]{font-size:125%}html[data-present][data-scale="s"]{font-size:101%}html[data-present] .kpi .v{font-size:clamp(1.4rem,6.5vw,2.4rem)}
+.halo{position:fixed;left:0;top:0;width:44px;height:44px;border-radius:50%;background:rgba(232,170,40,.28);box-shadow:0 0 0 2px rgba(232,170,40,.55);pointer-events:none;z-index:9999}
+.hchips{display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:0}.hchips .chip{font-size:.72rem;cursor:pointer}.prchip{border:1px solid var(--accent);min-height:28px}
+@media (max-width:599px){.hchips .chip{font-size:0;gap:0;padding:4px 6px}.hchips .chip svg{width:16px;height:16px}}
+.rippled{border-radius:8px;animation:ripple 900ms var(--ease-out) 1}@keyframes ripple{0%{box-shadow:0 0 0 0 rgba(232,170,40,.9)}100%{box-shadow:0 0 0 14px rgba(232,170,40,0)}}
+.delta{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--haldi);color:#2A1C00;font-weight:700;font-size:.8rem;vertical-align:middle;animation:dpop 300ms var(--ease-out)}@keyframes dpop{from{transform:scale(.6);opacity:0}}
+.tour-hl{outline:3px solid var(--haldi)!important;outline-offset:4px;border-radius:10px;animation:thl 1.2s ease-out 2}@keyframes thl{0%{outline-color:var(--haldi);box-shadow:0 0 0 0 rgba(232,170,40,.7)}70%{box-shadow:0 0 0 16px rgba(232,170,40,0)}100%{box-shadow:none}}
+#tourRail{position:fixed;z-index:60;left:0;right:0;bottom:0;background:var(--surface);border-top:3px solid var(--haldi);box-shadow:0 -8px 30px rgba(42,32,25,.22);padding:10px 14px calc(10px + env(safe-area-inset-bottom));max-height:52vh;overflow:auto}
+#tourRail .tr-in{animation:trin 320ms var(--ease-out)}@keyframes trin{from{opacity:0;transform:translateY(10px)}}
+.tr-top{display:flex;align-items:center;gap:8px}.tr-count{font-family:var(--font-display);font-size:1.15rem}.tr-role{display:inline-flex;align-items:center;gap:4px;font-size:.85rem;color:var(--ink-2)}.tr-role svg{width:16px;height:16px}
+.tr-ib{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;min-width:44px;min-height:44px;justify-content:center;border:1px solid var(--rule);background:var(--surface);border-radius:10px;color:var(--ink);cursor:pointer;font:inherit;font-size:.8rem;padding:0 8px}.tr-ib svg{width:18px;height:18px}.tr-ib[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+@media (max-width:599px){.tr-lab{display:none}}
+.tr-prog{height:6px;border-radius:6px;background:var(--rule);margin:8px 0 6px;overflow:hidden}.tr-prog i{display:block;height:100%;background:linear-gradient(90deg,var(--haldi),var(--accent));transition:width 500ms var(--ease-out)}
+.tr-body{outline:none}.tr-gu{margin:4px 0 2px;font-size:1.02rem;line-height:1.5}.tr-en{margin:0 0 8px;font-size:.82rem;color:var(--ink-2)}
+.tr-btns{display:flex;flex-wrap:wrap;gap:6px}.tr-btns .btn{min-height:44px;flex:1 1 auto}.tr-btns .btn.pri{flex:2 1 120px}
+html[data-touring] #main{padding-bottom:calc(var(--rail-h,220px) + 24px)}@media (max-width:899px){html[data-touring] #toasts{bottom:calc(var(--rail-h,220px) + 12px)}}html[data-touring] .bnav{display:none}
+@media (min-width:900px){#tourRail{left:16px;right:auto;bottom:16px;width:380px;border:1px solid var(--rule);border-top:4px solid var(--haldi);border-radius:16px;max-height:calc(100vh - 140px)}html[data-touring] #main{padding-bottom:24px}html[data-touring] .side{padding-bottom:var(--rail-h,260px)}}
+@media (min-width:1700px){#tourRail{width:440px;left:24px;bottom:24px}.tr-gu{font-size:1.15rem}}
+html[data-present] .tr-gu{font-size:1.12rem}
+html[data-phone] #shell{max-width:420px;margin:12px auto;border:10px solid #2A2019;border-radius:36px;box-shadow:0 18px 50px rgba(42,32,25,.35);overflow:hidden;display:block;background:var(--paper)}html[data-phone] .side{display:none}html[data-phone] #main{max-width:none;padding:12px 14px}
+html[data-phone] #main .g2,html[data-phone] #main .kpis,html[data-phone] #main .fgrid.two{grid-template-columns:minmax(0,1fr)}html[data-phone] #main .ph,html[data-phone] #main .pghead{flex-direction:column;align-items:flex-start}html[data-phone] .ft{display:none}
+.tagenda{list-style:none;margin:0;padding:0;display:grid;gap:4px}.tagenda li{display:grid;grid-template-columns:32px 110px minmax(0,1fr);gap:8px;align-items:center;padding:6px 8px;border-radius:10px;font-size:.88rem}.tagenda li.cur{background:var(--haldi-wash);font-weight:700}.ta-n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--paper-2,#F3EBDD);font-weight:700}.ta-r{display:inline-flex;gap:4px;align-items:center;color:var(--ink-2);font-size:.8rem}.ta-r svg{width:16px;height:16px}
+@media (max-width:420px){.tagenda li{grid-template-columns:30px minmax(0,1fr)}.ta-r{display:none}}
+.tcard{text-align:center}.tc-emb{display:flex;justify-content:center}.tc-q{font-size:1.05rem;line-height:1.55}.tcard .check{justify-content:center}.tcard .row{justify-content:center}.tc-go{min-width:180px;font-size:1.05rem}
+.tsaved{text-align:center;border-top:4px solid var(--haldi)}.ts-big{font-family:var(--font-display);font-size:clamp(2rem,8vw,3.2rem);margin:8px 0 0;color:var(--accent-text)}.tslist{list-style:none;padding:0;margin:12px 0;text-align:left}.tslist li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;padding:6px 0;border-bottom:1px dashed var(--rule)}
+.tbadges{list-style:none;padding:0;margin:0;display:grid;gap:8px}.tbadges li{display:flex;gap:8px;align-items:center}.tbadges svg{width:22px;height:22px;color:var(--neem-ink)}
+@media (prefers-reduced-motion:reduce){.rippled,.delta,.tour-hl,#tourRail .tr-in{animation:none!important}.tr-prog i{transition:none}}
+[data-saver=on] .rippled,[data-saver=on] .tour-hl{animation:none}
+@media print{#tourRail,.halo{display:none!important}}
 </style>
 </head>
 <body data-role="visitor">
@@ -844,6 +902,7 @@ function holidayOn(d, events) {
   return ev || null;
 }
 function dayKind(d, events) {
+  if (typeof S !== 'undefined' && S && S.demo && S.demo.openDay && S.demo.openDay === String(d).slice(0, 10)) return { k: 'open', t: 'ડેમો દિવસ — શાળા ચાલુ (ડેમો)', demo: true };
   const wd = pd(d).getDay();
   if (wd === 0) return { k: 'sun', t: 'રવિવાર — રજા' };
   const h = holidayOn(d, events); if (h) return { k: 'hol', t: h.title + ' — રજા' };
@@ -1140,7 +1199,7 @@ function simulateOthersToday() {
 
 /* ---------- cross-role plumbing ---------- */
 function nid(prefix, key, w = 4) { S.meta.counters[key] = (S.meta.counters[key] || 0) + 1; return prefix + pad(S.meta.counters[key], w); }
-function notify(role, kind, ref, text, href, at) { S.notifications.unshift({ id: nid('NF-', 'notif', 5), role, kind, ref, text, href: href || '', at: at || nowISO(), read: false, batched: false, urgent: ['absence', 'leave', 'emergency'].includes(kind) }); }
+function notify(role, kind, ref, text, href, at) { S.notifications.unshift({ id: nid('NF-', 'notif', 5), role, kind, ref, text, href: href || '', at: at || nowISO(), read: false, batched: role === 'parent' && !['absence', 'leave', 'emergency'].includes(kind) && typeof digestMode === 'function' && digestMode(), urgent: ['absence', 'leave', 'emergency'].includes(kind) }); }
 function sendSms(to, text, trigger, at) { S.sms.unshift({ id: nid('SMS-', 'sms', 5), to, text, trigger, at: at || nowISO() }); }
 function log(action, text, ref, role, at) { S.log.unshift({ at: at || nowISO(), role: role || SES.role, action, text, ref: ref || '' }); if (S.log.length > 200) S.log.length = 200; }
 
@@ -1231,6 +1290,57 @@ function migrate1to2(o) {
   seedV2Extras(o);
   return o;
 }
+/* =========================================================
+   Showcase core (V11-13 brand name, V11-14 presentation names) — used by digest, receipts, tour
+   ========================================================= */
+const BRAND_KEY = 'anandvan.brand';
+const BRAND_DEFAULT = { name: 'આનંદવન પ્રાથમિક શાળા', nameEn: 'Anandvan Primary School', place: 'વિસનગર', accent: '#2D3B7A' };
+let BRAND = null;
+function loadBrand() { BRAND = null; try { const o = JSON.parse(localStorage.getItem(BRAND_KEY) || 'null'); if (o && o.v === 1 && typeof o.name === 'string' && o.name.trim()) BRAND = { name: String(o.name).slice(0, 40), nameEn: String(o.nameEn || '').slice(0, 40), place: String(o.place || '').slice(0, 30) || BRAND_DEFAULT.place, accent: BRAND_ACCENTS.some(a => a[1] === o.accent) ? o.accent : BRAND_DEFAULT.accent, at: o.at }; } catch (e) { BRAND = null; } return BRAND; }
+const BRAND_ACCENTS = [['નીલ', '#2D3B7A'], ['કુમકુમ', '#A3242F'], ['ગલી', '#3E7A4C'], ['મોરપીંછ', '#1F6E78'], ['જાંબલી', '#5B3A8C'], ['કથ્થઈ', '#7A4A25']];
+const brandName = () => (BRAND && BRAND.name) || BRAND_DEFAULT.name;
+const brandNameEn = () => (BRAND && (BRAND.nameEn || BRAND.name)) || BRAND_DEFAULT.nameEn;
+const brandPlace = () => (BRAND && BRAND.place) || BRAND_DEFAULT.place;
+function applyBrandToken() { const r = document.documentElement; if (BRAND) r.style.setProperty('--brand', BRAND.accent); else r.style.removeProperty('--brand'); r.toggleAttribute('data-brand', !!BRAND); }
+
+/* Presentation mode: stable aliases by student id, the same across roles */
+let ALIAS = null;
+function aliasIndex() {
+  if (ALIAS) return ALIAS; ALIAS = {};
+  const all = [].concat(S.students || [], S.newStudents || []).filter(s => s && s.id).sort((a, b) => (a.id === 'S507' ? -1 : b.id === 'S507' ? 1 : a.id < b.id ? -1 : 1));
+  all.forEach((s, i) => ALIAS[s.id] = i + 1); return ALIAS;
+}
+const aliasOf = s => gu((aliasIndex()[s.id]) || 0);
+function dispName(s, form) { if (!s) return ''; if (SES.present) return 'વિદ્યાર્થી ' + aliasOf(s); return form === 'first' ? s.name : form === 'full' ? fullName(s) : shortName(s); }
+/* Render-time scrub: every seeded child / parent name in visible text → alias. Covers screens, dialogs, toasts, print previews. */
+let PRESENT_RE = null, PRESENT_MAP = null;
+function presentTable() {
+  if (PRESENT_RE) return; PRESENT_MAP = new Map(); ALIAS = null; const ix = aliasIndex();
+  const add = (k, v) => { k = String(k || '').trim(); if (k.length >= 4 && !PRESENT_MAP.has(k)) PRESENT_MAP.set(k, v); };
+  [].concat(S.students || [], S.newStudents || []).forEach(s => {
+    if (!s || !ix[s.id]) return; const st = 'વિદ્યાર્થી ' + gu(ix[s.id]), pa = 'વાલી ' + gu(ix[s.id]);
+    add([s.name, s.fatherName, s.surname].filter(Boolean).join(' '), st); add(s.name + ' ' + s.surname, st);
+    if (s.motherName) { add(s.motherName + ' ' + s.surname, pa); }
+    if (s.fatherName) { add(s.fatherName + ' ' + s.surname, pa); }
+  });
+  (S.enquiries || []).forEach((e, i) => { add(e.childName, 'અરજદાર બાળક ' + gu(i + 1)); add(e.parentName, 'અરજદાર વાલી ' + gu(i + 1)); });
+  const keys = [...PRESENT_MAP.keys()].sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  PRESENT_RE = keys.length ? new RegExp(keys.join('|'), 'g') : null;
+}
+const GR_RE = /GR(\s*(?:નં\.?)?\s*)([૦-૯0-9]{2,})/g, MASK_RE = /×××××-×[૦-૯0-9]{4}/g;
+function presentText(t) {
+  if (!t) return t; presentTable();
+  if (PRESENT_RE) t = t.replace(PRESENT_RE, m => PRESENT_MAP.get(m) || m);
+  return t.replace(GR_RE, (m, sp, d) => 'GR' + sp + '••' + d.slice(-2)).replace(MASK_RE, 'ફોન છુપો');
+}
+function presentScrub(root) {
+  if (!SES.present || !root) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentNode && /^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
+  nodes.forEach(n => { const v = n.nodeValue; if (v && v.trim()) { const r = presentText(v); if (r !== v) n.nodeValue = r; } });
+  root.querySelectorAll && root.querySelectorAll('[aria-label],[title]').forEach(e => ['aria-label', 'title'].forEach(a => { const v = e.getAttribute(a); if (v) { const r = presentText(v); if (r !== v) e.setAttribute(a, r); } }));
+}
+function presentInvalidate() { PRESENT_RE = null; PRESENT_MAP = null; ALIAS = null; }
 
 /* =========================================================
    DOMAIN
@@ -1374,8 +1484,8 @@ const NAV = {
   student: [['student', 'મારો દિવસ', 'My day', 'sun'], ['student/homework', 'ગૃહકાર્ય', 'Homework', 'book'], ['student/games', 'રમતો', 'Games', 'game'], ['student/results', 'પરિણામ', 'Results', 'star'], ['student/notices', 'સૂચનાઓ', 'Notices', 'bell']],
   parent: [['parent', 'આજે', 'Today', 'sun'], ['parent/attendance', 'હાજરી', 'Attendance', 'cal'], ['parent/fees', 'ફી', 'Fees', 'rupee'], ['parent/leave', 'રજા અરજી', 'Leave request', 'door'], ['parent/homework', 'ગૃહકાર્ય', 'Homework', 'book'], ['parent/notices', 'સૂચનાઓ', 'Notices', 'bell'], ['parent/results', 'પરિણામ', 'Results', 'star'], ['parent/van', 'સ્કૂલ વાન', 'School van', 'bus'], ['parent/consent', 'મારી મંજૂરીઓ', 'My consents', 'shield'], ['parent/mydata', 'મારી માહિતી', 'My data', 'file']],
   teacher: [['teacher', 'હાજરી', 'Attendance', 'check'], ['teacher/leaves', 'રજા અરજીઓ', 'Leave requests', 'door'], ['teacher/homework', 'ગૃહકાર્ય', 'Homework', 'book'], ['teacher/marks', 'ગુણ અને પરિણામ', 'Marks & results', 'grade'], ['teacher/register', 'વર્ગ રજિસ્ટર', 'Class register', 'list'], ['teacher/notices', 'સૂચનાઓ', 'Notices', 'bell']],
-  principal: [['principal', 'આજની ઝલક', 'Today at a glance', 'chart'], ['principal/approvals', 'મંજૂરીઓ', 'Approvals', 'check'], ['principal/admissions', 'પ્રવેશ મંજૂરી', 'Admissions', 'form'], ['principal/notices', 'સૂચનાઓ', 'Notices', 'bell'], ['principal/staff', 'સ્ટાફ', 'Staff', 'users'], ['principal/grades', 'ગ્રેડ પદ્ધતિ', 'Grade bands', 'grade'], ['principal/audit', 'ઓડિટ લોગ', 'Audit log', 'eyeOff'], ['principal/sms', 'SMS અને લોગ', 'SMS & log', 'sms']],
-  trustee: [['trustee', 'નાણાકીય ઝલક', 'Finance overview', 'chart'], ['trustee/defaulters', 'બાકીદારો', 'Fees overdue', 'list'], ['trustee/hiring', 'ભરતી મંજૂરી', 'Hiring approval', 'brief'], ['trustee/rte', 'RTE વળતર', 'RTE', 'file'], ['trustee/enrolment', 'સંખ્યા અને દાન', 'Enrolment & donations', 'users'], ['trustee/notices', 'સૂચનાઓ', 'Notices', 'bell']],
+  principal: [['principal', 'આજની ઝલક', 'Today at a glance', 'chart'], ['principal/approvals', 'મંજૂરીઓ', 'Approvals', 'check'], ['principal/admissions', 'પ્રવેશ મંજૂરી', 'Admissions', 'form'], ['principal/notices', 'સૂચનાઓ', 'Notices', 'bell'], ['principal/staff', 'સ્ટાફ', 'Staff', 'users'], ['principal/grades', 'ગ્રેડ પદ્ધતિ', 'Grade bands', 'grade'], ['principal/forecast', 'આવક અંદાજ', 'Forecast', 'chart'], ['principal/audit', 'ઓડિટ લોગ', 'Audit log', 'eyeOff'], ['principal/sms', 'SMS અને લોગ', 'SMS & log', 'sms']],
+  trustee: [['trustee', 'નાણાકીય ઝલક', 'Finance overview', 'chart'], ['trustee/forecast', 'આવક અંદાજ (ડેમો)', 'Forecast (demo)', 'chart'], ['trustee/defaulters', 'બાકીદારો', 'Fees overdue', 'list'], ['trustee/hiring', 'ભરતી મંજૂરી', 'Hiring approval', 'brief'], ['trustee/rte', 'RTE વળતર', 'RTE', 'file'], ['trustee/enrolment', 'સંખ્યા અને દાન', 'Enrolment & donations', 'users'], ['trustee/notices', 'સૂચનાઓ', 'Notices', 'bell']],
   clerk: [['clerk', 'પ્રવેશ', 'Admissions', 'form'], ['clerk/fees', 'ફી કાઉન્ટર', 'Fee counter', 'rupee'], ['clerk/receipts', 'રોજમેળ', 'Day book', 'ledger'], ['clerk/register', 'રજિસ્ટર', 'Register', 'list'], ['clerk/certs', 'પ્રમાણપત્ર', 'Certificates', 'file'], ['clerk/hiring', 'ભરતી ચકાસણી', 'Hiring documents', 'brief'], ['clerk/udise', 'UDISE+', 'UDISE+', 'download'], ['clerk/rte', 'RTE', 'RTE', 'card'], ['clerk/concessions', 'ફી રાહત', 'Concessions', 'pen'], ['clerk/privacy', 'ગોપનીયતા વિનંતીઓ', 'Privacy requests', 'shield']],
 };
 const PUBLIC = NAV.visitor.map(x => x[0]);
@@ -1402,7 +1512,7 @@ function render() {
     else html = v.render(q);
   } catch (err) { console.warn(err); html = `<div class="card"><h1>ક્ષમા કરશો</h1><p>આ પાનું બતાવવામાં તકલીફ આવી.</p><a class="btn" href="#/">હોમ</a></div>`; }
   const main = $('#main'); main.innerHTML = html + footerHtml();
-  document.title = (v ? L(v.title, v.en) + ' · ' : '') + L('આનંદવન પ્રાથમિક શાળા (ડેમો)', 'Anandvan Primary School (demo)');
+  document.title = (v ? L(v.title, v.en) + ' · ' : '') + L(brandName() + ' (ડેમો)', brandNameEn() + ' (demo)');
   if (path !== lastPath) { window.scrollTo(0, 0); if (lastPath !== null) main.focus({ preventScroll: true }); lastPath = path; }
   if (anchor) { const el = document.getElementById(anchor); if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 0); }
   if (v && v.after && !(prole && prole !== SES.role)) { try { v.after(q); } catch (err) { console.warn(err); } }
@@ -1424,14 +1534,14 @@ function sizeSeg() { return `<span class="seg-mini" role="group" aria-label="${L
 function langSeg() { return `<span class="seg-mini" role="group" aria-label="${L('ભાષા (EN: મેનુ અને શીર્ષક જ)', 'Language (EN: menus and titles only)')}">${[['gu', 'ગુજ'], ['en', 'EN']].map(([k, t]) => `<button data-act="lang" data-v="${k}" aria-pressed="${SES.lang === k}">${t}</button>`).join('')}</span>`; }
 function hdrControls() { return sizeSeg() + ' ' + langSeg(); }
 function renderHeader() {
-  const r = ROLES[SES.role]; const unread = SES.role === 'visitor' ? 0 : S.notifications.filter(n => n.role === SES.role && !n.read).length;
+  const r = ROLES[SES.role]; const unread = bellUnread(SES.role);
   $('#hdr').innerHTML = `<div class="toran" aria-hidden="true"></div>
   <div class="bar">
-    <a class="brand" href="#/${r.home}" aria-label="${L('આનંદવન પ્રાથમિક શાળા — મુખ્ય પૃષ્ઠ', 'Anandvan Primary School — Home')}">${emblem(40)}<span><b>આનંદવન પ્રાથમિક શાળા</b><small>વિસનગર · સ્થાપના ${gu(1978)}</small></span></a>
+    <a class="brand" href="#/${r.home}" aria-label="${esc(L(brandName() + ' — મુખ્ય પૃષ્ઠ', brandNameEn() + ' — Home'))}">${emblem(40)}<span class="bname"><b>${esc(brandName())}</b><small>${esc(brandPlace())} · સ્થાપના ${gu(1978)}</small></span></a>${BRAND ? '<a class="chip pvchip" href="#/brand">પૂર્વદર્શન</a>' : ''}
     <div class="tools">
       <button class="ibtn" data-act="palette" aria-label="${L('શોધો (Ctrl+K)', 'Search (Ctrl+K)')}" title="Ctrl+K">${icon('search')}</button>
       ${SES.role !== 'visitor' ? `<button class="ibtn" data-act="bell" aria-label="${L('નવા સંદેશ', 'New alerts')}: ${gu(unread)}">${icon('bell')}${unread ? `<span class="badge">${gu(unread > 99 ? '99+' : unread)}</span>` : ''}</button>` : ''}
-      ${STAFF_ROLES.includes(SES.role) ? `<button class="ibtn" data-act="lockNow" aria-label="${L('સ્ક્રીન લૉક કરો', 'Lock screen')}" title="${L('લૉક', 'Lock')}">${icon('lock')}</button>` : ''}
+      ${STAFF_ROLES.includes(SES.role) ? `<button class="ibtn" data-act="lockNow" data-tour="lock-btn" aria-label="${L('સ્ક્રીન લૉક કરો', 'Lock screen')}" title="${L('લૉક', 'Lock')}">${icon('lock')}</button>` : ''}
       <button class="rolechip" data-act="rolePicker" aria-label="${L('ભૂમિકા બદલો — હાલ', 'Switch role — now')} ${esc(L(r.gu, r.en))}"><span class="rg">${icon(r.ic)}</span><span class="rl">${esc(L(r.gu, r.en))}</span></button>
       <button class="ibtn hmore" data-act="hdrMore" aria-label="${L('ડેમો, અક્ષર કદ અને ભાષા', 'Demo, text size and language')}">${icon('more')}</button>
     </div>
@@ -1482,10 +1592,10 @@ function saverBoot() {
 }
 function footerHtml() {
   return `<footer class="ft"><div class="in">
-    <div class="row between"><div class="row">${emblem(28)}<b class="display">આનંદવન પ્રાથમિક શાળા</b></div><div class="row small"><button class="linkbtn" data-act="rolePicker">${L('ભૂમિકા બદલો', 'Switch role')}</button><button class="linkbtn" data-act="reset">${L('ડેમો ડેટા રીસેટ કરો', 'Reset demo data')}</button></div></div>
+    <div class="row between"><div class="row">${emblem(28)}<b class="display">${esc(brandName())}</b>${BRAND ? ' <span class="chip">પૂર્વદર્શન</span> <span class="small">કાલ્પનિક શાળા — ડેમો</span>' : ''}</div><div class="row small"><button class="linkbtn" data-act="rolePicker">${L('ભૂમિકા બદલો', 'Switch role')}</button><button class="linkbtn" data-act="reset">${L('ડેમો ડેટા રીસેટ કરો', 'Reset demo data')}</button></div></div>
     <div class="small">${esc(S.school.address)} · ફોન <button class="linkbtn" data-act="callSheet">${gu('90000 00178')}</button> (ડેમો) · UDISE ${gu(S.school.udise)} (કાલ્પનિક)</div>
     ${saverBar()}
-    <p class="small mb0" lang="gu"><a href="#/privacy">ગોપનીયતા · ફરિયાદ</a> · <b>આ એક કાલ્પનિક ડેમો વેબસાઇટ છે.</b> શાળા, ટ્રસ્ટ, તમામ વ્યક્તિઓ, ફોન નંબર અને દાતાઓ કાલ્પનિક છે. <span lang="en">This is a fictional demo; all people, numbers and donors are invented.</span></p>
+    <p class="small mb0" lang="gu"><a href="#/privacy" data-tour="footer-privacy">ગોપનીયતા · ફરિયાદ</a> · <a href="#/verify">પાવતી ચકાસો</a> · <a href="#/brand" data-tour="brand-cta-ft">તમારી શાળાનું નામ (પૂર્વદર્શન)</a> · <b>આ એક કાલ્પનિક ડેમો વેબસાઇટ છે.</b> શાળા, ટ્રસ્ટ, તમામ વ્યક્તિઓ, ફોન નંબર અને દાતાઓ કાલ્પનિક છે. <span lang="en">This is a fictional demo; all people, numbers and donors are invented.</span></p>
   </div></footer>`;
 }
 function view404() { return `<div class="card" style="text-align:center;padding:40px 16px"><p class="display" style="font-size:4rem;margin:0;color:var(--accent-text)">${gu(404)}</p><h1>આ પાનું મળ્યું નથી</h1><p class="muted">સરનામું ખોટું હોઈ શકે છે.</p><a class="btn pri" href="#/">હોમ</a></div>`; }
@@ -1520,7 +1630,7 @@ function confirmDlg(title, text, okLabel, fn, danger) { confirmFn = fn; openDlg(
 /* V11-02 round seal. stampKey: animate only on the first render after issue */
 const STAMPED = new Set();
 function sealSvg(o) {
-  o = o || {}; const name = o.name || (S && S.school && S.school.name) || 'આનંદવન પ્રાથમિક શાળા'; const place = o.place || 'વિસનગર';
+  o = o || {}; const name = o.name || brandName(); const place = o.place || brandPlace();
   let st = ''; if (o.stampKey && !o.dup && !STAMPED.has(o.stampKey)) { STAMPED.add(o.stampKey); st = ' stamp'; }
   const id = 'sl' + Math.random().toString(36).slice(2, 8);
   return `<svg class="seal${st}" viewBox="0 0 96 96" width="96" height="96" aria-hidden="true" focusable="false"><defs><path id="${id}" d="M48 48m-33 0a33 33 0 1 1 66 0a33 33 0 1 1-66 0"/></defs><circle cx="48" cy="48" r="45" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="48" cy="48" r="40.5" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="48" cy="48" r="23" fill="none" stroke="currentColor" stroke-width="1"/><text font-size="8.6" font-weight="700" fill="currentColor" letter-spacing=".3"><textPath href="#${id}" startOffset="0">${esc(name)} · ${esc(place)} ·</textPath></text><g transform="translate(38 30) scale(.84)" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="${IC.seal}"/></g><text x="48" y="62" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">૧૯૭૮</text></svg>`;
@@ -1547,14 +1657,16 @@ function drawOnce(el) { let seen = false; try { seen = sessionStorage.getItem('a
 function rolePicker() {
   const body = `<p class="muted small">${L('ડેમોમાં પાસવર્ડ નથી. ભૂમિકા પસંદ કરો — બધી ભૂમિકાનો ડેટા એક જ જગ્યાએ સચવાય છે, એટલે એક ભૂમિકામાં કરેલો ફેરફાર બીજી ભૂમિકામાં તરત દેખાય છે.', 'No passwords in the demo. Pick a role — all roles share one data store, so a change made in one role shows up in the others at once.')}</p>
   <div class="rolecards">${Object.entries(ROLES).map(([k, r]) => `<button class="rcard" data-role="${k}" data-act="setRole" ${SES.role === k ? 'aria-current="true"' : ''}><span class="rg">${icon(r.ic)}</span><b>${esc(L(r.gu, r.en))}</b><span>${esc(r.who)}</span></button>`).join('')}</div>
-  <div class="row between mt"><span class="small muted">${L('ભૂમિકા આ ઉપકરણ પર યાદ રહે છે.', 'The role is remembered on this device.')}</span>${SES.role !== 'visitor' ? `<button class="btn sm" data-act="logout">${icon('door')} ${L('બહાર નીકળો', 'Sign out')}</button>` : ''}<button class="btn ghost sm" data-act="reset">${icon('refresh')} ${L('ડેમો ડેટા રીસેટ કરો', 'Reset demo data')}</button></div>`;
+  <div class="row between mt"><span class="small muted">${L('ભૂમિકા આ ઉપકરણ પર યાદ રહે છે.', 'The role is remembered on this device.')}</span>${SES.role !== 'visitor' ? `<button class="btn sm" data-act="logout">${icon('door')} ${L('બહાર નીકળો', 'Sign out')}</button>` : ''}<button class="btn ghost sm" data-act="reset">${icon('refresh')} ${L('ડેમો ડેટા રીસેટ કરો', 'Reset demo data')}</button></div>
+  <div class="row mt"><button class="btn sm" data-act="busyDay">${icon('clock')} ${L('વ્યસ્ત દિવસ (ડેમો)', 'Busy day (demo)')}</button><button class="btn sm" data-act="presentToggle" aria-pressed="${!!SES.present}">${icon('play')} ${L('પ્રસ્તુતિ', 'Presentation')}</button><a class="btn sm ghost" href="#/tour" data-act="navClose">${icon('flag')} ${L('પાંચ મિનિટનો પ્રવાસ', '5-minute tour')}</a></div>`;
   openDlg(L('ડેમો — કોના તરીકે જોવું છે?', 'Demo — view as whom?'), body, '', { wide: true });
 }
 
 /* notification bell */
 function openBell() {
-  const list = S.notifications.filter(n => n.role === SES.role).slice(0, 40);
-  const body = list.length ? `<ul class="list">${list.map(n => `<li><span style="width:10px;height:10px;border-radius:50%;margin-top:8px;flex:none;background:${n.read ? 'var(--rule-strong)' : 'var(--kumkum)'}" aria-hidden="true"></span><div class="grow"><button class="linkbtn" style="text-align:left;padding:0;${n.read ? 'color:var(--ink-2)' : 'font-weight:700'}" data-act="openNotif" data-id="${n.id}">${esc(n.text)}</button><div class="meta">${fmtDT(n.at)}${n.read ? '' : ' · <b>નવું</b>'}</div></div></li>`).join('')}</ul>` : `<div class="empty">${kolamEmpty()}<p>કોઈ સૂચના નથી.</p></div>`;
+  const list = S.notifications.filter(n => n.role === SES.role).slice(0, 40); const dg = digestReady(SES.role);
+  const dgLi = dg ? `<li class="dgbell"><span style="width:10px;height:10px;border-radius:50%;margin-top:8px;flex:none;background:${notifPref(ME.parent).seen === today() ? 'var(--rule-strong)' : 'var(--kumkum)'}" aria-hidden="true"></span><div class="grow"><button class="linkbtn" style="text-align:left;padding:0;font-weight:700" data-act="openDigest">${icon('sparkle')} આજનો સારાંશ તૈયાર</button><div class="meta">${gu(notifPref(ME.parent).digestAt)} · ${gu(list.filter(n => n.batched && !n.read).length)} વાત એકસાથે</div></div></li>` : '';
+  const body = list.length || dg ? `<ul class="list">${dgLi}${list.map(n => `<li><span style="width:10px;height:10px;border-radius:50%;margin-top:8px;flex:none;background:${(n.read || n.batched) ? 'var(--rule-strong)' : 'var(--kumkum)'}" aria-hidden="true"></span><div class="grow"><button class="linkbtn" style="text-align:left;padding:0;${(n.read || n.batched) ? 'color:var(--ink-2)' : 'font-weight:700'}" data-act="openNotif" data-id="${n.id}">${esc(n.text)}</button><div class="meta">${fmtDT(n.at)}${n.read ? '' : n.batched ? ' · સારાંશમાં' : ' · <b>નવું</b>'}</div></div></li>`).join('')}</ul>` : `<div class="empty">${kolamEmpty()}<p>કોઈ સૂચના નથી.</p></div>`;
   openDlg('નવા સંદેશ (' + esc(ROLES[SES.role].gu) + ')', body, list.some(n => !n.read) ? `<button class="btn ghost" data-act="readAll">બધી વાંચી</button>` : '');
 }
 function kolamEmpty() { return `<svg viewBox="0 0 120 60" aria-hidden="true">${[0, 1, 2, 3, 4].map(i => [0, 1, 2].map(j => `<circle cx="${20 + i * 20}" cy="${10 + j * 20}" r="2" fill="var(--rule-strong)"/>`).join('')).join('')}<path d="M20 30 C20 10 40 10 40 30 S60 50 60 30 S80 10 80 30 S100 50 100 30" fill="none" stroke="var(--haldi)" stroke-width="1.6" stroke-linecap="round"/></svg>`; }
@@ -1604,11 +1716,11 @@ ACT.confirmOk = () => { const f = confirmFn; confirmFn = null; closeDlg(); if (f
 ACT.rolePicker = () => rolePicker();
 ACT.setRole = el => {
   const r = el.dataset.role; SES.role = r; saveSession(); closeDlg(); clearPrint();
-  const unread = S.notifications.filter(n => n.role === r && !n.read).length;
+  const unread = bellUnread(r);
   toast(`હવે આપ ${ROLES[r].gu} (${ROLES[r].who}) તરીકે છો${unread ? ' · ' + gu(unread) + ' નવા સંદેશ' : ''}`, 'ok');
   if (el.dataset.stay) rerender(); else go(ROLES[r].home);
 };
-ACT.reset = () => confirmDlg('ડેમો ડેટા રીસેટ કરો?', 'બધા ફેરફારો ભૂંસાઈ જશે અને મૂળ ડેમો ડેટા ફરી આવશે. આપની ભૂમિકા યથાવત્ રહેશે.', 'હા, રીસેટ કરો', () => { resetData(); UI.counterSid = null; UI.game = null; toast('ડેમો ડેટા ફરી શરૂ થયો', 'ok'); rerender(); }, true);
+ACT.reset = () => confirmDlg('ડેમો ડેટા રીસેટ કરો?', 'બધા ફેરફારો ભૂંસાઈ જશે અને મૂળ ડેમો ડેટા ફરી આવશે. આપની ભૂમિકા યથાવત્ રહેશે.', 'હા, રીસેટ કરો', () => { resetData(); try { fcCashNow(); kpiPrime(true); } catch (e) {} UI.counterSid = null; UI.game = null; toast('ડેમો ડેટા ફરી શરૂ થયો', 'ok'); rerender(); }, true);
 ACT.scale = el => { SES.textScale = el.dataset.v; saveSession(); rerender(); };
 ACT.lang = el => { SES.lang = el.dataset.v; saveSession(); document.documentElement.lang = SES.lang === 'en' ? 'en' : 'gu'; rerender(); };
 ACT.palette = () => openPalette();
@@ -1622,6 +1734,9 @@ ACT.hdrMore = () => {
   const r = ROLES[SES.role];
   openDlg(L('ડેમો સેટિંગ', 'Demo settings'), `<div class="hsheet"><div class="hrow"><span><span class="demo-chip">${L('ડેમો મોડ', 'Demo mode')}</span> ${L('ભૂમિકા', 'Role')}: <b>${esc(L(r.gu, r.en))}</b> · ${esc(r.who)}</span><button class="btn sm" data-act="rolePicker">${L('ભૂમિકા બદલો', 'Switch role')}</button></div>
     <div class="hrow"><span>${L('અક્ષર કદ', 'Text size')}</span>${sizeSeg()}</div>
+    <div class="hrow"><span>${L('પ્રસ્તુતિ', 'Presentation')} <span class="xs muted">(${L('નામ છુપાં, અક્ષર મોટા', 'names hidden, larger text')})</span></span><button class="btn sm" data-act="presentToggle" aria-pressed="${!!SES.present}">${SES.present ? L('બંધ કરો', 'Turn off') : L('ચાલુ કરો', 'Turn on')}</button></div>
+    <div class="hrow"><span>${L('ડેમો પ્રવાસ', 'Demo tour')}</span><a class="btn sm" href="#/tour" data-act="navClose">${icon('flag')} ${L('શરૂ કરો', 'Start')}</a></div>
+    ${SES.role === 'parent' ? `<div class="hrow"><span>${L('સૂચના પસંદગી', 'Alert preference')} <span class="xs muted">(${notifPref(ME.parent).mode === 'digest' ? 'સારાંશ ' + gu(notifPref(ME.parent).digestAt) : 'તરત'})</span></span><button class="btn sm" data-act="notifPrefs">${L('બદલો', 'Change')}</button></div>` : ''}
     <div class="hrow"><span>${L('ભાષા', 'Language')} <span class="xs muted">(${L('EN: મેનુ અને શીર્ષક જ', 'EN: menus and titles only')})</span></span>${langSeg()}</div>
     <p class="xs muted mt mb0">${L('આ કાલ્પનિક ડેમો છે — કોઈ સાચો ડેટા નથી.', 'This is a fictional demo — no real data.')} <span data-store-v>${L('ડેટા આવૃત્તિ', 'Data version')} v${gu(S.v)}${S.meta.migratedAt ? ' · ' + L('જૂના ડેટામાંથી સ્થળાંતર', 'migrated') + ' ' + fmtDT(S.meta.migratedAt) : ''}</span></p></div>`, '', { cls: 'sheet' });
 };
@@ -1829,7 +1944,7 @@ VIEWS['principal/audit'] = {
         <div class="f"><label for="au-s">વિદ્યાર્થી</label><select id="au-s" data-chg="auf" data-k="sid"><option value="">બધા</option>${kids.map(s => `<option value="${s.id}" ${f.sid === s.id ? 'selected' : ''}>${esc(shortName(s))}</option>`).join('')}</select></div>
       </div></form>
       <section class="card mt"><div class="card-h"><h2>${gu(list.length)} નોંધ</h2>${nf ? `<span class="chip warn">${icon('alert')} ${gu(nf)} ધ્યાન માગે છે</span>` : ''}</div>
-      ${list.length ? `<ol class="aulist">${list.slice(0, 120).map(a => `<li data-role="${a.role}" data-action="${a.action}" class="${flags[a.id] ? 'flag' : ''}"><span class="au-ic" aria-hidden="true">${icon({ reveal: 'eyeOff', print: 'print', export: 'download', lock: 'lock', unlock: 'lock', consent_change: 'shield', data_request: 'shield', edit: 'pen', view: 'search' }[a.action] || 'info')}</span><div class="grow"><div class="xs muted">${gu(a.at.slice(8, 10) + '/' + a.at.slice(5, 7))} ${fmtTime(a.at)} · ${gu(a.id)}</div><div>${auSentence(a)}</div>${flags[a.id] ? `<span class="chip warn xs">${flags[a.id] === 'hours' ? 'શાળા સમય (૧૦–૫) બહાર' : '૧૦ મિનિટમાં ૨૦થી વધુ રેકોર્ડ'}</span>` : ''}</div></li>`).join('')}</ol>` : `<div class="empty">${kolamEmpty()}<p>આ ફિલ્ટરમાં કોઈ નોંધ નથી.</p></div>`}
+      ${list.length ? `<ol class="aulist" data-tour="audit-rows">${list.slice(0, 120).map(a => `<li data-role="${a.role}" data-action="${a.action}" class="${flags[a.id] ? 'flag' : ''}"><span class="au-ic" aria-hidden="true">${icon({ reveal: 'eyeOff', print: 'print', export: 'download', lock: 'lock', unlock: 'lock', consent_change: 'shield', data_request: 'shield', edit: 'pen', view: 'search' }[a.action] || 'info')}</span><div class="grow"><div class="xs muted">${gu(a.at.slice(8, 10) + '/' + a.at.slice(5, 7))} ${fmtTime(a.at)} · ${gu(a.id)}</div><div>${auSentence(a)}</div>${flags[a.id] ? `<span class="chip warn xs">${flags[a.id] === 'hours' ? 'શાળા સમય (૧૦–૫) બહાર' : '૧૦ મિનિટમાં ૨૦થી વધુ રેકોર્ડ'}</span>` : ''}</div></li>`).join('')}</ol>` : `<div class="empty">${kolamEmpty()}<p>આ ફિલ્ટરમાં કોઈ નોંધ નથી.</p></div>`}
       <p class="xs muted mb0">વધુમાં વધુ ${gu(AUDIT_CAP)} નોંધ (જૂની આપમેળે નીકળે). સાચી સિસ્ટમમાં ઓછામાં ઓછું ૧ વર્ષ રાખવી.</p></section>`;
   }
 };
@@ -2012,16 +2127,16 @@ VIEWS[''] = {
   render() {
     const T = today(); const pub = sortNotices(S.notices.filter(n => n.audience.includes('public'))).slice(0, 3);
     const evs = S.events.filter(e => (e.endDate || e.date) >= T).sort((a, b) => a.date < b.date ? -1 : 1).slice(0, 3);
-    return `<section class="hero">
+    return `<section class="hero" data-tour="hero">
       <div><span class="eyebrow">${icon('leaf')} આનંદવન કેળવણી મંડળ સંચાલિત · સ્થાપના ${gu(1978)}</span>
-        <h1>આનંદવન પ્રાથમિક શાળા</h1>
+        <h1>${esc(brandName())}</h1>
         <p class="lead">માતૃભાષામાં મજબૂત પાયો, દુનિયા માટે ખુલ્લી બારી.</p><p class="small muted">ગુજરાતી માધ્યમ · ધોરણ ૧–૮ · વિસનગર · સ્થાપના ૧૯૭૮</p>
         <div class="facts"><div><b>${gu(totalStudents())}</b>વિદ્યાર્થીઓ</div><div><b>${gu(S.staff.length)}</b>શિક્ષકો (આચાર્ય સહિત)</div><div><b>ધો. ${gu(1)}–${gu(8)}</b>ગુજરાતી માધ્યમ</div><div><b>${gu(new Date().getFullYear() - 1978)}</b>વર્ષની સફર</div></div>
         <div class="row"><a class="btn pri" href="#/enquiry">${icon('form')} પ્રવેશ પૂછપરછ</a><a class="btn" href="#/track">${icon('search')} અરજી સ્થિતિ જુઓ</a><a class="btn ghost" href="#/contact">${icon('phone')} સંપર્ક</a></div>
       </div>
       <div>${schoolArt()}</div>
     </section>
-    <div class="mt">${todayStrip()}</div>
+    <div class="mt" data-tour="today-strip">${todayStrip()}</div>
     <div class="rule-d" aria-hidden="true"></div>
     <div class="g2">
       <section class="card rv"><div class="card-h"><h2>તાજી સૂચનાઓ</h2><a href="#/notices" class="small">બધી જુઓ →</a></div><ul class="list">${pub.map(n => noticeItem(n)).join('')}</ul></section>
@@ -2224,13 +2339,15 @@ VIEWS.track = {
       <div class="f mt"><label for="tr-m">મોબાઇલના છેલ્લા ૪ અંક</label><input id="tr-m" name="last4" type="text" inputmode="numeric" maxlength="4" required></div>
       <button class="btn pri block mt" type="submit">${icon('search')} સ્થિતિ જુઓ</button><p class="xs muted mt mb0">ડેમો માટે: ANV-${S.meta.ay + 1}-0005 + ૦૬૧૫</p></form>
       <div id="trackOut">${UI.trackRes || ''}</div></div>`;
-  }
+  },
+  after() { coolBox('track', 'form[data-form=track]'); }
 };
 FORMS.track = (form, d) => {
+  const cd = coolDown('track'); if (cd.left() > 0) return coolBox('track', 'form[data-form=track]');
   const id = toAscii(d.id || '').trim().toUpperCase().replace(/\s+/g, ''); const l4 = toAscii(d.last4 || '').replace(/\D/g, '');
   const e = S.enquiries.find(x => x.id === id && x.mobile.replace(/\D/g, '').slice(-4) === l4);
-  UI.trackId = d.id; UI.trackRes = e ? trackCard(Object.assign({ __own: true }, e)) : `<div class="card note bad" role="alert">અરજી મળી નથી. નંબર અને છેલ્લા ૪ અંક ફરી તપાસો.</div>`;
-  $('#trackOut').innerHTML = UI.trackRes; UI.trackRes = ''; $('#trackOut').firstElementChild && $('#trackOut').firstElementChild.setAttribute('tabindex', '-1'); $('#trackOut').firstElementChild.focus();
+  if (e) cd.ok(); else cd.fail(); UI.trackId = d.id; UI.trackRes = e ? trackCard(Object.assign({ __own: true }, e)) : `<div class="card note bad" role="alert">અરજી મળી નથી. નંબર અને છેલ્લા ૪ અંક ફરી તપાસો.</div>`;
+  $('#trackOut').innerHTML = UI.trackRes; UI.trackRes = ''; $('#trackOut').firstElementChild && $('#trackOut').firstElementChild.setAttribute('tabindex', '-1'); $('#trackOut').firstElementChild.focus(); coolBox('track', 'form[data-form=track]');
 };
 function enqStep(e) { return { submitted: 0, doc_check: 1, principal_review: 2, approved: 3, waitlisted: 3, rejected: 3, admitted: 3 }[e.status]; }
 function trackCard(e) {
@@ -2392,7 +2509,7 @@ function mydataDoc(sid) {
   const seen = (S.audit || []).filter(x => x.recordId === sid && ['view', 'reveal', 'print', 'export'].includes(x.action) && x.role !== 'parent').slice(0, 12);
   const R = (k, v) => `<tr><td style="width:42%">${k}</td><td>${v}</td></tr>`;
   const G = (t, rows) => `<h3>${t}</h3><table><tbody>${rows}</tbody></table>`;
-  return `<div class="doc mydata">${wm()}<div class="dh"><b>આનંદવન પ્રાથમિક શાળા</b><h3>મારી માહિતી — ${esc(fullName(s))}</h3><div class="small">તા. ${fmtDate(today())} · ફક્ત વાંચવા માટે</div></div>
+  return `<div class="doc mydata">${wm()}<div class="dh"><b>${esc(brandName())}</b><h3>મારી માહિતી — ${esc(fullName(s))}</h3><div class="small">તા. ${fmtDate(today())} · ફક્ત વાંચવા માટે</div></div>
     ${G('ઓળખ', R('નામ', esc(fullName(s))) + R('જન્મ તારીખ', fmtDate(s.dob)) + R('ધોરણ / રોલ', secLabel(s.sectionId) + ' / ' + gu(s.roll)) + R('GR નં.', gu(s.gr)) + R('માતા / પિતા', esc(s.motherName) + ' / ' + esc(s.fatherName)))}
     ${G('સંપર્ક (ઢાંકેલો)', R('વાલીનો મોબાઇલ', `<span data-mydata-phone>${maskPhone(s.parentPhone)}</span>`) + R('વિસ્તાર', esc(s.area)))}
     ${G('ભણતર', R('આ મહિને હાજરી', gu(Math.round(st.pct)) + '% (' + gu(st.P) + '/' + gu(st.n) + ' દિવસ)') + R('છેલ્લું પરિણામ', res ? esc(ex.label) + ': ' + gu(res.got) + ' · ગ્રેડ ' + res.g : '—'))}
@@ -2433,6 +2550,48 @@ ACT.dprSet = el => {
   commit(() => dprStatus(r, v, why, 'clerk'));
   toast(`${gu(r.id)}: ${DPR_ST[v]}${v === 'completed' && r.type === 'correction' ? ' — રેકોર્ડ સુધાર્યો' : ''}`, 'ok');
 };
+/* =========================================================
+   V11-13 · White-label preview "તમારી શાળાનું નામ" (R5 / D12)
+   localStorage['anandvan.brand'] = {v:1, name, nameEn, place, accent, at}; not cleared by data reset.
+   ========================================================= */
+function brandDraft() { if (!UI.brand) { const b = BRAND || BRAND_DEFAULT; UI.brand = { name: BRAND ? b.name : '', nameEn: BRAND ? b.nameEn : '', place: BRAND ? b.place : '', accent: b.accent }; } return UI.brand; }
+const brandLen = s => Array.from(String(s || '').trim()).length;
+function brandValid(d) { const n = brandLen(d.name); return n >= 2 && n <= 40 && brandLen(d.nameEn) <= 40 && brandLen(d.place) <= 30; }
+function brandPreview(d) {
+  const name = String(d.name || '').trim() || BRAND_DEFAULT.name, place = String(d.place || '').trim() || BRAND_DEFAULT.place;
+  return `<div class="bp" style="--brand:${esc(d.accent)}">
+    <figure class="bp-hdr"><figcaption class="xs muted">હેડર</figcaption><div class="bp-bar">${emblem(34)}<span class="bname"><b>${esc(name)}</b><small>${esc(place)} · ${demo('પૂર્વદર્શન')}</small></span></div></figure>
+    <div class="bp-docs"><figure><figcaption class="xs muted">ફી પાવતી</figcaption><div class="doc sealed bp-doc">${wm()}<div class="dh"><b>${esc(name)}</b><div class="small">${esc(place)}</div><h3>ફી પાવતી</h3></div><p class="small mb0">પાવતી નં. AVR/${gu(AYS())}/૦૪૫૭ · ₹૩,૧૩૦</p>${sealSvg({ name, place })}</div></figure>
+    <figure><figcaption class="xs muted">પ્રમાણપત્ર</figcaption><div class="doc cert sealed bp-doc">${wm()}<div class="dh"><b>${esc(name)}</b><div class="small">${esc(place)}</div><h3>બોનાફાઇડ પ્રમાણપત્ર</h3></div><p class="small mb0">આથી પ્રમાણિત કરવામાં આવે છે કે…</p>${sealSvg({ name, place })}</div></figure></div></div>`;
+}
+VIEWS.brand = {
+  title: 'તમારી શાળાનું નામ', en: 'Your school name',
+  render() {
+    const d = brandDraft(); const n = brandLen(d.name); const ok = brandValid(d);
+    return pageHead('ડેમો · પૂર્વદર્શન', 'તમારી શાળાનું નામ (પૂર્વદર્શન)', 'આ ડેમો આપની શાળાના નામે કેવો દેખાશે? નામ ફક્ત આ બ્રાઉઝરમાં રહે છે — ક્યાંય મોકલાતું નથી.') + `<div class="g2 brand-g" style="align-items:start">
+      <form class="card fgrid" data-form="brand" novalidate>
+        <div class="f"><label for="br-n">શાળાનું નામ (ગુજરાતી) *</label><input id="br-n" name="name" type="text" value="${esc(d.name)}" maxlength="60" placeholder="${esc(BRAND_DEFAULT.name)}" autocomplete="off" data-inp="brandIn" aria-describedby="br-nc" required><span class="xs muted" id="br-nc" aria-live="polite"><span class="${n > 40 ? 'bad-t' : ''}">${gu(n)}/${gu(40)}</span> · ઓછામાં ઓછા ${gu(2)} અક્ષર</span></div>
+        <div class="f"><label for="br-e">નામ (English, વૈકલ્પિક)</label><input id="br-e" name="nameEn" type="text" value="${esc(d.nameEn)}" maxlength="60" lang="en" autocomplete="off" data-inp="brandIn"></div>
+        <div class="f"><label for="br-p">ગામ / શહેર (વૈકલ્પિક)</label><input id="br-p" name="place" type="text" value="${esc(d.place)}" maxlength="40" placeholder="${esc(BRAND_DEFAULT.place)}" autocomplete="off" data-inp="brandIn"></div>
+        <fieldset class="f swatches"><legend class="flabel">રંગ</legend><div class="sw-row">${BRAND_ACCENTS.map(([t, c]) => `<label class="swc" title="${t}"><input type="radio" name="accent" value="${c}" ${d.accent === c ? 'checked' : ''} data-chg="brandIn"><span class="dot" style="background:${c}"></span><span class="xs">${t}</span></label>`).join('')}</div></fieldset>
+        <div class="row"><button class="btn pri" type="submit" id="br-go" ${ok ? '' : 'disabled'}>${icon('check')} લાગુ કરો</button>${BRAND ? `<button class="btn ghost" type="button" data-act="brandReset">${icon('undo')} મૂળ નામ પાછું</button>` : ''}</div>
+        <p class="xs muted mb0">"નમૂનો / ડેમો" વૉટરમાર્ક અને "કાલ્પનિક શાળા — ડેમો" નોંધ હંમેશાં રહેશે. ડેમો ડેટા રીસેટ કરવાથી નામ જતું નથી.</p></form>
+      <section class="card" aria-labelledby="bp-h"><h2 id="bp-h">જીવંત પૂર્વદર્શન</h2><div id="bp-out">${brandPreview(d)}</div></section></div>`;
+  }
+};
+function brandRead() { const f = $('form[data-form=brand]'); if (!f) return brandDraft(); const fd = formData(f); return Object.assign(brandDraft(), { name: fd.name || '', nameEn: fd.nameEn || '', place: fd.place || '', accent: fd.accent || BRAND_DEFAULT.accent }); }
+INP.brandIn = CHG.brandIn = () => {
+  const d = brandRead(); const n = brandLen(d.name);
+  $('#br-nc').innerHTML = `<span class="${n > 40 ? 'bad-t' : ''}">${gu(n)}/${gu(40)}</span> · ઓછામાં ઓછા ${gu(2)} અક્ષર`;
+  $('#br-go').disabled = !brandValid(d); $('#bp-out').innerHTML = brandPreview(d);
+};
+function saveBrand(o) { try { if (o) localStorage.setItem(BRAND_KEY, JSON.stringify(o)); else localStorage.removeItem(BRAND_KEY); } catch (e) { /* storage blocked: preview lasts for this tab only */ } loadBrand(); if (o && !BRAND) BRAND = { name: o.name, nameEn: o.nameEn, place: o.place || BRAND_DEFAULT.place, accent: o.accent }; applyBrandToken(); }
+FORMS.brand = (form, fd) => {
+  const d = brandRead(); if (!brandValid(d)) return;
+  saveBrand({ v: 1, name: d.name.trim(), nameEn: d.nameEn.trim(), place: d.place.trim(), accent: BRAND_ACCENTS.some(a => a[1] === d.accent) ? d.accent : BRAND_DEFAULT.accent, at: nowISO() });
+  UI.brand = null; rerender(); toast('પૂર્વદર્શન લાગુ થયું — હેડર, પાવતી અને પ્રમાણપત્રમાં નવું નામ', 'ok');
+};
+ACT.brandReset = () => { saveBrand(null); UI.brand = null; rerender(); toast('મૂળ નામ પાછું આવ્યું', 'ok'); };
 
 /* =========================================================
    SHARED: timetable, homework, receipts, report card
@@ -2445,7 +2604,7 @@ const TT5 = {
   5: ['અંગ્રેજી', 'ગણિત', 'ગુજરાતી', 'પર્યાવરણ', 'હિન્દી', 'પુસ્તકાલય'], 6: ['ગુજરાતી', 'ગણિત', 'અંગ્રેજી', 'ચિત્રકામ'],
 };
 function timetable(d) {
-  const wd = pd(d).getDay(); const k = dayKind(d).k; if (k === 'sun' || k === 'hol') return null; const sub = TT5[wd];
+  const wd = pd(d).getDay() || 1; /* demo open day on a Sunday uses Monday's timetable */ const k = dayKind(d).k; if (k === 'sun' || k === 'hol') return null; const sub = TT5[wd];
   if (wd === 6) return [['07:30', '07:45', 'પ્રાર્થના અને યોગ', 1], ['07:45', '08:30', sub[0]], ['08:30', '09:15', sub[1]], ['09:15', '09:40', 'રિસેસ — ટિફિન', 1], ['09:40', '10:25', sub[2]], ['10:25', '11:10', sub[3]], ['11:10', '11:30', 'સફાઈ અને વિદાય', 1]];
   return [['10:30', '10:45', 'પ્રાર્થના સભા', 1], ['10:45', '11:30', sub[0]], ['11:30', '12:15', sub[1]], ['12:15', '13:00', sub[2]], ['13:00', '13:40', 'રિસેસ — ટિફિન', 1], ['13:40', '14:25', sub[3]], ['14:25', '15:10', sub[4]], ['15:10', '15:20', 'નાનો વિરામ', 1], ['15:20', '16:05', sub[5]], ['16:05', '17:00', 'રમતગમત / પ્રવૃત્તિ', 1]];
 }
@@ -2470,8 +2629,8 @@ function starsOf(sid) {
 function receiptDoc(p) {
   const s = stu(p.studentId); const lines = receiptLines(p); const dup = p.printCount > 0;
   const sec = s.sectionId === 'NEW' ? 'ધો. ' + gu(s.std) + ' (નવો પ્રવેશ)' : 'ધો. ' + secLabel(s.sectionId);
-  return `<div class="doc sealed">${wm()}${dup ? '<div class="dup">નકલ</div>' : ''}<div class="dh"><b>આનંદવન પ્રાથમિક શાળા</b><div class="small">${esc(S.school.trust)} · ${esc(S.school.address)}</div><h3 style="margin-top:6px">ફી પાવતી</h3></div>
-  <table><tbody><tr><td>પાવતી નં.</td><td><b>${gu(esc(p.receiptNo)).replace(/\//g, '/<wbr>')}</b></td><td>તારીખ</td><td>${fmtDate(p.at)}</td></tr><tr><td>વિદ્યાર્થી</td><td colspan="3"><b>${esc(fullName(s))}</b></td></tr><tr><td>GR નં.</td><td>${gu(s.gr)}</td><td>ધોરણ</td><td>${sec}</td></tr><tr><td>શૈક્ષણિક વર્ષ</td><td>${gu(p.year)}</td><td>હપ્તો</td><td>${p.items.map(i => i.no ? gu(i.no) : 'પ્રવેશ').join(', ')}</td></tr></tbody></table>
+  return `<div class="doc sealed">${wm()}${dup ? '<div class="dup">નકલ</div>' : ''}<div class="dh"><b>${esc(brandName())}</b><div class="small">${esc(S.school.trust)} · ${esc(S.school.address)}</div><h3 style="margin-top:6px">ફી પાવતી</h3></div>
+  <table><tbody><tr><td>પાવતી નં.</td><td><b>${gu(esc(p.receiptNo)).replace(/\//g, '/<wbr>')}</b>${p.check ? `<div class="vcode" data-tour="check-code">ચકાસણી કોડ: <b lang="en">${esc(p.check)}</b></div>` : ''}</td><td>તારીખ</td><td>${fmtDate(p.at)}</td></tr><tr><td>વિદ્યાર્થી</td><td colspan="3"><b>${esc(fullName(s))}</b></td></tr><tr><td>GR નં.</td><td>${gu(s.gr)}</td><td>ધોરણ</td><td>${sec}</td></tr><tr><td>શૈક્ષણિક વર્ષ</td><td>${gu(p.year)}</td><td>હપ્તો</td><td>${p.items.map(i => i.no ? gu(i.no) : 'પ્રવેશ').join(', ')}</td></tr></tbody></table>
   <table style="margin-top:8px"><thead><tr><th>વિગત</th><th class="num">રકમ</th></tr></thead><tbody>${lines.map(([t, v]) => `<tr><td>${esc(t)}</td><td class="num">${v < 0 ? '− ' + money(-v) : money(v)}</td></tr>`).join('')}<tr><th>કુલ</th><th class="num">${money(p.amount)}</th></tr></tbody></table>
   <p style="margin:8px 0 0"><b>અંકે:</b> ${esc(rupeeWords(p.amount))}</p><p class="small" style="margin:4px 0 0">ચુકવણી: ${MODE_GU[p.mode]}${p.ref ? ' · ' + esc(gu(p.ref)) : ''} · ${p.channel === 'online' ? 'ઓનલાઈન (ડેમો UPI)' : 'કાઉન્ટર'}</p>
   <div class="sig"><span class="small">${FRC_NOTE}</span><div>મેળવનાર: કારકુન (ડેમો)</div></div>
@@ -2480,7 +2639,7 @@ function receiptDoc(p) {
 function showReceipt(no) {
   const p = S.payments.find(x => x.receiptNo === no); if (!p) return;
   const s = stu(p.studentId); if (!canMe('fees', s)) return;
-  openDlg('પાવતી ' + gu(esc(no)), `<div class="preview">${receiptDoc(p)}</div>`, `<button class="btn ghost" data-act="closeDlg">બંધ કરો</button><button class="btn pri" data-act="printReceipt" data-no="${esc(no)}">${icon('print')} છાપો</button>`, { wide: true });
+  openDlg('પાવતી ' + gu(esc(no)), `<div class="preview">${receiptDoc(p)}</div>`, `<button class="btn ghost" data-act="closeDlg">બંધ કરો</button>${p.check ? `<button class="btn" data-act="verifyReceipt" data-no="${esc(no)}" data-tour="verify-btn">${icon('verify')} ચકાસો</button>` : ''}<button class="btn pri" data-act="printReceipt" data-no="${esc(no)}">${icon('print')} છાપો</button>`, { wide: true });
 }
 ACT.receipt = el => showReceipt(el.dataset.no);
 ACT.printReceipt = el => { const p = S.payments.find(x => x.receiptNo === el.dataset.no); if (!p) return; printDoc(receiptDoc(p)); p.printCount++; audit('print', 'receipt', p.studentId, { note: p.receiptNo }); save(); };
@@ -2488,7 +2647,7 @@ function reportDoc(sid) {
   const s = stu(sid); const a = attStats(sid);
   const rows = SUBJ5.map((sub, i) => { const r1 = resultOf(sid, 'UT1').subs[i], r2 = resultOf(sid, 'SEM1').subs[i]; return `<tr><td>${esc(sub)}</td><td class="num">${r1.v == null ? '—' : gu(r1.v) + '/' + gu(r1.max)}</td><td>${r1.g}</td><td class="num">${r2.v == null ? '—' : gu(r2.v) + '/' + gu(r2.max)}</td><td>${r2.g}</td></tr>`; }).join('');
   const t1 = resultOf(sid, 'UT1'), t2 = resultOf(sid, 'SEM1');
-  return `<div class="doc">${wm()}<div class="dh"><b>આનંદવન પ્રાથમિક શાળા</b><div class="small">${esc(S.school.address)}</div><h3 style="margin-top:6px">પ્રગતિ પત્રક — ${gu(AYS())}</h3></div>
+  return `<div class="doc">${wm()}<div class="dh"><b>${esc(brandName())}</b><div class="small">${esc(S.school.address)}</div><h3 style="margin-top:6px">પ્રગતિ પત્રક — ${gu(AYS())}</h3></div>
   <table><tbody><tr><td>નામ</td><td><b>${esc(fullName(s))}</b></td><td>ધોરણ</td><td>${secLabel(s.sectionId)}</td></tr><tr><td>GR નં.</td><td>${gu(s.gr)}</td><td>રોલ</td><td>${gu(s.roll)}</td></tr><tr><td>હાજરી</td><td colspan="3">${gu(a.P)} / ${gu(a.n)} દિવસ (${gu(a.pct)}%)</td></tr></tbody></table>
   <table style="margin-top:8px"><thead><tr><th>વિષય</th><th class="num">એકમ કસોટી–૧</th><th>ગ્રેડ</th><th class="num">પ્રથમ સત્રાંત</th><th>ગ્રેડ</th></tr></thead><tbody>${rows}<tr><th>કુલ</th><th class="num">${gu(t1.got)}/${gu(t1.max)}</th><th>${t1.g}</th><th class="num">${gu(t2.got)}/${gu(t2.max)}</th><th>${t2.g}</th></tr></tbody></table>
   <p style="margin:8px 0 0"><b>શિક્ષકની નોંધ:</b> ${esc(S.remarks[sid] || 'નિયમિત અભ્યાસ ચાલુ રાખે.')}</p>
@@ -2621,13 +2780,13 @@ VIEWS.parent = {
       if (s.van) items.push([tt[tt.length - 1][1], 'શાળા છૂટે — વાન રૂટ શરૂ (ડેમો સમય)', 'wait']);
     } else items.push(['', k.t, '']);
     if (pendLeave.length) items.push(['', `રજા અરજી શિક્ષક પાસે મંજૂરી માટે (${fmtDate(pendLeave[0].from)})`, 'wait']);
-    return `<div class="ph"><div><div class="kick">${icon('heart')} ${fmtLong(T)}</div><h1>મારું બાળક આજે</h1></div></div>${consentPrompt()}
-    <section class="card${SES.consentPrompted.P507 ? '' : ' mt'}" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span class="av" style="width:64px;height:64px;background:var(--accent-wash);color:var(--accent);font-size:28px;font-family:var(--font-display)" aria-hidden="true">${esc(Array.from(s.name)[0])}</span><div class="grow"><div class="display" style="font-size:1.35rem">${esc(fullName(s))}</div><div class="small muted">ધોરણ ${secLabel(s.sectionId)} · રોલ ${gu(s.roll)} · GR ${gu(s.gr)} · વર્ગશિક્ષક: ${esc(staffBy('T05').name)}</div></div><span class="chip ${tc}" style="font-size:.95rem">આજે: ${esc(ts)}</span></section>
+    return `<div class="ph"><div><div class="kick">${icon('heart')} ${fmtLong(T)}</div><h1>મારું બાળક આજે</h1></div></div>${consentPrompt()}${digestCard(s.id)}
+    <section class="card mt" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span class="av" style="width:64px;height:64px;background:var(--accent-wash);color:var(--accent);font-size:28px;font-family:var(--font-display)" aria-hidden="true">${esc(Array.from(s.name)[0])}</span><div class="grow"><div class="display" style="font-size:1.35rem">${esc(fullName(s))}</div><div class="small muted">ધોરણ ${secLabel(s.sectionId)} · રોલ ${gu(s.roll)} · GR ${gu(s.gr)} · વર્ગશિક્ષક: ${esc(staffBy('T05').name)}</div></div><span class="chip ${tc}" style="font-size:.95rem">આજે: ${esc(ts)}</span></section>
     ${quickRow(s, ds, l)}
     <div class="kpis mt">
       <a class="kpi ok" href="#/parent/attendance"><div class="k">આ મહિને હાજરી</div><div class="v">${gu(Math.round(st.pct))}%</div>${bdots(st.pct, 'ok')}<div class="s">${gu(st.P)}/${gu(st.n)} દિવસ</div></a>
       <a class="kpi warn" href="#/parent/homework"><div class="k">બાકી ગૃહકાર્ય</div><div class="v">${gu(hwDue.length)}</div><div class="s">${hwFor('5A').some(h => hwLate(h, s.id)) ? '! એક મોડું છે' : 'સમયસર'}</div></a>
-      <a class="kpi ${ds.overdue ? 'bad' : ''}" href="#/parent/fees"><div class="k">ફી</div><div class="v">${l.installments.every(i => i.free) ? 'માફ' : money(ds.remaining)}</div><div class="s">${ds.overdue ? 'મુદત વીતી: ' + money(ds.overdue) : l.installments.every(i => i.free) ? 'સરકારી યોજના હેઠળ' : ds.next ? 'આગામી: ' + fmtDate(ds.next.due) : icon('check') + ' બધું ભરેલ'}</div></a>
+      <a class="kpi ${ds.overdue ? 'bad' : ''}" href="#/parent/fees"><div class="k">ફી</div><div class="v" data-track="pa.due">${l.installments.every(i => i.free) ? 'માફ' : money(ds.remaining)}</div><div class="s">${ds.overdue ? 'મુદત વીતી: ' + money(ds.overdue) : l.installments.every(i => i.free) ? 'સરકારી યોજના હેઠળ' : ds.next ? 'આગામી: ' + fmtDate(ds.next.due) : icon('check') + ' બધું ભરેલ'}</div></a>
       <a class="kpi" href="#/parent/notices"><div class="k">વાંચવાની બાકી સૂચના</div><div class="v">${gu(unread.length)}</div><div class="s">${unread[0] ? esc(unread[0].title.slice(0, 28)) + '…' : icon('check') + ' બધી વાંચી'}</div></a>
     </div>
     <div class="g2 mt"><section class="card"><h2>આજની સમયરેખા</h2><ol class="tl">${items.map(([t, x, c]) => `<li class="${c}">${t ? `<time>${fmtTime12(t)}</time>` : ''}${esc(x)}</li>`).join('')}</ol><p class="xs muted mb0">સમય શાળાના સમયપત્રક મુજબ છે; બાળકનું સ્થાન કે આગમન સમય નોંધાતો નથી.</p></section>
@@ -2694,7 +2853,7 @@ function quickRow(s, ds, l) {
   let panel = '';
   if (q === 'pick') panel = `<div class="qpanel" role="group" aria-label="રજાનું કારણ"><span class="small">કારણ પસંદ કરો:</span>${QL_TYPES.map(([g]) => `<button class="btn sm" data-act="qLeaveType" data-t="${g}">${g}</button>`).join('')}<button class="btn sm ghost" data-act="qLeave" data-v="">રદ</button></div>`;
   else if (q) panel = `<div class="qpanel" role="group" aria-label="રજા અરજીની ખાતરી"><span class="grow small"><b>${esc(q)}</b> · ${fmtDate(f)} – ${fmtDate(t)} · વર્ગશિક્ષકને જશે</span><button class="btn sm pri" data-act="qLeaveSend">${icon('send')} મોકલો</button><button class="btn sm ghost" data-act="qLeave" data-v="pick">બદલો</button></div>`;
-  return `<div class="quick mt"><button class="qbtn" data-act="qLeave" data-v="${q ? '' : 'pick'}" aria-expanded="${!!q}">${icon('door')}<span>આજે રજા જોઈએ?</span></button>${free ? '' : `<a class="qbtn${ds.remaining ? ' due' : ''}" href="#/parent/fees">${icon('rupee')}<span>${ds.remaining ? money(ds.remaining) + ' હમણાં ભરો' : 'ફી ભરેલ છે'}</span></a>`}${s.van ? `<a class="qbtn" href="#/parent/van">${icon('bus')}<span>વાન</span></a>` : ''}</div>${panel}`;
+  return `<div class="quick mt" data-tour="quick-leave"><button class="qbtn" data-act="qLeave" data-v="${q ? '' : 'pick'}" aria-expanded="${!!q}">${icon('door')}<span>આજે રજા જોઈએ?</span></button>${free ? '' : `<a class="qbtn${ds.remaining ? ' due' : ''}" href="#/parent/fees">${icon('rupee')}<span>${ds.remaining ? money(ds.remaining) + ' હમણાં ભરો' : 'ફી ભરેલ છે'}</span></a>`}${s.van ? `<a class="qbtn" href="#/parent/van">${icon('bus')}<span>વાન</span></a>` : ''}</div>${panel}`;
 }
 ACT.qLeave = el => { UI.qLeave = el.dataset.v || null; rerender(); const b = $(UI.qLeave ? '.qpanel button' : '.quick .qbtn'); if (b) b.focus(); };
 ACT.qLeaveType = el => { UI.qLeave = el.dataset.t; rerender(); const b = $('[data-act=qLeaveSend]'); if (b) b.focus(); };
@@ -2706,9 +2865,9 @@ VIEWS['parent/fees'] = {
     const heads = Object.entries(l.heads).concat(l.van ? [['van', l.van === 'A' ? 3000 : 4500]] : []);
     return pageHead(esc(fullName(s)) + ' · ' + gu(AYS()), 'ફી', '') + (free ? `<section class="card"><h2>ફી: માફ</h2><p class="mb0">સરકારી યોજના હેઠળ આ વર્ષે શાળાની કોઈ ફી ભરવાની નથી.</p></section>` : `
     <div class="g2" style="align-items:start"><section class="card"><h2>હપ્તા</h2><ul class="list">${l.installments.map(it => { const st = instStatus(it); const left = it.amount - it.paid; return `<li><div class="grow"><div class="row between"><b>હપ્તો ${gu(it.no)}</b>${instChip(it)}</div><div class="small muted">મુદત ${fmtDate(it.due)} · ${money(it.amount)}${it.paid && left > 0 ? ' · ભરેલ ' + money(it.paid) : ''}</div><div class="xs muted">${Object.entries(it.breakup).map(([h, v]) => `${HEAD_GU[h]} ${v < 0 ? '−' + money(-v) : money(v)}`).join(' · ')}</div>
-      ${left > 0 ? `<button class="btn sm pri mt" data-act="upi" data-no="${it.no}">${icon('rupee')} હમણાં ફી ભરો ${money(left)} <span class="xs">(ડેમો UPI)</span></button>` : ''}</div></li>`; }).join('')}</ul></section>
+      ${left > 0 ? `<button class="btn sm pri mt" data-act="upi" data-no="${it.no}" data-tour="pay-now">${icon('rupee')} હમણાં ફી ભરો ${money(left)} <span class="xs">(ડેમો UPI)</span></button>` : ''}</div></li>`; }).join('')}</ul></section>
     <section class="card"><h2>ફીની વિગત (વાર્ષિક)</h2><table class="reg"><tbody>${heads.map(([h, v]) => `<tr><td>${HEAD_GU[h]}${h === 'van' ? ' (ઝોન ' + l.van + ')' : ''}</td><td class="num">${money(v)}</td></tr>`).join('')}${l.concession && l.concession.status === 'approved' ? `<tr><td>ફી રાહત</td><td class="num">− ${money(l.concession.amount)}</td></tr>` : ''}</tbody><tfoot><tr><td>કુલ</td><td class="num">${money(sum(l.installments.map(i => i.amount)))}</td></tr></tfoot></table><p class="xs muted mt mb0">${demo('FRC ડેમો')} ${esc(FRC_NOTE)}</p></section></div>`) +
-      `<section class="card mt"><h2>પાવતીઓ</h2>${pays.length ? `<div class="tw"><table class="reg"><thead><tr><th>પાવતી નં.</th><th>તારીખ</th><th class="num">રકમ</th><th>રીત</th><th></th></tr></thead><tbody>${pays.map(p => `<tr><td>${gu(esc(p.receiptNo))}</td><td>${fmtDate(p.at)}</td><td class="num">${money(p.amount)}</td><td>${MODE_GU[p.mode]} · ${p.channel === 'online' ? 'ઓનલાઈન' : 'કાઉન્ટર'}</td><td><button class="btn sm ghost" data-act="receipt" data-no="${esc(p.receiptNo)}">જુઓ / છાપો</button></td></tr>`).join('')}</tbody></table></div>` : `<div class="empty">${kolamEmpty()}<p>હજી કોઈ પાવતી નથી.</p></div>`}</section>`;
+      `<section class="card mt"><div class="card-h"><h2>પાવતીઓ</h2><a class="small" href="#/verify">${icon('verify')} પાવતી ચકાસો</a></div>${pays.length ? `<div class="tw"><table class="reg"><thead><tr><th>પાવતી નં.</th><th>તારીખ</th><th class="num">રકમ</th><th>રીત</th><th></th></tr></thead><tbody>${pays.map(p => `<tr><td>${gu(esc(p.receiptNo))}</td><td>${fmtDate(p.at)}</td><td class="num">${money(p.amount)}</td><td>${MODE_GU[p.mode]} · ${p.channel === 'online' ? 'ઓનલાઈન' : 'કાઉન્ટર'}</td><td><button class="btn sm ghost" data-act="receipt" data-no="${esc(p.receiptNo)}">જુઓ / છાપો</button></td></tr>`).join('')}</tbody></table></div>` : `<div class="empty">${kolamEmpty()}<p>હજી કોઈ પાવતી નથી.</p></div>`}</section>`;
   }
 };
 function qrSvg() { const R = rng(42); let cells = ''; for (let y = 0; y < 21; y++) for (let x = 0; x < 21; x++) { const fin = (x < 7 && y < 7) || (x > 13 && y < 7) || (x < 7 && y > 13); if (fin) { const lx = x % 14 > 6 ? x - 14 : x, ly = y > 13 ? y - 14 : y; const ring = lx === 0 || lx === 6 || ly === 0 || ly === 6 || (lx >= 2 && lx <= 4 && ly >= 2 && ly <= 4); if (ring) cells += `<rect x="${x}" y="${y}" width="1" height="1"/>`; } else if (R() < .45) cells += `<rect x="${x}" y="${y}" width="1" height="1"/>`; } return `<svg viewBox="-1 -1 23 23" width="170" height="170" role="img" aria-label="ડેમો QR — સ્કેન ન કરો" style="background:#fff;border:1px solid var(--rule)"><g fill="#2A2019">${cells}</g><rect x="6" y="9" width="9" height="3" fill="#fff"/><text x="10.5" y="11.3" text-anchor="middle" font-size="2" font-weight="700" fill="#B42A30">ડેમો</text></svg>`; }
@@ -2722,7 +2881,7 @@ ACT.upiPaid = el => {
   el.disabled = true; el.textContent = 'પ્રક્રિયા ચાલુ…';
   setTimeout(() => {
     const p = recordPayment('S507', [no], amt, 'upi', 'UPI-DEMO-' + String(Date.now()).slice(-8), 'online'); save();
-    openDlg(icon('check') + ' ચુકવણી સફળ', `<div class="note ok">${money(p.amount)} મળ્યા. પાવતી નં. ${gu(esc(p.receiptNo))}. ડેમો SMS મોકલાયો.</div><div class="preview mt">${receiptDoc(p)}</div>`, `<button class="btn ghost" data-act="closeDlg">બંધ કરો</button><button class="btn pri" data-act="printReceipt" data-no="${esc(p.receiptNo)}">${icon('print')} છાપો</button>`, { wide: true, onClose: () => rerender() });
+    openDlg(icon('check') + ' ચુકવણી સફળ', `<div class="note ok">${money(p.amount)} મળ્યા. પાવતી નં. ${gu(esc(p.receiptNo))}. ડેમો SMS મોકલાયો.</div><div class="preview mt">${receiptDoc(p)}</div>`, `<button class="btn ghost" data-act="closeDlg">બંધ કરો</button><button class="btn" data-act="verifyReceipt" data-no="${esc(p.receiptNo)}" data-tour="verify-btn">${icon('verify')} ચકાસો</button><button class="btn pri" data-act="printReceipt" data-no="${esc(p.receiptNo)}">${icon('print')} છાપો</button>`, { wide: true, onClose: () => rerender() });
   }, 900);
 };
 VIEWS['parent/homework'] = {
@@ -2845,6 +3004,91 @@ function consentPrompt() {
   return '';
 }
 ACT.cLater = () => { SES.consentPrompted.P507 = 'later'; saveSession(); rerender(); };
+/* =========================================================
+   V11-11 · Daily digest "આજનો સારાંશ" (R1-01, PS-34)
+   ========================================================= */
+const DIGEST_TIMES = ['17:00', '18:00', '19:00', '20:00'];
+function notifPref(uid) { const p = (S.prefs && S.prefs.notify && S.prefs.notify[uid]) || {}; return { mode: p.mode === 'digest' ? 'digest' : 'instant', digestAt: DIGEST_TIMES.includes(p.digestAt) ? p.digestAt : '18:00', seen: p.seen || '' }; }
+const digestMode = () => notifPref(ME.parent).mode === 'digest';
+const hmNow = () => { const d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+/* After digestAt the bell carries one synthetic "ready" entry (computed at render, no timers) */
+function digestReady(role) { if (role !== 'parent' || !digestMode()) return false; const p = notifPref(ME.parent); return hmNow() >= p.digestAt; }
+function bellUnread(role) {
+  if (role === 'visitor') return 0;
+  const n = S.notifications.filter(x => x.role === role && !x.read && !x.batched).length;
+  return n + (digestReady(role) && notifPref(ME.parent).seen !== today() ? 1 : 0);
+}
+ACT.openDigest = () => { const p = S.prefs.notify[ME.parent] || (S.prefs.notify[ME.parent] = { mode: 'digest', digestAt: '18:00' }); p.seen = today(); S.notifications.forEach(n => { if (n.role === 'parent' && n.batched) n.read = true; }); save(); closeDlg(); if (route().path === 'parent') rerender(); else go('parent'); setTimeout(() => { const c = $('#digest'); if (c) c.scrollIntoView({ block: 'start' }); }, 0); };
+
+/* Lines in fixed order: attendance → homework due tomorrow → new notices → fee ≤ 7 days → leave decision → teacher reply */
+function digestLines(sid, T) {
+  const s = stu(sid); const out = []; const k = dayKind(T).k;
+  if (k !== 'sun' && k !== 'hol') { const [ts] = todayStatus(sid); out.push({ kind: 'att', text: ts.startsWith('હાજરી') ? ts : 'હાજરી: ' + ts }); }
+  const tm = nextSchoolDay(T, 1); const hw = hwFor(s.sectionId).filter(h => h.due === tm && !h.done[sid]);
+  if (hw.length) out.push({ kind: 'hw', text: `કાલે આપવાનું ગૃહકાર્ય: ${hw.map(h => h.subject + ' — ' + h.title).slice(0, 2).join('; ')}${hw.length > 2 ? ' +' + gu(hw.length - 2) + ' વધુ' : ''}` });
+  const nn = noticesFor('parent').filter(n => String(n.publishedAt || '').slice(0, 10) === T || (n.ackRequired && !myAck(n, 'parent')));
+  if (nn.length) out.push({ kind: 'notice', text: `નવી સૂચના: ${nn.slice(0, 3).map(n => n.title).join(' · ')}${nn.length > 3 ? ' +' + gu(nn.length - 3) + ' વધુ' : ''}` });
+  const l = ledger(sid); const due = l ? l.installments.filter(i => !i.free && i.amount - i.paid > 0 && i.due >= T && i.due <= addDays(T, 7)) : [];
+  if (due.length) out.push({ kind: 'fee', text: `ફી: ${money(sum(due.map(i => i.amount - i.paid)))} — મુદત ${fmtDate(due[0].due)}` });
+  const lv = S.leaves.filter(x => x.studentId === sid && x.decidedAt && String(x.decidedAt).slice(0, 10) === T);
+  lv.forEach(x => out.push({ kind: 'leave', text: `રજા અરજી (${fmtDate(x.from)}): ${x.status === 'approved' ? 'મંજૂર' : 'નામંજૂર'}` }));
+  lv.filter(x => x.comment).forEach(x => out.push({ kind: 'reply', text: 'શિક્ષકનો જવાબ: ' + x.comment.slice(0, 80) }));
+  return out.slice(0, 6);
+}
+function digestText(sid, lines, T) {
+  const s = stu(sid); const head = `${brandName()} — ${fmtDate(T)}\n${dispName(s, 'first')}નો આજનો સારાંશ:`;
+  const body = lines.length ? lines.map(x => '• ' + x.text).join('\n') : 'આજે કોઈ નવી વાત નથી.';
+  let t = head + '\n' + body + '\n(ડેમો)'; if (t.length > 600) t = t.slice(0, 597) + '…'; return t;
+}
+const waHref = t => 'https://wa.me/?text=' + encodeURIComponent(t);
+/* One digest per user · student · day; viewing again updates it in place */
+function recordDigest(sid, T, lines, text) {
+  if (!Array.isArray(S.digests)) S.digests = [];
+  const ex = S.digests.find(d => d.userId === ME.parent && d.studentId === sid && d.date === T);
+  if (ex) { if (ex.text !== text) { ex.lines = lines; ex.text = text; save(); } return ex; }
+  const d = { id: 'DG-' + pad(++S.meta.counters.digest, 4), userId: ME.parent, studentId: sid, date: T, lines, text, sharedVia: null, sharedAt: null };
+  S.digests.unshift(d); if (S.digests.length > 60) S.digests.length = 60; save(); return d;
+}
+function digestCard(sid) {
+  const T = today(); const lines = digestLines(sid, T); const text = digestText(sid, lines, T); const p = notifPref(ME.parent);
+  return `<section class="card digest" id="digest" data-tour="digest" aria-labelledby="dg-h"><div class="card-h"><h2 id="dg-h">${icon('sparkle')} આજનો સારાંશ</h2><span class="xs muted">${p.mode === 'digest' ? 'રોજ ' + gu(p.digestAt) + ' વાગ્યે' : 'તરત સૂચના'} · <button class="linkbtn" data-act="notifPrefs">બદલો</button></span></div>
+    ${lines.length ? `<ul class="dglist">${lines.map(x => `<li data-k="${x.kind}">${esc(x.text)}</li>`).join('')}</ul>` : '<p class="muted mb0">આજે કોઈ નવી વાત નથી.</p>'}
+    <div class="row mt"><a class="btn sm" href="${esc(waHref(text))}" target="_blank" rel="noopener" data-act="digestShare" data-via="whatsapp">${icon('send')} WhatsApp પર મોકલો</a><button class="btn sm ghost" data-act="digestShare" data-via="copy">${icon('copy')} કોપી કરો</button></div>
+    <p class="xs muted mb0 mt">WhatsApp: ગ્રુપમાં નહીં, પોતાના માટે. ${demo()}</p></section>`;
+}
+ACT.digestShare = el => {
+  const sid = hetvi().id; const T = today(); const lines = digestLines(sid, T); const d = recordDigest(sid, T, lines, digestText(sid, lines, T));
+  d.sharedVia = el.dataset.via; d.sharedAt = nowISO(); save();
+  if (el.dataset.via === 'copy') copyText(d.text);
+};
+ACT.notifPrefs = () => {
+  const p = notifPref(ME.parent);
+  openDlg('સૂચના પસંદગી', `<form data-form="notifPrefs" class="fgrid"><fieldset class="f" style="border:0;padding:0;margin:0"><legend class="flabel">કેવી રીતે જાણ કરવી?</legend>
+    <label class="check"><input type="radio" name="mode" value="digest" ${p.mode === 'digest' ? 'checked' : ''}> દિવસમાં એક વાર સારાંશ <span class="xs muted">(ગેરહાજરી અને તાકીદની વાત તો તરત જ)</span></label>
+    <label class="check"><input type="radio" name="mode" value="instant" ${p.mode === 'instant' ? 'checked' : ''}> દરેક વાત તરત</label></fieldset>
+    <div class="f"><label for="np-t">સારાંશનો સમય</label><select id="np-t" name="at">${DIGEST_TIMES.map(t => `<option value="${t}" ${t === p.digestAt ? 'selected' : ''}>${gu(t)}</option>`).join('')}</select></div>
+    <button class="btn pri" type="submit">${icon('check')} સાચવો</button></form>`, '', { cls: 'sheet' });
+};
+FORMS.notifPrefs = (form, d) => { commit(() => { const cur = S.prefs.notify[ME.parent] || {}; S.prefs.notify[ME.parent] = Object.assign(cur, { mode: d.mode === 'instant' ? 'instant' : 'digest', digestAt: DIGEST_TIMES.includes(d.at) ? d.at : '18:00' }); log('prefs.notify', 'સૂચના પસંદગી: ' + (d.mode === 'instant' ? 'તરત' : 'સારાંશ ' + d.at)); }); closeDlg(); toast('સાચવ્યું', 'ok'); };
+
+/* Teacher "આજનો વર્ગ સંદેશ": class level only — no child names, absences, fees or health (PS-34) */
+function classMsg(secId, T) {
+  const tm = nextSchoolDay(T, 1); const hw = hwFor(secId).filter(h => h.assignedOn === T || h.due === tm);
+  const nn = S.notices.filter(n => String(n.publishedAt || '').slice(0, 10) === T && (n.audience || []).includes('parent'));
+  const lines = [];
+  hw.forEach(h => lines.push(`ગૃહકાર્ય (${h.subject}): ${h.title} — ${fmtDM(h.due)} સુધી`));
+  nn.slice(0, 3).forEach(n => lines.push('સૂચના: ' + n.title));
+  const tt = timetable(tm); lines.push(tt ? `કાલે (${DAY_S[pd(tm).getDay()]}) શાળા ${fmtTime12(tt[0][0])}થી.` : 'કાલે રજા છે.');
+  return `${brandName()} · ધો. ${secLabel(secId)} — ${fmtDate(T)}\n` + lines.map(x => '• ' + x).join('\n') + '\n— વર્ગશિક્ષક (ડેમો)';
+}
+const smsSegments = t => { const n = Array.from(t).length; return n <= 70 ? 1 : Math.ceil(n / 67); }; /* Unicode SMS: 70 / 67 per part */
+function classMsgCard() {
+  const t = classMsg('5A', today());
+  return `<section class="card mt" id="classmsg" aria-labelledby="cm-h"><div class="card-h"><h2 id="cm-h">${icon('msg')} આજનો વર્ગ સંદેશ</h2><span class="chip">${gu(smsSegments(t))} SMS ભાગ</span></div>
+    <pre class="cmsg">${esc(t)}</pre><p class="xs muted">ફક્ત વર્ગની વાત — કોઈ બાળકનું નામ, ગેરહાજરી, ફી કે આરોગ્ય નહીં.</p>
+    <div class="row"><a class="btn sm" href="${esc(waHref(t))}" target="_blank" rel="noopener">${icon('send')} WhatsApp પર મોકલો</a><button class="btn sm ghost" data-act="classMsgCopy">${icon('copy')} કોપી કરો</button></div></section>`;
+}
+ACT.classMsgCopy = () => copyText(classMsg('5A', today()));
 
 /* =========================================================
    TEACHER (નયનાબેન વ્યાસ · 5-અ)
@@ -2883,7 +3127,7 @@ VIEWS.teacher = {
     return head + leaveBanner() + `<section class="card"><div class="card-h"><label class="check" style="min-height:44px"><input type="checkbox" data-chg="attQuick" ${quick ? 'checked' : ''}> ફક્ત ગેરહાજર પસંદ કરો</label><button class="btn sm ghost" data-act="attAllP">બધા હાજર</button></div>
     ${quick ? `<p class="small muted">ગેરહાજર બાળકના રોલ નંબર પર ટૅપ કરો. રજા મંજૂર હોય તે લૉક છે.</p><div class="rollgrid" role="group" aria-label="ગેરહાજર રોલ નંબર">${all.map((s, i) => s.leftOn ? '' : `<button type="button" data-act="attQuickSet" data-i="${i}" data-status="${m[i]}" aria-pressed="${m[i] === 'A'}" ${m[i] === 'L' ? 'disabled' : ''} aria-label="રોલ ${gu(s.roll)} ${esc(shortName(s))}${m[i] === 'L' ? ' — રજા' : ''}">${gu(s.roll)}${m[i] === 'L' ? '<small>ર</small>' : ''}</button>`).join('')}</div>` : ''}
     <ul class="roll"${quick ? ' hidden' : ''}>${all.map((s, i) => { if (s.leftOn) return ''; const lv = approvedLeave(s.id, T); const v = m[i]; return `<li data-sid="${s.id}" data-status="${v}"><span class="rn">${gu(s.roll)}</span><span class="nm">${esc(fullName(s))}${healthChip(s) ? '<br>' + healthChip(s) : ''}${lv ? `<br><span class="xs muted">રજા અરજી મંજૂર (${esc(lv.type)}) — લૉક</span>` : ''}</span><span class="seg" role="group" aria-label="${esc(shortName(s))} હાજરી">${['P', 'A', 'L'].map(c => `<button data-act="attSet" data-i="${i}" data-v="${c}" aria-pressed="${v === c}" ${lv ? 'disabled' : ''} title="${c === 'P' ? 'હાજર' : c === 'A' ? 'ગેરહાજર' : 'રજા'}">${ATT_LBL[c]}</button>`).join('')}</span></li>`; }).join('')}</ul>
-    <div class="act-bar">${summary}<button class="btn pri" data-act="attReview">આગળ — સમીક્ષા</button></div></section>`;
+    <div class="act-bar" data-tour="act-bar">${summary}<button class="btn pri" data-act="attReview">આગળ — સમીક્ષા</button></div></section>`;
   }
 };
 function attCounts() { const m = UI.att.marks; const st = $('#main [role=status]'); if (st) st.innerHTML = `<span class="chip ok">હાજર ${gu(m.filter(x => x === 'P').length)}</span><span class="chip bad">ગેરહાજર ${gu(m.filter(x => x === 'A').length)}</span><span class="chip warn">રજા ${gu(m.filter(x => x === 'L').length)}</span>`; }
@@ -2893,7 +3137,7 @@ CHG.attQuick = el => { UI.attQuick = el.checked; rerender(); };
 /* V11-03 pending-leave banner (teacher home + attendance) */
 function leaveBanner() {
   const pend = S.leaves.filter(l => l.status === 'pending' && can('teacher', 'leaveReason', l)); if (!pend.length) return '';
-  return `<section class="lvbanner" aria-label="બાકી રજા અરજીઓ">${pend.slice(0, 3).map(l => { const s = stu(l.studentId); return `<div class="row"><span class="grow">${icon('door')} <b>${esc(s.name)}ની રજા અરજી</b> <span class="small">· ${fmtDate(l.from)}${l.to !== l.from ? '–' + fmtDate(l.to) : ''} · ${esc(l.type)}</span></span><button class="btn sm ok" data-act="leaveDecide" data-id="${l.id}" data-v="approved">${icon('check')} મંજૂર</button><a class="btn sm ghost" href="#/teacher/leaves">${icon('x')} નામંજૂર</a></div>`; }).join('')}${pend.length > 3 ? `<a class="small" href="#/teacher/leaves">બધી ${gu(pend.length)} અરજીઓ જુઓ</a>` : ''}</section>`;
+  return `<section class="lvbanner" data-tour="leave-banner" aria-label="બાકી રજા અરજીઓ">${pend.slice(0, 3).map(l => { const s = stu(l.studentId); return `<div class="row"><span class="grow">${icon('door')} <b>${esc(s.name)}ની રજા અરજી</b> <span class="small">· ${fmtDate(l.from)}${l.to !== l.from ? '–' + fmtDate(l.to) : ''} · ${esc(l.type)}</span></span><button class="btn sm ok" data-act="leaveDecide" data-id="${l.id}" data-v="approved">${icon('check')} મંજૂર</button><a class="btn sm ghost" href="#/teacher/leaves">${icon('x')} નામંજૂર</a></div>`; }).join('')}${pend.length > 3 ? `<a class="small" href="#/teacher/leaves">બધી ${gu(pend.length)} અરજીઓ જુઓ</a>` : ''}</section>`;
 }
 ACT.attAllP = () => { const T = today(); allRoster('5A').forEach((s, i) => { if (!s.leftOn && !approvedLeave(s.id, T)) UI.att.marks[i] = 'P'; }); rerender(); };
 ACT.attReview = () => { UI.att.step = 'review'; rerender(); };
@@ -3008,7 +3252,7 @@ VIEWS['teacher/register'] = {
     return pageHead('ધો. ૫-અ', 'વર્ગ રજિસ્ટર', '૭૫%થી ઓછી હાજરી લાલ પટ્ટીમાં. મોબાઇલ નંબર ઢાંકેલા છે.', `<button class="btn" data-act="printRegister">${icon('print')} છાપો</button>`) + `<div class="tw"><table class="reg"><thead><tr><th>રોલ · નામ</th><th>GR</th><th>જન્મ તારીખ</th><th>વાલી</th><th>મોબાઇલ</th><th>ગામ</th><th>આરોગ્ય</th><th class="num">આ મહિને</th></tr></thead><tbody>${rs.filter(s => can(SES.role, 'name', s)).map(s => { const st = attStats(s.id, a); return `<tr class="${st.pct < 75 ? 'hl' : ''}"><td>${gu(s.roll)} · ${esc(fullName(s))}</td><td>${gu(s.gr)}</td><td>${fmtDate(s.dob)}</td><td>${esc(s.motherName)} / ${esc(s.fatherName)}</td><td>${phoneHtml(s.parentPhone, 'student', s.id)}</td><td>${esc(s.area)}</td><td>${healthChip(s, true)}</td><td class="num">${gu(st.pct)}%${st.pct < 75 ? ' !' : ''}</td></tr>`; }).join('')}</tbody></table></div>`;
   }
 };
-ACT.printRegister = () => guardedExport('વર્ગ રજિસ્ટર ૫-અ', () => { const [a] = monthRange(0); printDoc(`<div class="doc">${wm()}<div class="dh"><b>આનંદવન પ્રાથમિક શાળા</b><h3>વર્ગ રજિસ્ટર — ધો. ૫-અ</h3></div><table><thead><tr><th>રોલ</th><th>નામ</th><th>GR</th><th>જન્મ તારીખ</th><th>મોબાઇલ</th><th class="num">હાજરી</th></tr></thead><tbody>${roster('5A').map(s => `<tr><td>${gu(s.roll)}</td><td>${esc(fullName(s))}</td><td>${gu(s.gr)}</td><td>${fmtDate(s.dob)}</td><td>${maskPhone(s.parentPhone)}</td><td class="num">${gu(attStats(s.id, a).pct)}%</td></tr>`).join('')}</tbody></table>${confFooter()}</div>`); }, { action: 'print', entity: 'classRegister', recordId: '5A' });
+ACT.printRegister = () => guardedExport('વર્ગ રજિસ્ટર ૫-અ', () => { const [a] = monthRange(0); printDoc(`<div class="doc">${wm()}<div class="dh"><b>${esc(brandName())}</b><h3>વર્ગ રજિસ્ટર — ધો. ૫-અ</h3></div><table><thead><tr><th>રોલ</th><th>નામ</th><th>GR</th><th>જન્મ તારીખ</th><th>મોબાઇલ</th><th class="num">હાજરી</th></tr></thead><tbody>${roster('5A').map(s => `<tr><td>${gu(s.roll)}</td><td>${esc(fullName(s))}</td><td>${gu(s.gr)}</td><td>${fmtDate(s.dob)}</td><td>${maskPhone(s.parentPhone)}</td><td class="num">${gu(attStats(s.id, a).pct)}%</td></tr>`).join('')}</tbody></table>${confFooter()}</div>`); }, { action: 'print', entity: 'classRegister', recordId: '5A' });
 VIEWS['teacher/notices'] = { title: 'સૂચનાઓ', en: 'Notices', render() { return pageHead('શિક્ષક', 'મારા માટે સૂચનાઓ', '') + noticesView('teacher'); } };
 
 /* =========================================================
@@ -3029,18 +3273,18 @@ VIEWS.principal = {
     const concP = S.concessions.filter(c => c.status === 'pending'); const jobsP = S.applications.filter(x => ['shortlist', 'interview', 'offer'].includes(x.status));
     return pageHead(fmtLong(T), 'આજની ઝલક', 'શાળા એક નજરે — દરેક ટાઇલ પર ટૅપ કરી વિગત જુઓ.', `<button class="btn ghost" data-act="regCsv">${icon('download')} રજિસ્ટર CSV</button>`) + `
     <div class="kpis">
-      <a class="kpi ok" href="#/principal"><div class="k">આજની હાજરી <span class="demo-chip">અન્ય વર્ગો ડેમો</span></div><div class="v">${open && sc.n ? gu(Math.round(sc.pct * 100)) + '%' : '—'}</div>${bdots(sc.pct * 100, 'ok')}<div class="s">${gu(sc.P)} / ${gu(sc.n)} · ${gu(sc.marked)}/${gu(sc.total)} વર્ગ</div></a>
+      <a class="kpi ok" href="#/principal"><div class="k">આજની હાજરી <span class="demo-chip">અન્ય વર્ગો ડેમો</span></div><div class="v" data-track="pr.att.school">${open && sc.n ? gu(Math.round(sc.pct * 100)) + '%' : '—'}</div>${bdots(sc.pct * 100, 'ok')}<div class="s">${gu(sc.P)} / ${gu(sc.n)} · ${gu(sc.marked)}/${gu(sc.total)} વર્ગ</div></a>
       <a class="kpi ${notMarked.length && late ? 'bad' : 'warn'}" href="#/principal"><div class="k">હાજરી બાકી વર્ગો</div><div class="v">${gu(open ? notMarked.length : 0)}</div><div class="s">${open ? (notMarked.map(s => secLabel(s.id)).join(', ') || icon('check') + ' બધા ભરાયા') + (late && notMarked.length ? ' · ૧૧ વાગી ગયા' : '') : 'આજે રજા'}</div></a>
-      <a class="kpi acc" href="#/principal/approvals"><div class="k">મંજૂરી બાકી</div><div class="v">${gu(apprCount())}</div><div class="s">પ્રવેશ · ફી રાહત · ભરતી · ગોપનીયતા</div></a>
+      <a class="kpi acc" href="#/principal/approvals"><div class="k">મંજૂરી બાકી</div><div class="v" data-track="pr.approvals" data-tour="approvals-badge">${gu(apprCount())}</div><div class="s">પ્રવેશ · ફી રાહત · ભરતી · ગોપનીયતા</div></a>
       <a class="kpi" href="#/principal/admissions"><div class="k">પ્રવેશ મંજૂરી બાકી</div><div class="v">${gu(pendAdm.length)}</div><div class="s">આચાર્ય પાસે</div></a>
       <a class="kpi" href="#/principal"><div class="k">રજા અરજી બાકી</div><div class="v">${gu(pendLv.length)}</div><div class="s">વર્ગશિક્ષક પાસે</div></a>
       <a class="kpi ok" href="#/principal"><div class="k">આજે ફી જમા</div><div class="v">${money(ft)}</div><div class="s">${gu(feesToday.length)} પાવતી · રોકડ ${money(sum(feesToday.filter(p => p.mode === 'cash').map(p => p.amount)))} · UPI ${money(sum(feesToday.filter(p => p.mode === 'upi').map(p => p.amount)))}</div></a>
       <a class="kpi warn" href="#/principal/notices"><div class="k">છેલ્લી સૂચના વાંચી</div><div class="v">${gu(akR)}<span class="small muted">/${gu(akT)}</span></div><div class="s">${ln ? esc(ln.title.slice(0, 30)) : '—'}</div></a>
       <a class="kpi" href="#/principal/sms"><div class="k">આજના ડેમો SMS</div><div class="v">${gu(smsToday)}</div><div class="s">કોઈ સાચો SMS નહીં</div></a>
-      <a class="kpi" href="#/principal/staff"><div class="k">ભરતી — મારી કાર્યવાહી</div><div class="v">${gu(jobsP.length)}</div><div class="s">શોર્ટલિસ્ટ / ઇન્ટરવ્યૂ / ઓફર</div></a>
+      ${savedTile()}<a class="kpi" href="#/principal/staff"><div class="k">ભરતી — મારી કાર્યવાહી</div><div class="v">${gu(jobsP.length)}</div><div class="s">શોર્ટલિસ્ટ / ઇન્ટરવ્યૂ / ઓફર</div></a>
     </div>
     <div class="g2 mt" style="align-items:start">
-      <section class="card"><div class="card-h"><h2>વર્ગ પ્રમાણે હાજરી</h2><span class="demo-chip">૫-અ સિવાય ડેમો</span></div><div class="hbars">${S.sections.map(s => { const t = sectionToday(s.id); return `<div class="hbar ${!t ? 'pend' : t.pct < .88 ? 'low' : ''}"><span>${secLabel(s.id)}</span><span class="tr">${t ? `<i style="width:${t.pct * 100}%"></i>` : ''}</span><span class="v">${t ? gu(Math.round(t.pct * 100)) + '%' : `<span class="chip ${late ? 'bad' : 'warn'}" style="font-size:.7rem">હજી નથી</span>`}</span></div>`; }).join('')}</div><p class="xs muted mt mb0">લાલ = ૮૮%થી ઓછી. "હજી નથી" = હાજરી ભરાઈ નથી.</p></section>
+      <section class="card"><div class="card-h"><h2>વર્ગ પ્રમાણે હાજરી</h2><span class="demo-chip">૫-અ સિવાય ડેમો</span></div><div class="hbars">${S.sections.map(s => { const t = sectionToday(s.id); return `<div class="hbar ${!t ? 'pend' : t.pct < .88 ? 'low' : ''}"><span>${secLabel(s.id)}</span><span class="tr">${t ? `<i style="width:${t.pct * 100}%"></i>` : ''}</span><span class="v" ${s.id === '5A' ? 'data-track="pr.att.5A" data-tour="att-5a"' : ''}>${t ? gu(Math.round(t.pct * 100)) + '%' : `<span class="chip ${late ? 'bad' : 'warn'}" style="font-size:.7rem">હજી નથી</span>`}</span></div>`; }).join('')}</div><p class="xs muted mt mb0">લાલ = ૮૮%થી ઓછી. "હજી નથી" = હાજરી ભરાઈ નથી.</p></section>
       <div class="stack">
       <section class="card"><h2>ધ્યાન આપો</h2>${lowKids.length || lowSecs.length ? `<ul class="list">${lowKids.map(x => `<li><span class="chip bad">!</span><div class="grow"><b>${esc(shortName(x.s))}</b> (૫-અ) — આ મહિને ${gu(x.st.pct)}% હાજરી</div></li>`).join('')}${lowSecs.map(x => `<li><span class="chip warn">!</span><div class="grow">ધો. ${secLabel(x.s.id)} — આજે ${gu(Math.round(x.t.pct * 100))}%</div></li>`).join('')}</ul>` : `<div class="empty">${kolamEmpty()}<p>કોઈ ચેતવણી નથી.</p></div>`}</section>
       <section class="card"><h2>મંજૂરીઓ</h2><ul class="list">
@@ -3102,7 +3346,7 @@ VIEWS['principal/notices'] = {
   },
   after() { ntPreview(); }
 };
-function waText(n) { return `*આનંદવન પ્રાથમિક શાળા*\n${n.title}\n\n${n.body}\n\n— આચાર્ય, ${fmtDate(n.publishedAt || today())}`; }
+function waText(n) { return `*${brandName()}*\n${n.title}\n\n${n.body}\n\n— આચાર્ય, ${fmtDate(n.publishedAt || today())}`; }
 function ntPreview() { const t = $('#nt-t'), b = $('#nt-b'), p = $('#ntprev'); if (!p) return; p.textContent = (t.value || b.value) ? waText({ title: t.value, body: b.value, publishedAt: nowISO() }) : '—'; }
 INP.ntPrev = ntPreview;
 FORMS.notice = (form, d) => {
@@ -3181,7 +3425,7 @@ ACT.jobSlot = el => { const a = S.applications.find(x => x.id === el.dataset.id)
 ACT.jobToTrustee = el => { const a = S.applications.find(x => x.id === el.dataset.id); const sal = +toAscii($('#rb-sal').value).replace(/\D/g, ''); if (!sal || sal < 5000 || sal > 200000) return toast('યોગ્ય પગાર લખો', 'bad'); a.rubric = {}; RUBRIC.forEach(([k]) => a.rubric[k] = +$('#rb-' + k).value); a.salary = sal; if (!moveJob(a, 'trustee', '', 'principal')) return; notify('trustee', 'job', a.id, `ભરતી મંજૂરી: ${a.name} (પગાર ${money(sal)})`, '#/trustee/hiring'); log('job.trustee', `${a.name} — ટ્રસ્ટી મંજૂરી માટે`, a.id); toast('ટ્રસ્ટીને મંજૂરી માટે મોકલ્યું', 'ok'); jobRefresh(a); };
 ACT.jobTrustee = el => { const a = S.applications.find(x => x.id === el.dataset.id); const v = el.dataset.v; const note = ($('#tr-n') && $('#tr-n').value.trim()) || ''; if (!moveJob(a, v, note, 'trustee')) return; notify('principal', 'job', a.id, `ટ્રસ્ટી: ${a.name} — ${v === 'offer' ? 'પગાર અને જગ્યા મંજૂર, નિમણૂક પત્ર આપો' : 'પાછું મોકલ્યું'}`, '#/principal/staff'); log('job.' + v, `${a.name} — ${JOB_LABEL[v]}`, a.id); toast(v === 'offer' ? 'મંજૂર — આચાર્ય નિમણૂક પત્ર આપશે' : 'આચાર્યને પાછું મોકલ્યું', 'ok'); jobRefresh(a); };
 ACT.jobReject = el => { const a = S.applications.find(x => x.id === el.dataset.id); const r = $('#rj-n').value.trim(); if (!r) { $('#rj-n').setAttribute('aria-invalid', 'true'); return toast('કારણ જરૂરી છે', 'bad'); } if (!moveJob(a, 'rejected', r, SES.role)) return; a.decisionNote = r; log('job.reject', `${a.name} — અસ્વીકાર`, a.id); toast('અરજી નામંજૂર કરી', 'ok'); jobRefresh(a); };
-function offerDoc(a) { const v = vacBy(a.vacancyId) || {}; return `<div class="doc cert sealed">${wm()}<div class="dh"><b>આનંદવન કેળવણી મંડળ સંચાલિત<br>આનંદવન પ્રાથમિક શાળા</b><div class="small">${esc(S.school.address)}</div></div><p style="text-align:right">તા. ${fmtDate(today())}</p><p>પ્રતિ,<br><b>${esc(a.name)}</b></p><p><b>વિષય: નિમણૂક ઓફર — ${esc(v.title || '')}</b></p><p>આપની અરજી (${gu(esc(a.id))}), દસ્તાવેજ ચકાસણી અને ડેમો લેસન પછી ટ્રસ્ટ મંડળે આપને <b>${esc(v.title || '')}</b> તરીકે માસિક <b>${money(a.salary)}</b> (${esc(rupeeWords(a.salary))}) પગારે નિમણૂક આપવાનું મંજૂર કર્યું છે.</p><p>જોડાતાં પહેલાં પોલીસ વેરિફિકેશન અને શાળાની આચારસંહિતા પર સહી જરૂરી છે. પ્રથમ વર્ષ અજમાયશી સમયગાળો રહેશે.</p><div class="sig"><div>મંત્રી, ટ્રસ્ટ મંડળ</div><div>આચાર્ય</div></div><p class="fine">${esc(HIRE_NOTE)} નમૂનો / ડેમો — માન્ય નથી.</p>${sealSvg({ stampKey: 'offer' + a.id })}</div>`; }
+function offerDoc(a) { const v = vacBy(a.vacancyId) || {}; return `<div class="doc cert sealed">${wm()}<div class="dh"><b>આનંદવન કેળવણી મંડળ સંચાલિત<br>${esc(brandName())}</b><div class="small">${esc(S.school.address)}</div></div><p style="text-align:right">તા. ${fmtDate(today())}</p><p>પ્રતિ,<br><b>${esc(a.name)}</b></p><p><b>વિષય: નિમણૂક ઓફર — ${esc(v.title || '')}</b></p><p>આપની અરજી (${gu(esc(a.id))}), દસ્તાવેજ ચકાસણી અને ડેમો લેસન પછી ટ્રસ્ટ મંડળે આપને <b>${esc(v.title || '')}</b> તરીકે માસિક <b>${money(a.salary)}</b> (${esc(rupeeWords(a.salary))}) પગારે નિમણૂક આપવાનું મંજૂર કર્યું છે.</p><p>જોડાતાં પહેલાં પોલીસ વેરિફિકેશન અને શાળાની આચારસંહિતા પર સહી જરૂરી છે. પ્રથમ વર્ષ અજમાયશી સમયગાળો રહેશે.</p><div class="sig"><div>મંત્રી, ટ્રસ્ટ મંડળ</div><div>આચાર્ય</div></div><p class="fine">${esc(HIRE_NOTE)} નમૂનો / ડેમો — માન્ય નથી.</p>${sealSvg({ stampKey: 'offer' + a.id })}</div>`; }
 ACT.offerLetter = el => { const a = S.applications.find(x => x.id === el.dataset.id); openDlg('ઓફર લેટર', `<div class="preview">${offerDoc(a)}</div>`, `<button class="btn ghost" data-act="jobOpenBack" data-id="${a.id}">← પાછા</button><button class="btn pri" data-act="printOffer" data-id="${a.id}">${icon('print')} છાપો</button>`, { wide: true }); };
 ACT.jobOpenBack = el => ACT.jobOpen(el);
 ACT.printOffer = el => { const a = S.applications.find(x => x.id === el.dataset.id); printDoc(offerDoc(a)); audit('print', 'offerLetter', a.id); save(); };
@@ -3343,6 +3587,11 @@ ACT.audPreset = el => {
   $$('input[name=audience]', f).forEach(i => { i.checked = set.includes(i.value); }); if (v !== 'std') $$('input[name=stds]', f).forEach(i => { i.checked = false; });
   $$('[data-act=audPreset]', f).forEach(b => b.setAttribute('aria-pressed', b === el)); if (v === 'std') { const s = $('input[name=stds]', f); if (s) s.focus(); }
 };
+/* =========================================================
+   Batch B view hooks (after the staff views exist)
+   ========================================================= */
+/* V11-11: teacher home ends with the class-level "આજનો વર્ગ સંદેશ" */
+(() => { const r = VIEWS.teacher.render; VIEWS.teacher.render = q => r.call(VIEWS.teacher, q) + classMsgCard(); })();
 
 /* =========================================================
    TRUSTEE (aggregates only — PS-05)
@@ -3361,8 +3610,8 @@ VIEWS.trustee = {
     const tot = f.mode.cash + f.mode.upi + f.mode.cheque; const bf = S.buildingFund; const raised = bf.raisedBefore + sum(S.donations.filter(d => d.purpose === 'building').map(d => d.amount));
     return pageHead('શૈક્ષણિક વર્ષ ' + gu(AYS()), 'નાણાકીય ઝલક', 'દરેક ચુકવણી પછી તરત અપડેટ થાય છે. માત્ર સારાંશ — કોઈ બાળકનું નામ નહીં.') + `
     <div class="kpis"><div class="kpi"><div class="k">વાર્ષિક અપેક્ષિત ફી <span class="xs">(RTE સિવાય)</span></div><div class="v">${money(f.expected)}</div><div class="s">આજ સુધી ભરવાપાત્ર ${money(f.due)}</div></div>
-    <div class="kpi ok"><div class="k">મળેલ ફી</div><div class="v" id="t-coll">${money(f.collected)}</div><div class="s">${gu(f.receipts)} પાવતી</div></div>
-    <div class="kpi bad"><div class="k">બાકી (મુદત વીતી)</div><div class="v">${money(sum(Object.values(df.by).map(x => x.amount)))}</div><div class="s">${gu(sum(Object.values(df.by).map(x => x.count)))} વિદ્યાર્થી</div></div>
+    <div class="kpi ok"><div class="k">મળેલ ફી</div><div class="v" id="t-coll" data-track="tr.collected" data-tour="tr-collected">${money(f.collected)}</div><div class="s">${gu(f.receipts)} પાવતી</div></div>
+    <div class="kpi bad"><div class="k">બાકી (મુદત વીતી)</div><div class="v" data-track="tr.outstanding">${money(sum(Object.values(df.by).map(x => x.amount)))}</div><div class="s">${gu(sum(Object.values(df.by).map(x => x.count)))} વિદ્યાર્થી</div></div>
     <div class="kpi"><div class="k">વસૂલાત</div><div class="v">${gu(Math.round(pc))}%</div>${bdots(pc, 'ok')}</div></div>
     <div class="g2 mt" style="align-items:start"><section class="card"><h2>મહિના પ્રમાણે વસૂલાત</h2>${monthlyChart(f.monthly)}</section>
     <section class="card"><h2>ચુકવણી રીત</h2><div class="stack-bar" role="img" aria-label="રોકડ ${pctS(f.mode.cash, tot)}, UPI ${pctS(f.mode.upi, tot)}, ચેક ${pctS(f.mode.cheque, tot)}"><i style="width:${f.mode.cash * 100 / tot}%;background:var(--accent)"></i><i style="width:${f.mode.upi * 100 / tot}%;background:var(--haldi)"></i><i style="width:${f.mode.cheque * 100 / tot}%;background:var(--rule-strong)"></i></div>
@@ -3521,8 +3770,8 @@ VIEWS['clerk/receipts'] = {
   render() {
     const T = today(); const td = S.payments.filter(p => p.at.slice(0, 10) === T); const all = S.payments.slice().reverse().slice(0, 40);
     const by = m => sum(td.filter(p => p.mode === m).map(p => p.amount));
-    return pageHead(fmtLong(T), 'રોજમેળ', '', `<button class="btn" data-act="smsOutbox">${icon('sms')} ડેમો SMS આઉટબોક્સ</button>`) + `<div class="kpis"><div class="kpi ok"><div class="k">આજે કુલ</div><div class="v">${money(sum(td.map(p => p.amount)))}</div><div class="s">${gu(td.length)} પાવતી</div></div><div class="kpi"><div class="k">રોકડ</div><div class="v">${money(by('cash'))}</div></div><div class="kpi"><div class="k">UPI</div><div class="v">${money(by('upi'))}</div></div><div class="kpi"><div class="k">ચેક</div><div class="v">${money(by('cheque'))}</div></div></div>
-    <section class="card mt"><h2>પાવતીઓ (વ્યક્તિગત)</h2>${all.length ? `<div class="tw"><table class="reg"><thead><tr><th>પાવતી નં.</th><th>તારીખ</th><th>વિદ્યાર્થી</th><th class="num">રકમ</th><th>રીત</th><th></th></tr></thead><tbody>${all.map(p => `<tr><td>${gu(esc(p.receiptNo))}</td><td>${fmtDT(p.at)}</td><td>${esc(shortName(stu(p.studentId)))}</td><td class="num">${money(p.amount)}</td><td>${MODE_GU[p.mode]} · ${p.channel === 'online' ? 'ઓનલાઈન' : 'કાઉન્ટર'}</td><td><button class="btn sm ghost" data-act="receipt" data-no="${esc(p.receiptNo)}">જુઓ</button></td></tr>`).join('')}</tbody></table></div>` : `<div class="empty">${kolamEmpty()}<p>કોઈ પાવતી નથી.</p></div>`}<p class="xs muted mt mb0">અગાઉની ${gu(S.feeAgg.receiptsCount)} પાવતીઓ સારાંશરૂપે (ડેમો).</p></section>`;
+    return pageHead(fmtLong(T), 'રોજમેળ', '', `<button class="btn" data-act="smsOutbox">${icon('sms')} ડેમો SMS આઉટબોક્સ</button>`) + `<div class="kpis"><div class="kpi ok"><div class="k">આજે કુલ</div><div class="v" data-track="cl.daybook">${money(sum(td.map(p => p.amount)))}</div><div class="s">${gu(td.length)} પાવતી</div></div><div class="kpi"><div class="k">રોકડ</div><div class="v">${money(by('cash'))}</div></div><div class="kpi"><div class="k">UPI</div><div class="v">${money(by('upi'))}</div></div><div class="kpi"><div class="k">ચેક</div><div class="v">${money(by('cheque'))}</div></div></div>
+    <section class="card mt"><h2>પાવતીઓ (વ્યક્તિગત)</h2>${all.length ? `<div class="tw"><table class="reg"><thead><tr><th>પાવતી નં.</th><th>તારીખ</th><th>વિદ્યાર્થી</th><th class="num">રકમ</th><th>રીત</th><th></th></tr></thead><tbody>${all.map(p => `<tr><td>${gu(esc(p.receiptNo))}<div class="xs muted" lang="en">${esc(p.check || '')}</div></td><td>${fmtDT(p.at)}</td><td>${esc(shortName(stu(p.studentId)))}</td><td class="num">${money(p.amount)}</td><td>${MODE_GU[p.mode]} · ${p.channel === 'online' ? 'ઓનલાઈન' : 'કાઉન્ટર'}</td><td><button class="btn sm ghost" data-act="receipt" data-no="${esc(p.receiptNo)}">જુઓ</button></td></tr>`).join('')}</tbody></table></div>` : `<div class="empty">${kolamEmpty()}<p>કોઈ પાવતી નથી.</p></div>`}<p class="xs muted mt mb0">અગાઉની ${gu(S.feeAgg.receiptsCount)} પાવતીઓ સારાંશરૂપે (ડેમો).</p></section>`;
   }
 };
 
@@ -3588,7 +3837,7 @@ VIEWS['clerk/certs'] = {
 CHG.certType = el => { const lc = el.value === 'lc' && el.checked; $('#cf-lc').hidden = !lc; $('#cf-bona').hidden = lc; };
 function certDoc(c) {
   const s = stu(c.studentId); const f = c.fields; const dup = c.printCount > 0;
-  const head = `${wm()}${dup ? '<div class="dup">નકલ</div>' : ''}<div class="dh"><b>આનંદવન પ્રાથમિક શાળા</b><div class="small">${esc(S.school.trust)} · ${esc(S.school.address)} · UDISE ${gu(S.school.udise)} (કાલ્પનિક)</div></div>`;
+  const head = `${wm()}${dup ? '<div class="dup">નકલ</div>' : ''}<div class="dh"><b>${esc(brandName())}</b><div class="small">${esc(S.school.trust)} · ${esc(S.school.address)} · UDISE ${gu(S.school.udise)} (કાલ્પનિક)</div></div>`;
   if (c.type === 'bonafide') return `<div class="doc cert sealed">${head}<h2>બોનાફાઇડ પ્રમાણપત્ર</h2><p style="text-align:right">નં. ${gu(c.no)} · તા. ${fmtDate(c.createdAt)}</p><p style="line-height:2">આથી પ્રમાણિત કરવામાં આવે છે કે <b>${esc(fullName(s))}</b> આ શાળામાં ધોરણ <b>${secLabel(s.sectionId)}</b>માં શૈક્ષણિક વર્ષ ${gu(AYS())} દરમિયાન અભ્યાસ કરે છે. GR નં. <b>${gu(s.gr)}</b>. જન્મ તારીખ <b>${fmtDate(s.dob)}</b> (શબ્દોમાં: ${esc(dateWords(s.dob))}), શાળાના રેકોર્ડ મુજબ.</p><p>આ પ્રમાણપત્ર <b>${esc(f.purpose)}</b> આપવામાં આવે છે.</p><div class="sig"><div>કારકુન</div><div>આચાર્ય</div></div><p class="fine">નમૂનો (ડેમો) — માન્ય નથી.</p>${c.no ? sealSvg({ stampKey: c.id, dup }) : ''}</div>`;
   const R = (a, b) => `<tr><td style="width:42%">${a}</td><td>${b}</td></tr>`;
   return `<div class="doc cert sealed">${head}<h2>શાળા છોડ્યાનું પ્રમાણપત્ર</h2><p style="text-align:right">LC નં. ${gu(c.no)}</p><table><tbody>${R('GR નં.', gu(s.gr))}${R('વિદ્યાર્થીનું પૂરું નામ', '<b>' + esc(fullName(s)) + '</b>')}${R('માતાનું નામ', esc(s.motherName))}${R('રાષ્ટ્રીયતા', 'ભારતીય')}${R('ધર્મ / જાતિ', '')}${R('જન્મ તારીખ (અંકમાં)', fmtDate(s.dob))}${R('જન્મ તારીખ (શબ્દોમાં)', esc(dateWords(s.dob)))}${R('જન્મ સ્થળ', esc(s.birthPlace))}${R('અગાઉની શાળા', esc(s.prevSchool || '—'))}${R('પ્રવેશ તારીખ અને ધોરણ', fmtDate(s.admittedOn) + ' · ધોરણ ' + gu(s.admittedStd))}${R('અભ્યાસમાં પ્રગતિ', esc(f.progress))}${R('વર્તન', esc(f.conduct))}${R('શાળા છોડ્યાની તારીખ', fmtDate(f.leftOn))}${R('કયા ધોરણમાં અભ્યાસ કરતા હતા', 'ધોરણ ' + secLabel(s.sectionId) + ' (' + gu(AYS()) + ')')}${R('છોડવાનું કારણ', esc(f.reason))}${R('શેરો', esc(f.remarks || '—'))}${R('UDISE કોડ / PEN', gu(S.school.udise) + ' / ' + (s.pen ? maskId(s.pen) : '—'))}${R('પ્રમાણપત્ર આપ્યાની તારીખ', fmtDate(c.createdAt))}</tbody></table><div class="sig"><div>કારકુન</div><div>આચાર્ય</div></div><p class="fine">નમૂનો (ડેમો) — ફોર્મેટ જિલ્લા પ્રમાણે બદલાય છે. માન્ય નથી.</p>${c.no ? sealSvg({ stampKey: c.id, dup }) : ''}</div>`;
@@ -3676,6 +3925,508 @@ VIEWS['clerk/hiring'] = {
   }
 };
 if (!VIEWS['clerk/rte'].after) VIEWS['clerk/rte'].after = () => auditView('rteRegister', '', ['rte']);
+/* =========================================================
+   V11-10 · Verifiable receipts + public #/verify (R1-21, PS-35, PS-17 cool-down)
+   ========================================================= */
+/* Shared 5-try cool-down (also used by #/track). In memory only: a reload is a fresh start (demo). */
+const COOL = {};
+function coolDown(key) {
+  const c = COOL[key] || (COOL[key] = { fails: [], until: 0 }); const now = Date.now();
+  return {
+    left: () => Math.max(0, Math.ceil((c.until - Date.now()) / 1000)),
+    fail() { c.fails = c.fails.filter(t => now - t < 60000); c.fails.push(Date.now()); if (c.fails.length >= 5) { c.until = Date.now() + 60000; c.fails = []; } },
+    ok() { c.fails = []; }
+  };
+}
+function coolBox(key, formSel) {
+  const cd = coolDown(key); const left = cd.left(); const f = $(formSel); if (!f) return;
+  const box = f.querySelector('.cool') || f.appendChild(Object.assign(document.createElement('p'), { className: 'cool note warn mt mb0' }));
+  f.querySelectorAll('input,button[type=submit]').forEach(el => el.disabled = left > 0);
+  if (left > 0) {
+    box.hidden = false; box.setAttribute('role', 'status'); box.textContent = `ઘણા ખોટા પ્રયત્નો. ${gu(left)} સેકન્ડ પછી ફરી પ્રયત્ન કરો.`;
+    TIMERS.push(setTimeout(() => coolBox(key, formSel), 1000));
+  } else { box.hidden = true; box.textContent = ''; }
+}
+
+const initialsOf = s => (fullName(s) || '').split(/\s+/).filter(Boolean).filter((w, i, a) => i === 0 || i === a.length - 1).map(w => (w.match(/^.[ઁ-ઃ઼ા-્]*/) || [w[0]])[0] + '.').join(' ');
+function findReceipt(raw) {
+  const r = toAscii(raw || '').toUpperCase().replace(/\s+/g, ''); if (!r) return null;
+  if (/^\d{1,4}$/.test(r)) { const tail = '/' + pad(+r, 4); return S.payments.find(p => p.year === AYS() && p.receiptNo.endsWith(tail)) || S.payments.find(p => p.receiptNo.endsWith(tail)) || null; }
+  return S.payments.find(p => p.receiptNo.toUpperCase() === r) || null;
+}
+const VERIFY_MISS = 'પાવતી મળી નથી. નંબર અને ચકાસણી કોડ ફરી તપાસો.';
+function verifyReceipt(rno, code) {
+  const p = findReceipt(rno); const c = toAscii(code || '').toUpperCase().replace(/[\s-]/g, '');
+  if (!p || !c || p.check !== c) return { kind: 'miss' };
+  if (p.cancelled) return { kind: 'cancelled', p };
+  if (payCheck(p) !== p.check) return { kind: 'tamper', p };
+  return { kind: 'ok', p };
+}
+function verifyOut(res) {
+  if (res.kind === 'miss') return `<div class="card note bad vres" role="alert" data-v="miss">${icon('alert')} <span>${VERIFY_MISS}</span></div>`;
+  if (res.kind === 'cancelled') return `<div class="card note bad vres" role="alert" data-v="cancelled">${icon('x')} <span><b>આ પાવતી રદ થઈ છે</b>${res.p.cancelled.reason ? ' (કારણ: ' + esc(res.p.cancelled.reason) + ')' : ''} · ${fmtDate(res.p.cancelled.at)}</span></div>`;
+  if (res.kind === 'tamper') return `<div class="card note bad vres" role="alert" data-v="tamper">${icon('alert')} <span><b>રેકોર્ડમાં ફેરફાર જણાય છે.</b> આ પાવતીની વિગત મૂળ કોડ સાથે મેળ ખાતી નથી — શાળા કચેરીનો સંપર્ક કરો.</span></div>`;
+  const p = res.p; const s = stu(p.studentId); const sec = s ? (s.sectionId === 'NEW' ? 'નવો પ્રવેશ' : 'ધો. ' + secLabel(s.sectionId)) : '';
+  return `<div class="card vres vok" role="status" data-v="ok" data-tour="verify-result"><div class="vmark">${icon('verify')}</div><div><b class="vt">માન્ય પાવતી ${demo()}</b><div class="vline"><span data-track="none">${money(p.amount)}</span> · ${fmtDate(p.at)} · ${sec} · ${esc(s ? initialsOf(s) : '')}</div><div class="xs muted">પાવતી નં. ${gu(esc(p.receiptNo))} · ${MODE_GU[p.mode]}</div></div></div>`;
+}
+VIEWS.verify = {
+  title: 'પાવતી ચકાસો', en: 'Verify receipt',
+  render(q) {
+    const r = q.get('r') || UI.vR || '', c = q.get('c') || UI.vC || '';
+    return pageHead('ફી પાવતી', 'પાવતી ચકાસો', 'પાવતી નંબર અને તેની નીચે છાપેલો ૬ અક્ષરનો ચકાસણી કોડ લખો.') + `<div class="g2" style="align-items:start"><form class="card" data-form="verify" id="vform" novalidate>
+      <div class="f"><label for="vr">પાવતી નંબર</label><input id="vr" name="r" type="text" value="${esc(r)}" placeholder="AVR/${AYS()}/0457 અથવા 0457" autocomplete="off" spellcheck="false" required></div>
+      <div class="f mt"><label for="vc">ચકાસણી કોડ</label><input id="vc" name="c" type="text" value="${esc(c)}" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase;letter-spacing:.12em" required><span class="xs muted">અંગ્રેજી અક્ષર/અંક; નાના-મોટા ચાલશે.</span></div>
+      <button class="btn pri block mt" type="submit" data-tour="verify-go">${icon('verify')} ચકાસો</button>
+      <p class="xs muted mt mb0">${demo()} ચકાસણી ફક્ત આ બ્રાઉઝરના ડેટા સામે થાય છે. સાચી સિસ્ટમમાં શાળાના સર્વર સામે.</p></form>
+      <div id="vOut" aria-live="polite">${UI.vRes || ''}</div></div>`;
+  },
+  after(q) { UI.vRes = ''; coolBox('verify', '#vform'); if (q.get('r') && q.get('c') && q.get('go')) { const f = $('#vform'); if (f && !f.querySelector('#vr').disabled) f.requestSubmit(); } }
+};
+FORMS.verify = (form, d) => {
+  const cd = coolDown('verify'); if (cd.left() > 0) return coolBox('verify', '#vform');
+  const res = verifyReceipt(d.r, d.c); UI.vR = d.r; UI.vC = d.c;
+  if (res.kind === 'miss') cd.fail(); else cd.ok();
+  if (res.kind === 'ok') { log('receipt.verify', 'પાવતી ચકાસણી — ' + gu(res.p.receiptNo), res.p.receiptNo); if (S.demo && SES.tour && SES.tour.active) S.demo.tourEvents.push({ at: nowISO(), k: 'verify' }); save(); }
+  const out = $('#vOut'); out.innerHTML = verifyOut(res); const f1 = out.firstElementChild; f1.setAttribute('tabindex', '-1'); f1.focus();
+  coolBox('verify', '#vform');
+};
+function verifyHref(p) { return `#/verify?r=${encodeURIComponent(p.receiptNo.split('/').pop())}&c=${p.check}&go=1`; }
+ACT.verifyReceipt = el => { const p = S.payments.find(x => x.receiptNo === el.dataset.no); if (!p) return; closeDlg(); go(verifyHref(p).slice(2)); };
+/* =========================================================
+   V11-12 · Trustee cash-flow forecast + what-if (R1-27)
+   Curve for an instalment: due month (75 − late)%, +1 month (17 + late)·⅔%, +2 months (17 + late)·⅓%, never 8%.
+   ========================================================= */
+const lakh = n => '₹' + gu((Math.round(n / 10000) / 10).toFixed(1).replace(/\.0$/, '')) + ' લાખ';
+const ymOf = s => String(s).slice(0, 7);
+const ymAdd = (ym, n) => { const d = new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 1 + n, 1); return d.getFullYear() + '-' + pad(d.getMonth() + 1); };
+const ymLabel = ym => MON_S[+ym.slice(5, 7) - 1];
+const ymLong = ym => MONTHS[+ym.slice(5, 7) - 1];
+const FC_LIMITS = { tuitionPct: [-10, 15], enrolPct: [-15, 15], rteDelay: [0, 12], latePct: [0, 50] };
+function fcWhatIf(ro) { const d = { tuitionPct: 0, enrolPct: 0, rteDelay: 0, latePct: 20 }; if (ro) return d; const w = Object.assign(d, SES.forecastWhatIf || {}); Object.keys(FC_LIMITS).forEach(k => w[k] = clamp(Math.round(+w[k] || 0), FC_LIMITS[k][0], FC_LIMITS[k][1])); return w; }
+/* Remaining (unpaid) fee by due month; RTE students contribute 0. Overdue amounts count as due this month. */
+function fcBuckets(T) {
+  const cur = ymOf(T); const b = {}; const add = (ym, v, fut) => { if (v <= 0) return; const k = ym < cur ? cur : ym; b[k] = b[k] || { over: 0, fut: 0 }; b[k][fut ? 'fut' : 'over'] += v; };
+  const next = instDates(S.meta.ay).find(d => d > T);
+  Object.values(S.feeAgg.sections).forEach(a => { add(cur, Math.max(0, a.dueToDate - a.collected), false); if (next) add(ymOf(next), Math.max(0, a.expected - a.dueToDate), true); });
+  Object.values(S.feeLedger).forEach(l => { if (l.year !== AYS()) return; l.installments.forEach(it => { if (it.free) return; add(ymOf(it.due), it.amount - it.paid, it.due > T); }); });
+  return b;
+}
+function fcFixed(T) { const f = feeTotals(); const m = f.monthly; const out = {}; Object.keys(m).forEach(k => out[k] = m[k].cash + m[k].upi + m[k].cheque); return out; }
+function forecastModel(w, opts) {
+  w = w || fcWhatIf(); const T = today(); const cur = ymOf(T); const ay = S.meta.ay; const tb = S.trustBudget;
+  const months = []; for (let i = 0; i < 12; i++) months.push(ymAdd(ay + '-06', i));
+  const L = w.latePct / 100; const curve = [0.75 - L, (0.17 + L) * 2 / 3, (0.17 + L) / 3];
+  const tuitionShare = 0.85; const futF = (1 + w.enrolPct / 100) * (1 + tuitionShare * w.tuitionPct / 100);
+  const exp = {}; const bk = fcBuckets(T); let outstanding = 0;
+  Object.entries(bk).forEach(([ym, v]) => { const amt = v.over + v.fut * futF; outstanding += v.over + v.fut; curve.forEach((c, j) => { const k = ymAdd(ym, j); exp[k] = (exp[k] || 0) + amt * c; }); });
+  const fixed = fcFixed(T); const rteM = ymAdd(tb.rteExpected.month, w.rteDelay);
+  const rows = months.map(ym => ({ ym, fixed: fixed[ym] || 0, expected: ym >= cur ? (exp[ym] || 0) : 0, rte: ym === rteM ? tb.rteExpected.amount : 0, expense: tb.monthlyExpense[ym] || 0, past: ym < cur, cur: ym === cur }));
+  const cash0 = opts && opts.cash0 != null ? opts.cash0 : fcCashNow();
+  let cum = cash0; rows.forEach(r => { r.inflow = r.fixed + r.expected + r.rte; r.net = r.inflow - r.expense; if (r.past) { r.cum = null; r.tight = false; return; } cum += r.net; r.cum = cum; r.tight = cum < tb.reserve; });
+  const expectedTotal = sum(Object.entries(exp).filter(([k]) => k >= cur).map(([, v]) => v));
+  return { rows, w, outstanding, expectedTotal, rteM, rteOut: rteM > months[11], cur, reserve: tb.reserve, cash0 };
+}
+/* Demo cash at the start of this month: seeded once so the usual plan (late 20%) sits just above the reserve
+   and a 30% late scenario dips below it — the board's decision point. Re-seeded by the busy-day seed. */
+function fcCashNow() {
+  const tb = S.trustBudget; if (tb.cashNow != null && tb.cashMonth === ymOf(today())) return tb.cashNow;
+  const lowest = late => { const m = forecastModel(Object.assign(fcWhatIf(true), { latePct: late }), { cash0: 0 }); return Math.min(...m.rows.filter(r => !r.past).map(r => r.cum)); };
+  const a = lowest(20), b = lowest(30); tb.cashNow = Math.round(tb.reserve - (a + b) / 2); tb.cashMonth = ymOf(today()); save(); return tb.cashNow;
+}
+function fcChart(m, narrow) {
+  const W = narrow ? 340 : 720, H = narrow ? 210 : 260, top = 22, base = H - 34, left = narrow ? 8 : 12, n = m.rows.length;
+  const slot = (W - left - 4) / n, bw = Math.max(10, slot * 0.62);
+  const mx = Math.max(1, ...m.rows.map(r => Math.max(r.inflow, r.expense))); const y = v => base - v / mx * (base - top);
+  const bars = m.rows.map((r, i) => {
+    const x = left + i * slot + (slot - bw) / 2; const hf = r.fixed / mx * (base - top), he = r.expected / mx * (base - top), hr = r.rte / mx * (base - top);
+    const lab = !narrow && r.inflow ? `<text x="${x + bw / 2}" y="${y(r.inflow) - 5}" text-anchor="middle" class="fc-val">${lakh(r.inflow).replace('₹', '').replace(' લાખ', '')}</text>` : '';
+    return `<g class="fc-m${r.tight ? ' tight' : ''}${r.cur ? ' cur' : ''}" data-ym="${r.ym}"><title>${ymLong(r.ym)}: આવક ${lakh(r.inflow)}, ખર્ચ ${lakh(r.expense)}${r.tight ? ' — ધ્યાન: તંગ મહિનો' : ''}</title>
+      <rect x="${x}" y="${base - hf}" width="${bw}" height="${Math.max(0, hf)}" class="fc-fixed"/>
+      <rect x="${x}" y="${base - hf - he}" width="${bw}" height="${Math.max(0, he)}" class="fc-exp${r.tight ? ' hatch' : ''}"/>
+      ${hr ? `<rect x="${x}" y="${base - hf - he - hr}" width="${bw}" height="${hr}" class="fc-rte"/>` : ''}${lab}
+      <text x="${x + bw / 2}" y="${base + 14}" text-anchor="middle" class="fc-mon">${ymLabel(r.ym).slice(0, narrow ? 3 : 9)}</text>${r.tight ? `<text x="${x + bw / 2}" y="${base + 27}" text-anchor="middle" class="fc-tight">તંગ</text>` : ''}</g>`;
+  }).join('');
+  const line = m.rows.map((r, i) => `${left + i * slot + slot / 2},${y(r.expense)}`).join(' ');
+  const ri = m.rows.findIndex(r => r.ym === m.rteM); const rx = ri >= 0 ? left + ri * slot + slot / 2 : W - 6;
+  const cx = left + m.rows.findIndex(r => r.cur) * slot;
+  return `<div class="fc-chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="૧૨ મહિનાની આવક અને ખર્ચનો અંદાજ — વિગત નીચેના કોષ્ટકમાં">
+    <defs><pattern id="fcH" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--kumkum-wash)"/><line x1="0" y1="0" x2="0" y2="6" stroke="var(--kumkum)" stroke-width="2.4"/></pattern></defs>
+    <rect x="${cx}" y="${top - 14}" width="${W - cx - 2}" height="${base - top + 14}" class="fc-future"/><text x="${cx + 4}" y="${top - 4}" class="fc-note">અંદાજ →</text>
+    <line x1="${left}" x2="${W - 2}" y1="${base}" y2="${base}" stroke="var(--rule-strong)"/>${bars}
+    <polyline points="${line}" class="fc-line"/>
+    <g data-marker="rte" data-month="${m.rteM}" class="fc-rtem"><line x1="${rx}" x2="${rx}" y1="${top - 10}" y2="${base}"/><text x="${Math.min(rx + 4, W - 70)}" y="${top + 4}">RTE વળતર${m.rteOut ? ' →' : ''}</text></g></svg></div>
+    <div class="legend"><span><i class="lg-fixed"></i>નક્કી (મળી ગયું)</span><span><i class="lg-exp"></i>અપેક્ષિત</span><span><i class="lg-rte"></i>RTE વળતર</span><span><i class="lg-line"></i>ખર્ચ</span><span><i class="lg-tight"></i>તંગ મહિનો</span></div>`;
+}
+function fcTable(m) {
+  return `<div class="tw"><table class="reg fc-t"><caption class="sr-only">મહિના પ્રમાણે આવક, ખર્ચ અને રોકડ અંદાજ</caption><thead><tr><th>મહિનો</th><th class="num">નક્કી</th><th class="num">અપેક્ષિત</th><th class="num">ખર્ચ</th><th class="num">ચોખ્ખું</th><th class="num">રોકડ (સંચિત)</th></tr></thead><tbody>${m.rows.map(r => `<tr class="${r.tight ? 'tight' : ''}${r.past ? ' past' : ''}" data-ym="${r.ym}"><td>${ymLong(r.ym)} ${gu(r.ym.slice(0, 4))}${r.tight ? ' <span class="chip bad">ધ્યાન: તંગ મહિનો</span>' : ''}${r.rte ? ' <span class="chip">RTE</span>' : ''}</td><td class="num">${money(Math.round(r.fixed))}</td><td class="num">${r.past ? '—' : money(Math.round(r.expected + r.rte))}</td><td class="num">${money(r.expense)}</td><td class="num">${r.net < 0 ? '− ' + money(Math.round(-r.net)) : money(Math.round(r.net))}</td><td class="num">${r.cum == null ? '—' : (r.cum < 0 ? '− ' : '') + money(Math.round(Math.abs(r.cum)))}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function fcSummary(m) {
+  const t = m.rows.filter(r => r.tight); const cm = m.rows.find(r => r.cur) || {};
+  return `<div class="kpis fc-k"><div class="kpi"><div class="k">આ મહિને આવક (અંદાજ)</div><div class="v" data-track="tr.forecast.month">${lakh((cm.fixed || 0) + (cm.expected || 0) + (cm.rte || 0))}</div><div class="s">નક્કી ${lakh(cm.fixed || 0)}</div></div>
+    <div class="kpi"><div class="k">બાકી ફી (RTE સિવાય)</div><div class="v">${lakh(m.outstanding)}</div><div class="s">અંદાજે ${gu(92)}% આ વર્ષે મળશે</div></div>
+    <div class="kpi ${t.length ? 'bad' : 'ok'}"><div class="k">તંગ મહિના</div><div class="v">${t.length ? gu(t.length) : 'નથી'}</div><div class="s">${t.length ? t.map(r => ymLong(r.ym)).join(', ') : 'અનામત ' + lakh(m.reserve) + 'થી ઉપર'}</div></div></div>`;
+}
+function fcOut(ro) { const m = forecastModel(fcWhatIf(ro)); const narrow = innerWidth < 640; return fcSummary(m) + `<section class="card mt"><h2>૧૨ મહિનાનો અંદાજ</h2>${fcChart(m, narrow)}</section><section class="card mt"><h2>કોષ્ટક</h2>${fcTable(m)}</section>`; }
+const FC_CTL = [['latePct', 'મોડી ચુકવણી', '%', 'late-slider', 'મુદત પછી ભરનાર વાલીઓ'], ['tuitionPct', 'શિક્ષણ ફી ફેરફાર', '%', '', 'FRC મંજૂરી જરૂરી – ડેમો'], ['enrolPct', 'સંખ્યા ફેરફાર', '%', '', 'આગામી હપ્તાથી'], ['rteDelay', 'RTE વળતર મોડું', ' મહિના', 'rte-slider', 'રાજ્ય તરફથી']];
+function fcControls(ro) {
+  const w = fcWhatIf(ro);
+  return `<section class="card fc-ctl" aria-labelledby="fcc-h"><h2 id="fcc-h">${ro ? 'ધારણાઓ (ફક્ત જોવા)' : 'જો આમ થાય તો?'}</h2>${FC_CTL.map(([k, t, u, tour, hint]) => { const [a, b] = FC_LIMITS[k]; return `<div class="fc-row" ${tour ? `data-tour="${tour}"` : ''}><label for="fc-${k}">${t} <span class="xs muted">${hint}</span></label><div class="row" style="flex-wrap:nowrap;gap:10px"><input type="range" id="fc-${k}" min="${a}" max="${b}" step="1" value="${w[k]}" data-inp="fcSet" data-k="${k}" ${ro ? 'disabled' : ''} aria-valuetext="${gu(w[k])}${u}"><input type="number" class="fc-num" min="${a}" max="${b}" step="1" value="${w[k]}" data-inp="fcSet" data-k="${k}" aria-label="${t} (${u.trim()})" ${ro ? 'disabled' : ''}><span class="fc-u" aria-hidden="true">${u.trim()}</span></div></div>`; }).join('')}
+    ${ro ? '' : `<button class="btn sm ghost mt" data-act="fcReset">${icon('undo')} મૂળ ધારણા</button>`}</section>`;
+}
+function fcHow() {
+  return `<details class="card mt fc-how"><summary><b>આ અંદાજ કેવી રીતે?</b></summary><ul class="small">
+    <li>બાકી ફીમાંથી મુદતના મહિને (૭૫ − મોડી)%, પછીના મહિને (૧૭ + મોડી)નો ⅔ ભાગ, ત્યાર પછી ⅓ ભાગ મળે છે; ${gu(8)}% આ વર્ષે નથી મળતા એમ ધાર્યું.</li>
+    <li>મુદત વીતી ગયેલી રકમ આ મહિને ભરવાપાત્ર ગણી. RTE વિદ્યાર્થીઓની ફી ગણાતી નથી; રાજ્યનું વળતર અલગ દર્શાવ્યું.</li>
+    <li>શિક્ષણ ફી અને સંખ્યાનો ફેરફાર ફક્ત આગામી હપ્તા પર લાગે છે. ફી વધારા માટે FRC મંજૂરી જરૂરી (ડેમો).</li>
+    <li>ખર્ચ: ટ્રસ્ટનું માસિક બજેટ (પગાર, વીજળી, વાન). અનામત ${lakh(S.trustBudget.reserve)}થી નીચે જતો મહિનો "તંગ".</li>
+    <li>આ મહિનાની શરૂઆતની રોકડ ડેમો માટે ધારેલી છે. અંદાજ છે, હિસાબ નથી.</li></ul></details>`;
+}
+function fcView(ro) {
+  return pageHead(ro ? 'આચાર્ય · ફક્ત જોવા' : 'ટ્રસ્ટી', 'આવક અંદાજ ' + demo(), 'અંદાજ છે, હિસાબ નથી. કોઈ બાળકનું નામ નહીં — ફક્ત કુલ.', `<button class="btn" data-act="fcPrint">${icon('print')} મીટિંગ માટે છાપો</button>`) +
+    `<div class="fc-grid"><div>${fcControls(ro)}${fcHow()}</div><div id="fc-out" aria-live="polite">${fcOut(ro)}</div></div>`;
+}
+VIEWS['trustee/forecast'] = { title: 'આવક અંદાજ', en: 'Cash-flow forecast', render() { return fcView(false); } };
+VIEWS['principal/forecast'] = { title: 'આવક અંદાજ', en: 'Cash-flow forecast', render() { return fcView(true); } };
+let fcT = null;
+INP.fcSet = el => {
+  const k = el.dataset.k; const [a, b] = FC_LIMITS[k]; let v = toAscii(el.value).trim(); if (v === '' || v === '-') return; v = clamp(Math.round(+v || 0), a, b);
+  SES.forecastWhatIf = Object.assign(fcWhatIf(), { [k]: v }); saveSession();
+  $$(`[data-k="${k}"]`).forEach(x => { if (x !== el) x.value = v; if (x.type === 'range') x.setAttribute('aria-valuetext', gu(v) + (k === 'rteDelay' ? ' મહિના' : '%')); });
+  cancelAnimationFrame(fcT); fcT = requestAnimationFrame(() => { const o = $('#fc-out'); if (o) { o.innerHTML = fcOut(false); if (typeof rippleScan === 'function') rippleScan(o); } });
+};
+ACT.fcReset = () => { SES.forecastWhatIf = fcWhatIf(true); saveSession(); rerender(); };
+function forecastDoc(ro) {
+  const m = forecastModel(fcWhatIf(ro)); const w = m.w;
+  return `<div class="doc fc-doc">${wm()}<div class="dh"><b>${esc(brandName())}</b><div class="small">${esc(S.school.trust)}</div><h3 style="margin-top:6px">આવક અંદાજ — ટ્રસ્ટ મીટિંગ (${fmtDate(today())})</h3></div>
+    <p class="small"><b>ધારણાઓ:</b> મોડી ચુકવણી ${gu(w.latePct)}% · શિક્ષણ ફી ${w.tuitionPct >= 0 ? '+' : '−'}${gu(Math.abs(w.tuitionPct))}% · સંખ્યા ${w.enrolPct >= 0 ? '+' : '−'}${gu(Math.abs(w.enrolPct))}% · RTE વળતર ${gu(w.rteDelay)} મહિના મોડું (${ymLong(m.rteM)}) · અનામત ${money(m.reserve)}</p>
+    ${fcChart(m, false)}${fcTable(m).replace('<div class="tw">', '<div>')}
+    <p class="fine">અંદાજ છે, હિસાબ નથી — ડેમો. ફી વધારા માટે FRC મંજૂરી જરૂરી. કોઈ વિદ્યાર્થીનું નામ નથી.</p></div>`;
+}
+ACT.fcPrint = () => { const ro = route().path === 'principal/forecast'; printDoc(forecastDoc(ro)); log('forecast.print', 'આવક અંદાજ છાપ્યો (મીટિંગ)'); save(); };
+/* =========================================================
+   V11-14 (part 1) · busy-day seed, presentation mode, cross-role ripple, time saved
+   ========================================================= */
+/* ---------- busy-day seed: deterministic (rng(+T)), idempotent (demo.busyDay === T → skip) ---------- */
+function seedBusyDay(T) {
+  T = T || today(); if (!S.demo) S.demo = { busyDay: null, openDay: null, tourEvents: [] };
+  if (S.demo.busyDay === T) return false;
+  const R = rng(+T.replace(/-/g, '')); const at = hm => T + 'T' + hm + ':00';
+  if (!isSchoolDay(T)) S.demo.openDay = T;
+  /* attendance: 13 of 16 sections marked; 5-અ, 3-બ, 7-બ pending */
+  const pend = ['5A', '3B', '7B'];
+  if (S.attendance['5A']) delete S.attendance['5A'][T]; UI.att = null;
+  S.sections.filter(s => !s.detailed).forEach((s, i) => {
+    const a = S.attendanceAgg[s.id] || (S.attendanceAgg[s.id] = {});
+    if (pend.includes(s.id)) { delete a[T]; return; }
+    if (a[T] == null) a[T] = Math.round((0.86 + R() * 0.1) * 1000) / 1000;
+    log('attendance.submit', `ધો. ${secLabel(s.id)} હાજરી પૂરી (ડેમો)`, s.id + '/' + T, 'teacher', at('10:' + pad(36 + i)));
+  });
+  /* 8 payments today, ₹48,650 (5 UPI / 3 cash), none for Hetvi */
+  const cands = roster('5A').filter(s => s.id !== 'S507' && !s.rte && dueSummary(s.id).remaining >= 3000).sort((a, b) => dueSummary(b.id).remaining - dueSummary(a.id).remaining).slice(0, 8);
+  const TOTAL = 48650; const cap = cands.map(s => dueSummary(s.id).remaining); const capSum = sum(cap); let left = TOTAL;
+  const times = ['10:42', '11:05', '11:20', '11:48', '12:10', '12:35', '13:02', '13:30'];
+  cands.forEach((s, i) => {
+    let amt = i === cands.length - 1 ? left : Math.min(cap[i], Math.round(TOTAL * cap[i] / capSum / 10) * 10); amt = Math.min(amt, cap[i]); if (amt <= 0) return; left -= amt;
+    const nos = ledger(s.id).installments.filter(it => !it.free && it.amount > it.paid).map(it => it.no); const upi = i % 8 < 5;
+    const p = recordPayment(s.id, nos, amt, upi ? 'upi' : 'cash', upi ? 'UPI-' + String(Math.floor(R() * 1e8)).padStart(8, '0') : '', upi ? 'online' : 'counter');
+    p.at = at(times[i]); p.by = upi ? 'P' + s.id : 'C01'; p.check = payCheck(p); S.log[0].at = p.at; S.log[0].role = upi ? 'parent' : 'clerk';
+  });
+  /* latest notice read by 52 % */
+  const ln = typeof lastAckNotice === 'function' && lastAckNotice(); if (ln) ln.audience.forEach(r => { if (r !== 'public') ln.seededAckPct[r] = 0.52; });
+  if (ln) log('notice.track', `સૂચના "${ln.title.slice(0, 30)}" — ${gu(52)}% વાલીઓએ વાંચી`, ln.id, 'principal', at('12:00'));
+  /* 11 demo absence SMS from the 13 marked sections (fictional numbers, never sent) */
+  for (let i = 0; i < 11; i++) { const sec = S.sections.filter(s => !s.detailed && !pend.includes(s.id))[i % 13]; sendSms('90000 1' + pad(Math.floor(R() * 9999), 4), `${brandName()}: આપનું બાળક આજે (${fmtDate(T)}) ગેરહાજર છે. – વર્ગશિક્ષક, ધો. ${secLabel(sec.id)}`, 'absence', at('11:' + pad(10 + i * 3))); }
+  /* approvals waiting: 2 admissions at principal review (one with all docs), 1 concession, 1 application, 1 data request */
+  const adm = S.enquiries.filter(e => e.status === 'principal_review');
+  S.enquiries.filter(e => e.status === 'doc_check').slice(0, Math.max(0, 2 - adm.length)).forEach(e => { e.status = 'principal_review'; e.history.push({ status: 'principal_review', at: at('09:50'), by: 'clerk' }); });
+  const a2 = S.enquiries.filter(e => e.status === 'principal_review'); if (a2[0] && a2[0].docs) Object.keys(a2[0].docs).forEach(k => a2[0].docs[k] = true);
+  /* Hetvi: exactly one instalment due now */
+  S.demo.busyDay = T; S.demo.tourEvents = S.demo.tourEvents || [];
+  if (S.trustBudget) S.trustBudget.cashNow = null;
+  log('demo.busyDay', 'ડેમો: વ્યસ્ત દિવસ શરૂ', T, 'system', at('09:30'));
+  presentInvalidate(); return true;
+}
+ACT.busyDay = () => { const done = seedBusyDay(today()); save(); closeDlg(); rerender(); toast(done ? 'વ્યસ્ત દિવસ તૈયાર — ૧૩ વર્ગની હાજરી, ૮ પાવતી, ૧૧ ડેમો SMS' : 'આજનો વ્યસ્ત દિવસ પહેલેથી તૈયાર છે', 'ok'); };
+const demoDayChip = () => S && S.demo && S.demo.openDay === today() ? `<span class="chip warn demoday" title="આજે ખરેખર રજા છે; ડેમો માટે શાળા ચાલુ ગણી">${icon('clock')} ડેમો દિવસ</span>` : '';
+
+/* ---------- presentation mode ---------- */
+function setPresent(on) { SES.present = !!on; saveSession(); presentInvalidate(); document.documentElement.toggleAttribute('data-present', SES.present); }
+ACT.presentToggle = () => { setPresent(!SES.present); closeDlg(); rerender(); if (typeof tourRail === 'function') tourRail(); toast(SES.present ? 'પ્રસ્તુતિ ચાલુ — બાળકોનાં નામ છુપાં, અક્ષર મોટા' : 'પ્રસ્તુતિ બંધ', 'ok'); };
+const presentChip = () => SES.present ? `<button class="chip acc prchip" data-act="presentToggle" aria-pressed="true" title="પ્રસ્તુતિ બંધ કરો (p)">${icon('play')} પ્રસ્તુતિ</button>` : '';
+/* projector cursor halo */
+(() => { let halo = null; document.addEventListener('pointermove', e => { if (!SES.present || e.pointerType !== 'mouse') { if (halo) halo.hidden = true; return; } if (!halo) { halo = document.createElement('div'); halo.className = 'halo'; halo.setAttribute('aria-hidden', 'true'); document.body.appendChild(halo); } halo.hidden = false; halo.style.transform = `translate(${e.clientX - 22}px,${e.clientY - 22}px)`; }, { passive: true }); })();
+
+/* ---------- cross-role ripple: KPI values carry data-track; render compares with SES.kpiPrev ---------- */
+const TRACK = {
+  'pr.att.5A': () => { const t = sectionToday('5A'); return t ? Math.round(t.pct * 100) : null; },
+  'pr.att.school': () => { const t = schoolToday(); return t.n ? Math.round(t.pct * 100) : null; },
+  'pr.approvals': () => apprCount(),
+  'tr.collected': () => feeTotals().collected,
+  'tr.outstanding': () => sum(Object.values(defaulters().by).map(x => x.amount)),
+  'tr.forecast.month': () => { const m = forecastModel(); const r = m.rows.find(x => x.cur); return r ? Math.round(r.fixed + r.expected + r.rte) : 0; },
+  'cl.daybook': () => sum(S.payments.filter(p => p.at.slice(0, 10) === today() && !p.cancelled).map(p => p.amount)),
+  'pa.due': () => dueSummary('S507').remaining
+};
+const TRACK_FMT = { 'pr.att.5A': v => gu(v) + '%', 'pr.att.school': v => gu(v) + '%', 'pr.approvals': v => gu(v), 'tr.forecast.month': v => lakh(v) };
+const trackFmt = (k, v) => (TRACK_FMT[k] || money)(v);
+const SHOWN = {}; /* key → {d: delta text, until: ms | 'step'} */
+function kpiPrime(force) { SES.kpiPrev = SES.kpiPrev || {}; Object.keys(TRACK).forEach(k => { if (force || !(k in SES.kpiPrev)) { try { SES.kpiPrev[k] = TRACK[k](); } catch (e) { SES.kpiPrev[k] = null; } } }); saveSession(); }
+function rippleScan(root) {
+  const els = (root || document).querySelectorAll('[data-track]'); if (!els.length) return; let dirty = false; const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  els.forEach(el => {
+    const k = el.dataset.track; if (!TRACK[k]) return; let v; try { v = TRACK[k](); } catch (e) { return; }
+    const prev = SES.kpiPrev ? SES.kpiPrev[k] : undefined;
+    if (prev !== undefined && prev !== v) {
+      el.classList.add('rippled'); dirty = true;
+      if (typeof prev === 'number' && typeof v === 'number') {
+        const dd = v - prev; const dtx = trackFmt(k, Math.abs(dd)); if (/^₹?[૦0](\.[૦0])?( લાખ)?%?$/.test(dtx.trim())) { SES.kpiPrev[k] = v; dirty = true; return; } SHOWN[k] = { d: (dd > 0 ? '+' : '−') + trackFmt(k, Math.abs(dd)).replace(/^\+/, ''), until: SES.present && SES.tour && SES.tour.active ? 'step' : Date.now() + 4000 };
+        if (!reduce && k !== 'tr.forecast.month') { const t0 = performance.now(); const tick = now => { const f = Math.min(1, (now - t0) / 600); el.textContent = trackFmt(k, Math.round(prev + (v - prev) * (1 - Math.pow(1 - f, 3)))); if (f < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
+      } else SHOWN[k] = { d: '', until: Date.now() + 4000 };
+      SES.kpiPrev[k] = v;
+    } else if (prev === undefined) { SES.kpiPrev = SES.kpiPrev || {}; SES.kpiPrev[k] = v; dirty = true; }
+    const sh = SHOWN[k]; if (sh && (sh.until === 'step' || sh.until > Date.now())) {
+      if (sh.d && !el.parentNode.querySelector('.delta[data-k="' + k + '"]')) { const b = document.createElement('span'); b.className = 'delta'; b.dataset.k = k; b.setAttribute('role', 'status'); b.textContent = sh.d; el.insertAdjacentElement('afterend', b); if (sh.until !== 'step') setTimeout(() => { b.remove(); }, Math.max(0, sh.until - Date.now())); }
+      el.classList.add('rippled');
+    }
+  });
+  if (dirty) saveSession();
+}
+function rippleClearStep() { Object.keys(SHOWN).forEach(k => { if (SHOWN[k].until === 'step') delete SHOWN[k]; }); }
+
+/* ---------- time saved: Σ log actions × minutes (conservative estimate) ---------- */
+const SAVE_MIN = [[/^attendance\.submit$/, 6, 'વર્ગ હાજરી'], [/^leave\.request$/, 3, 'એપથી રજા અરજી'], [/^fee\.pay$/, 4, 'પાવતી'], [/^concession\.(approved|rejected)$/, 5, 'ફી રાહત નિર્ણય'], [/^admission\.(approved|rejected|waitlisted)$/, 5, 'પ્રવેશ નિર્ણય'], [/^cert\.(bonafide|lc)$/, 15, 'પ્રમાણપત્ર'], [/^receipt\.verify$/, 5, 'પાવતી ચકાસણી'], [/^notice\.(track|publish)$/, 10, 'સૂચના વાંચ્યાની ગણતરી']];
+function timeSaved(from, to) {
+  to = to || from; const inR = at => { const d = String(at || '').slice(0, 10); return d >= from && d <= to; };
+  const rows = SAVE_MIN.map(([re, min, t]) => { const n = S.log.filter(l => inR(l.at) && re.test(l.action)).length; return { t, n, min, total: n * min }; });
+  const sms = S.sms.filter(m => m.trigger === 'absence' && inR(m.at)).length; rows.unshift({ t: 'ગેરહાજરી SMS', n: sms, min: 2, total: sms * 2 });
+  return { total: sum(rows.map(r => r.total)), rows: rows.filter(r => r.n) };
+}
+const hmText = m => (m >= 60 ? gu(Math.floor(m / 60)) + ' કલાક ' : '') + gu(m % 60) + ' મિનિટ';
+function savedTile() { const T = today(); const t = timeSaved(T.slice(0, 8) + '01', T); return `<a class="kpi ok" href="#/tour"><div class="k">આ મહિને બચેલો સમય</div><div class="v">${hmText(t.total)}</div><div class="s">અંદાજ, ઓછામાં ઓછો ગણ્યો (ડેમો)</div></a>`; }
+/* =========================================================
+   V11-14 (part 2) · Guided tour #/tour — 10 steps on the real routes, state in SES.tour
+   ========================================================= */
+const TOUR_SNAP = 'anandvan.tourSnap';
+const tourWait = (ms, fast) => fast ? Promise.resolve() : new Promise(r => setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? Math.min(ms, 150) : ms));
+const tourNav = path => new Promise(r => { const h = '#/' + path; if (location.hash === h) { render(); return setTimeout(r, 30); } const on = () => { window.removeEventListener('hashchange', on); setTimeout(r, 40); }; window.addEventListener('hashchange', on); location.hash = h; });
+const hname = () => dispName(stu('S507'), 'first');
+const mname = () => SES.present ? 'વાલી ' + aliasOf(stu('S507')) : 'ગીતાબેન';
+function tourPulse(sel) { const el = typeof sel === 'string' ? $(sel) : sel; if (!el) return null; $$('.tour-hl').forEach(x => x.classList.remove('tour-hl')); el.classList.add('tour-hl'); const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; el.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); return el; }
+async function tourTap(sel, fast) { const el = $(sel); if (!el) return false; if (!fast) { tourPulse(el); await tourWait(650); } el.click(); await tourWait(250, fast); return true; }
+
+/* Each step: role, route, anchors (first found is highlighted), narration, act(fast) = "મારા માટે કરો" */
+const TOUR = [
+  { id: 'start', role: 'visitor', route: 'tour', anchors: ['[data-tour=tour-start]'],
+    gu: () => 'આ એક કાલ્પનિક ગુજરાતી શાળા છે. સાત ભૂમિકા, એક દિવસ, પાંચ મિનિટ.', en: 'A fictional Gujarati school. Seven roles, one day, five minutes.',
+    async act() { } },
+  { id: 'visitor', role: 'visitor', route: '', anchors: ['[data-tour=hero]', '[data-tour=today-strip]', '[data-tour=footer-privacy]'],
+    gu: () => 'ગુજરાતી પહેલું, કોઈ પણ સસ્તા ફોન પર — અને ધીમા નેટમાં ડેટા બચત.', en: 'Gujarati first, on any cheap phone, with a data-saver for slow networks.',
+    async act(fast) { if (fast) return; for (const s of ['[data-tour=hero]', '[data-tour=today-strip]', '[data-tour=footer-privacy]']) { tourPulse(s); await tourWait(1100); } } },
+  { id: 'leave', role: 'parent', route: 'parent', anchors: ['[data-tour=digest]', '[data-tour=quick-leave]'],
+    gu: () => `${hname()}ને તાવ છે. ${mname()} બે ટૅપમાં શાળાને જાણ કરે છે — ફોન કે ચિઠ્ઠી વગર.`, en: 'Hetvi has a fever. Her mother tells the school in two taps, no call, no note.',
+    done: () => S.leaves.some(l => l.studentId === 'S507' && l.status !== 'rejected' && l.createdAt && l.createdAt.slice(0, 10) === today() && l.note === 'તાવ'),
+    async act(fast) {
+      if (this.done()) return;
+      if (fast) { const [f, t] = qlDates(); leaveRequest(f, t, 'બીમારી', 'તાવ'); return; }
+      tourPulse('[data-tour=digest]'); await tourWait(900);
+      await tourTap('[data-tour=quick-leave] .qbtn'); await tourTap('.qpanel [data-t="તાવ"]'); await tourTap('[data-act=qLeaveSend]');
+    } },
+  { id: 'attendance', role: 'teacher', route: 'teacher', anchors: ['[data-tour=leave-banner]', '[data-tour=act-bar]'],
+    gu: () => `નયનાબેન ફક્ત ગેરહાજર બાળકો પસંદ કરે છે. ${hname()} 'ર' છે, એટલે તેનાં મમ્મીને SMS નહીં જાય.`, en: 'The teacher taps only the absent. Hetvi is on approved leave, so her mother gets no SMS.',
+    done: () => !!(S.attendance['5A'] || {})[today()],
+    async act(fast) {
+      const lv = S.leaves.find(l => l.studentId === 'S507' && l.status === 'pending');
+      if (lv) { if (fast) ACT.leaveDecide({ dataset: { id: lv.id, v: 'approved' } }); else { const b = $(`[data-act=leaveDecide][data-id="${lv.id}"][data-v=approved]`); if (b) await tourTap(`[data-act=leaveDecide][data-id="${lv.id}"][data-v=approved]`); else ACT.leaveDecide({ dataset: { id: lv.id, v: 'approved' } }); } }
+      if (this.done()) return;
+      attDraft(); const all = allRoster('5A'); const absent = all.filter(s => [9, 18].includes(s.roll)).map(s => all.indexOf(s));
+      if (fast) { absent.forEach(i => { if (UI.att.marks[i] === 'P') UI.att.marks[i] = 'A'; }); ACT.attSubmit(); return; }
+      UI.attQuick = true; rerender(); await tourWait(500);
+      for (const i of absent) await tourTap(`.rollgrid [data-i="${i}"]`);
+      tourPulse('[data-tour=act-bar]'); await tourWait(700); await tourTap('[data-act=attReview]'); await tourWait(900); await tourTap('[data-act=attSubmit]');
+    } },
+  { id: 'principal', role: 'principal', route: 'principal', anchors: ['[data-tour=att-5a]', '[data-tour=approvals-badge]'],
+    gu: () => 'આચાર્યને ૧૧ વાગ્યાનું ચિત્ર ફોન વગર મળે છે, અને બધી મંજૂરીઓ એક જ જગ્યાએ.', en: 'The principal sees the 11 o\'clock picture without a phone call, and every approval in one inbox.',
+    done: () => !S.concessions.some(c => c.status === 'pending'),
+    async act(fast) {
+      const c = S.concessions.find(x => x.status === 'pending'); if (!c) return;
+      if (fast) { concDo(c, 'approved', ''); return; }
+      tourPulse('[data-tour=att-5a]'); await tourWait(1200); await tourNav('principal/approvals'); await tourWait(500);
+      await tourTap(`[data-act=apprOk][data-id="${c.id}"]`);
+    } },
+  { id: 'fees', role: 'parent', route: 'parent/fees', anchors: ['[data-tour=pay-now]', '[data-tour=verify-result]'],
+    gu: () => 'રાત્રે UPIથી ફી. પાવતી પર રકમ ગુજરાતી શબ્દોમાં, શાળાની મહોર — અને કોઈ પણ તેની ચકાસણી કરી શકે.', en: 'Fees by UPI at night. Amount in Gujarati words, the school seal, and anyone can verify it.',
+    done: () => S.payments.some(p => p.studentId === 'S507' && p.at.slice(0, 10) === today()),
+    async act(fast) {
+      const it = ledger('S507').installments.find(x => !x.free && x.amount > x.paid);
+      if (!this.done() && it) {
+        if (fast) { const p = recordPayment('S507', [it.no], it.amount - it.paid, 'upi', 'UPI-DEMO-TOUR', 'online'); log('receipt.verify', 'પાવતી ચકાસણી — ' + gu(p.receiptNo), p.receiptNo); return; }
+        await tourTap(`[data-act=upi][data-no="${it.no}"]`); await tourWait(900); await tourTap('#dlg [data-act=upiPaid]'); await tourWait(1500);
+        tourPulse('#dlg .seal'); await tourWait(1400);
+      }
+      const p = S.payments.filter(x => x.studentId === 'S507').slice(-1)[0]; if (!p || fast) return;
+      if ($('#dlg').open && $('#dlg [data-act=verifyReceipt]')) await tourTap('#dlg [data-act=verifyReceipt]'); else { closeDlg(); await tourNav(verifyHref(p).slice(2)); }
+      await tourWait(700); tourPulse('[data-tour=verify-result]');
+    } },
+  { id: 'trustee', role: 'trustee', route: 'trustee', anchors: ['[data-tour=tr-collected]', '[data-tour=late-slider]'],
+    gu: () => `આ આંકડો હમણાં જ ${SHOWN['tr.collected'] && SHOWN['tr.collected'].d ? SHOWN['tr.collected'].d.replace('+', '') : '₹૩,૧૩૦'} વધ્યો — કોઈ બાળકનું નામ નહીં, ફક્ત કુલ. દસ ટકા વધુ મોડા ભરે તો ${tourTightName()} તંગ બને; નિર્ણય આજે લેવાય.`, en: 'That number just rose, totals only, never a child\'s name. If 10% more pay late, a month gets tight, so the board can decide today.',
+    done: () => fcWhatIf().latePct >= 30,
+    async act(fast) {
+      if (fast) { SES.forecastWhatIf = Object.assign(fcWhatIf(), { latePct: 30 }); saveSession(); return; }
+      tourPulse('[data-tour=tr-collected]'); await tourWait(1300); await tourNav('trustee/forecast'); await tourWait(500); tourPulse('[data-tour=late-slider]'); await tourWait(500);
+      const r = $('#fc-latePct'); for (let v = fcWhatIf().latePct + 1; v <= 30; v++) { if (r) { r.value = v; INP.fcSet(r); } await tourWait(70); }
+      await tourWait(300); tourPulse('.fc-m.tight') || tourPulse('.fc-t tr.tight');
+    } },
+  { id: 'cert', role: 'clerk', route: 'clerk/certs', anchors: ['form[data-form=cert]', '#dlg .doc'],
+    gu: () => 'ત્રણ ટૅપમાં બોનાફાઇડ: જન્મ તારીખ શબ્દોમાં, શાળાની મહોર, અને છાપતાં પહેલાં ગોપનીયતાની ચેતવણી.', en: 'A bonafide in three taps: birth date in words, the seal, and a privacy warning before printing.',
+    done: () => S.certificates.some(c => c.studentId === 'S507' && c.type === 'bonafide' && c.status === 'signed' && S.log.some(l => l.action === 'cert.bonafide' && l.ref === c.id && l.at.slice(0, 10) === today())),
+    async act(fast) {
+      if (this.done()) return;
+      const f = $('form[data-form=cert]');
+      if (fast || !f) { FORMS.cert(document.createElement('form'), { sid: 'S507', type: 'bonafide', purpose: 'બેંક ખાતા માટે' }); const c = UI.certDraft; UI.certDraft = null; closeDlg(); c.no = 'BF/' + AYS() + '/' + pad(++S.meta.counters.bonafide, 3); c.status = 'signed'; S.certificates.push(c); log('cert.bonafide', `બોનાફાઇડ ${c.no}`, c.id); return; }
+      tourPulse(f); const sel = $('#cf-s'); sel.value = 'S507'; sel.dispatchEvent(new Event('change', { bubbles: true })); await tourWait(600);
+      const bt = f.querySelector('input[name=type][value=bonafide]'); if (bt) bt.checked = true;
+      await tourTap('form[data-form=cert] [type=submit]'); await tourWait(800); tourPulse('#dlg .seal'); await tourWait(1200);
+      await tourTap('#dlg [data-act=certIssue]'); await tourWait(1600); if ($('#dlg').open) closeDlg(); clearPrint();
+    } },
+  { id: 'audit', role: 'principal', route: 'principal/audit', anchors: ['[data-tour=audit-rows]', '[data-tour=lock-btn]'],
+    gu: () => 'કોણે શું જોયું અને છાપ્યું તેની નોંધ રહે છે. સ્ટાફની સ્ક્રીન પાંચ મિનિટે જાતે લૉક થાય છે.', en: 'Every view and print is logged. Staff screens lock themselves after five minutes.',
+    async act(fast) {
+      if (fast) return;
+      tourPulse('[data-tour=audit-rows]'); await tourWait(1200); tourPulse('[data-tour=lock-btn]'); await tourWait(600);
+      doLock('manual'); tourRail(); await tourWait(900); const i = $('#lk-pin'); if (i) { for (const d of '૧૨૩૪') { i.value += d; await tourWait(160); } }
+      await tourWait(300); FORMS.unlock(null, { pin: '1234' });
+    } },
+  { id: 'summary', role: 'visitor', route: 'tour', anchors: ['[data-tour=time-saved]', '[data-tour=brand-cta]'],
+    gu: () => { const t = timeSaved(today()).total; return `આજે આ શાળાએ આશરે ${gu(Math.floor(t / 60))} કલાક ${gu(t % 60)} મિનિટ રજિસ્ટરનું કામ બચાવ્યું — RTE ઓળખ છુપી, નંબર ઢંકાયેલા, કોઈ સાચો SMS નહીં.`; },
+    en: () => { const t = timeSaved(today()).total; return `Today this school saved about ${Math.floor(t / 60)} h ${t % 60} min of register work, with RTE identity hidden, numbers masked and no real SMS.`; },
+    async act() { } }
+];
+function tourTightName() { try { const m = forecastModel(Object.assign(fcWhatIf(), { latePct: 30 })); const t = m.rows.find(r => r.tight); return t ? ymLong(t.ym) : 'માર્ચ'; } catch (e) { return 'માર્ચ'; } }
+
+/* ---------- engine ---------- */
+let TOUR_BUSY = false;
+const tourOn = () => !!(SES.tour && SES.tour.active);
+async function tourEnter(i, opts) {
+  opts = opts || {}; i = clamp(i, 0, TOUR.length - 1); const st = TOUR[i];
+  SES.tour = Object.assign({}, SES.tour, { active: true, step: i }); rippleClearStep();
+  if (typeof LOCK !== 'undefined') { LOCK.locked = false; LOCK.warnLeft = 0; LOCK.last = Date.now(); LOCK.staffAt = Date.now(); } RESUME = false;
+  if (SES.role !== st.role) SES.role = st.role; saveSession(); closeDlg(); clearPrint();
+  S.demo.tourEvents.push({ at: nowISO(), k: 'step', i }); if (S.demo.tourEvents.length > 200) S.demo.tourEvents.splice(0, 100); save();
+  await tourNav(st.route); tourRail(true);
+}
+async function tourStart() {
+  const pres = $('#tr-pres'); setPresent(pres ? pres.checked : true);
+  seedBusyDay(today()); S.demo.tourEvents = [{ at: nowISO(), k: 'start' }]; kpiPrime(true); save();
+  try { localStorage.setItem(TOUR_SNAP, JSON.stringify(S)); } catch (e) { /* snapshot unavailable: re-run still works from current data */ }
+  SES.tour = { active: true, step: 0, startedAt: nowISO() }; saveSession();
+  await tourEnter(0);
+}
+function tourRestore() {
+  let snap = null; try { snap = localStorage.getItem(TOUR_SNAP); } catch (e) { }
+  if (!snap) return false; S = JSON.parse(snap); save(); UI.att = null; UI.certDraft = null; presentInvalidate(); kpiPrime(true); return true;
+}
+async function tourRedo() {
+  if (TOUR_BUSY) return; TOUR_BUSY = true; const n = SES.tour.step;
+  try { if (tourRestore()) { for (let k = 0; k < n; k++) { SES.role = TOUR[k].role; await TOUR[k].act.call(TOUR[k], true); } save(); kpiPrime(true); } await tourEnter(n); toast('પગલું શરૂઆતથી — ડેટા એ જ જગ્યાએ', 'ok'); }
+  finally { TOUR_BUSY = false; tourRail(); }
+}
+async function tourDo() {
+  if (TOUR_BUSY) return; TOUR_BUSY = true; tourRail();
+  const st = TOUR[SES.tour.step];
+  try { await st.act.call(st, false); save(); } catch (e) { console.warn(e); }
+  finally { TOUR_BUSY = false; tourRail(); const nx = $('#tourRail [data-act=tourNext]'); if (nx) nx.focus(); }
+}
+function tourClose() { SES.tour = Object.assign({}, SES.tour, { active: false }); saveSession(); $$('.tour-hl').forEach(x => x.classList.remove('tour-hl')); const r = $('#tourRail'); if (r) r.remove(); document.documentElement.removeAttribute('data-touring'); document.documentElement.removeAttribute('data-phone'); toast('પ્રવાસ બંધ — ડેટા જેમ છે તેમ રહે છે. ફરી: #/tour', 'ok'); }
+ACT.tourStart = () => tourStart();
+ACT.tourNext = () => { if (TOUR_BUSY) return; if (SES.tour.step >= TOUR.length - 1) return tourClose(); tourEnter(SES.tour.step + 1); };
+ACT.tourPrev = () => { if (TOUR_BUSY || SES.tour.step <= 0) return; tourEnter(SES.tour.step - 1); };
+ACT.tourDo = () => tourDo();
+ACT.tourRedo = () => tourRedo();
+ACT.tourClose = () => tourClose();
+ACT.tourResume = () => tourEnter(SES.tour.step || 0);
+ACT.tourRestore = () => { if (tourRestore()) { SES.tour = { active: false, step: 0, startedAt: null }; saveSession(); rerender(); toast('પ્રવાસની શરૂઆતની સ્થિતિ પાછી આવી', 'ok'); } };
+ACT.tourFresh = () => confirmDlg('બધું શરૂઆતથી?', 'ડેમો ડેટા, શાળાનું નામ (પૂર્વદર્શન) અને પ્રવાસ — બધું મૂળ સ્થિતિમાં.', 'હા, શરૂઆતથી', () => {
+  S = seed(); save(); try { localStorage.removeItem(TOUR_SNAP); } catch (e) { } saveBrand(null); UI.brand = null; UI.att = null; setPresent(false);
+  SES.tour = { active: false, step: 0, startedAt: null }; SES.forecastWhatIf = fcWhatIf(true); kpiPrime(true); go('tour'); toast('બધું શરૂઆતથી', 'ok');
+});
+
+/* rail: step counter, progress, narration (GU bold + EN muted), buttons — non-modal dialog, docked */
+function tourRail(focus) {
+  let r = $('#tourRail');
+  if (!tourOn()) { if (r) r.remove(); document.documentElement.removeAttribute('data-touring'); document.documentElement.removeAttribute('data-phone'); return; }
+  const i = SES.tour.step, st = TOUR[i], n = TOUR.length; const en = typeof st.en === 'function' ? st.en() : st.en;
+  if (!r) { r = document.createElement('aside'); r.id = 'tourRail'; r.setAttribute('role', 'dialog'); r.setAttribute('aria-modal', 'false'); r.setAttribute('aria-labelledby', 'tr-gu'); document.body.appendChild(r); }
+  document.documentElement.setAttribute('data-touring', ''); document.documentElement.toggleAttribute('data-phone', innerWidth >= 1100 && ['parent', 'student'].includes(st.role));
+  const done = st.done ? st.done() : false; const ro = ROLES[st.role];
+  r.innerHTML = `<div class="tr-in" data-step="${i}"><div class="tr-top"><span class="demo-chip">ડેમો</span><b class="tr-count" aria-label="પગલું ${gu(i + 1)} / ${gu(n)}">${gu(i + 1)}/${gu(n)}</b><span class="tr-role">${icon(ro.ic)} ${esc(ro.gu)}</span><span class="grow"></span>
+      <button class="tr-ib" data-act="presentToggle" aria-pressed="${!!SES.present}" title="પ્રસ્તુતિ (p)">${icon('play')}<span class="tr-lab">પ્રસ્તુતિ</span></button><button class="tr-ib" data-act="tourClose" aria-label="પ્રવાસ બંધ (Esc)" title="પ્રવાસ બંધ (Esc)">${icon('x')}</button></div>
+    <div class="tr-prog" role="progressbar" aria-label="પ્રવાસની પ્રગતિ" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${i + 1}" aria-valuetext="${gu(i + 1)} / ${gu(n)}"><i style="width:${(i + 1) * 100 / n}%"></i></div>
+    <div class="tr-body" tabindex="-1"><p class="tr-gu" id="tr-gu"><b>${esc(st.gu())}</b></p><p class="tr-en" lang="en">${esc(en)}</p></div>
+    <div class="tr-btns"><button class="btn sm ghost" data-act="tourPrev" ${i === 0 ? 'disabled' : ''} aria-keyshortcuts="ArrowLeft">← પાછળ</button><button class="btn sm ghost" data-act="tourRedo" ${TOUR_BUSY ? 'disabled' : ''}>${icon('undo')} આ પગલું ફરી</button>
+      ${i > 0 && i < n - 1 ? `<button class="btn sm${done ? ' ghost' : ''}" data-act="tourDo" ${TOUR_BUSY || done ? 'disabled' : ''}>${TOUR_BUSY ? icon('clock') + ' ચાલુ…' : done ? icon('check') + ' થઈ ગયું' : icon('sparkle') + ' મારા માટે કરો'}</button>` : ''}
+      <button class="btn sm pri" data-act="tourNext" aria-keyshortcuts="ArrowRight" ${TOUR_BUSY ? 'disabled' : ''}>${i === n - 1 ? icon('check') + ' પૂરો' : 'આગળ →'}</button></div></div>`;
+  presentScrub(r);
+  requestAnimationFrame(() => { document.documentElement.style.setProperty('--rail-h', r.offsetHeight + 'px'); });
+  if (focus) { const a = st.anchors.map(s => $(s)).find(Boolean); if (a) tourPulse(a); setTimeout(() => { const b = r.querySelector('.tr-body'); if (b) b.focus({ preventScroll: true }); }, 30); }
+}
+
+/* #/tour: start card (agenda) and the summary */
+const TOUR_T = ['શરૂઆત: કાલ્પનિક શાળા', 'જાહેર વેબસાઇટ — ગુજરાતી પહેલું', 'વાલી: બે ટૅપમાં રજા', 'શિક્ષક: ફક્ત ગેરહાજર', 'આચાર્ય: ૧૧ વાગ્યાનું ચિત્ર, મંજૂરીઓ', 'વાલી: UPIથી ફી, પાવતી ચકાસો', 'ટ્રસ્ટી: આવક અંદાજ', 'કારકુન: ત્રણ ટૅપમાં બોનાફાઇડ', 'આચાર્ય: ઓડિટ લોગ, સ્ક્રીન લૉક', 'સાર: આજે બચેલો સમય'];
+function tourAgenda() { return `<ol class="tagenda">${TOUR.map((t, i) => `<li class="${tourOn() && SES.tour.step === i ? 'cur' : ''}"><span class="ta-n">${gu(i + 1)}</span><span class="ta-r">${icon(ROLES[t.role].ic)} ${esc(ROLES[t.role].gu)}</span><span class="ta-t">${esc(TOUR_T[i])}</span></li>`).join('')}</ol>`; }
+function tourSummary() {
+  const t = timeSaved(today()); let snap = false; try { snap = !!localStorage.getItem(TOUR_SNAP); } catch (e) { }
+  return pageHead('પ્રવાસ પૂરો ' + demo(), 'આજે બચેલો સમય', 'અંદાજ, ઓછામાં ઓછો ગણ્યો (ડેમો).') + `<div class="g2 tsum" style="align-items:start">
+    <section class="card tsaved" data-tour="time-saved"><p class="ts-big"><span id="ts-count" data-total="${t.total}">${hmText(t.total)}</span></p><p class="muted">રજિસ્ટર, ફોન અને ચિઠ્ઠીનું કામ — આજે, આ એક શાળામાં.</p>
+      <ul class="tslist">${t.rows.map(r => `<li><span>${esc(r.t)}</span><span class="muted">${gu(r.n)} × ${gu(r.min)} મિ.</span><b>${hmText(r.total)}</b></li>`).join('')}</ul>
+      <p class="xs muted mb0">ગણતરી: દરેક કામ માટે ઓછામાં ઓછો સમય (દા.ત. પાવતી ૪ મિ., પ્રમાણપત્ર ૧૫ મિ.). ડેમો અંદાજ — માપેલો નથી.</p></section>
+    <div class="stack"><section class="card"><h2>ગોપનીયતા સાથે</h2><ul class="tbadges"><li>${icon('eyeOff')} સરકારી યોજનાની ઓળખ છુપી</li><li>${icon('phone')} ફોન નંબર ઢંકાયેલા</li><li>${icon('sms')} કોઈ સાચો SMS નહીં</li><li>${icon('shield')} દરેક જોવા-છાપવાની નોંધ</li></ul></section>
+      <section class="card tcta"><h2>આપની શાળાના નામે?</h2><p class="small">આ આખો ડેમો આપની શાળાના નામ અને રંગમાં જુઓ.</p><a class="btn pri" href="#/brand" data-tour="brand-cta">${icon('sparkle')} તમારી શાળાના નામે જુઓ</a></section>
+      <section class="card"><div class="row">${snap ? `<button class="btn" data-act="tourRestore">${icon('undo')} પ્રવાસની શરૂઆતમાં પાછા</button>` : ''}<button class="btn ghost" data-act="tourFresh">${icon('refresh')} બધું શરૂઆતથી</button></div></section></div></div>`;
+}
+VIEWS.tour = {
+  title: 'પ્રવાસ', en: 'Guided tour',
+  render() {
+    if (tourOn() && SES.tour.step === TOUR.length - 1) return tourSummary();
+    let snap = false; try { snap = !!localStorage.getItem(TOUR_SNAP); } catch (e) { }
+    return pageHead('પાંચ મિનિટ · દસ પગલાં ' + demo(), 'ડેમો પ્રવાસ', 'એક વ્યસ્ત શાળા-દિવસ, સાત ભૂમિકાની નજરે. દરેક પગલે "મારા માટે કરો" દબાવો કે જાતે કરો.') + `<div class="g2 tstart" style="align-items:start">
+      <section class="card tcard" data-tour="tour-start"><div class="tc-emb">${emblem(64)}</div><h2>${esc(brandName())}</h2><p class="small muted">${esc(brandPlace())} · કાલ્પનિક શાળા</p>
+        <p class="tc-q"><b>આ એક કાલ્પનિક ગુજરાતી શાળા છે. સાત ભૂમિકા, એક દિવસ, પાંચ મિનિટ.</b><br><span class="muted small" lang="en">A fictional Gujarati school. Seven roles, one day, five minutes.</span></p>
+        ${tourOn() ? `<p class="note">પ્રવાસ ચાલુ છે — નીચેની પટ્ટીમાં "આગળ →" દબાવો.</p>` : `<label class="check"><input type="checkbox" id="tr-pres" ${SES.present || !SES.tour.startedAt ? 'checked' : ''}> પ્રસ્તુતિ મોડ <span class="xs muted">(નામ છુપાં, અક્ષર મોટા — પ્રોજેક્ટર માટે)</span></label>
+        <div class="row mt"><button class="btn pri tc-go" data-act="tourStart">${icon('play')} શરૂ કરો</button>${snap ? `<button class="btn ghost" data-act="tourRestore">${icon('undo')} પ્રવાસની શરૂઆતમાં પાછા</button>` : ''}</div>`}
+        <p class="xs muted mt mb0">"શરૂ કરો" આજના દિવસને વ્યસ્ત બનાવે છે (ડેમો હાજરી, પાવતી, SMS) અને તેની નકલ સાચવે છે. કીબોર્ડ: → આગળ · ← પાછળ · Esc બંધ · p પ્રસ્તુતિ.</p>
+        <a class="small" href="#/brand">${icon('pen')} તમારી શાળાનું નામ (પૂર્વદર્શન) →</a></section>
+      <section class="card"><h2>દસ પગલાં</h2>${tourAgenda()}</section></div>`;
+  },
+  after() {
+    const c = $('#ts-count'); if (!c) return; const tot = +c.dataset.total; if (matchMedia('(prefers-reduced-motion: reduce)').matches || !tot) return;
+    const t0 = performance.now(); const tick = now => { const f = Math.min(1, (now - t0) / 1400); c.textContent = hmText(Math.round(tot * (1 - Math.pow(1 - f, 3)))); if (f < 1 && c.isConnected) requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+  }
+};
+
+/* keyboard: → ← Esc p (not while typing, not while a dialog is open) */
+document.addEventListener('keydown', e => {
+  if (!tourOn() || e.ctrlKey || e.metaKey || e.altKey) return; const t = e.target; const typing = t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable);
+  if ($('#dlg').open) return;
+  if (e.key === 'Escape') { e.preventDefault(); tourClose(); return; }
+  if (typing) return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); ACT.tourNext(); } else if (e.key === 'ArrowLeft') { e.preventDefault(); ACT.tourPrev(); } else if (e.key === 'p' || e.key === 'P') { e.preventDefault(); ACT.presentToggle(); }
+});
+
+/* ---------- post-render hooks: presentation scrub, ripple, chips, rail ---------- */
+(() => {
+  const r0 = render;
+  render = function () {
+    r0(); document.documentElement.toggleAttribute('data-present', !!SES.present);
+    const bar = $('#hdr .bar'); if (bar && !bar.querySelector('.hchips')) { const c = document.createElement('span'); c.className = 'hchips'; c.innerHTML = presentChip() + demoDayChip(); if (c.innerHTML) bar.insertBefore(c, bar.querySelector('.tools')); }
+    presentScrub($('#hdr')); presentScrub($('#main')); rippleScan($('#main'));
+    if (tourOn()) tourRail(); else { const r = $('#tourRail'); if (r) r.remove(); document.documentElement.removeAttribute('data-touring'); document.documentElement.removeAttribute('data-phone'); }
+  };
+  const d0 = openDlg; openDlg = function () { const v = d0.apply(this, arguments); presentScrub($('#dlg')); return v; };
+  const t0 = toast; toast = function (msg, kind) { return t0(SES.present ? presentText(String(msg)) : msg, kind); };
+  /* toasts built outside toast() (e.g. the approvals undo toast) */
+  new MutationObserver(ms => { if (!SES.present) return; ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) presentScrub(n); })); }).observe($('#toasts'), { childList: true });
+  const p0 = printDoc; printDoc = function (html) { p0(html); presentScrub($('#print')); };
+})();
 
 /* =========================================================
    BOOT
@@ -3683,7 +4434,9 @@ if (!VIEWS['clerk/rte'].after) VIEWS['clerk/rte'].after = () => auditView('rteRe
 (function boot() {
   try { loadSession(); } catch (e) { /* session falls back to defaults */ }
   try { load(); } catch (e) { S = seed(); }
+  loadBrand(); applyBrandToken();
   document.documentElement.lang = SES.lang === 'en' ? 'en' : 'gu';
+  kpiPrime(false); document.documentElement.toggleAttribute('data-present', !!SES.present);
   wireEvents();
   lockBoot();
   saverBoot();
