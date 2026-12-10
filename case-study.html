@@ -96,7 +96,7 @@ ul.b li::marker{color:var(--haldi-ink)}
 .lede{font-size:1.25rem;line-height:1.55;color:var(--ink-2)}
 .muted{color:var(--ink-2)}
 .small{font-size:.9375rem}.xs{font-size:.8125rem}
-.confirm{display:inline-block;font:600 .78rem/1.5 var(--font-ui);color:var(--haldi-ink);background:var(--haldi-wash);border:1px dashed #D9B660;border-radius:6px;padding:0 6px;vertical-align:.1em;white-space:nowrap}
+.confirm{display:inline-block;font:600 .78rem/1.5 var(--font-ui);color:var(--haldi-ink);background:var(--haldi-wash);border:1px dashed #D9B660;border-radius:6px;padding:0 6px;vertical-align:.1em;overflow-wrap:anywhere}
 
 /* Gujarati accent line + gloss */
 .acc{margin:18px 0 22px;padding:2px 0 2px 18px;border-left:3px solid var(--haldi)}
@@ -206,7 +206,7 @@ figcaption{font-size:.875rem;color:var(--ink-2);margin-top:10px;max-width:var(--
 .ba .after .lab::before{background:var(--neem)}
 .ba .shot{border-radius:10px}
 .ba-set{display:grid;gap:34px;grid-template-columns:minmax(0,1fr)}
-@media (min-width:1000px){.ba-set{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}.ba{max-width:none}}
+@media (min-width:1000px){.ba-set{gap:40px}.ba-item{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:28px;align-items:start}.ba{max-width:none}}
 .ba-item h3{font-size:1.06rem;margin-bottom:4px}
 .ba-item p{font-size:.92rem;color:var(--ink-2);margin:0 0 10px}
 
@@ -242,7 +242,7 @@ table.reg tr:last-child td{border-bottom:0}
 .ov .body{padding:16px}
 .ov h3{font-size:1.2rem}
 .ov .q{font-family:var(--font-display);font-size:1.2rem;line-height:1.35;margin:0 0 10px}
-.ov dl{margin:0;display:grid;gap:8px;font-size:.94rem}
+.ov dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;font-size:.94rem}
 .ov dt{font-weight:700;font-size:.76rem;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2)}
 .ov dd{margin:0}
 
@@ -435,7 +435,7 @@ footer .in{max-width:1240px;margin:0 auto;display:grid;gap:12px}
   <p class="sec-k"><span class="n">04</span>Principles</p>
   <h2 id="h4x">Four rules every decision was checked against</h2>
   <div class="grid c4" style="margin-top:18px">
-    <div class="card principle" style="--c:var(--haldi)"><span class="no">१</span><span class="no" aria-hidden="true" style="display:none"></span><span class="gl" lang="gu">ગુજરાતી પહેલું</span><span class="en">Gujarati first</span><p class="small muted">Not translated, written. Gujarati digits, amounts in words, and a copy editor on the team.</p></div>
+    <div class="card principle" style="--c:var(--haldi)"><span class="no" lang="gu">૧</span><span class="gl" lang="gu">ગુજરાતી પહેલું</span><span class="en">Gujarati first</span><p class="small muted">Not translated, written. Gujarati digits, amounts in words, and a copy editor on the team.</p></div>
     <div class="card principle" style="--c:var(--neem)"><span class="no" lang="gu">૨</span><span class="gl" lang="gu">એક નોંધ, સાત નજર</span><span class="en">One record, seven views</span><p class="small muted">Data is entered once, and each role sees its own slice of it.</p></div>
     <div class="card principle" style="--c:var(--kumkum)"><span class="no" lang="gu">૩</span><span class="gl" lang="gu">ગોપનીયતા મૂળથી</span><span class="en">Private from the root</span><p class="small muted">Every view goes through one permission check. Children are never identified to their peers.</p></div>
     <div class="card principle" style="--c:var(--gali)"><span class="no" lang="gu">૪</span><span class="gl" lang="gu">સસ્તા ફોન પર પણ</span><span class="en">Even on a cheap phone</span><p class="small muted">360 px first, light pages, 44 px targets and no app install.</p></div>
@@ -590,7 +590,7 @@ footer .in{max-width:1240px;margin:0 auto;display:grid;gap:12px}
         <g id="gA"><rect x="-7" y="-7" width="14" height="14" rx="2" fill="#5B2C5F"/><path d="M-3.5 -3.5h7M-3.5 0h7M-3.5 3.5h7" stroke="#fff" stroke-width="1.2"/></g>
         <g id="gN"><path d="M-6 0h12" stroke="#8A7A69" stroke-width="2" stroke-linecap="round"/></g>
       </defs>
-      <g font-size="13" fill="#2A2019">
+      <g font-size="14" fill="#2A2019">
         <g font-weight="700" text-anchor="middle">
           <text x="290" y="34">Visitor</text><text x="390" y="34">Student</text><text x="490" y="34">Parent</text><text x="590" y="34">Teacher</text><text x="690" y="34">Principal</text><text x="790" y="34">Trustee</text><text x="890" y="34">Clerk</text>
         </g>
@@ -606,7 +606,7 @@ footer .in{max-width:1240px;margin:0 auto;display:grid;gap:12px}
         <rect x="20" y="246" width="960" height="40" fill="#F7DEDB" opacity=".35"/>
       </g>
       <!-- cells: rows y = 90,134,178,222,266,310,354,398 ; cols x = 290..890 -->
-      <g font-size="11" fill="#5A4B3E">
+      <g font-size="12.5" fill="#2A2019">
         <!-- name -->
         <use href="#gN" x="270" y="89"/><text x="284" y="93">None</text>
         <use href="#gO" x="364" y="89"/><text x="378" y="93">Own</text>
@@ -778,21 +778,21 @@ footer .in{max-width:1240px;margin:0 auto;display:grid;gap:12px}
   <p class="prose muted">Same 360 px viewport, same fictional seed. “Before” shots are the original v1.0 evidence from <code>qa/round4/</code> and <code>qa/indep/shots/</code>.</p>
   <div class="ba-set" style="margin-top:18px">
     <div class="ba-item">
-      <h3>Parent home</h3><p>The child card collapsed to one word per line under a 149 px header. Now: a 71 px header, the full card and quick actions.</p>
+      <div><h3>Parent home</h3><p>The child card collapsed to one word per line under a 149 px header. Now: a 71 px header, the full card and quick actions.</p></div>
       <div class="ba">
         <figure><span class="lab">Before</span><a class="shot" href="site-assets/before-parent-360.jpg"><img src="site-assets/before-parent-360.jpg" width="360" height="800" loading="lazy" alt="Before: at 360 px the child's name and details wrap one word per line, and a toast covers the bottom of the card."></a></figure>
         <figure class="after"><span class="lab">After</span><a class="shot" href="site-assets/after-parent-360.jpg"><img src="site-assets/after-parent-360.jpg" width="720" height="1600" loading="lazy" alt="After: the child's card reads on two lines, followed by 'leave today' and 'pay now' quick actions and four KPI tiles."></a></figure>
       </div>
     </div>
     <div class="ba-item">
-      <h3>Receipt dialog</h3><p>Values were clipped and the table painted over the print button. Now it is readable, tappable, sealed and verifiable.</p>
+      <div><h3>Receipt dialog</h3><p>Values were clipped and the table painted over the print button. Now it is readable, tappable, sealed and verifiable.</p></div>
       <div class="ba">
         <figure><span class="lab">Before</span><a class="shot" href="site-assets/before-receipt-360.jpg"><img src="site-assets/before-receipt-360.jpg" width="360" height="800" loading="lazy" alt="Before: the receipt table is squeezed, the date wraps mid-number and the receipt content shows through the footer buttons."></a></figure>
         <figure class="after"><span class="lab">After</span><a class="shot" href="site-assets/after-receipt-360.jpg"><img src="site-assets/after-receipt-360.jpg" width="720" height="1600" loading="lazy" alt="After: the receipt fits the width, shows a verify code, and the close, verify and print buttons sit on a clean footer."></a></figure>
       </div>
     </div>
     <div class="ba-item">
-      <h3>Trustee figures</h3><p>Headline money was clipped, so the last digit vanished. Now every amount wraps and stays whole.</p>
+      <div><h3>Trustee figures</h3><p>Headline money was clipped, so the last digit vanished. Now every amount wraps and stays whole.</p></div>
       <div class="ba">
         <figure><span class="lab">Before</span><a class="shot" href="site-assets/before-trustee-360.jpg"><img src="site-assets/before-trustee-360.jpg" width="360" height="800" loading="lazy" alt="Before: the trustee's expected-fee and collected-fee figures are cut off at the right edge, and two toasts cover the tiles."></a></figure>
         <figure class="after"><span class="lab">After</span><a class="shot" href="site-assets/after-trustee-360.jpg"><img src="site-assets/after-trustee-360.jpg" width="720" height="1600" loading="lazy" alt="After: all four trustee totals are fully visible, followed by a month-by-month collection chart."></a></figure>
