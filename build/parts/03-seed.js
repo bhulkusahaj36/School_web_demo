@@ -322,6 +322,6 @@ function simulateOthersToday() {
 
 /* ---------- cross-role plumbing ---------- */
 function nid(prefix, key, w = 4) { S.meta.counters[key] = (S.meta.counters[key] || 0) + 1; return prefix + pad(S.meta.counters[key], w); }
-function notify(role, kind, ref, text, href, at) { S.notifications.unshift({ id: nid('NF-', 'notif', 5), role, kind, ref, text, href: href || '', at: at || nowISO(), read: false, batched: false, urgent: ['absence', 'leave', 'emergency'].includes(kind) }); }
+function notify(role, kind, ref, text, href, at) { S.notifications.unshift({ id: nid('NF-', 'notif', 5), role, kind, ref, text, href: href || '', at: at || nowISO(), read: false, batched: role === 'parent' && !['absence', 'leave', 'emergency'].includes(kind) && typeof digestMode === 'function' && digestMode(), urgent: ['absence', 'leave', 'emergency'].includes(kind) }); }
 function sendSms(to, text, trigger, at) { S.sms.unshift({ id: nid('SMS-', 'sms', 5), to, text, trigger, at: at || nowISO() }); }
 function log(action, text, ref, role, at) { S.log.unshift({ at: at || nowISO(), role: role || SES.role, action, text, ref: ref || '' }); if (S.log.length > 200) S.log.length = 200; }

@@ -141,8 +141,8 @@ const NAV = {
   student: [['student', 'મારો દિવસ', 'My day', 'sun'], ['student/homework', 'ગૃહકાર્ય', 'Homework', 'book'], ['student/games', 'રમતો', 'Games', 'game'], ['student/results', 'પરિણામ', 'Results', 'star'], ['student/notices', 'સૂચનાઓ', 'Notices', 'bell']],
   parent: [['parent', 'આજે', 'Today', 'sun'], ['parent/attendance', 'હાજરી', 'Attendance', 'cal'], ['parent/fees', 'ફી', 'Fees', 'rupee'], ['parent/leave', 'રજા અરજી', 'Leave request', 'door'], ['parent/homework', 'ગૃહકાર્ય', 'Homework', 'book'], ['parent/notices', 'સૂચનાઓ', 'Notices', 'bell'], ['parent/results', 'પરિણામ', 'Results', 'star'], ['parent/van', 'સ્કૂલ વાન', 'School van', 'bus'], ['parent/consent', 'મારી મંજૂરીઓ', 'My consents', 'shield'], ['parent/mydata', 'મારી માહિતી', 'My data', 'file']],
   teacher: [['teacher', 'હાજરી', 'Attendance', 'check'], ['teacher/leaves', 'રજા અરજીઓ', 'Leave requests', 'door'], ['teacher/homework', 'ગૃહકાર્ય', 'Homework', 'book'], ['teacher/marks', 'ગુણ અને પરિણામ', 'Marks & results', 'grade'], ['teacher/register', 'વર્ગ રજિસ્ટર', 'Class register', 'list'], ['teacher/notices', 'સૂચનાઓ', 'Notices', 'bell']],
-  principal: [['principal', 'આજની ઝલક', 'Today at a glance', 'chart'], ['principal/approvals', 'મંજૂરીઓ', 'Approvals', 'check'], ['principal/admissions', 'પ્રવેશ મંજૂરી', 'Admissions', 'form'], ['principal/notices', 'સૂચનાઓ', 'Notices', 'bell'], ['principal/staff', 'સ્ટાફ', 'Staff', 'users'], ['principal/grades', 'ગ્રેડ પદ્ધતિ', 'Grade bands', 'grade'], ['principal/audit', 'ઓડિટ લોગ', 'Audit log', 'eyeOff'], ['principal/sms', 'SMS અને લોગ', 'SMS & log', 'sms']],
-  trustee: [['trustee', 'નાણાકીય ઝલક', 'Finance overview', 'chart'], ['trustee/defaulters', 'બાકીદારો', 'Fees overdue', 'list'], ['trustee/hiring', 'ભરતી મંજૂરી', 'Hiring approval', 'brief'], ['trustee/rte', 'RTE વળતર', 'RTE', 'file'], ['trustee/enrolment', 'સંખ્યા અને દાન', 'Enrolment & donations', 'users'], ['trustee/notices', 'સૂચનાઓ', 'Notices', 'bell']],
+  principal: [['principal', 'આજની ઝલક', 'Today at a glance', 'chart'], ['principal/approvals', 'મંજૂરીઓ', 'Approvals', 'check'], ['principal/admissions', 'પ્રવેશ મંજૂરી', 'Admissions', 'form'], ['principal/notices', 'સૂચનાઓ', 'Notices', 'bell'], ['principal/staff', 'સ્ટાફ', 'Staff', 'users'], ['principal/grades', 'ગ્રેડ પદ્ધતિ', 'Grade bands', 'grade'], ['principal/forecast', 'આવક અંદાજ', 'Forecast', 'chart'], ['principal/audit', 'ઓડિટ લોગ', 'Audit log', 'eyeOff'], ['principal/sms', 'SMS અને લોગ', 'SMS & log', 'sms']],
+  trustee: [['trustee', 'નાણાકીય ઝલક', 'Finance overview', 'chart'], ['trustee/forecast', 'આવક અંદાજ (ડેમો)', 'Forecast (demo)', 'chart'], ['trustee/defaulters', 'બાકીદારો', 'Fees overdue', 'list'], ['trustee/hiring', 'ભરતી મંજૂરી', 'Hiring approval', 'brief'], ['trustee/rte', 'RTE વળતર', 'RTE', 'file'], ['trustee/enrolment', 'સંખ્યા અને દાન', 'Enrolment & donations', 'users'], ['trustee/notices', 'સૂચનાઓ', 'Notices', 'bell']],
   clerk: [['clerk', 'પ્રવેશ', 'Admissions', 'form'], ['clerk/fees', 'ફી કાઉન્ટર', 'Fee counter', 'rupee'], ['clerk/receipts', 'રોજમેળ', 'Day book', 'ledger'], ['clerk/register', 'રજિસ્ટર', 'Register', 'list'], ['clerk/certs', 'પ્રમાણપત્ર', 'Certificates', 'file'], ['clerk/hiring', 'ભરતી ચકાસણી', 'Hiring documents', 'brief'], ['clerk/udise', 'UDISE+', 'UDISE+', 'download'], ['clerk/rte', 'RTE', 'RTE', 'card'], ['clerk/concessions', 'ફી રાહત', 'Concessions', 'pen'], ['clerk/privacy', 'ગોપનીયતા વિનંતીઓ', 'Privacy requests', 'shield']],
 };
 const PUBLIC = NAV.visitor.map(x => x[0]);
@@ -169,7 +169,7 @@ function render() {
     else html = v.render(q);
   } catch (err) { console.warn(err); html = `<div class="card"><h1>ક્ષમા કરશો</h1><p>આ પાનું બતાવવામાં તકલીફ આવી.</p><a class="btn" href="#/">હોમ</a></div>`; }
   const main = $('#main'); main.innerHTML = html + footerHtml();
-  document.title = (v ? L(v.title, v.en) + ' · ' : '') + L('આનંદવન પ્રાથમિક શાળા (ડેમો)', 'Anandvan Primary School (demo)');
+  document.title = (v ? L(v.title, v.en) + ' · ' : '') + L(brandName() + ' (ડેમો)', brandNameEn() + ' (demo)');
   if (path !== lastPath) { window.scrollTo(0, 0); if (lastPath !== null) main.focus({ preventScroll: true }); lastPath = path; }
   if (anchor) { const el = document.getElementById(anchor); if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 0); }
   if (v && v.after && !(prole && prole !== SES.role)) { try { v.after(q); } catch (err) { console.warn(err); } }
@@ -191,10 +191,10 @@ function sizeSeg() { return `<span class="seg-mini" role="group" aria-label="${L
 function langSeg() { return `<span class="seg-mini" role="group" aria-label="${L('ભાષા (EN: મેનુ અને શીર્ષક જ)', 'Language (EN: menus and titles only)')}">${[['gu', 'ગુજ'], ['en', 'EN']].map(([k, t]) => `<button data-act="lang" data-v="${k}" aria-pressed="${SES.lang === k}">${t}</button>`).join('')}</span>`; }
 function hdrControls() { return sizeSeg() + ' ' + langSeg(); }
 function renderHeader() {
-  const r = ROLES[SES.role]; const unread = SES.role === 'visitor' ? 0 : S.notifications.filter(n => n.role === SES.role && !n.read).length;
+  const r = ROLES[SES.role]; const unread = bellUnread(SES.role);
   $('#hdr').innerHTML = `<div class="toran" aria-hidden="true"></div>
   <div class="bar">
-    <a class="brand" href="#/${r.home}" aria-label="${L('આનંદવન પ્રાથમિક શાળા — મુખ્ય પૃષ્ઠ', 'Anandvan Primary School — Home')}">${emblem(40)}<span><b>આનંદવન પ્રાથમિક શાળા</b><small>વિસનગર · સ્થાપના ${gu(1978)}</small></span></a>
+    <a class="brand" href="#/${r.home}" aria-label="${esc(L(brandName() + ' — મુખ્ય પૃષ્ઠ', brandNameEn() + ' — Home'))}">${emblem(40)}<span class="bname"><b>${esc(brandName())}</b><small>${esc(brandPlace())} · સ્થાપના ${gu(1978)}</small></span></a>${BRAND ? '<a class="chip pvchip" href="#/brand">પૂર્વદર્શન</a>' : ''}
     <div class="tools">
       <button class="ibtn" data-act="palette" aria-label="${L('શોધો (Ctrl+K)', 'Search (Ctrl+K)')}" title="Ctrl+K">${icon('search')}</button>
       ${SES.role !== 'visitor' ? `<button class="ibtn" data-act="bell" aria-label="${L('નવા સંદેશ', 'New alerts')}: ${gu(unread)}">${icon('bell')}${unread ? `<span class="badge">${gu(unread > 99 ? '99+' : unread)}</span>` : ''}</button>` : ''}
@@ -249,10 +249,10 @@ function saverBoot() {
 }
 function footerHtml() {
   return `<footer class="ft"><div class="in">
-    <div class="row between"><div class="row">${emblem(28)}<b class="display">આનંદવન પ્રાથમિક શાળા</b></div><div class="row small"><button class="linkbtn" data-act="rolePicker">${L('ભૂમિકા બદલો', 'Switch role')}</button><button class="linkbtn" data-act="reset">${L('ડેમો ડેટા રીસેટ કરો', 'Reset demo data')}</button></div></div>
+    <div class="row between"><div class="row">${emblem(28)}<b class="display">${esc(brandName())}</b>${BRAND ? ' <span class="chip">પૂર્વદર્શન</span> <span class="small">કાલ્પનિક શાળા — ડેમો</span>' : ''}</div><div class="row small"><button class="linkbtn" data-act="rolePicker">${L('ભૂમિકા બદલો', 'Switch role')}</button><button class="linkbtn" data-act="reset">${L('ડેમો ડેટા રીસેટ કરો', 'Reset demo data')}</button></div></div>
     <div class="small">${esc(S.school.address)} · ફોન <button class="linkbtn" data-act="callSheet">${gu('90000 00178')}</button> (ડેમો) · UDISE ${gu(S.school.udise)} (કાલ્પનિક)</div>
     ${saverBar()}
-    <p class="small mb0" lang="gu"><a href="#/privacy">ગોપનીયતા · ફરિયાદ</a> · <b>આ એક કાલ્પનિક ડેમો વેબસાઇટ છે.</b> શાળા, ટ્રસ્ટ, તમામ વ્યક્તિઓ, ફોન નંબર અને દાતાઓ કાલ્પનિક છે. <span lang="en">This is a fictional demo; all people, numbers and donors are invented.</span></p>
+    <p class="small mb0" lang="gu"><a href="#/privacy" data-tour="footer-privacy">ગોપનીયતા · ફરિયાદ</a> · <a href="#/verify">પાવતી ચકાસો</a> · <a href="#/brand" data-tour="brand-cta-ft">તમારી શાળાનું નામ (પૂર્વદર્શન)</a> · <b>આ એક કાલ્પનિક ડેમો વેબસાઇટ છે.</b> શાળા, ટ્રસ્ટ, તમામ વ્યક્તિઓ, ફોન નંબર અને દાતાઓ કાલ્પનિક છે. <span lang="en">This is a fictional demo; all people, numbers and donors are invented.</span></p>
   </div></footer>`;
 }
 function view404() { return `<div class="card" style="text-align:center;padding:40px 16px"><p class="display" style="font-size:4rem;margin:0;color:var(--accent-text)">${gu(404)}</p><h1>આ પાનું મળ્યું નથી</h1><p class="muted">સરનામું ખોટું હોઈ શકે છે.</p><a class="btn pri" href="#/">હોમ</a></div>`; }
@@ -287,7 +287,7 @@ function confirmDlg(title, text, okLabel, fn, danger) { confirmFn = fn; openDlg(
 /* V11-02 round seal. stampKey: animate only on the first render after issue */
 const STAMPED = new Set();
 function sealSvg(o) {
-  o = o || {}; const name = o.name || (S && S.school && S.school.name) || 'આનંદવન પ્રાથમિક શાળા'; const place = o.place || 'વિસનગર';
+  o = o || {}; const name = o.name || brandName(); const place = o.place || brandPlace();
   let st = ''; if (o.stampKey && !o.dup && !STAMPED.has(o.stampKey)) { STAMPED.add(o.stampKey); st = ' stamp'; }
   const id = 'sl' + Math.random().toString(36).slice(2, 8);
   return `<svg class="seal${st}" viewBox="0 0 96 96" width="96" height="96" aria-hidden="true" focusable="false"><defs><path id="${id}" d="M48 48m-33 0a33 33 0 1 1 66 0a33 33 0 1 1-66 0"/></defs><circle cx="48" cy="48" r="45" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="48" cy="48" r="40.5" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="48" cy="48" r="23" fill="none" stroke="currentColor" stroke-width="1"/><text font-size="8.6" font-weight="700" fill="currentColor" letter-spacing=".3"><textPath href="#${id}" startOffset="0">${esc(name)} · ${esc(place)} ·</textPath></text><g transform="translate(38 30) scale(.84)" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="${IC.seal}"/></g><text x="48" y="62" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">૧૯૭૮</text></svg>`;
@@ -320,8 +320,9 @@ function rolePicker() {
 
 /* notification bell */
 function openBell() {
-  const list = S.notifications.filter(n => n.role === SES.role).slice(0, 40);
-  const body = list.length ? `<ul class="list">${list.map(n => `<li><span style="width:10px;height:10px;border-radius:50%;margin-top:8px;flex:none;background:${n.read ? 'var(--rule-strong)' : 'var(--kumkum)'}" aria-hidden="true"></span><div class="grow"><button class="linkbtn" style="text-align:left;padding:0;${n.read ? 'color:var(--ink-2)' : 'font-weight:700'}" data-act="openNotif" data-id="${n.id}">${esc(n.text)}</button><div class="meta">${fmtDT(n.at)}${n.read ? '' : ' · <b>નવું</b>'}</div></div></li>`).join('')}</ul>` : `<div class="empty">${kolamEmpty()}<p>કોઈ સૂચના નથી.</p></div>`;
+  const list = S.notifications.filter(n => n.role === SES.role).slice(0, 40); const dg = digestReady(SES.role);
+  const dgLi = dg ? `<li class="dgbell"><span style="width:10px;height:10px;border-radius:50%;margin-top:8px;flex:none;background:${notifPref(ME.parent).seen === today() ? 'var(--rule-strong)' : 'var(--kumkum)'}" aria-hidden="true"></span><div class="grow"><button class="linkbtn" style="text-align:left;padding:0;font-weight:700" data-act="openDigest">${icon('sparkle')} આજનો સારાંશ તૈયાર</button><div class="meta">${gu(notifPref(ME.parent).digestAt)} · ${gu(list.filter(n => n.batched && !n.read).length)} વાત એકસાથે</div></div></li>` : '';
+  const body = list.length || dg ? `<ul class="list">${dgLi}${list.map(n => `<li><span style="width:10px;height:10px;border-radius:50%;margin-top:8px;flex:none;background:${(n.read || n.batched) ? 'var(--rule-strong)' : 'var(--kumkum)'}" aria-hidden="true"></span><div class="grow"><button class="linkbtn" style="text-align:left;padding:0;${(n.read || n.batched) ? 'color:var(--ink-2)' : 'font-weight:700'}" data-act="openNotif" data-id="${n.id}">${esc(n.text)}</button><div class="meta">${fmtDT(n.at)}${n.read ? '' : n.batched ? ' · સારાંશમાં' : ' · <b>નવું</b>'}</div></div></li>`).join('')}</ul>` : `<div class="empty">${kolamEmpty()}<p>કોઈ સૂચના નથી.</p></div>`;
   openDlg('નવા સંદેશ (' + esc(ROLES[SES.role].gu) + ')', body, list.some(n => !n.read) ? `<button class="btn ghost" data-act="readAll">બધી વાંચી</button>` : '');
 }
 function kolamEmpty() { return `<svg viewBox="0 0 120 60" aria-hidden="true">${[0, 1, 2, 3, 4].map(i => [0, 1, 2].map(j => `<circle cx="${20 + i * 20}" cy="${10 + j * 20}" r="2" fill="var(--rule-strong)"/>`).join('')).join('')}<path d="M20 30 C20 10 40 10 40 30 S60 50 60 30 S80 10 80 30 S100 50 100 30" fill="none" stroke="var(--haldi)" stroke-width="1.6" stroke-linecap="round"/></svg>`; }
@@ -371,7 +372,7 @@ ACT.confirmOk = () => { const f = confirmFn; confirmFn = null; closeDlg(); if (f
 ACT.rolePicker = () => rolePicker();
 ACT.setRole = el => {
   const r = el.dataset.role; SES.role = r; saveSession(); closeDlg(); clearPrint();
-  const unread = S.notifications.filter(n => n.role === r && !n.read).length;
+  const unread = bellUnread(r);
   toast(`હવે આપ ${ROLES[r].gu} (${ROLES[r].who}) તરીકે છો${unread ? ' · ' + gu(unread) + ' નવા સંદેશ' : ''}`, 'ok');
   if (el.dataset.stay) rerender(); else go(ROLES[r].home);
 };
@@ -389,6 +390,7 @@ ACT.hdrMore = () => {
   const r = ROLES[SES.role];
   openDlg(L('ડેમો સેટિંગ', 'Demo settings'), `<div class="hsheet"><div class="hrow"><span><span class="demo-chip">${L('ડેમો મોડ', 'Demo mode')}</span> ${L('ભૂમિકા', 'Role')}: <b>${esc(L(r.gu, r.en))}</b> · ${esc(r.who)}</span><button class="btn sm" data-act="rolePicker">${L('ભૂમિકા બદલો', 'Switch role')}</button></div>
     <div class="hrow"><span>${L('અક્ષર કદ', 'Text size')}</span>${sizeSeg()}</div>
+    ${SES.role === 'parent' ? `<div class="hrow"><span>${L('સૂચના પસંદગી', 'Alert preference')} <span class="xs muted">(${notifPref(ME.parent).mode === 'digest' ? 'સારાંશ ' + gu(notifPref(ME.parent).digestAt) : 'તરત'})</span></span><button class="btn sm" data-act="notifPrefs">${L('બદલો', 'Change')}</button></div>` : ''}
     <div class="hrow"><span>${L('ભાષા', 'Language')} <span class="xs muted">(${L('EN: મેનુ અને શીર્ષક જ', 'EN: menus and titles only')})</span></span>${langSeg()}</div>
     <p class="xs muted mt mb0">${L('આ કાલ્પનિક ડેમો છે — કોઈ સાચો ડેટા નથી.', 'This is a fictional demo — no real data.')} <span data-store-v>${L('ડેટા આવૃત્તિ', 'Data version')} v${gu(S.v)}${S.meta.migratedAt ? ' · ' + L('જૂના ડેટામાંથી સ્થળાંતર', 'migrated') + ' ' + fmtDT(S.meta.migratedAt) : ''}</span></p></div>`, '', { cls: 'sheet' });
 };

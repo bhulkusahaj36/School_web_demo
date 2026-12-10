@@ -80,7 +80,7 @@ function mydataDoc(sid) {
   const seen = (S.audit || []).filter(x => x.recordId === sid && ['view', 'reveal', 'print', 'export'].includes(x.action) && x.role !== 'parent').slice(0, 12);
   const R = (k, v) => `<tr><td style="width:42%">${k}</td><td>${v}</td></tr>`;
   const G = (t, rows) => `<h3>${t}</h3><table><tbody>${rows}</tbody></table>`;
-  return `<div class="doc mydata">${wm()}<div class="dh"><b>આનંદવન પ્રાથમિક શાળા</b><h3>મારી માહિતી — ${esc(fullName(s))}</h3><div class="small">તા. ${fmtDate(today())} · ફક્ત વાંચવા માટે</div></div>
+  return `<div class="doc mydata">${wm()}<div class="dh"><b>${esc(brandName())}</b><h3>મારી માહિતી — ${esc(fullName(s))}</h3><div class="small">તા. ${fmtDate(today())} · ફક્ત વાંચવા માટે</div></div>
     ${G('ઓળખ', R('નામ', esc(fullName(s))) + R('જન્મ તારીખ', fmtDate(s.dob)) + R('ધોરણ / રોલ', secLabel(s.sectionId) + ' / ' + gu(s.roll)) + R('GR નં.', gu(s.gr)) + R('માતા / પિતા', esc(s.motherName) + ' / ' + esc(s.fatherName)))}
     ${G('સંપર્ક (ઢાંકેલો)', R('વાલીનો મોબાઇલ', `<span data-mydata-phone>${maskPhone(s.parentPhone)}</span>`) + R('વિસ્તાર', esc(s.area)))}
     ${G('ભણતર', R('આ મહિને હાજરી', gu(Math.round(st.pct)) + '% (' + gu(st.P) + '/' + gu(st.n) + ' દિવસ)') + R('છેલ્લું પરિણામ', res ? esc(ex.label) + ': ' + gu(res.got) + ' · ગ્રેડ ' + res.g : '—'))}

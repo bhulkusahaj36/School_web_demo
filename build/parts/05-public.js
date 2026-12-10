@@ -100,7 +100,7 @@ VIEWS[''] = {
     const evs = S.events.filter(e => (e.endDate || e.date) >= T).sort((a, b) => a.date < b.date ? -1 : 1).slice(0, 3);
     return `<section class="hero">
       <div><span class="eyebrow">${icon('leaf')} આનંદવન કેળવણી મંડળ સંચાલિત · સ્થાપના ${gu(1978)}</span>
-        <h1>આનંદવન પ્રાથમિક શાળા</h1>
+        <h1>${esc(brandName())}</h1>
         <p class="lead">માતૃભાષામાં મજબૂત પાયો, દુનિયા માટે ખુલ્લી બારી.</p><p class="small muted">ગુજરાતી માધ્યમ · ધોરણ ૧–૮ · વિસનગર · સ્થાપના ૧૯૭૮</p>
         <div class="facts"><div><b>${gu(totalStudents())}</b>વિદ્યાર્થીઓ</div><div><b>${gu(S.staff.length)}</b>શિક્ષકો (આચાર્ય સહિત)</div><div><b>ધો. ${gu(1)}–${gu(8)}</b>ગુજરાતી માધ્યમ</div><div><b>${gu(new Date().getFullYear() - 1978)}</b>વર્ષની સફર</div></div>
         <div class="row"><a class="btn pri" href="#/enquiry">${icon('form')} પ્રવેશ પૂછપરછ</a><a class="btn" href="#/track">${icon('search')} અરજી સ્થિતિ જુઓ</a><a class="btn ghost" href="#/contact">${icon('phone')} સંપર્ક</a></div>
@@ -310,13 +310,15 @@ VIEWS.track = {
       <div class="f mt"><label for="tr-m">મોબાઇલના છેલ્લા ૪ અંક</label><input id="tr-m" name="last4" type="text" inputmode="numeric" maxlength="4" required></div>
       <button class="btn pri block mt" type="submit">${icon('search')} સ્થિતિ જુઓ</button><p class="xs muted mt mb0">ડેમો માટે: ANV-${S.meta.ay + 1}-0005 + ૦૬૧૫</p></form>
       <div id="trackOut">${UI.trackRes || ''}</div></div>`;
-  }
+  },
+  after() { coolBox('track', 'form[data-form=track]'); }
 };
 FORMS.track = (form, d) => {
+  const cd = coolDown('track'); if (cd.left() > 0) return coolBox('track', 'form[data-form=track]');
   const id = toAscii(d.id || '').trim().toUpperCase().replace(/\s+/g, ''); const l4 = toAscii(d.last4 || '').replace(/\D/g, '');
   const e = S.enquiries.find(x => x.id === id && x.mobile.replace(/\D/g, '').slice(-4) === l4);
-  UI.trackId = d.id; UI.trackRes = e ? trackCard(Object.assign({ __own: true }, e)) : `<div class="card note bad" role="alert">અરજી મળી નથી. નંબર અને છેલ્લા ૪ અંક ફરી તપાસો.</div>`;
-  $('#trackOut').innerHTML = UI.trackRes; UI.trackRes = ''; $('#trackOut').firstElementChild && $('#trackOut').firstElementChild.setAttribute('tabindex', '-1'); $('#trackOut').firstElementChild.focus();
+  if (e) cd.ok(); else cd.fail(); UI.trackId = d.id; UI.trackRes = e ? trackCard(Object.assign({ __own: true }, e)) : `<div class="card note bad" role="alert">અરજી મળી નથી. નંબર અને છેલ્લા ૪ અંક ફરી તપાસો.</div>`;
+  $('#trackOut').innerHTML = UI.trackRes; UI.trackRes = ''; $('#trackOut').firstElementChild && $('#trackOut').firstElementChild.setAttribute('tabindex', '-1'); $('#trackOut').firstElementChild.focus(); coolBox('track', 'form[data-form=track]');
 };
 function enqStep(e) { return { submitted: 0, doc_check: 1, principal_review: 2, approved: 3, waitlisted: 3, rejected: 3, admitted: 3 }[e.status]; }
 function trackCard(e) {
