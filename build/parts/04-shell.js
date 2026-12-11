@@ -172,6 +172,7 @@ function render() {
   document.title = (v ? L(v.title, v.en) + ' · ' : '') + L(brandName() + ' (ડેમો)', brandNameEn() + ' (demo)');
   if (path !== lastPath) { window.scrollTo(0, 0); if (lastPath !== null) main.focus({ preventScroll: true }); lastPath = path; }
   if (anchor) { const el = document.getElementById(anchor); if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 0); }
+  try { const ph = document.querySelector('.ph'); if (ph && !ph.querySelector('.rb')) ph.insertAdjacentHTML('afterbegin', roleBanner()); } catch (e) { }
   if (v && v.after && !(prole && prole !== SES.role)) { try { v.after(q); } catch (err) { console.warn(err); } }
   reveal(); tabScroll();
 }

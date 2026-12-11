@@ -15,33 +15,6 @@ const SEASONS = [
   { id: 'summer', from: '05-03', to: '05-31', name: 'ઉનાળુ વેકેશન', line: 'રજાની મજા, વાર્તાની સજા નહીં!', care: '', m: '<path d="M120 22c12-2 18 10 10 22-8 4-18-2-16-12 1-6 3-9 6-10z" fill="var(--haldi-wash)" stroke="var(--haldi-ink)" stroke-width="1.4"/>' }
 ];
 function seasonFor(date) { const md = date.slice(5, 10); return SEASONS.find(x => x.from <= x.to ? (md >= x.from && md <= x.to) : (md >= x.from || md <= x.to)) || SEASONS[4]; }
-function schoolArt() {
-  const P = []; let i = 0; const p = (d, c = '') => P.push(`<path class="d ${c}" pathLength="1" style="--i:${i++}" d="${d}"/>`);
-  p('M8 232H412');
-  p('M92 232V124H308V232');
-  p('M80 126L200 66L320 126Z');
-  p('M188 100a12 12 0 1 0 24 0a12 12 0 1 0 -24 0M200 92v8l5 4', 'g');
-  p('M182 232V176Q200 158 218 176V232');
-  p('M200 167V232', '');
-  p('M104 140h30v28h-30zM119 140v28M104 154h30');
-  p('M146 140h30v28h-30zM161 140v28M146 154h30');
-  p('M224 140h30v28h-30zM239 140v28M224 154h30');
-  p('M266 140h30v28h-30zM281 140v28M266 154h30');
-  p('M104 186h30v28h-30zM119 186v28');
-  p('M266 186h30v28h-30zM281 186v28');
-  p('M96 130l5 7 5-7 5 7 5-7 5 7 5-7 5 7 5-7 5 7 5-7 5 7 5-7 5 7 5-7 5 7 5-7 5 7 5-7 5 7 5-7 5 7 5-7 5 7 5-7 5 7 5-7 5 7 5-7 5 7 5-7 5 7 5-7 5 7 5-7 5 7 5-7 5 7 5-7 5 7 5-7 5 7 5-7', 'h');
-  p('M170 232h60M174 226h52');
-  p('M34 232V74', '');
-  p('M34 76L60 84L34 92', 'k');
-  p('M366 232C364 208 370 192 364 168M366 196l14-10M364 182l-12-8', 'n');
-  p('M330 168C312 160 318 134 340 134C340 112 372 106 382 124C404 116 418 140 406 154C418 170 398 186 380 178C370 192 342 190 330 168Z', 'n');
-  p('M52 214a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M58 220v12M52 226l6-3 6 3');
-  p('M74 212a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M80 218v14M86 222h10v8h-10z', 'g');
-  p('M240 50c10-8 22-8 30 0M254 44c6-5 12-5 16 0', '');
-  const sea = seasonFor(today());
-  const kites = sea.kites ? `<g class="kite" aria-hidden="true"><path d="M110 40l12-16 12 16-12 16z" fill="var(--haldi-wash)" stroke="var(--haldi)" stroke-width="1.4"/><path d="M122 56c-4 10 4 18-2 28" fill="none" stroke="var(--rule-strong)" stroke-width="1"/></g><g class="kite" style="animation-delay:-2s"><path d="M330 30l9-12 9 12-9 12z" fill="var(--kumkum-wash)" stroke="var(--kumkum)" stroke-width="1.3"/><path d="M339 42c-3 8 3 14-1 22" fill="none" stroke="var(--rule-strong)" stroke-width="1"/></g>` : `<g class="motif" data-motif="${sea.id}">${sea.m}</g>`;
-  return `<svg class="school-art draw" id="schoolArt" viewBox="0 0 420 250" role="img" aria-label="શાળાના મકાનનું રેખાચિત્ર: લીમડાનું ઝાડ, ધજા અને પાટી લઈને ઊભેલાં બાળકો"><circle cx="352" cy="62" r="26" fill="var(--haldi-wash)"/>${kites}${P.join('')}</svg>`;
-}
 const GALLERY = [
   ['વાર્ષિકોત્સવ', 'વાર્ષિકોત્સવમાં બાળકોનું સમૂહગીત', 'geru', 'M20 110V40h120v70M20 40c20 14 40 14 60 0c20 14 40 14 60 0M50 110v-24M80 110v-30M110 110v-24M44 80a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M74 74a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M104 80a6 6 0 1 0 12 0a6 6 0 1 0 -12 0'],
   ['ઉત્તરાયણ — પતંગ', 'ઉત્તરાયણ પહેલાં શાળામાં પતંગ બનાવવાની પ્રવૃત્તિ', 'haldi', 'M40 30l18-20 18 20-18 20zM58 50c-6 14 6 24-2 40M100 46l14-16 14 16-14 16zM114 62c-4 10 4 18-2 30M20 110h120'],
@@ -73,7 +46,7 @@ function avatar(st, size = 56) {
 /* =========================================================
    PUBLIC VIEWS
    ========================================================= */
-function pageHead(kick, title, sub, right = '') { return `<div class="ph"><div><div class="kick">${kick}</div><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${right}</div>`; }
+function pageHead(kick, title, sub, right = '') { return `<div class="ph">${roleBanner()}<div><div class="kick">${kick}</div><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${right}</div>`; }
 function todayStrip() {
   const T = today(); const k = dayKind(T); const next = S.events.filter(e => (e.endDate || e.date) >= T).sort((a, b) => a.date < b.date ? -1 : 1)[0];
   return `<div class="today ${k.k === 'sun' || k.k === 'hol' ? 'off' : k.k === 'sat' ? 'sat' : ''}" role="status"><span class="dot" aria-hidden="true"></span><div class="grow"><b>આજે ${fmtLong(T)}</b><div class="small muted">${esc(k.t)}</div><div class="small" data-season="${seasonFor(T).id}"><b>${esc(seasonFor(T).name)}:</b> ${esc(seasonFor(T).line)}${seasonFor(T).care ? ` <span class="muted">· ${esc(seasonFor(T).care)}</span>` : ''}</div></div>${next ? `<div class="small"><span class="muted">આગામી:</span> <b>${esc(next.title)}</b> · ${fmtDM(next.date)}</div>` : ''}</div>`;
@@ -108,12 +81,14 @@ VIEWS[''] = {
       <div>${schoolArt()}</div>
     </section>
     <div class="mt" data-tour="today-strip">${todayStrip()}</div>
+    <div class="g2 mt">${suvicharCard()}${bellStrip()}</div>
     <div class="rule-d" aria-hidden="true"></div>
     <div class="g2">
-      <section class="card rv"><div class="card-h"><h2>તાજી સૂચનાઓ</h2><a href="#/notices" class="small">બધી જુઓ →</a></div><ul class="list">${pub.map(n => noticeItem(n)).join('')}</ul></section>
-      <section class="card rv"><div class="card-h"><h2>આગામી કાર્યક્રમો</h2><a href="#/events" class="small">કેલેન્ડર →</a></div><ul class="list">${evs.map(eventItem).join('')}</ul></section>
+      <section class="card board rv"><span class="pin" aria-hidden="true"></span><div class="card-h"><h2>તાજી સૂચનાઓ</h2><a href="#/notices" class="small">બધી જુઓ →</a></div><ul class="list">${pub.map(n => noticeItem(n)).join('')}</ul></section>
+      <section class="card nb rv"><div class="card-h"><h2>આગામી કાર્યક્રમો</h2><a href="#/events" class="small">કેલેન્ડર →</a></div><ul class="list">${evs.map(eventItem).join('')}</ul></section>
     </div>
-    <section class="mt2 rv"><div class="card-h"><h2>અમારા શિક્ષકો</h2><a href="#/teachers" class="small">બધા ${gu(S.staff.length)} શિક્ષકો →</a></div>
+    <section class="mt2 rv"><div class="card-h"><h2>${doodle('abacus')} અમારી પ્રવૃત્તિઓ</h2></div>${actTiles()}</section>
+    <section class="mt2 rv"><div class="card-h"><h2>${doodle('globe')} અમારા શિક્ષકો</h2><a href="#/teachers" class="small">બધા ${gu(S.staff.length)} શિક્ષકો →</a></div>
       <div class="row" style="gap:-6px">${S.staff.slice(0, 9).map(st => `<a href="#/teachers" title="${esc(st.name)}" style="margin-right:-8px">${avatar(st, 48)}</a>`).join('')}<span class="small muted" style="margin-left:18px">અનુભવી, TET/TAT પાસ, ગુજરાતી માધ્યમમાં ભણાવવાનો પ્રેમ.</span></div></section>
     <section class="mt2"><div class="card-h"><h2>ઝલક</h2><a href="#/gallery" class="small">આખી ઝલક →</a></div><div class="gal">${GALLERY.slice(0, 3).map((g, i) => `<button class="tile rv" data-act="lightbox" data-i="${i}">${galSvg(g)}<span>${esc(g[0])}</span></button>`).join('')}</div></section>
     <section class="mt2 card rv" style="background:var(--paper-2)"><div class="card-h"><h2>ડેમો: કોઈ પણ ભૂમિકા તરીકે જુઓ ${demo()}</h2></div><p class="small muted">એક જ ડેટા, સાત નજર. વાલીની રજા અરજી → શિક્ષકની મંજૂરી → હાજરીમાં "ર" — ભૂમિકા બદલીને આખી કડી જુઓ.</p>

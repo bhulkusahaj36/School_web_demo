@@ -632,6 +632,54 @@ html[data-phone] #main .g2,html[data-phone] #main .kpis,html[data-phone] #main .
 @media (prefers-reduced-motion:reduce){.rippled,.delta,.tour-hl,#tourRail .tr-in{animation:none!important}.tr-prog i{transition:none}}
 [data-saver=on] .rippled,[data-saver=on] .tour-hl{animation:none}
 @media print{#tourRail,.halo{display:none!important}}
+
+/* V12 school vibe */
+:root{--chalk:#244A3F;--chalk-2:#1B3A31;--chalk-ink:#F4F1E6;--crayon:#C8402F;--sky:#2E86C1;--sun:#F6BE2C;--cork:#C79A63}
+.school-art{border-radius:18px;box-shadow:0 10px 28px -12px rgba(42,32,25,.45)}
+.kite.k2{animation-duration:7.5s}.kite.k3{animation-duration:5s;animation-delay:-2s}
+.hero .eyebrow{background:var(--haldi-wash);padding:3px 12px;border-radius:999px;color:var(--ink)}
+.facts{background:var(--chalk);color:var(--chalk-ink);border:6px solid #B9854A;border-radius:10px;padding:12px 16px;box-shadow:inset 0 0 18px rgba(0,0,0,.35)}
+.facts div{color:#DCE8DF}.facts b{color:var(--chalk-ink);font-family:var(--font-play)}
+.rule-d{height:22px;margin:22px 0;background:repeating-linear-gradient(90deg,var(--ink-3) 0 1.5px,transparent 1.5px 12px) 0 100%/100% 8px no-repeat,repeating-linear-gradient(90deg,var(--ink-3) 0 1.5px,transparent 1.5px 60px) 0 100%/100% 15px no-repeat,linear-gradient(var(--haldi),var(--haldi)) 0 100%/100% 100% no-repeat;opacity:.9;border-radius:3px;background-color:transparent;background-blend-mode:normal;position:relative}
+.rule-d{background:linear-gradient(#F6D77B,#F2C94C);border:1px solid #C9A227;box-shadow:inset 0 -9px 0 #F2C94C;-webkit-mask:none}
+.rule-d::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#6b4e00 0 1.4px,transparent 1.4px 10px) 0 0/100% 7px no-repeat,repeating-linear-gradient(90deg,#6b4e00 0 1.4px,transparent 1.4px 50px) 0 0/100% 13px no-repeat}
+.doodle{width:1.05em;height:1.05em;vertical-align:-.12em;margin-right:6px;color:var(--crayon)}
+.card-h h2,.ph h1{position:relative}
+.card-h h2::after{content:"";display:block;height:7px;margin-top:2px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 7' preserveAspectRatio='none'%3E%3Cpath d='M0 4Q5 0 10 4T20 4T30 4T40 4' fill='none' stroke='%23C8402F' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") 0 0/40px 7px repeat-x;opacity:.85}
+.ph h1::after{content:"";display:block;width:min(180px,60%);height:9px;margin-top:4px;border-radius:2px;background:linear-gradient(90deg,var(--sun) 0 70%,#2a2019 70% 74%,#E8B8A0 74%);transform:rotate(-.8deg)}
+.chalk{background:var(--chalk);color:var(--chalk-ink);border:8px solid #B9854A;border-radius:12px;padding:18px 20px;box-shadow:inset 0 0 28px rgba(0,0,0,.4),var(--shadow-1);display:flex;flex-direction:column;justify-content:space-between;min-height:190px;background-image:radial-gradient(ellipse at 20% 10%,rgba(255,255,255,.09),transparent 60%)}
+.chalk-k{font-family:var(--font-play);font-size:1.05rem;color:#F6D77B;display:flex;align-items:center}.chalk .doodle{color:#F6D77B}
+.chalk-q{font-family:var(--font-play);font-size:1.6rem;line-height:1.35;margin:.5em 0;text-shadow:0 0 1px rgba(255,255,255,.5);letter-spacing:.01em}
+.chalk-f{display:flex;align-items:center;gap:10px;justify-content:space-between}.chalk-f span{height:7px;width:70px;background:#F4F1E6;border-radius:3px;opacity:.85}
+.nb{background-color:var(--surface);background-image:linear-gradient(90deg,transparent 40px,rgba(200,64,47,.7) 40px 42px,transparent 42px),repeating-linear-gradient(transparent 0 27px,rgba(46,134,193,.22) 27px 28px);background-position:0 0;padding-left:56px;position:relative}
+.nb::before{content:"";position:absolute;left:12px;top:22px;bottom:22px;width:14px;background:radial-gradient(circle,var(--paper-3) 4px,#bfae90 5px,transparent 6px) 0 0/14px 36px repeat-y}
+.board{background-color:#E7C791;background-image:radial-gradient(rgba(120,80,30,.18) 1px,transparent 1.5px);background-size:7px 7px;border:8px solid #A9743A;position:relative;padding-top:24px}
+.board .list>li{background:var(--surface);border:1px solid var(--rule);border-radius:4px;padding:10px 12px;margin-bottom:12px;position:relative;box-shadow:0 3px 6px -2px rgba(60,40,10,.35);transform:rotate(-.4deg)}
+.board .list>li:nth-child(even){transform:rotate(.5deg)}
+.board .list>li::before{content:"";position:absolute;top:-9px;left:calc(50% - 28px);width:56px;height:16px;background:repeating-linear-gradient(135deg,rgba(246,190,44,.85) 0 6px,rgba(255,255,255,.55) 6px 10px);border-radius:2px;opacity:.95;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.board .list>li:nth-child(2)::before{background:repeating-linear-gradient(135deg,rgba(46,134,193,.8) 0 6px,rgba(255,255,255,.55) 6px 10px)}
+.board .list>li:nth-child(3)::before{background:repeating-linear-gradient(135deg,rgba(200,64,47,.75) 0 6px,rgba(255,255,255,.55) 6px 10px)}
+.board .card-h h2{background:var(--surface);padding:2px 10px;border-radius:4px}.board .card-h h2::after{display:none}
+.pin{position:absolute;top:6px;left:50%;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a7a,#C8402F 60%,#8E1F24);box-shadow:0 2px 3px rgba(0,0,0,.4)}
+.bells{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bells li{background:var(--surface);border:1px solid var(--rule);border-top:4px solid var(--sky);border-radius:8px;padding:6px 8px;line-height:1.3}
+.bells li.a{border-top-color:var(--crayon)}.bells li.b{border-top-color:var(--sun)}
+.bells b{display:block;font-family:var(--font-play);font-size:1.05rem;color:var(--ink)}.bells span{font-size:var(--fs-xs);color:var(--ink-2)}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:700px){.acts{grid-template-columns:repeat(3,minmax(0,1fr))}.bells{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1000px){.acts{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.act{border-radius:16px;padding:12px 8px 10px;text-align:center;border:2px solid var(--rule);background:var(--surface);transition:transform var(--dur-2) var(--ease-out)}
+.act:hover{transform:translateY(-3px) rotate(-1deg)}
+.act svg{width:100%;max-width:92px;height:auto;display:block;margin:0 auto 4px}.act b{font-family:var(--font-play);font-size:1.05rem}
+.a-art{background:#FDE9E5;border-color:#EBB9B4}.a-sport{background:#FFF3CC;border-color:#EBCF8C}.a-sci{background:#E1E4F3;border-color:#C3C9E8}.a-music{background:#EEE0F0;border-color:#D9C3DC}.a-lib{background:#DFEEDC;border-color:#BCD8B8}.a-yoga{background:#DCECEC;border-color:#B8D6D6}
+.ph{position:relative;padding:10px 14px;border-radius:14px;background:linear-gradient(100deg,var(--accent-wash),transparent 75%);border:1px dashed color-mix(in srgb,var(--accent) 40%,transparent)}
+.rb{order:3;width:100%;max-height:64px;opacity:.9}
+@media(min-width:700px){.rb{position:absolute;right:130px;bottom:4px;opacity:.75;pointer-events:none;width:150px;max-height:none;height:auto;order:0}}
+[data-saver=on] .rb,[data-saver=on] .act svg,[data-saver=on] .board .list>li::before,[data-saver=on] .pin{display:none}
+[data-saver=on] .nb{background-image:none;padding-left:16px}[data-saver=on] .nb::before{display:none}
+[data-saver=on] .act{padding:18px 8px}
+@media(prefers-reduced-motion:reduce){.act{transition:none}.act:hover{transform:none}}
+@media(max-width:420px){.nb{padding-left:50px}.chalk-q{font-size:1.35rem}.bells{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body data-role="visitor">
@@ -1515,6 +1563,7 @@ function render() {
   document.title = (v ? L(v.title, v.en) + ' · ' : '') + L(brandName() + ' (ડેમો)', brandNameEn() + ' (demo)');
   if (path !== lastPath) { window.scrollTo(0, 0); if (lastPath !== null) main.focus({ preventScroll: true }); lastPath = path; }
   if (anchor) { const el = document.getElementById(anchor); if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 0); }
+  try { const ph = document.querySelector('.ph'); if (ph && !ph.querySelector('.rb')) ph.insertAdjacentHTML('afterbegin', roleBanner()); } catch (e) { }
   if (v && v.after && !(prole && prole !== SES.role)) { try { v.after(q); } catch (err) { console.warn(err); } }
   reveal(); tabScroll();
 }
@@ -2044,33 +2093,6 @@ const SEASONS = [
   { id: 'summer', from: '05-03', to: '05-31', name: 'ઉનાળુ વેકેશન', line: 'રજાની મજા, વાર્તાની સજા નહીં!', care: '', m: '<path d="M120 22c12-2 18 10 10 22-8 4-18-2-16-12 1-6 3-9 6-10z" fill="var(--haldi-wash)" stroke="var(--haldi-ink)" stroke-width="1.4"/>' }
 ];
 function seasonFor(date) { const md = date.slice(5, 10); return SEASONS.find(x => x.from <= x.to ? (md >= x.from && md <= x.to) : (md >= x.from || md <= x.to)) || SEASONS[4]; }
-function schoolArt() {
-  const P = []; let i = 0; const p = (d, c = '') => P.push(`<path class="d ${c}" pathLength="1" style="--i:${i++}" d="${d}"/>`);
-  p('M8 232H412');
-  p('M92 232V124H308V232');
-  p('M80 126L200 66L320 126Z');
-  p('M188 100a12 12 0 1 0 24 0a12 12 0 1 0 -24 0M200 92v8l5 4', 'g');
-  p('M182 232V176Q200 158 218 176V232');
-  p('M200 167V232', '');
-  p('M104 140h30v28h-30zM119 140v28M104 154h30');
-  p('M146 140h30v28h-30zM161 140v28M146 154h30');
-  p('M224 140h30v28h-30zM239 140v28M224 154h30');
-  p('M266 140h30v28h-30zM281 140v28M266 154h30');
-  p('M104 186h30v28h-30zM119 186v28');
-  p('M266 186h30v28h-30zM281 186v28');
-  p('M96 130l5 7 5-7 5 7 5-7 5 7 5-7 5 7 5-7 5 7 5-7 5 7 5-7 5 7 5-7 5 7 5-7 5 7 5-7 5 7 5-7 5 7 5-7 5 7 5-7 5 7 5-7 5 7 5-7 5 7 5-7 5 7 5-7 5 7 5-7 5 7 5-7 5 7 5-7 5 7 5-7 5 7 5-7', 'h');
-  p('M170 232h60M174 226h52');
-  p('M34 232V74', '');
-  p('M34 76L60 84L34 92', 'k');
-  p('M366 232C364 208 370 192 364 168M366 196l14-10M364 182l-12-8', 'n');
-  p('M330 168C312 160 318 134 340 134C340 112 372 106 382 124C404 116 418 140 406 154C418 170 398 186 380 178C370 192 342 190 330 168Z', 'n');
-  p('M52 214a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M58 220v12M52 226l6-3 6 3');
-  p('M74 212a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M80 218v14M86 222h10v8h-10z', 'g');
-  p('M240 50c10-8 22-8 30 0M254 44c6-5 12-5 16 0', '');
-  const sea = seasonFor(today());
-  const kites = sea.kites ? `<g class="kite" aria-hidden="true"><path d="M110 40l12-16 12 16-12 16z" fill="var(--haldi-wash)" stroke="var(--haldi)" stroke-width="1.4"/><path d="M122 56c-4 10 4 18-2 28" fill="none" stroke="var(--rule-strong)" stroke-width="1"/></g><g class="kite" style="animation-delay:-2s"><path d="M330 30l9-12 9 12-9 12z" fill="var(--kumkum-wash)" stroke="var(--kumkum)" stroke-width="1.3"/><path d="M339 42c-3 8 3 14-1 22" fill="none" stroke="var(--rule-strong)" stroke-width="1"/></g>` : `<g class="motif" data-motif="${sea.id}">${sea.m}</g>`;
-  return `<svg class="school-art draw" id="schoolArt" viewBox="0 0 420 250" role="img" aria-label="શાળાના મકાનનું રેખાચિત્ર: લીમડાનું ઝાડ, ધજા અને પાટી લઈને ઊભેલાં બાળકો"><circle cx="352" cy="62" r="26" fill="var(--haldi-wash)"/>${kites}${P.join('')}</svg>`;
-}
 const GALLERY = [
   ['વાર્ષિકોત્સવ', 'વાર્ષિકોત્સવમાં બાળકોનું સમૂહગીત', 'geru', 'M20 110V40h120v70M20 40c20 14 40 14 60 0c20 14 40 14 60 0M50 110v-24M80 110v-30M110 110v-24M44 80a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M74 74a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M104 80a6 6 0 1 0 12 0a6 6 0 1 0 -12 0'],
   ['ઉત્તરાયણ — પતંગ', 'ઉત્તરાયણ પહેલાં શાળામાં પતંગ બનાવવાની પ્રવૃત્તિ', 'haldi', 'M40 30l18-20 18 20-18 20zM58 50c-6 14 6 24-2 40M100 46l14-16 14 16-14 16zM114 62c-4 10 4 18-2 30M20 110h120'],
@@ -2102,7 +2124,7 @@ function avatar(st, size = 56) {
 /* =========================================================
    PUBLIC VIEWS
    ========================================================= */
-function pageHead(kick, title, sub, right = '') { return `<div class="ph"><div><div class="kick">${kick}</div><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${right}</div>`; }
+function pageHead(kick, title, sub, right = '') { return `<div class="ph">${roleBanner()}<div><div class="kick">${kick}</div><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${right}</div>`; }
 function todayStrip() {
   const T = today(); const k = dayKind(T); const next = S.events.filter(e => (e.endDate || e.date) >= T).sort((a, b) => a.date < b.date ? -1 : 1)[0];
   return `<div class="today ${k.k === 'sun' || k.k === 'hol' ? 'off' : k.k === 'sat' ? 'sat' : ''}" role="status"><span class="dot" aria-hidden="true"></span><div class="grow"><b>આજે ${fmtLong(T)}</b><div class="small muted">${esc(k.t)}</div><div class="small" data-season="${seasonFor(T).id}"><b>${esc(seasonFor(T).name)}:</b> ${esc(seasonFor(T).line)}${seasonFor(T).care ? ` <span class="muted">· ${esc(seasonFor(T).care)}</span>` : ''}</div></div>${next ? `<div class="small"><span class="muted">આગામી:</span> <b>${esc(next.title)}</b> · ${fmtDM(next.date)}</div>` : ''}</div>`;
@@ -2137,12 +2159,14 @@ VIEWS[''] = {
       <div>${schoolArt()}</div>
     </section>
     <div class="mt" data-tour="today-strip">${todayStrip()}</div>
+    <div class="g2 mt">${suvicharCard()}${bellStrip()}</div>
     <div class="rule-d" aria-hidden="true"></div>
     <div class="g2">
-      <section class="card rv"><div class="card-h"><h2>તાજી સૂચનાઓ</h2><a href="#/notices" class="small">બધી જુઓ →</a></div><ul class="list">${pub.map(n => noticeItem(n)).join('')}</ul></section>
-      <section class="card rv"><div class="card-h"><h2>આગામી કાર્યક્રમો</h2><a href="#/events" class="small">કેલેન્ડર →</a></div><ul class="list">${evs.map(eventItem).join('')}</ul></section>
+      <section class="card board rv"><span class="pin" aria-hidden="true"></span><div class="card-h"><h2>તાજી સૂચનાઓ</h2><a href="#/notices" class="small">બધી જુઓ →</a></div><ul class="list">${pub.map(n => noticeItem(n)).join('')}</ul></section>
+      <section class="card nb rv"><div class="card-h"><h2>આગામી કાર્યક્રમો</h2><a href="#/events" class="small">કેલેન્ડર →</a></div><ul class="list">${evs.map(eventItem).join('')}</ul></section>
     </div>
-    <section class="mt2 rv"><div class="card-h"><h2>અમારા શિક્ષકો</h2><a href="#/teachers" class="small">બધા ${gu(S.staff.length)} શિક્ષકો →</a></div>
+    <section class="mt2 rv"><div class="card-h"><h2>${doodle('abacus')} અમારી પ્રવૃત્તિઓ</h2></div>${actTiles()}</section>
+    <section class="mt2 rv"><div class="card-h"><h2>${doodle('globe')} અમારા શિક્ષકો</h2><a href="#/teachers" class="small">બધા ${gu(S.staff.length)} શિક્ષકો →</a></div>
       <div class="row" style="gap:-6px">${S.staff.slice(0, 9).map(st => `<a href="#/teachers" title="${esc(st.name)}" style="margin-right:-8px">${avatar(st, 48)}</a>`).join('')}<span class="small muted" style="margin-left:18px">અનુભવી, TET/TAT પાસ, ગુજરાતી માધ્યમમાં ભણાવવાનો પ્રેમ.</span></div></section>
     <section class="mt2"><div class="card-h"><h2>ઝલક</h2><a href="#/gallery" class="small">આખી ઝલક →</a></div><div class="gal">${GALLERY.slice(0, 3).map((g, i) => `<button class="tile rv" data-act="lightbox" data-i="${i}">${galSvg(g)}<span>${esc(g[0])}</span></button>`).join('')}</div></section>
     <section class="mt2 card rv" style="background:var(--paper-2)"><div class="card-h"><h2>ડેમો: કોઈ પણ ભૂમિકા તરીકે જુઓ ${demo()}</h2></div><p class="small muted">એક જ ડેટા, સાત નજર. વાલીની રજા અરજી → શિક્ષકની મંજૂરી → હાજરીમાં "ર" — ભૂમિકા બદલીને આખી કડી જુઓ.</p>
@@ -2592,6 +2616,80 @@ FORMS.brand = (form, fd) => {
   UI.brand = null; rerender(); toast('પૂર્વદર્શન લાગુ થયું — હેડર, પાવતી અને પ્રમાણપત્રમાં નવું નામ', 'ok');
 };
 ACT.brandReset = () => { saveBrand(null); UI.brand = null; rerender(); toast('મૂળ નામ પાછું આવ્યું', 'ok'); };
+/* V12 school vibe: hero scene, doodles, activity tiles, role banners (SVG only, no external images) */
+function kid(x, y, c, h, f = 1) {
+  return `<g transform="translate(${x} ${y}) scale(${f} 1)"><ellipse cx="0" cy="30" rx="9" ry="2.2" fill="#000" opacity=".14"/><path d="M-3 18v11M3 18v11" stroke="#2b3a67" stroke-width="3.4" stroke-linecap="round"/><rect x="-7" y="4" width="14" height="17" rx="5" fill="${c}"/><rect x="-12" y="6" width="7" height="12" rx="2.4" fill="${h}"/><circle cx="0" cy="-2" r="6" fill="#C98B5E"/><path d="M-6.4 -3a6.4 6.4 0 0 1 12.8 0c-3-2-9-2-12.8 0z" fill="#2a1a12"/></g>`;
+}
+function schoolArt() {
+  return `<svg class="school-art" id="schoolArt" viewBox="0 0 480 310" role="img" aria-label="શાળાનું રંગીન ચિત્ર: ઘંટડી અને ઘડિયાળવાળું મકાન, ધ્વજ, લીમડાનાં ઝાડ, પીળી સ્કૂલ વાન, દફતર સાથે ચાલતાં બાળકો, હીંચકો, કાળું પાટિયું અને આકાશમાં પતંગો">
+<defs><linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ED6F2"/><stop offset="1" stop-color="#E9F6FB"/></linearGradient><filter id="sh" x="-10%" y="-10%" width="130%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#2a2019" flood-opacity=".22"/></filter></defs>
+<rect width="480" height="310" rx="18" fill="url(#skyg)"/>
+<circle cx="420" cy="48" r="22" fill="#F6BE2C"/><circle cx="420" cy="48" r="30" fill="#F6BE2C" opacity=".25"/>
+<g fill="#fff" opacity=".95"><ellipse cx="86" cy="52" rx="30" ry="10"/><ellipse cx="108" cy="44" rx="20" ry="10"/><ellipse cx="330" cy="72" rx="26" ry="8"/><ellipse cx="348" cy="65" rx="16" ry="8"/></g>
+<g class="kite"><path d="M52 98l14-18 14 18-14 20z" fill="#C8402F"/><path d="M66 80v38M52 98h28" stroke="#fff" stroke-width="1" opacity=".7"/><path d="M66 118c-6 14 8 22 0 38" fill="none" stroke="#5a4b3e" stroke-width="1.2"/></g>
+<g class="kite k2"><path d="M168 30l11-14 11 14-11 17z" fill="#F6BE2C"/><path d="M179 16v31M168 30h22" stroke="#8A5D00" stroke-width="1" opacity=".6"/><path d="M179 47c-5 12 6 18 0 32" fill="none" stroke="#5a4b3e" stroke-width="1.2"/></g>
+<g class="kite k3"><path d="M392 108l12-15 12 15-12 18z" fill="#2E86C1"/><path d="M404 93v33M392 108h24" stroke="#fff" stroke-width="1" opacity=".7"/><path d="M404 126c-6 12 6 20 0 34" fill="none" stroke="#5a4b3e" stroke-width="1.2"/></g>
+<path d="M0 232c60-26 120-30 190-18s170 18 290-6v102H0z" fill="#8CC477"/>
+<path d="M0 252c90-14 200-10 480-22v80H0z" fill="#6FAE5E"/>
+<path d="M150 310l50-70h80l60 70z" fill="#E8D5A8"/>
+<g filter="url(#sh)"><rect x="110" y="150" width="270" height="92" rx="4" fill="#F7E7C6"/><rect x="110" y="150" width="270" height="10" fill="#C8402F"/><rect x="110" y="232" width="270" height="10" fill="#B9A276"/>
+<rect x="206" y="104" width="78" height="138" rx="3" fill="#FBEFD3"/><path d="M196 106l49-38 49 38z" fill="#C8402F"/><path d="M196 106h98" stroke="#8E2A20" stroke-width="4"/></g>
+<rect x="150" y="116" width="190" height="30" rx="5" fill="#2F5D50" stroke="#B9854A" stroke-width="4"/><text x="245" y="137" text-anchor="middle" font-family="Anek Gujarati,Noto Serif Gujarati,serif" font-weight="700" font-size="17" fill="#F7F3E4">આનંદવન પ્રાથમિક શાળા</text>
+<circle cx="245" cy="92" r="13" fill="#fff" stroke="#8E2A20" stroke-width="3"/><path d="M245 92v-8M245 92l6 3" stroke="#2a2019" stroke-width="2" stroke-linecap="round"/>
+<path d="M238 66h14l-2-9h-10z" fill="#E3A72F"/><circle cx="245" cy="68" r="2.4" fill="#8A5D00"/>
+<path d="M245 56V30" stroke="#5a4b3e" stroke-width="2.4"/><path d="M246 30h26v6h-26z" fill="#F08A24"/><path d="M246 36h26v6h-26z" fill="#fff"/><path d="M246 42h26v6h-26z" fill="#2F9E5B"/><circle cx="259" cy="39" r="2" fill="#2E4A9A"/>
+<g fill="#7FC4E8" stroke="#fff" stroke-width="2"><rect x="124" y="176" width="24" height="26" rx="2"/><rect x="156" y="176" width="24" height="26" rx="2"/><rect x="310" y="176" width="24" height="26" rx="2"/><rect x="342" y="176" width="24" height="26" rx="2"/><rect x="215" y="162" width="18" height="20" rx="2"/><rect x="257" y="162" width="18" height="20" rx="2"/></g>
+<path d="M229 242v-34a16 16 0 0 1 32 0v34z" fill="#8B5A2B"/><path d="M245 192v50" stroke="#5E3B1B" stroke-width="2"/><circle cx="240" cy="222" r="1.8" fill="#F6BE2C"/>
+<g filter="url(#sh)"><rect x="24" y="194" width="62" height="46" rx="4" fill="#2F5D50" stroke="#B9854A" stroke-width="4"/><path d="M34 208h20M34 218h30M34 228h14" stroke="#F4F1E6" stroke-width="2.2" stroke-linecap="round" opacity=".9"/><path d="M40 240l-6 14M70 240l6 14" stroke="#B9854A" stroke-width="3"/></g>
+<g filter="url(#sh)"><rect x="380" y="150" width="8" height="90" fill="#8B5A2B"/><circle cx="384" cy="132" r="30" fill="#4C9A5B"/><circle cx="364" cy="148" r="20" fill="#3E7A4C"/><circle cx="406" cy="146" r="22" fill="#5BAA68"/></g>
+<g filter="url(#sh)"><rect x="92" y="170" width="8" height="70" fill="#8B5A2B"/><circle cx="96" cy="154" r="24" fill="#4C9A5B"/><circle cx="80" cy="168" r="16" fill="#3E7A4C"/></g>
+<g><path d="M410 252v-66M456 252v-66M404 186h58" stroke="#B9501C" stroke-width="4" stroke-linecap="round"/><path d="M424 188v34M442 188v34" stroke="#5a4b3e" stroke-width="1.6"/><rect x="418" y="222" width="30" height="5" rx="2" fill="#F6BE2C"/></g>
+<g filter="url(#sh)"><rect x="36" y="262" width="92" height="34" rx="8" fill="#F6BE2C"/><path d="M96 262l12-16h-48l-6 16z" fill="#F6BE2C"/><rect x="66" y="248" width="30" height="12" rx="2" fill="#CFE9F7"/><rect x="104" y="252" width="14" height="10" rx="2" fill="#CFE9F7"/><rect x="36" y="276" width="92" height="5" fill="#C8402F"/><circle cx="58" cy="298" r="9" fill="#2a2019"/><circle cx="58" cy="298" r="3.6" fill="#ddd"/><circle cx="108" cy="298" r="9" fill="#2a2019"/><circle cx="108" cy="298" r="3.6" fill="#ddd"/></g>
+${kid(176, 268, '#E4572E', '#2E86C1')}${kid(204, 274, '#2E86C1', '#F6BE2C', -1)}${kid(300, 270, '#2F9E5B', '#C8402F')}${kid(330, 276, '#F6BE2C', '#2F5D50', -1)}${kid(362, 270, '#8E44AD', '#F6BE2C')}
+</svg>`;
+}
+const DOODLES = {
+  pencil: '<path d="M4 20l1.5-5L16 4.5l3.5 3.5L9 18.5z"/><path d="M14 6.5l3.5 3.5M4 20l4-1"/>',
+  book: '<path d="M4 5.5c3-1.5 5-1.5 8 .5 3-2 5-2 8-.5V19c-3-1.5-5-1.5-8 .5C9 17.5 7 17.5 4 19z"/><path d="M12 6v13.5"/>',
+  abacus: '<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M4 14.5h16M8 5v14M16 5v14"/><circle cx="6" cy="7.5" r="1" /><circle cx="12" cy="12.2" r="1"/><circle cx="14" cy="16.7" r="1"/>',
+  globe: '<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c-3 3-3 13 0 16M12 4c3 3 3 13 0 16"/>',
+  bell: '<path d="M6 17v-5a6 6 0 0 1 12 0v5l1.5 1.5h-15zM10 20.5a2 2 0 0 0 4 0M12 4V2.5"/>',
+};
+const doodle = k => `<svg class="doodle" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${DOODLES[k]}</svg>`;
+const SUVICHAR = ['સવારે વહેલા ઊઠવું અને રોજ થોડું નવું શીખવું.', 'સાચું બોલવું એ સૌથી મોટી હિંમત છે.', 'વાંચેલું પુસ્તક સાચો મિત્ર બને છે.', 'ટીપે ટીપે સરોવર ભરાય.', 'સ્વચ્છ વર્ગ, સ્વચ્છ મન.', 'મદદ કરતો હાથ સૌથી સુંદર હાથ.', 'પ્રયત્ન કરતાં રહો, સફળતા મળશે જ.'];
+function suvicharCard() {
+  const d = pd(today()); const i = (d.getDate() + d.getMonth()) % SUVICHAR.length;
+  return `<section class="chalk rv" aria-label="આજનો સુવિચાર"><div class="chalk-k">${doodle('pencil')} આજનો સુવિચાર</div><p class="chalk-q">“${SUVICHAR[i]}”</p><div class="chalk-f"><span></span>${doodle('book')}</div></section>`;
+}
+function bellStrip() {
+  const R = [['૧૦:૩૦', 'પ્રાર્થના સભા', 'a'], ['૧૧:૦૦', 'તાસ ૧', ''], ['૧૧:૪૫', 'તાસ ૨', ''], ['૧૨:૩૦', 'ટિફિન ઘંટડી', 'b'], ['૧:૦૦', 'તાસ ૩', ''], ['૧:૪૫', 'તાસ ૪', ''], ['૨:૩૦', 'રમત · પ્રવૃત્તિ', 'b'], ['૩:૩૦', 'તાસ ૫', ''], ['૫:૦૦', 'છૂટીની ઘંટડી', 'a']];
+  return `<section class="card nb rv" aria-label="આજની ઘંટડી"><div class="card-h"><h2>${doodle('bell')} આજની ઘંટડી</h2><span class="small muted">સોમ–શુક્ર (ડેમો સમય)</span></div>
+  <ol class="bells">${R.map(r => `<li class="${r[2]}"><b>${r[0]}</b><span>${r[1]}</span></li>`).join('')}</ol>
+  <p class="small mb0 mt"><b>પ્રાર્થના સભા:</b> સમૂહગીત, પ્રતિજ્ઞા, સમાચાર વાચન, સુવિચાર અને શિસ્ત-ગૃહની જાહેરાતો — દરરોજ સવારે ૧૦:૩૦, મેદાનમાં.</p></section>`;
+}
+const ACTS = [
+  ['ચિત્રકલા', 'art', '<path d="M12 40c0-14 10-26 24-26s20 8 20 18-8 8-12 8-6 6-2 10c-4 4-12 4-20 0S12 48 12 40z" fill="#F7E7C6" stroke="#8A5D00" stroke-width="2"/><circle cx="26" cy="30" r="3.6" fill="#C8402F"/><circle cx="36" cy="24" r="3.6" fill="#2E86C1"/><circle cx="47" cy="30" r="3.6" fill="#2F9E5B"/><circle cx="24" cy="42" r="3.6" fill="#F6BE2C"/><path d="M52 8l8 8-18 18-8 0 0-8z" fill="#C8402F"/>'],
+  ['રમતગમત', 'sport', '<circle cx="34" cy="30" r="17" fill="#F6BE2C" stroke="#8A5D00" stroke-width="2"/><path d="M34 13v34M17 30h34M22 18c8 6 8 18 0 24M46 18c-8 6-8 18 0 24" fill="none" stroke="#8A5D00" stroke-width="1.8"/><path d="M8 52h56" stroke="#3E7A4C" stroke-width="3" stroke-linecap="round"/>'],
+  ['વિજ્ઞાન', 'sci', '<path d="M28 8h16M32 8v16L18 48a4 4 0 0 0 4 6h28a4 4 0 0 0 4-6L40 24V8" fill="#DCEEF9" stroke="#2D3B7A" stroke-width="2.2" stroke-linejoin="round"/><path d="M23 42h26l5 8a3 3 0 0 1-3 4H21a3 3 0 0 1-3-4z" fill="#2F9E5B"/><circle cx="34" cy="34" r="2.4" fill="#fff"/><circle cx="42" cy="28" r="1.8" fill="#fff"/>'],
+  ['સંગીત', 'music', '<path d="M26 44V14l26-6v30" fill="none" stroke="#2D3B7A" stroke-width="3" stroke-linejoin="round"/><ellipse cx="21" cy="46" rx="8" ry="6" fill="#C8402F"/><ellipse cx="47" cy="40" rx="8" ry="6" fill="#C8402F"/><path d="M26 22l26-6" stroke="#2D3B7A" stroke-width="5"/>'],
+  ['પુસ્તકાલય', 'lib', '<rect x="10" y="12" width="12" height="40" rx="2" fill="#2E86C1"/><rect x="24" y="16" width="12" height="36" rx="2" fill="#C8402F"/><rect x="38" y="10" width="12" height="42" rx="2" fill="#F6BE2C"/><path d="M52 52l6-30 10 2-6 30z" fill="#2F9E5B"/><path d="M6 54h62" stroke="#8B5A2B" stroke-width="3"/>'],
+  ['યોગ', 'yoga', '<circle cx="36" cy="14" r="6" fill="#C98B5E"/><path d="M36 22v14M36 26L20 18M36 26l16-8M36 36L22 48M36 36l14 12" fill="none" stroke="#2F5D50" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 54h56" stroke="#F6BE2C" stroke-width="4" stroke-linecap="round"/>'],
+];
+function actTiles() {
+  return `<div class="acts">${ACTS.map(a => `<div class="act rv a-${a[1]}"><svg viewBox="0 0 72 60" aria-hidden="true">${a[2]}</svg><b>${a[0]}</b></div>`).join('')}</div>`;
+}
+const RB = {
+  student: '<rect x="14" y="44" width="112" height="9" rx="3" fill="#8B5A2B"/><path d="M24 53v22M116 53v22" stroke="#8B5A2B" stroke-width="5"/><rect x="34" y="30" width="26" height="14" rx="2" fill="#2E86C1"/><rect x="38" y="22" width="28" height="9" rx="2" fill="#C8402F"/><rect x="72" y="28" width="34" height="16" rx="2" fill="#F6BE2C" transform="rotate(-6 89 36)"/><path d="M90 10l8 8-14 14-6 1 1-6z" fill="#2F9E5B"/>',
+  parent: '<path d="M8 74c30-8 50 6 80-6s40-4 56-14" fill="none" stroke="#E8D5A8" stroke-width="9" stroke-linecap="round"/><path d="M12 40l16-14 16 14v22H12z" fill="#F7E7C6" stroke="#A9532B" stroke-width="2"/><path d="M8 41l20-17 20 17" fill="none" stroke="#C8402F" stroke-width="4"/><rect x="24" y="48" width="9" height="14" fill="#8B5A2B"/><rect x="96" y="30" width="38" height="28" rx="2" fill="#F7E7C6" stroke="#2D3B7A" stroke-width="2"/><path d="M92 31l23-16 23 16z" fill="#2D3B7A"/><circle cx="115" cy="40" r="4" fill="#F6BE2C"/>',
+  teacher: '<rect x="14" y="10" width="112" height="58" rx="4" fill="#2F5D50" stroke="#B9854A" stroke-width="5"/><path d="M28 28h40M28 40h60M28 52h30" stroke="#F4F1E6" stroke-width="3" stroke-linecap="round" opacity=".9"/><path d="M96 26l14 0M103 19v14" stroke="#F6BE2C" stroke-width="3" stroke-linecap="round"/><rect x="40" y="68" width="28" height="5" rx="2" fill="#F4F1E6"/>',
+  principal: '<rect x="10" y="44" width="76" height="12" rx="3" fill="#8B5A2B"/><path d="M18 56v20M78 56v20" stroke="#8B5A2B" stroke-width="5"/><rect x="26" y="30" width="26" height="14" rx="2" fill="#F7E7C6" stroke="#B42A30" stroke-width="2"/><path d="M114 56a14 14 0 0 1 28 0v10h-28z" fill="#E3A72F" stroke="#8A5D00" stroke-width="2"/><path d="M128 36v-6" stroke="#8A5D00" stroke-width="3"/><circle cx="128" cy="70" r="3" fill="#8A5D00"/><path d="M60 14h20v14H60z" fill="#C8402F"/><path d="M60 14V6" stroke="#5a4b3e" stroke-width="2"/>',
+  trustee: '<rect x="30" y="34" width="84" height="42" fill="#F7E7C6" stroke="#5B2C5F" stroke-width="2"/><path d="M22 36l50-24 50 24z" fill="#5B2C5F"/><path d="M42 40v32M58 40v32M86 40v32M102 40v32" stroke="#DCC8DD" stroke-width="6"/><rect x="64" y="52" width="16" height="24" fill="#8B5A2B"/><path d="M72 12V2" stroke="#5a4b3e" stroke-width="2"/><path d="M72 2h14v6H72z" fill="#E3A72F"/>',
+  clerk: '<rect x="14" y="14" width="64" height="58" rx="3" fill="#2E6B6E"/><rect x="20" y="20" width="52" height="46" fill="#F7E7C6"/><path d="M26 30h40M26 40h40M26 50h40M38 20v46" stroke="#2E6B6E" stroke-width="1.6" opacity=".7"/><rect x="96" y="48" width="30" height="8" rx="2" fill="#B42A30"/><path d="M104 48v-12h14v12" fill="#8B5A2B"/><circle cx="111" cy="68" r="12" fill="none" stroke="#B42A30" stroke-width="3" stroke-dasharray="4 3"/>',
+};
+function roleBanner() {
+  const m = (location.hash || '').match(/^#\/([a-z]+)/); const r = m && m[1] !== 'visitor' && RB[m[1]] ? m[1] : null;
+  return r ? `<svg class="rb" viewBox="0 0 150 84" aria-hidden="true">${RB[r]}</svg>` : '';
+}
 
 /* =========================================================
    SHARED: timetable, homework, receipts, report card
