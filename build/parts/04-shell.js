@@ -186,10 +186,10 @@ function emblem(size = 40) {
 }
 function hdrControls() {
   return `<span class="seg-mini" role="group" aria-label="${L('અક્ષર કદ', 'Text size')}">${[['s', 'A−'], ['m', 'A'], ['l', 'A+']].map(([k, t]) => `<button data-act="scale" data-v="${k}" aria-pressed="${SES.textScale === k}" aria-label="${L('અક્ષર કદ', 'Text size')} ${t}">${t}</button>`).join('')}</span>
-    <span class="seg-mini" role="group" aria-label="${L('ભાષા (EN: મેનુ અને શીર્ષક જ)', 'Language (EN: menus and titles only)')}">${[['gu', 'ગુજ'], ['en', 'EN']].map(([k, t]) => `<button data-act="lang" data-v="${k}" aria-pressed="${SES.lang === k}">${t}</button>`).join('')}</span>`;
+    <span class="seg-mini" role="group" aria-label="${L('ભાષા (EN: આખી એપ; નામ ગુજરાતીમાં રહે)', 'Language (EN: whole app; names stay in Gujarati)')}">${[['gu', 'ગુજ'], ['en', 'EN']].map(([k, t]) => `<button data-act="lang" data-v="${k}" aria-pressed="${SES.lang === k}"${k === 'gu' ? ' lang="gu"' : ''}>${t}</button>`).join('')}</span>`;
 }
 function sizeSeg() { return `<span class="seg-mini" role="group" aria-label="${L('અક્ષર કદ', 'Text size')}">${[['s', 'A−'], ['m', 'A'], ['l', 'A+']].map(([k, t]) => `<button data-act="scale" data-v="${k}" aria-pressed="${SES.textScale === k}" aria-label="${L('અક્ષર કદ', 'Text size')} ${t}">${t}</button>`).join('')}</span>`; }
-function langSeg() { return `<span class="seg-mini" role="group" aria-label="${L('ભાષા (EN: મેનુ અને શીર્ષક જ)', 'Language (EN: menus and titles only)')}">${[['gu', 'ગુજ'], ['en', 'EN']].map(([k, t]) => `<button data-act="lang" data-v="${k}" aria-pressed="${SES.lang === k}">${t}</button>`).join('')}</span>`; }
+function langSeg() { return `<span class="seg-mini" role="group" aria-label="${L('ભાષા (EN: આખી એપ; નામ ગુજરાતીમાં રહે)', 'Language (EN: whole app; names stay in Gujarati)')}">${[['gu', 'ગુજ'], ['en', 'EN']].map(([k, t]) => `<button data-act="lang" data-v="${k}" aria-pressed="${SES.lang === k}"${k === 'gu' ? ' lang="gu"' : ''}>${t}</button>`).join('')}</span>`; }
 function hdrControls() { return sizeSeg() + ' ' + langSeg(); }
 function renderHeader() {
   const r = ROLES[SES.role]; const unread = bellUnread(SES.role);
@@ -253,7 +253,7 @@ function footerHtml() {
     <div class="row between"><div class="row">${emblem(28)}<b class="display">${esc(brandName())}</b>${BRAND ? ' <span class="chip">પૂર્વદર્શન</span> <span class="small">કાલ્પનિક શાળા — ડેમો</span>' : ''}</div><div class="row small"><button class="linkbtn" data-act="rolePicker">${L('ભૂમિકા બદલો', 'Switch role')}</button><button class="linkbtn" data-act="reset">${L('ડેમો ડેટા રીસેટ કરો', 'Reset demo data')}</button></div></div>
     <div class="small">${esc(S.school.address)} · ફોન <button class="linkbtn" data-act="callSheet">${gu('90000 00178')}</button> (ડેમો) · UDISE ${gu(S.school.udise)} (કાલ્પનિક)</div>
     ${saverBar()}
-    <p class="small mb0" lang="gu"><a href="#/privacy" data-tour="footer-privacy">ગોપનીયતા · ફરિયાદ</a> · <a href="#/verify">પાવતી ચકાસો</a> · <a href="#/brand" data-tour="brand-cta-ft">તમારી શાળાનું નામ (પૂર્વદર્શન)</a> · <b>આ એક કાલ્પનિક ડેમો વેબસાઇટ છે.</b> શાળા, ટ્રસ્ટ, તમામ વ્યક્તિઓ, ફોન નંબર અને દાતાઓ કાલ્પનિક છે. <span lang="en">This is a fictional demo; all people, numbers and donors are invented.</span></p>
+    <p class="small mb0"><a href="#/privacy" data-tour="footer-privacy">${L('ગોપનીયતા · ફરિયાદ','Privacy · Grievance')}</a> · <a href="#/verify">${L('પાવતી ચકાસો','Verify receipt')}</a> · <a href="#/brand" data-tour="brand-cta-ft">${L('તમારી શાળાનું નામ (પૂર્વદર્શન)','Your school name (preview)')}</a> · ${L('<b>આ એક કાલ્પનિક ડેમો વેબસાઇટ છે.</b> શાળા, ટ્રસ્ટ, તમામ વ્યક્તિઓ, ફોન નંબર અને દાતાઓ કાલ્પનિક છે.','<b>This is a fictional demo website.</b> The school, trust, all people, phone numbers and donors are invented.')}</p>
   </div></footer>`;
 }
 function view404() { return `<div class="card" style="text-align:center;padding:40px 16px"><p class="display" style="font-size:4rem;margin:0;color:var(--accent-text)">${gu(404)}</p><h1>આ પાનું મળ્યું નથી</h1><p class="muted">સરનામું ખોટું હોઈ શકે છે.</p><a class="btn pri" href="#/">હોમ</a></div>`; }
@@ -380,7 +380,7 @@ ACT.setRole = el => {
 };
 ACT.reset = () => confirmDlg('ડેમો ડેટા રીસેટ કરો?', 'બધા ફેરફારો ભૂંસાઈ જશે અને મૂળ ડેમો ડેટા ફરી આવશે. આપની ભૂમિકા યથાવત્ રહેશે.', 'હા, રીસેટ કરો', () => { resetData(); try { fcCashNow(); kpiPrime(true); } catch (e) {} UI.counterSid = null; UI.game = null; toast('ડેમો ડેટા ફરી શરૂ થયો', 'ok'); rerender(); }, true);
 ACT.scale = el => { SES.textScale = el.dataset.v; saveSession(); rerender(); };
-ACT.lang = el => { SES.lang = el.dataset.v; saveSession(); document.documentElement.lang = SES.lang === 'en' ? 'en' : 'gu'; rerender(); };
+ACT.lang = el => { SES.lang = el.dataset.v; saveSession(); document.documentElement.lang = SES.lang === 'en' ? 'en' : 'gu'; rerender(); I18N.sync(); };
 ACT.palette = () => openPalette();
 ACT.palGo = el => palGo(+el.dataset.i);
 INP.palq = el => palFilter(el.value);
@@ -395,7 +395,7 @@ ACT.hdrMore = () => {
     <div class="hrow"><span>${L('પ્રસ્તુતિ', 'Presentation')} <span class="xs muted">(${L('નામ છુપાં, અક્ષર મોટા', 'names hidden, larger text')})</span></span><button class="btn sm" data-act="presentToggle" aria-pressed="${!!SES.present}">${SES.present ? L('બંધ કરો', 'Turn off') : L('ચાલુ કરો', 'Turn on')}</button></div>
     <div class="hrow"><span>${L('ડેમો પ્રવાસ', 'Demo tour')}</span><a class="btn sm" href="#/tour" data-act="navClose">${icon('flag')} ${L('શરૂ કરો', 'Start')}</a></div>
     ${SES.role === 'parent' ? `<div class="hrow"><span>${L('સૂચના પસંદગી', 'Alert preference')} <span class="xs muted">(${notifPref(ME.parent).mode === 'digest' ? 'સારાંશ ' + gu(notifPref(ME.parent).digestAt) : 'તરત'})</span></span><button class="btn sm" data-act="notifPrefs">${L('બદલો', 'Change')}</button></div>` : ''}
-    <div class="hrow"><span>${L('ભાષા', 'Language')} <span class="xs muted">(${L('EN: મેનુ અને શીર્ષક જ', 'EN: menus and titles only')})</span></span>${langSeg()}</div>
+    <div class="hrow"><span>${L('ભાષા', 'Language')} <span class="xs muted">(${L('EN: આખી એપ અંગ્રેજીમાં; નામ અને છાપેલા દસ્તાવેજ ગુજરાતીમાં', 'EN: whole app in English; names stay Gujarati; printed documents follow the screen')})</span></span>${langSeg()}</div>
     <p class="xs muted mt mb0">${L('આ કાલ્પનિક ડેમો છે — કોઈ સાચો ડેટા નથી.', 'This is a fictional demo — no real data.')} <span data-store-v>${L('ડેટા આવૃત્તિ', 'Data version')} v${gu(S.v)}${S.meta.migratedAt ? ' · ' + L('જૂના ડેટામાંથી સ્થળાંતર', 'migrated') + ' ' + fmtDT(S.meta.migratedAt) : ''}</span></p></div>`, '', { cls: 'sheet' });
 };
 ACT.moreNav = el => {

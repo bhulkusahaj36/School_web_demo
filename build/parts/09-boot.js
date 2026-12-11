@@ -13,4 +13,5 @@
   saverBoot();
   renderStorageWarn();
   render();
+  I18N.sync();
 })();

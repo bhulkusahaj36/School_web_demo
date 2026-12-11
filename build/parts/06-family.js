@@ -209,7 +209,7 @@ VIEWS['parent/attendance'] = {
     for (let dd = 1; dd <= days; dd++) {
       const day = iso(new Date(d0.getFullYear(), d0.getMonth(), dd)); const k = dayKind(day).k; let cls = '', lab = '';
       const m = markOf(s.id, day); const lv = approvedLeave(s.id, day);
-      if (k === 'sun' || k === 'hol') { cls = 'H'; lab = k === 'sun' ? 'રવિ' : 'જા.ર.'; } else if (m === 'P') { cls = 'P'; lab = 'હા'; } else if (m === 'A') { cls = 'A'; lab = 'ગે'; } else if (m === 'L' || lv) { cls = 'L'; lab = 'ર'; }
+      if (k === 'sun' || k === 'hol') { cls = 'H'; lab = k === 'sun' ? L('રવિ', 'Sun') : L('જા.ર.', 'PH'); } else if (m === 'P') { cls = 'P'; lab = L('હા', 'P'); } else if (m === 'A') { cls = 'A'; lab = L('ગે', 'A'); } else if (m === 'L' || lv) { cls = 'L'; lab = L('ર', 'L'); }
       cells.push(`<div class="c ${cls} ${day === today() ? 'T' : ''}" title="${fmtDate(day)}"><b>${gu(dd)}</b><span>${lab}</span></div>`);
     }
     return pageHead(esc(fullName(s)), 'હાજરી', '') + `<div class="g2" style="align-items:start"><section class="card"><div class="card-h"><button class="btn sm ghost" data-act="cal" data-d="-1" aria-label="પાછલો મહિનો" ${off <= -6 ? 'disabled' : ''}>←</button><h2 style="margin:0">${MONTHS[d0.getMonth()]} ${gu(d0.getFullYear())}</h2><button class="btn sm ghost" data-act="cal" data-d="1" aria-label="આગલો મહિનો" ${off >= 0 ? 'disabled' : ''}>→</button></div>

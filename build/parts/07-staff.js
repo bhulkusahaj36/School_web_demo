@@ -2,7 +2,7 @@
 /* =========================================================
    TEACHER (નયનાબેન વ્યાસ · 5-અ)
    ========================================================= */
-const ATT_LBL = { P: 'હા', A: 'ગે', L: 'ર' };
+const ATT_LBL = { get P() { return L('હા', 'P'); }, get A() { return L('ગે', 'A'); }, get L() { return L('ર', 'L'); } };
 function attDraft() {
   const T = today(); const rs = roster('5A'); const all = allRoster('5A'); const rec = (S.attendance['5A'] || {})[T];
   if (!UI.att || UI.att.day !== T || UI.att.n !== all.length) {
