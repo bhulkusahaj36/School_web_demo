@@ -680,6 +680,30 @@ html[data-phone] #main .g2,html[data-phone] #main .kpis,html[data-phone] #main .
 [data-saver=on] .act{padding:18px 8px}
 @media(prefers-reduced-motion:reduce){.act{transition:none}.act:hover{transform:none}}
 @media(max-width:420px){.nb{padding-left:50px}.chalk-q{font-size:1.35rem}.bells{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* v1.2 batch 1: calendar + timetable */
+.mt0{margin-top:6px}
+.mcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.mcal .h{font-size:.72rem;text-align:center;color:var(--ink-2);padding:2px 0}
+.mcal .mc{min-height:54px;border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:3px;display:flex;flex-direction:column;gap:2px;font-size:.78rem;overflow:hidden}
+.mcal .mc.blank{border:0;background:transparent}
+.mcal .mc.off{background:var(--paper-2)}
+.mcal .mc.today{outline:2px solid var(--accent);outline-offset:-2px}
+.mcal .mc b{font-size:.82rem}
+.mcal .mk{display:inline-flex;width:18px;height:18px;align-items:center;justify-content:center;border-radius:5px;background:var(--accent-wash);color:var(--ink)}
+.mcal .mk.holiday,.mcal .mk.vacation{background:var(--kumkum-wash);color:#8E1F24}
+.mcal .mk.exam{background:var(--haldi-wash);color:var(--haldi-ink)}
+.mcal .mk svg{width:12px;height:12px}
+table.ttg td,table.ttg th{padding:4px 6px}
+.ttc{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;min-width:92px;min-height:44px;padding:4px 8px;border:1px solid var(--rule-strong);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:.78rem;cursor:pointer;text-align:left}
+.ttc b{font-size:.82rem}.ttc span{color:var(--ink-2);font-size:.74rem}
+.ttc.empty{border-style:dashed;align-items:center;justify-content:center}
+.ttl2{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ttl2 li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:center}
+.ttl2 .pn{font-weight:700;text-align:center}
+.ttg-narrow{display:none}
+@media (max-width:640px){.ttg-wide{display:none}.ttg-narrow{display:block}}
+.pdoc{position:relative;padding:12px}
 </style>
 <script>try{if(JSON.parse(localStorage.getItem('anandvan.session')||'{}').lang==='en')document.write('<script src="i18n-en.js"><\/script>')}catch(e){}</script>
 </head>
