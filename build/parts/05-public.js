@@ -48,7 +48,7 @@ function avatar(st, size = 56) {
    ========================================================= */
 function pageHead(kick, title, sub, right = '') { return `<div class="ph">${roleBanner()}<div><div class="kick">${kick}</div><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${right}</div>`; }
 function todayStrip() {
-  const T = today(); const k = dayKind(T); const next = S.events.filter(e => (e.endDate || e.date) >= T).sort((a, b) => a.date < b.date ? -1 : 1)[0];
+  const T = today(); const k = dayKind(T); const next = pubEvents().filter(e => (e.endDate || e.date) >= T).sort((a, b) => a.date < b.date ? -1 : 1)[0];
   return `<div class="today ${k.k === 'sun' || k.k === 'hol' ? 'off' : k.k === 'sat' ? 'sat' : ''}" role="status"><span class="dot" aria-hidden="true"></span><div class="grow"><b>આજે ${fmtLong(T)}</b><div class="small muted">${esc(k.t)}</div><div class="small" data-season="${seasonFor(T).id}"><b>${esc(seasonFor(T).name)}:</b> ${esc(seasonFor(T).line)}${seasonFor(T).care ? ` <span class="muted">· ${esc(seasonFor(T).care)}</span>` : ''}</div></div>${next ? `<div class="small"><span class="muted">આગામી:</span> <b>${esc(next.title)}</b> · ${fmtDM(next.date)}</div>` : ''}</div>`;
 }
 function isNew(n) { return daysBetween(n.publishedAt.slice(0, 10), today()) <= 7; }
@@ -61,16 +61,19 @@ function noticeItem(n, opts = {}) {
     ${opts.role && n.ackRequired !== undefined ? (ack ? `<p class="small" style="color:var(--neem-ink);margin:6px 0 0">${icon('check')} આપે ${fmtDate(ack.at)}એ વાંચ્યું</p>` : `<button class="btn sm ok mt" data-act="ack" data-id="${n.id}">${icon('check')} વાંચ્યું</button>`) : ''}
   </div></li>`;
 }
+/* one events source: S.calendar.events (public audience); the public Events page is an upcoming/past view of the same data */
+const pubEvents = () => ((S.calendar && S.calendar.events) || []).filter(e => (e.audience || []).includes('public'));
 function eventItem(e) {
-  const d = pd(e.date); const hol = e.type === 'holiday';
-  return `<li class="rv"><div class="datebox ${hol ? 'hol' : ''}"><b>${gu(d.getDate())}</b><span>${MON_S[d.getMonth()]}</span></div><div class="grow"><div class="ttl">${esc(e.title)} ${hol ? '<span class="chip bad">રજા</span>' : e.type === 'exam' ? '<span class="chip warn">પરીક્ષા</span>' : e.type === 'ptm' ? '<span class="chip info">મીટિંગ</span>' : '<span class="chip ok">કાર્યક્રમ</span>'}</div><div class="meta">${fmtLong(e.date)}${e.endDate ? ' થી ' + fmtLong(e.endDate) : ''}</div><p class="small muted mb0">${esc(e.desc)}</p></div></li>`;
+  const d = pd(e.date); const cat = e.cat || 'event'; const hol = cat === 'holiday' || cat === 'vacation'; const c = CAL_CAT[cat] || CAL_CAT.event;
+  const chip = hol ? 'bad' : cat === 'exam' ? 'warn' : cat === 'ptm' ? 'info' : 'ok';
+  return `<li class="rv"><div class="datebox ${hol ? 'hol' : ''}"><b>${gu(d.getDate())}</b><span>${MON_S[d.getMonth()]}</span></div><div class="grow"><div class="ttl">${esc(evTitle(e))} <span class="chip ${chip}">${esc(L(c[0], c[1]))}</span></div><div class="meta">${fmtLong(e.date)}${e.endDate && e.endDate !== e.date ? L(' થી ', ' to ') + fmtLong(e.endDate) : ''}</div>${e.note ? `<p class="small muted mb0">${esc(e.note)}</p>` : ''}</div></li>`;
 }
 
 VIEWS[''] = {
   title: 'મુખ્ય પૃષ્ઠ', en: 'Home',
   render() {
     const T = today(); const pub = sortNotices(S.notices.filter(n => n.audience.includes('public'))).slice(0, 3);
-    const evs = S.events.filter(e => (e.endDate || e.date) >= T).sort((a, b) => a.date < b.date ? -1 : 1).slice(0, 3);
+    const evs = pubEvents().filter(e => (e.endDate || e.date) >= T).sort((a, b) => a.date < b.date ? -1 : 1).slice(0, 4);
     return `<section class="hero" data-tour="hero">
       <div><span class="eyebrow">${icon('leaf')} આનંદવન કેળવણી મંડળ સંચાલિત · સ્થાપના ${gu(1978)}</span>
         <h1>${esc(brandName())}</h1>
@@ -85,7 +88,7 @@ VIEWS[''] = {
     <div class="rule-d" aria-hidden="true"></div>
     <div class="g2">
       <section class="card board rv"><span class="pin" aria-hidden="true"></span><div class="card-h"><h2>તાજી સૂચનાઓ</h2><a href="#/notices" class="small">બધી જુઓ →</a></div><ul class="list">${pub.map(n => noticeItem(n)).join('')}</ul></section>
-      <section class="card nb rv"><div class="card-h"><h2>આગામી કાર્યક્રમો</h2><a href="#/events" class="small">કેલેન્ડર →</a></div><ul class="list">${evs.map(eventItem).join('')}</ul></section>
+      <section class="card nb rv"><div class="card-h"><h2>આગામી કાર્યક્રમો</h2><a href="#/calendar" class="small">${L('કેલેન્ડર →', 'Calendar →')}</a></div><ul class="list">${evs.map(eventItem).join('')}</ul></section>
     </div>
     <section class="mt2 rv"><div class="card-h"><h2>${doodle('abacus')} અમારી પ્રવૃત્તિઓ</h2></div>${actTiles()}</section>
     <section class="mt2 rv"><div class="card-h"><h2>${doodle('globe')} અમારા શિક્ષકો</h2><a href="#/teachers" class="small">બધા ${gu(S.staff.length)} શિક્ષકો →</a></div>
@@ -147,11 +150,11 @@ VIEWS.events = {
   title: 'કાર્યક્રમો', en: 'Events',
   render() {
     const T = today(); const up = UI.evWhen === 'up';
-    const list = S.events.filter(e => up ? (e.endDate || e.date) >= T : (e.endDate || e.date) < T).sort((a, b) => up ? (a.date < b.date ? -1 : 1) : (a.date > b.date ? -1 : 1));
+    const list = pubEvents().filter(e => up ? (e.endDate || e.date) >= T : (e.endDate || e.date) < T).sort((a, b) => up ? (a.date < b.date ? -1 : 1) : (a.date > b.date ? -1 : 1));
     const byM = {}; list.forEach(e => { const k = e.date.slice(0, 7); (byM[k] = byM[k] || []).push(e); });
     return pageHead('શાળા કેલેન્ડર ' + gu(AYS()), 'કાર્યક્રમો', 'રજાઓ લાલ રંગ અને "રજા" શબ્દથી દર્શાવી છે.') +
       `<div class="row">${[['up', 'આગામી'], ['past', 'વીતેલા']].map(([k, t]) => `<button class="btn sm ${UI.evWhen === k ? 'pri' : 'ghost'}" data-act="evWhen" data-v="${k}" aria-pressed="${UI.evWhen === k}">${t}</button>`).join('')}</div>
-      ${Object.entries(byM).map(([m, es]) => `<section class="card mt rv"><h2 style="font-size:var(--fs-l)">${MONTHS[+m.slice(5) - 1]} ${gu(m.slice(0, 4))}</h2><ul class="list">${es.map(eventItem).join('')}</ul></section>`).join('') || `<div class="card mt empty">${kolamEmpty()}<p>કોઈ કાર્યક્રમ નથી.</p></div>`}`;
+      ${Object.entries(byM).map(([m, es]) => `<section class="card mt rv"><h2 style="font-size:var(--fs-l)">${MONTHS[+m.slice(5) - 1]} ${gu(m.slice(0, 4))}</h2><ul class="list">${es.map(eventItem).join('')}</ul></section>`).join('') || `<div class="card mt empty">${kolamEmpty()}<p>કોઈ કાર્યક્રમ નથી.</p></div>`}<p class="mt"><a class="btn sm" href="#/calendar">${L('આખું કેલેન્ડર (મહિના પ્રમાણે)', 'Full calendar (month view)')}</a></p>`;
   }
 };
 ACT.evWhen = el => { UI.evWhen = el.dataset.v; rerender(); };

@@ -2,7 +2,7 @@
 const { chromium } = require('playwright');
 const path = require('path');
 const fs = require('fs');
-const URL = 'file:///home/user/anandvan-school/index.html';
+const URL = require('url').pathToFileURL(require('path').resolve(__dirname,'..','..','index.html')).href;
 const SHOTS = path.join(__dirname, 'shots');
 fs.mkdirSync(SHOTS, { recursive: true });
 const VIEWPORTS = { m: { width: 360, height: 800 }, t: { width: 768, height: 1024 }, d: { width: 1440, height: 900 } };

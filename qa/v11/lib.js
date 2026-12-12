@@ -1,7 +1,7 @@
 // Shared helpers for the v1.1 Batch A checks (qa/v11/*.js). Playwright Chromium, file:// URL, window.print stubbed.
 const { chromium } = require('playwright');
 const fs = require('fs'); const path = require('path');
-const URL = process.env.V11_URL || 'file:///home/user/anandvan-school/index.html';
+const URL = process.env.V11_URL || require('url').pathToFileURL(require('path').resolve(__dirname,'..','..','index.html')).href;
 const SHOTS = path.join(__dirname, 'shots'); fs.mkdirSync(SHOTS, { recursive: true });
 const results = [];
 function ok(name, cond, info = '') { results.push({ name, pass: !!cond, info: String(info || '') }); console.log((cond ? 'PASS ' : 'FAIL ') + name + (info ? '  — ' + String(info).slice(0, 240) : '')); return !!cond; }

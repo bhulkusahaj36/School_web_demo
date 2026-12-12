@@ -2,6 +2,7 @@
    V11-11 · Daily digest "આજનો સારાંશ" (R1-01, PS-34)
    ========================================================= */
 const DIGEST_TIMES = ['17:00', '18:00', '19:00', '20:00'];
+const DAYEN_S = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 function notifPref(uid) { const p = (S.prefs && S.prefs.notify && S.prefs.notify[uid]) || {}; return { mode: p.mode === 'digest' ? 'digest' : 'instant', digestAt: DIGEST_TIMES.includes(p.digestAt) ? p.digestAt : '18:00', seen: p.seen || '' }; }
 const digestMode = () => notifPref(ME.parent).mode === 'digest';
 const hmNow = () => { const d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
@@ -72,7 +73,7 @@ function classMsg(secId, T) {
   const lines = [];
   hw.forEach(h => lines.push(`ગૃહકાર્ય (${h.subject}): ${h.title} — ${fmtDM(h.due)} સુધી`));
   nn.slice(0, 3).forEach(n => lines.push('સૂચના: ' + n.title));
-  const tt = timetable(tm); lines.push(tt ? `કાલે (${DAY_S[pd(tm).getDay()]}) શાળા ${fmtTime12(tt[0][0])}થી.` : 'કાલે રજા છે.');
+  const tt = timetable(tm); lines.push(tt ? L(`કાલે (${DAY_S[pd(tm).getDay()]}) શાળા ${fmtTime12(tt[0][0])}થી.`, `Tomorrow (${DAYEN_S[pd(tm).getDay()]}) school from ${fmtTime12(tt[0][0])}.`) : L('કાલે રજા છે.', 'Tomorrow is a holiday.'));
   return `${brandName()} · ધો. ${secLabel(secId)} — ${fmtDate(T)}\n` + lines.map(x => '• ' + x).join('\n') + '\n— વર્ગશિક્ષક (ડેમો)';
 }
 const smsSegments = t => { const n = Array.from(t).length; return n <= 70 ? 1 : Math.ceil(n / 67); }; /* Unicode SMS: 70 / 67 per part */

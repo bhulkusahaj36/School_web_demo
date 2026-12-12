@@ -78,7 +78,7 @@ const A = 'privacy';
   const bad = ext.filter(h => !['fonts.googleapis.com', 'fonts.gstatic.com'].includes(h));
   fs.writeFileSync(__dirname + '/network-log.txt', allReq.join('\n'));
   check(A, 'Network: only fonts.googleapis.com / fonts.gstatic.com contacted', bad.length === 0, 'hosts=' + ext.join(',') + ' total requests=' + allReq.length);
-  const src = fs.readFileSync('/home/user/anandvan-school/index.html', 'utf8');
+  const src = fs.readFileSync(require('path').resolve(__dirname,'..','..','index.html'), 'utf8');
   const apis = ['fetch(', 'XMLHttpRequest', 'navigator.geolocation', 'sendBeacon', 'WebSocket', 'getUserMedia', 'gtag', 'analytics'].filter(k => src.includes(k));
   check(A, 'Source: no fetch/XHR/geolocation/beacon/analytics calls', apis.length === 0, apis.join(','));
   check(A, 'CSP meta present (07 §3.7; scheduled PS v1.1)', /Content-Security-Policy/i.test(src));

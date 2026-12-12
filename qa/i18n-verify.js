@@ -1,6 +1,6 @@
 // EN-mode checks: console errors, per-render translation cost, GU restore round-trip. Usage: node qa/i18n-verify.js
 const { chromium } = require('playwright');
-const URL = 'file:///home/user/anandvan-school/index.html';
+const URL = require('url').pathToFileURL(require('path').resolve(__dirname,'..','index.html')).href;
 (async () => {
   const browser = await chromium.launch(); const errs = []; const all = []; let worst = 0, worstView = '', views = 0, bad = [];
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } }); const page = await ctx.newPage();

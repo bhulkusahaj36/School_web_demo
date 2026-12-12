@@ -1,6 +1,6 @@
 const { chromium } = require('playwright');
-const URL = 'file:///home/user/anandvan-school/index.html';
-const SH = '/home/user/anandvan-school/qa/shots/';
+const URL = require('url').pathToFileURL(require('path').resolve(__dirname,'..','index.html')).href;
+const SH = require('path').resolve(__dirname,'shots')+'/';
 const results = []; const errs = [];
 const ok = (name, cond, info = '') => { console.error((cond ? 'PASS ' : 'FAIL ') + name); results.push(`${cond ? 'PASS' : 'FAIL'}  ${name}${info ? '  — ' + info : ''}`); };
 (async () => {
@@ -117,7 +117,7 @@ const ok = (name, cond, info = '') => { console.error((cond ? 'PASS ' : 'FAIL ')
   const t2 = await page.evaluate(() => feeTotals().collected);
   ok('Fee: clerk counter payment recorded', t2 > t1, `${t1} → ${t2}`);
   await page.keyboard.press('Escape');
-  await as('trustee', 'trustee');
+  await as('trustee', 'trustee'); await page.waitForTimeout(800); /* KPI ripple count-up runs 600 ms */
   const trTxt = await page.locator('#main').innerText();
   ok('Fee: trustee dashboard reflects totals', trTxt.includes(await page.evaluate(v => money(v), t2)), await page.evaluate(v => money(v), t2));
   ok('Privacy: trustee sees no student names', !/હેતવી/.test(trTxt));

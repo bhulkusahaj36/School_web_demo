@@ -1,6 +1,6 @@
 const { chromium } = require('playwright');
-const URL = 'file:///home/user/anandvan-school/index.html';
-const SHOTS = '/home/user/anandvan-school/qa/shots/';
+const URL = require('url').pathToFileURL(require('path').resolve(__dirname,'..','index.html')).href;
+const SHOTS = require('path').resolve(__dirname,'shots')+'/';
 (async () => {
   const browser = await chromium.launch();
   const issues = []; let count = 0;

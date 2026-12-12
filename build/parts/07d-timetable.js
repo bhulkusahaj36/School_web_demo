@@ -89,10 +89,23 @@ const periodsFor = (d, D = S) => dayKeyOf(d) === 'sat' ? D.periods.sat : D.perio
   const prev = seedV2Extras;
   seedV2Extras = function (d) { prev(d); try { seedV12(d); } catch (e) { console.warn('seedV12', e); } return d; };
 })();
+/* v1 events -> calendar events (once; no duplicates: same title, same date, or overlapping holiday/vacation ranges are skipped) */
+function migrateEventsV1(d) {
+  if (!Array.isArray(d.events)) return;
+  const cal = d.calendar.events, off = c => c === 'holiday' || c === 'vacation';
+  d.events.forEach(v => {
+    const cat = ['holiday', 'exam', 'event', 'ptm'].includes(v.type) ? v.type : 'event', e1 = v.endDate || v.date;
+    const dup = cal.some(c => c.title === v.title || c.date === v.date || (off(c.cat) && off(cat) && v.date <= (c.endDate || c.date) && e1 >= c.date));
+    if (dup) return;
+    cal.push({ id: 'CEv' + String(v.id || cal.length).replace(/\W/g, ''), title: v.title, en: v.title, date: v.date, endDate: v.endDate || null, cat, audience: ['public'], stds: [], illustrative: false, lunar: false, affectsWorkingDay: off(cat), note: v.desc || '' });
+  });
+  delete d.events; if (d.meta) d.meta.eventsMigrated = nowISO();
+}
 function seedV12(d) {
   const c = d.meta.counters; ['staffLeave', 'sub'].forEach(k => { if (c[k] == null) c[k] = 0; });
   if (!d.calendar) d.calendar = calSeed();
   CALCTX = d.calendar;
+  migrateEventsV1(d); /* one events source: fold any v1 d.events into d.calendar.events once, then drop the old key */
   try {
     if (!d.periods) d.periods = { wk: [{ no: 1, start: '10:45', end: '11:35' }, { no: 2, start: '11:35', end: '12:25' }, { no: 3, start: '12:25', end: '13:15' }, { no: 4, start: '13:50', end: '14:40' }, { no: 5, start: '14:40', end: '15:30' }, { no: 6, start: '15:40', end: '16:30' }], sat: [{ no: 1, start: '07:45', end: '08:35' }, { no: 2, start: '08:35', end: '09:25' }, { no: 3, start: '09:45', end: '10:35' }, { no: 4, start: '10:35', end: '11:25' }], breaks: [{ name: 'રિસેસ', start: '13:15', end: '13:50' }] };
     if (!d.subjectPlan) d.subjectPlan = ttClone(TT_PLAN);
@@ -217,7 +230,7 @@ function ttSecTab(g) {
   tbl += '</tbody></table></div>';
   const day = u.day; const cards = `<div class="ttg-narrow mt"><div class="row chips-f" role="group" aria-label="${L('દિવસ', 'Day')}">${TT_DAYS.map(d => `<button class="fchip" data-act="ttDay" data-v="${d}" aria-pressed="${day === d}">${ttDayName(d)}</button>`).join('')}</div><ol class="ttl2 mt">${(grid[day] || []).map((c, p) => `<li><span class="pn">${gu(p + 1)}</span>${cellBtn(u.sec, day, p, c, 'draft')}</li>`).join('')}</ol></div>`;
   const acts = `<div class="row mt" style="flex-wrap:wrap;gap:8px"><button class="btn sm" data-act="ttCopyDay">${icon('copy')} ${L('આ દિવસ સોમ–શુક્ર નકલ કરો', 'Copy this day to Mon–Fri')}</button><button class="btn sm ghost" data-act="ttClearDay">${icon('x')} ${L('આ દિવસ ખાલી કરો', 'Clear this day')}</button></div>`;
-  return `<p class="small muted mb0">${L('ફેરફાર ડ્રાફ્ટમાં થાય છે; પ્રકાશિત કરો ત્યાં સુધી લાઇવ સમયપત્રક બદલાતું નથી.', 'Edits go to the draft; the live timetable changes only when you publish.')}</p>` + sel + tbl + cards + acts;
+  return `<p class="small muted mb0">${L('ફેરફાર ડ્રાફ્ટમાં થાય છે; પ્રકાશિત કરો ત્યાં સુધી લાઇવ સમયપત્રક બદલાતું નથી.', 'Edits go to the draft; the live timetable changes only when you publish.')}</p>` + sel + tbl + cards + acts + ttPrintBtn('ttPrintSec');
 }
 function ttTchTab(g) {
   const u = UI.tt; const t = S.staff.find(x => x.id === u.tchr) || S.staff[1];
@@ -227,7 +240,7 @@ function ttTchTab(g) {
   tbl += '</tbody></table></div>';
   const fp = +u.fp; const free = TT_DAYS.includes(u.fd) && fp <= (u.fd === 'sat' ? 4 : 6) ? freeTeachers(g, u.fd, fp) : [];
   const finder = `<section class="card mt"><h2>${L('આ તાસે કોણ ફ્રી?', 'Who is free this period?')}</h2><div class="fgrid two"><div class="f"><label for="ff-d">${L('દિવસ', 'Day')}</label><select id="ff-d" data-chg="ttFd">${TT_DAYS.map(d => `<option value="${d}" ${u.fd === d ? 'selected' : ''}>${ttDayName(d)}</option>`).join('')}</select></div><div class="f"><label for="ff-p">${L('તાસ', 'Period')}</label><select id="ff-p" data-chg="ttFp">${[1, 2, 3, 4, 5, 6].map(n => `<option value="${n}" ${fp === n ? 'selected' : ''}>${gu(n)}</option>`).join('')}</select></div></div><p class="mt mb0" id="ff-out">${free.length ? free.map(x => `<span class="chip ok">${esc(x.name)}</span>`).join(' ') : L('કોઈ નથી', 'None')}</p></section>`;
-  return sel + tbl + finder;
+  return sel + tbl + ttPrintBtn('ttPrintTchr') + finder;
 }
 function ttChkTab() {
   const list = ttClashes(ttGrid('draft')); const hard = list.filter(x => x.sev === 'hard'), soft = list.filter(x => x.sev === 'soft');
@@ -239,6 +252,27 @@ function ttPubTab() {
   return `<section class="card mt"><div class="card-h"><h2>${L('પ્રકાશિત સમયપત્રક', 'Published timetable')} <span class="chip info">v${gu(T.version)}</span></h2></div><p class="small">${L('અમલ તારીખ', 'Effective from')}: ${fmtDate(T.effectiveFrom)} · ${L('પ્રકાશક', 'By')}: ${esc(tnm(T.publishedBy))}</p><div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn pri" data-act="ttPublish">${icon('send')} ${L('ડ્રાફ્ટ પ્રકાશિત કરો', 'Publish draft')}</button><button class="btn" data-act="ttRestore" ${T.previous ? '' : 'disabled'}>${icon('undo')} ${L('પાછું લાવો', 'Restore previous')}</button><button class="btn ghost" data-act="ttDiscard">${L('ડ્રાફ્ટ રદ કરો', 'Reset draft')}</button></div></section>
   <section class="card mt"><h2>${L('શિક્ષક દીઠ સાપ્તાહિક ભાર', 'Weekly load per teacher')}</h2><div class="tw"><table class="reg"><thead><tr><th>${L('શિક્ષક', 'Teacher')}</th><th>${L('તાસ/અઠવાડિયું', 'Periods/week')}</th></tr></thead><tbody>${load.map(({ x, n }) => `<tr><td>${esc(x.name)}</td><td>${gu(n)} ${n > 30 ? '<span class="chip warn">&gt; ૩૦</span>' : ''}</td></tr>`).join('')}</tbody></table></div></section>`;
 }
+/* ---------- prints (watermarked via printDoc + wm(); each one is audited) ---------- */
+function ttPrintGrid(cellFn) {
+  let t = `<table class="reg ttg"><thead><tr><th scope="col">${L('તાસ', 'Period')}</th>${TT_DAYS.map(d => `<th scope="col">${ttDayName(d)}</th>`).join('')}</tr></thead><tbody>`;
+  for (let p = 0; p < 6; p++) { const pw = S.periods.wk[p], ps = S.periods.sat[p]; t += `<tr><th scope="row">${gu(p + 1)}<div class="xs">${fmtRange12(pw.start, pw.end)}</div></th>${TT_DAYS.map(d => p < (d === 'sat' ? 4 : 6) ? `<td>${cellFn(d, p)}</td>` : '<td>—</td>').join('')}</tr>`; }
+  return t + '</tbody></table>';
+}
+const ttPrintFoot = () => `<p class="xs">${L('ગોપનીય · છાપનાર', 'Confidential · printed by')} ${esc(L(ROLES[SES.role].gu, ROLES[SES.role].en))} · ${fmtDate(today())} · ${L('કમ્પ્યુટર જનરેટેડ ડેમો – કાલ્પનિક શાળા', 'Computer generated demo — fictional school')}</p>`;
+const ttIsDraft = g => !!(S.ttDraft && g === S.ttDraft.grid && JSON.stringify(g) !== JSON.stringify(S.timetable.grid));
+ACT.ttPrintSec = () => {
+  const g = ttGrid('draft') || S.timetable.grid; const sec = UI.tt.sec; const grid = g[sec] || {}; const dr = ttIsDraft(g);
+  audit('print', 'timetable', 'class:' + sec, { purpose: 'વર્ગ સમયપત્રક' }); save();
+  printDoc(`<div class="pdoc">${wm()}<h1>${L('વર્ગ સમયપત્રક', 'Class timetable')} · ${L('ધો. ', 'Std ')}${secLabel(sec)}</h1><p class="small">v${gu(S.timetable.version)} · ${L('અમલ', 'effective')} ${fmtDate(S.timetable.effectiveFrom)}${dr ? ' · ' + L('ડ્રાફ્ટ — હજી પ્રકાશિત નથી', 'DRAFT — not yet published') : ''}</p>${ttPrintGrid((d, p) => { const c = (grid[d] || [])[p]; return c ? `<b>${esc(subL(c.subject))}</b><div class="xs">${esc(tnm(c.teacherId))}</div>` : '—'; })}${ttPrintFoot()}</div>`);
+};
+function ttPrintTeacher(tid, g, dr) {
+  const t = S.staff.find(x => x.id === tid); if (!t) return;
+  audit('print', 'timetable', 'teacher:' + tid, { purpose: 'શિક્ષક સમયપત્રક' }); save();
+  printDoc(`<div class="pdoc">${wm()}<h1>${L('શિક્ષક સમયપત્રક', 'Teacher timetable')} · ${esc(t.name)}</h1><p class="small">v${gu(S.timetable.version)} · ${L('અમલ', 'effective')} ${fmtDate(S.timetable.effectiveFrom)} · ${L('કુલ તાસ/અઠવાડિયું', 'Periods a week')}: ${gu(weekLoad(g, tid))}${dr ? ' · ' + L('ડ્રાફ્ટ — હજી પ્રકાશિત નથી', 'DRAFT — not yet published') : ''}</p>${ttPrintGrid((d, p) => { const c = ttCellsOf(g, tid, d).find(x => x.p === p + 1); return c ? `<b>${secLabel(c.sec)}</b> <span class="xs">${esc(subL(c.subject))}</span>` : L('ફ્રી', 'Free'); })}${ttPrintFoot()}</div>`);
+}
+ACT.ttPrintTchr = () => { const g = ttGrid('draft') || S.timetable.grid; ttPrintTeacher(UI.tt.tchr, g, ttIsDraft(g)); };
+ACT.ttPrintMine = () => ttPrintTeacher(ME.teacher, S.timetable.grid, false);
+const ttPrintBtn = act => `<div class="row mt"><button class="btn sm" data-act="${act}">${icon('print')} ${L('છાપો', 'Print')}</button></div>`;
 VIEWS['principal/timetable'] = {
   title: 'સમયપત્રક', en: 'Timetable',
   render() {
@@ -276,7 +310,7 @@ ACT.ttPublish = () => {
   if (hard.length) { toast(L('ગંભીર અથડામણ છે — પહેલા સુધારો', 'Hard clashes exist — fix them first'), 'bad'); UI.tt.tab = 'chk'; rerender(); return; }
   commit(() => {
     const T = S.timetable; const prevV = { version: T.version, effectiveFrom: T.effectiveFrom, publishedBy: T.publishedBy, publishedAt: T.publishedAt, grid: T.grid };
-    const eff = isSchoolDay(today()) ? nextSchoolDay(today()) : nextSchoolDay(today());
+    const eff = isSchoolDay(today()) ? today() : nextSchoolDay(today()); /* a school day: effective today; otherwise the next school day */
     S.timetable = { version: T.version + 1, effectiveFrom: eff, publishedBy: ME.principal, publishedAt: nowISO(), grid: ttClone(S.ttDraft.grid), previous: prevV };
     S.ttDraft = { version: S.timetable.version, grid: ttClone(S.timetable.grid), editedAt: nowISO() };
     ['teacher', 'student', 'parent'].forEach(r => notify(r, 'timetable', 'v' + S.timetable.version, `નવું સમયપત્રક (v${S.timetable.version}) ${fmtDate(eff)} થી લાગુ`, '#/' + (r === 'parent' ? 'parent' : r + '/timetable')));
@@ -296,6 +330,6 @@ VIEWS['teacher/timetable'] = {
     t1 += '</tbody></table></div>';
     const cg = my ? g[my.id] : null; let t2 = '';
     if (cg) { t2 = `<section class="card mt"><h2>${L('મારો વર્ગ', 'My class')} · ${secLabel(my.id)}</h2><div class="tw"><table class="reg ttg"><thead><tr><th scope="col">${L('તાસ', 'Period')}</th>${TT_DAYS.map(d => `<th scope="col">${ttDayName(d)}</th>`).join('')}</tr></thead><tbody>${[0, 1, 2, 3, 4, 5].map(p => `<tr><th scope="row">${gu(p + 1)}</th>${TT_DAYS.map(d => { const c = (cg[d] || [])[p]; return `<td>${c ? esc(subL(c.subject)) : '—'}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div></section>`; }
-    return pageHead(L('આ અઠવાડિયું', 'This week'), L('સમયપત્રક', 'Timetable'), `v${gu(S.timetable.version)} · ${L('અમલ', 'effective')} ${fmtDate(S.timetable.effectiveFrom)}`) + `<section class="card">${t1}<p class="small muted mb0 mt">${L('કુલ તાસ/અઠવાડિયું', 'Periods a week')}: ${gu(weekLoad(g, me))}</p></section>` + t2;
+    return pageHead(L('આ અઠવાડિયું', 'This week'), L('સમયપત્રક', 'Timetable'), `v${gu(S.timetable.version)} · ${L('અમલ', 'effective')} ${fmtDate(S.timetable.effectiveFrom)}`) + `<section class="card">${t1}<p class="small muted mb0 mt">${L('કુલ તાસ/અઠવાડિયું', 'Periods a week')}: ${gu(weekLoad(g, me))}</p></section${ttPrintBtn('ttPrintMine')}</section>` + t2;
   }
 };

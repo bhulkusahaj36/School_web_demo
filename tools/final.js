@@ -1,5 +1,5 @@
 const { chromium } = require('playwright');
-const URL='file:///home/user/anandvan-school/index.html';
+const URL=require('url').pathToFileURL(require('path').resolve(__dirname,'..','index.html')).href;
 const errs=[];
 async function newPage(b,w,h){
   const ctx=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:2,reducedMotion:'reduce'});

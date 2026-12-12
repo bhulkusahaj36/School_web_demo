@@ -9,15 +9,35 @@ const TT5 = {
   3: ['ગુજરાતી', 'અંગ્રેજી', 'ગણિત', 'હિન્દી', 'પર્યાવરણ', 'સંગીત'], 4: ['ગણિત', 'પર્યાવરણ', 'ગુજરાતી', 'અંગ્રેજી', 'કમ્પ્યુટર', 'યોગ'],
   5: ['અંગ્રેજી', 'ગણિત', 'ગુજરાતી', 'પર્યાવરણ', 'હિન્દી', 'પુસ્તકાલય'], 6: ['ગુજરાતી', 'ગણિત', 'અંગ્રેજી', 'ચિત્રકામ'],
 };
-function timetable(d) {
-  const wd = pd(d).getDay() || 1; /* demo open day on a Sunday uses Monday's timetable */ const k = dayKind(d).k; if (k === 'sun' || k === 'hol') return null; const sub = TT5[wd];
+/* Reads the published grid (S.timetable.grid[sec][day][period] = {subject, teacherId}) + S.periods; TT5 is only the fallback when nothing is published. */
+function timetable(d, sec = '5A') {
+  const k = dayKind(d).k; if (k === 'sun' || k === 'hol') return null;
+  const wd = pd(d).getDay() || 1; /* demo open day on a Sunday uses Monday's timetable */
+  const T = S.timetable; let g = T && T.grid;
+  if (T && T.previous && T.effectiveFrom && d < T.effectiveFrom) g = T.previous.grid || g;
+  const dk = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][wd], row = g && g[sec] && g[sec][dk], per = S.periods && (wd === 6 ? S.periods.sat : S.periods.wk);
+  if (row && per && row.length && row.every(c => c && c.subject)) {
+    const out = []; const brk = (S.periods.breaks || [])[0];
+    out.push(wd === 6 ? ['07:30', '07:45', 'પ્રાર્થના અને યોગ', 1] : ['10:30', '10:45', 'પ્રાર્થના સભા', 1]);
+    per.forEach((p, i) => {
+      const prev = per[i - 1];
+      if (prev && prev.end < p.start) { const isRec = brk && brk.start === prev.end && brk.end === p.start && wd !== 6; out.push([prev.end, p.start, isRec ? 'રિસેસ — ટિફિન' : 'નાનો વિરામ', 1]); }
+      out.push([p.start, p.end, row[i] ? row[i].subject : '—']);
+    });
+    const last = per[per.length - 1].end; out.push(wd === 6 ? [last, addMin(last, 20), 'સફાઈ અને વિદાય', 1] : [last, addMin(last, 30), 'રમતગમત / ક્લબ', 1]);
+    return out;
+  }
+  const sub = TT5[wd];
   if (wd === 6) return [['07:30', '07:45', 'પ્રાર્થના અને યોગ', 1], ['07:45', '08:30', sub[0]], ['08:30', '09:15', sub[1]], ['09:15', '09:40', 'રિસેસ — ટિફિન', 1], ['09:40', '10:25', sub[2]], ['10:25', '11:10', sub[3]], ['11:10', '11:30', 'સફાઈ અને વિદાય', 1]];
   return [['10:30', '10:45', 'પ્રાર્થના સભા', 1], ['10:45', '11:30', sub[0]], ['11:30', '12:15', sub[1]], ['12:15', '13:00', sub[2]], ['13:00', '13:40', 'રિસેસ — ટિફિન', 1], ['13:40', '14:25', sub[3]], ['14:25', '15:10', sub[4]], ['15:10', '15:20', 'નાનો વિરામ', 1], ['15:20', '16:05', sub[5]], ['16:05', '17:00', 'રમતગમત / પ્રવૃત્તિ', 1]];
 }
+const TT_BRK_EN = { 'પ્રાર્થના સભા': 'Assembly', 'પ્રાર્થના અને યોગ': 'Prayer & yoga', 'રિસેસ — ટિફિન': 'Recess — tiffin', 'નાનો વિરામ': 'Short break', 'સફાઈ અને વિદાય': 'Clean-up & dismissal', 'રમતગમત / ક્લબ': 'Games / clubs' };
+const ttLbl = (t, brk) => brk ? L(t, TT_BRK_EN[t] || t) : subL(t);
+const addMin = (t, m) => { const x = (+t.slice(0, 2)) * 60 + (+t.slice(3)) + m; return pad(Math.floor(x / 60)) + ':' + pad(x % 60); };
 function ttHtml(d) {
   const tt = timetable(d); if (!tt) return `<div class="empty">${kolamEmpty()}<p>આજે રજા છે — આરામ કરો, વાંચો, રમો!</p></div>`;
   const now = new Date(); const hm = pad(now.getHours()) + ':' + pad(now.getMinutes()); const isToday = d === today();
-  return `<ol class="tt">${tt.map(([a, b, t, brk]) => { const cur = isToday && hm >= a && hm < b; const past = isToday && hm >= b; return `<li class="${brk ? 'brk' : ''} ${cur ? 'now' : ''} ${past ? 'past' : ''}" ${cur ? 'aria-current="time"' : ''}><time>${fmtRange12(a, b)}</time><span class="row between" style="flex-wrap:nowrap"><span>${esc(t)}</span>${cur ? '<span class="chip acc" style="background:var(--accent);color:var(--accent-ink)">● હમણાં</span>' : ''}</span></li>`; }).join('')}</ol>`;
+  return `<ol class="tt">${tt.map(([a, b, t, brk]) => { const cur = isToday && hm >= a && hm < b; const past = isToday && hm >= b; return `<li class="${brk ? 'brk' : ''} ${cur ? 'now' : ''} ${past ? 'past' : ''}" ${cur ? 'aria-current="time"' : ''}><time>${fmtRange12(a, b)}</time><span class="row between" style="flex-wrap:nowrap"><span>${esc(ttLbl(t, brk))}</span>${cur ? '<span class="chip acc" style="background:var(--accent);color:var(--accent-ink)">● હમણાં</span>' : ''}</span></li>`; }).join('')}</ol>`;
 }
 const hwFor = sec => S.homework.filter(h => h.sectionId === sec).sort((a, b) => a.due < b.due ? -1 : 1);
 const hwLate = (h, sid) => !h.done[sid] && h.due < today();
@@ -180,7 +200,7 @@ VIEWS.parent = {
     const tt = timetable(T); const k = dayKind(T);
     const items = [];
     if (tt) {
-      items.push([tt[0][0], 'શાળા શરૂ — ' + tt[0][2], 'ok']);
+      items.push([tt[0][0], L('શાળા શરૂ — ', 'School starts — ') + ttLbl(tt[0][2], 1), 'ok']);
       items.push(['', 'હાજરી: ' + ts, tc === 'bad' ? 'bad' : tc === 'ok' ? 'ok' : 'wait']);
       hwToday.forEach(h => items.push(['', `નવું ગૃહકાર્ય: ${h.subject} — ${h.title}`, '']));
       if (s.van) items.push([tt[tt.length - 1][1], 'શાળા છૂટે — વાન રૂટ શરૂ (ડેમો સમય)', 'wait']);
@@ -191,7 +211,7 @@ VIEWS.parent = {
     ${quickRow(s, ds, l)}
     <div class="kpis mt">
       <a class="kpi ok" href="#/parent/attendance"><div class="k">આ મહિને હાજરી</div><div class="v">${gu(Math.round(st.pct))}%</div>${bdots(st.pct, 'ok')}<div class="s">${gu(st.P)}/${gu(st.n)} દિવસ</div></a>
-      <a class="kpi warn" href="#/parent/homework"><div class="k">બાકી ગૃહકાર્ય</div><div class="v">${gu(hwDue.length)}</div><div class="s">${hwFor('5A').some(h => hwLate(h, s.id)) ? '! એક મોડું છે' : 'સમયસર'}</div></a>
+      <a class="kpi warn" href="#/parent/homework"><div class="k">બાકી ગૃહકાર્ય</div><div class="v">${gu(hwDue.length)}</div><div class="s">${hwFor('5A').some(h => hwLate(h, s.id)) ? L('! એક મોડું છે', '! One is late') : L('સમયસર', 'On time')}</div></a>
       <a class="kpi ${ds.overdue ? 'bad' : ''}" href="#/parent/fees"><div class="k">ફી</div><div class="v" data-track="pa.due">${l.installments.every(i => i.free) ? 'માફ' : money(ds.remaining)}</div><div class="s">${ds.overdue ? 'મુદત વીતી: ' + money(ds.overdue) : l.installments.every(i => i.free) ? 'સરકારી યોજના હેઠળ' : ds.next ? 'આગામી: ' + fmtDate(ds.next.due) : icon('check') + ' બધું ભરેલ'}</div></a>
       <a class="kpi" href="#/parent/notices"><div class="k">વાંચવાની બાકી સૂચના</div><div class="v">${gu(unread.length)}</div><div class="s">${unread[0] ? esc(unread[0].title.slice(0, 28)) + '…' : icon('check') + ' બધી વાંચી'}</div></a>
     </div>

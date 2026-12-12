@@ -1,7 +1,7 @@
 // Usage: node qa/i18n-extract.js [out.json]   -- EN-mode crawl; lists Gujarati text still on screen. Env: SHOW=1 prints residuals.
 const { chromium } = require('playwright');
 const fs = require('fs');
-const URL = 'file:///home/user/anandvan-school/index.html';
+const URL = require('url').pathToFileURL(require('path').resolve(__dirname,'..','index.html')).href;
 const OUT = process.argv[2] || '/tmp/i18n-extract.json';
 const collect = () => {
   const NT = (window.__nt = window.__nt || (() => { const t = new Set(['શ્રી','શ્રીમતી','સુશ્રી','ભાઈ','બેન','સ્વ.','પરિવાર','કુમાર','કુ.','કુમારી']); const K = /(^|\.)(name|fatherName|motherName|surname|displayName|childName|parentName|donor)$/; (function w(x, p, d) { if (d > 5 || x == null) return; if (Array.isArray(x)) { x.forEach(i => w(i, p, d + 1)); return; } if (typeof x === 'object') { for (const k in x) w(x[k], p + '.' + k, d + 1); return; } if (typeof x === 'string' && K.test(p) && !/school|trust|settings/.test(p)) x.split(/[\s,()]+/).forEach(s => s && t.add(s)); })(S, 'S', 0); return t; })());

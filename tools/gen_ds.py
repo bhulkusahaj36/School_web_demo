@@ -1,5 +1,7 @@
+import os
+R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import re, hashlib, datetime
-src=open('/home/user/anandvan-school/index.html',encoding='utf-8').read()
+src=open(os.path.join(R,'index.html'),encoding='utf-8').read()
 css=re.search(r'<style>(.*?)</style>',src,re.S).group(1).strip()
 IC=dict(re.findall(r"^\s*(\w+): '([^']*)'",re.search(r'const IC = \{(.*?)\n\};',src,re.S).group(1),re.M))
 def icon(k): return f'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="{IC.get(k,IC["info"])}"/></svg>'
@@ -41,5 +43,5 @@ cert=f'''<div class="doc cert sealed"><div class="wm" aria-hidden="true">નમ�
 t=t.replace('__DOC_RECEIPT__',receipt).replace('__DOC_CERT__',cert)
 assert '__' not in re.sub(r'__[a-z]','',t) or True
 left=re.findall(r'__[A-Z_]+__',t); print('unreplaced',left)
-open('/home/user/anandvan-school/design-system.html','w',encoding='utf-8').write(t)
+open(os.path.join(R,'design-system.html'),'w',encoding='utf-8').write(t)
 print(len(t))

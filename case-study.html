@@ -341,11 +341,11 @@ footer .in{max-width:1240px;margin:0 auto;display:grid;gap:12px}
   <h2 id="h1x">Who did what, and with what</h2>
   <dl class="facts">
     <div><dt>Role</dt><dd><strong>Product director</strong> (the one human). I set the brief, made the product decisions in the log and reviewed every release.</dd></div>
-    <div><dt>Timeline</dt><dd>v1.0 on 9 Dec 2026, v1.0.1 on 10 Dec 2026, then v1.1. <span class="confirm">[confirm] v1.1 date</span></dd></div>
+    <div><dt>Timeline</dt><dd>v1.0 on 9 Dec 2026, v1.0.1 on 10 Dec 2026, v1.1 on 10 Dec 2026, then v1.2 batch 1 (calendar, timetable, staff attendance, substitution).</dd></div>
     <div><dt>Team</dt><dd>1 human plus an AI agent team: PM, product owner/BSA, innovators, developer, independent QA, privacy reviewer, Gujarati copy editor and a UX critic.</dd></div>
     <div><dt>Stack</dt><dd>One HTML file with inline CSS and JS. Data in localStorage, no backend, no framework. Playwright for QA.</dd></div>
   </dl>
-  <p class="outcome prose"><strong>Outcome:</strong> 7 role portals, 51 tabs at v1.0, 8 cross-role workflows, 412 seeded students, 383 automated checks in the independent QA round, and <strong>0 console errors</strong> across 102 audited views after the v1.0.1 fix pass.</p>
+  <p class="outcome prose"><strong>Outcome:</strong> 7 role portals, 51 tabs at v1.0, 8 cross-role workflows, 412 seeded students, 383 automated checks in the independent QA round, and <strong>0 console errors</strong> across 102 audited views after the v1.0.1 fix pass. v1.2 batch 1 added a calendar, a clash-checked timetable, staff attendance and substitution; the current tour walk visits 142 views with no issues.</p>
 </section>
 
 <!-- 2 · PROBLEM -->
@@ -461,7 +461,7 @@ footer .in{max-width:1240px;margin:0 auto;display:grid;gap:12px}
     <li class="human"><span class="id">D12</span><h3>A showcase, not a startup <span class="who">Director</span></h3>
       <p>Pricing, payment gateways and backend architecture were dropped mid-project. The energy went into a guided tour, presentation mode and polish instead.</p></li>
     <li><span class="id">D13</span><h3>A 5-minute tour that writes its own “busy day”</h3>
-      <p>A demo at 4 pm on a Sunday would show ₹0 collected and 0 notices read. The v1.1 tour seeds a realistic day before it starts. <span class="confirm">[confirm] tour shipped in v1.1</span></p></li>
+      <p>A demo at 4 pm on a Sunday would show ₹0 collected and 0 notices read. The v1.1 tour seeds a realistic day before it starts.</p></li>
   </ol>
   <blockquote class="pull">“The most useful decision was the one that removed a feature.”<cite>D1, about meal counts</cite></blockquote>
 </section>
@@ -571,7 +571,7 @@ footer .in{max-width:1240px;margin:0 auto;display:grid;gap:12px}
       <li><strong>The free seat stays invisible.</strong> Children admitted through the state quota pay ₹0 on every fee head. Their teacher, their classmates and other parents never see why. The trustee sees one total, never a name.</li>
       <li><strong>Masked by default.</strong> Phone numbers show as <code>90000 00•••</code>. A full number needs a stated purpose, and the reveal is written to an audit log.</li>
       <li><strong>Nothing leaves the device.</strong> There is no real SMS, no analytics and no third-party script. The only network requests are for web fonts, and a Content Security Policy enforces it.</li>
-      <li><strong>Presentation mode</strong> swaps children's names for “<span lang="gu">વિદ્યાર્થી ૧, ૨…</span>” consistently across screens, so the story can play on a projector. <span class="confirm">[confirm] v1.1 batch B</span></li>
+      <li><strong>Presentation mode</strong> swaps children's names for “<span lang="gu">વિદ્યાર્થી ૧, ૨…</span>” consistently across screens, so the story can play on a projector. Shipped in v1.1.</li>
       <li><strong>Consent per purpose,</strong> default off, for the photo gallery, the van tracker and health notes.</li>
       <li><strong>The van tracker is honest:</strong> <span lang="gu">“વાન, બાળક નહીં — ડેમો”</span> (the van, not the child). It keeps no location history.</li>
     </ul>
@@ -734,7 +734,7 @@ footer .in{max-width:1240px;margin:0 auto;display:grid;gap:12px}
     <div class="card"><h3>Motion</h3><p class="small">Every animation honours <code>prefers-reduced-motion</code>. The line-art school appears already drawn.</p></div>
     <div class="card"><h3>Language</h3><p class="small"><code>lang="gu"</code> and <code>lang="en"</code> on content, so screen readers pick the right voice.</p></div>
   </div>
-  <p class="note prose" style="margin-top:18px"><strong>Honest note:</strong> touch targets in the dense register tables are still the weakest area. <span class="confirm">[confirm] v1.1 a11y.js results</span></p>
+  <p class="note prose" style="margin-top:18px"><strong>Honest note:</strong> touch targets in the dense register tables are still the weakest area. In v1.1, <code>a11y.js</code> passed 8 of 10 checks; the other two need the optional axe-core package, which was not installed, so they were skipped rather than counted as passes.</p>
 </section>
 
 <!-- 10 · QA -->
@@ -752,7 +752,7 @@ footer .in{max-width:1240px;margin:0 auto;display:grid;gap:12px}
     <div><b>68</b><span>Gujarati copy fixes from the copy editor's review</span></div>
     <div><b>46/46</b><span>workflow checks after the fix pass; 102 views, 0 errors</span></div>
   </div>
-  <p class="small muted">v1.0 numbers from <code>docs/04-qa-report.md</code> and <code>docs/release-notes.md</code>. v1.1 walk, flows and a11y totals: <span class="confirm">[confirm]</span></p>
+  <p class="small muted">v1.0 numbers from <code>docs/04-qa-report.md</code> and <code>docs/release-notes.md</code>. v1.1 totals (<code>qa/v11</code>): walk 18/18, flows 29/29, privacy 64/64, a11y 8/10 (axe-core checks skipped). v1.2 batch 1: <code>qa-flows</code> 46/46, <code>qa-tour</code> no issues over 142 views, <code>v12/batch1</code> 42/42.</p>
 
   <h3 style="margin-top:28px">Three bug stories</h3>
   <div class="grid c3">
@@ -806,12 +806,12 @@ footer .in{max-width:1240px;margin:0 auto;display:grid;gap:12px}
         <tr><td>Phone header</td><td>149 px, 26.5% of the screen is chrome</td><td>71 px, controls moved into a “⋯” sheet</td><td>v1.0.1</td></tr>
         <tr><td>Parent home at 360 px</td><td>Child card collapsed to one word per line</td><td>Full card plus a quick-actions row</td><td>v1.0.1, V11-03</td></tr>
         <tr><td>Receipt dialog at 360 px</td><td>Table over the buttons, values clipped</td><td>Readable, tappable, sealed</td><td>v1.0.1, V11-02</td></tr>
-        <tr><td>Teacher attendance</td><td>Submit button 2.4 screens down</td><td>Sticky action bar: 0 screens <span class="confirm">[confirm]</span></td><td>V11-03</td></tr>
+        <tr><td>Teacher attendance</td><td>Submit button 2.4 screens down</td><td>Sticky action bar: 0 screens (checked by <code>qa/v11/flows.js</code>)</td><td>V11-03</td></tr>
         <tr><td>Principal approvals</td><td>Concessions behind “<span lang="gu">વધુ</span>”, 2.1 screens down</td><td>One “<span lang="gu">મંજૂરીઓ</span>” inbox</td><td>V11-04</td></tr>
-        <tr><td>Emoji in the UI</td><td>35 glyphs</td><td>0, replaced by line icons <span class="confirm">[confirm]</span></td><td>V11-02</td></tr>
-        <tr><td>Demo at 4 pm Sunday</td><td>₹0 collected, 0/843 read</td><td>Seeded busy day <span class="confirm">[confirm]</span></td><td>V11-14</td></tr>
-        <tr><td>QA</td><td>366/383</td><td><span class="confirm">[confirm] v1.1 walk/flows/a11y totals</span></td><td>qa/v11</td></tr>
-        <tr><td>Size</td><td>394 KB raw, 109 KB gzip</td><td><span class="confirm">[confirm] v1.1 size</span></td><td>QA t7</td></tr>
+        <tr><td>Emoji in the UI</td><td>35 glyphs</td><td>0, replaced by line icons (<code>emoji-icons.js</code> 12/12, 71 routes)</td><td>V11-02</td></tr>
+        <tr><td>Demo at 4 pm Sunday</td><td>₹0 collected, 0/843 read</td><td>Seeded busy day (tour seeds it; checked twice for no double payments)</td><td>V11-14</td></tr>
+        <tr><td>QA</td><td>366/383</td><td>v1.1: 119/121 (walk 18, flows 29, privacy 64, a11y 8 of 10); v1.2 batch 1: 42/42, plus qa-flows 46/46</td><td>qa/v11</td></tr>
+        <tr><td>Size</td><td>394 KB raw, 109 KB gzip</td><td>v1.2 batch 1: 894 KB raw, 248 KB gzip (the English dictionary is now inlined)</td><td>QA t7</td></tr>
       </tbody>
     </table>
   </div>
@@ -901,7 +901,7 @@ footer .in{max-width:1240px;margin:0 auto;display:grid;gap:12px}
       <header><b>D10 · Ruling</b><span>Raised by QA as B-10</span></header>
       <div class="body"><p class="q">“The rule, never the child.”</p>
         <dl><dt>The conflict</dt><dd>QA's test rule said “RTE” must never appear on public or parent screens. The requirements asked for a public quota note, which schools must publish. Two agents were each right by their own document.</dd>
-        <dt>The decision</dt><dd>General policy text is allowed on public admission pages only. Never on a notice, a circular, or any per-child, teacher or student screen. QA scans every route for it. <span class="confirm">[confirm] recorded as a PM ruling in 00-plan; confirm director sign-off wording</span></dd>
+        <dt>The decision</dt><dd>General policy text is allowed on public admission pages only. Never on a notice, a circular, or any per-child, teacher or student screen. QA scans every route for it. It is recorded as decision D10 in the project plan.</dd>
         <dt>What it changed</dt><dd>A blanket ban became a precise rule that both the law and the children could live with.</dd></dl></div>
     </article>
     <article class="ov">
