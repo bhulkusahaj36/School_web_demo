@@ -191,8 +191,19 @@ public final class MainActivity extends Activity {
                 return rejected(403, "Forbidden");
             }
             WebResourceResponse response = assetLoader.shouldInterceptRequest(uri);
-            // Never return null: a missing resource must fail closed.
-            return response != null ? response : rejected(404, "Not Found");
+            // Never return null: a missing resource must fail closed. The asset
+            // handler also uses a response with a null stream for missing files.
+            if (response == null || response.getData() == null) {
+                return rejected(404, "Not Found");
+            }
+            // The AndroidX handler derives MIME types from file extensions, which
+            // varies on older devices for fonts. State both approved types exactly.
+            final boolean page = INDEX_PATH.equals(uri.getEncodedPath());
+            response.setMimeType(page ? "text/html" : "font/ttf");
+            response.setEncoding(page ? "UTF-8" : null);
+            response.setStatusCodeAndReasonPhrase(200, "OK");
+            response.setResponseHeaders(Collections.singletonMap("Cache-Control", "no-store"));
+            return response;
         }
 
         @Override

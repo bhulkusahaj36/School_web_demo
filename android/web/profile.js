@@ -51,7 +51,16 @@
         let p;
         try { p = decodeURIComponent(href.slice(2)).split(/[?#]/)[0].replace(/\/$/, ''); }
         catch (_) { a.remove(); return; }
-        if (!belongsTo(p, SES.role) && p !== WELCOME) a.remove();
+        if (!belongsTo(p, SES.role) && p !== WELCOME) {
+          if (a.classList.contains('kpi')) {
+            // A read-only KPI (e.g. the time-saved estimate) must remain
+            // visible even when its showcase-tour destination is removed.
+            const value = document.createElement('div');
+            value.className = a.className;
+            value.append(...a.childNodes);
+            a.replaceWith(value);
+          } else a.remove();
+        }
       } else if (/^(?:https?:|\/\/|mailto:)/i.test(href)) {
         a.remove();
       }
@@ -59,10 +68,11 @@
   }
 
   function showChooser() {
-    const entering = document.body.dataset.role !== 'chooser';
+    const entering = document.body.dataset.role !== 'chooser' || !$('#android-welcome');
     // Do not leave previous role content, print previews or messages behind.
     if (typeof clearTimers === 'function') clearTimers();
     closeDlg();
+    confirmFn = null;
     clearPrint();
     $('#dlg').replaceChildren();
     $('#toasts').replaceChildren();
@@ -206,7 +216,7 @@
     $('#main').scrollIntoView({ block: 'start' });
   });
 
-  // Native Android Back only uses browser history after this returns false.
+  // Native Android Back may leave the Activity when this returns false.
   window.AnandvanAndroidBack = function () {
     if ($('#dlg').open) { closeDlg(); return true; }
     if (document.body.dataset.role === 'chooser') return false;
