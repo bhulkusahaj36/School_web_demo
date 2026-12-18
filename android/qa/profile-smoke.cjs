@@ -168,11 +168,12 @@ async function verifyDecorativeSprite(scope, asset) {
     const matching = [];
     for (const el of elements) {
       const rect = el.getBoundingClientRect();
-      if (!rect.width || !rect.height || getComputedStyle(el).visibility === 'hidden') continue;
+      const painted = !el.checkVisibility || el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
+      if (!rect.width || !rect.height || !painted || getComputedStyle(el).visibility === 'hidden') continue;
       for (const pseudo of [null, '::before', '::after']) {
         const style = getComputedStyle(el, pseudo);
         if (!(style.backgroundImage === 'url("' + source + '")' || style.backgroundImage === 'url(' + source + ')')) continue;
-        if (pseudo && style.content === 'none') continue;
+        if ((pseudo && style.content === 'none') || Number(style.opacity) === 0) continue;
         matching.push({ position: style.backgroundPosition, size: style.backgroundSize,
           decorative: !!el.closest('[aria-hidden="true"]') || (!!pseudo && style.content === '""'),
           contained: rect.left >= -1 && rect.right <= innerWidth + 1 });
@@ -218,6 +219,7 @@ async function verifyChooser(page) {
   });
   assert.deepEqual(data.roles, allowed, 'chooser contains exactly six internal role controls');
   assert.equal(data.visitorCards, 0, 'visitor role rendered');
+  assert.equal(await page.locator('#main[data-campus-role], #main .app-campus-greeting, #main .app-campus-hero, #main .app-campus-actions').count(), 0, 'chooser retained old member dashboard markers');
   assert.match(data.text, /ડેમો|demo/i, 'chooser does not identify demo');
   assert.ok(data.scrollWidth <= data.width + 1, 'chooser horizontal page overflow');
   const rolePositions = [];
@@ -346,7 +348,7 @@ async function verifyCampusActions(page, role, lang) {
   for (const sub of actionRoutes[role]) {
     const route = role + '/' + sub;
     await page.locator('.app-campus-actions .app-campus-action[data-campus-route="' + route + '"]').click();
-    await page.waitForFunction(route => location.hash === '#/' + route && !document.querySelector('#main .app-campus-actions'), route);
+    await page.waitForFunction(route => location.hash === '#/' + route && !document.querySelector('#main[data-campus-role], #main .app-campus-actions'), route);
     await settled(page);
     const valid = await page.evaluate(role => document.body.dataset.role === role && !document.querySelector('#android-welcome, #main .gate, #main .lockov') && document.querySelector('#main').innerText.trim().length >= 40 && !/આ પાનું બતાવવામાં તકલીફ આવી|આ પાનું મળ્યું નથી/.test(document.querySelector('#main').innerText), role);
     assert.equal(valid, true, 'campus action did not render its member route: ' + route);
