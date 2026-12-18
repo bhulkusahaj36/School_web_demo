@@ -1,6 +1,5 @@
 package com.anandvan.schooldemo;
 
-import android.app.Activity;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -20,9 +19,9 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.Toast;
-import android.window.OnBackInvokedCallback;
-import android.window.OnBackInvokedDispatcher;
 
+import androidx.activity.ComponentActivity;
+import androidx.activity.OnBackPressedCallback;
 import androidx.webkit.WebViewAssetLoader;
 
 import java.io.ByteArrayInputStream;
@@ -33,7 +32,7 @@ import java.util.Collections;
  * Offline shell for the fictional school demo. This Activity intentionally has no
  * network permission, native JavaScript bridge, deep links or arbitrary file access.
  */
-public final class MainActivity extends Activity {
+public final class MainActivity extends ComponentActivity {
     private static final String ASSET_HOST = "appassets.androidplatform.net";
     private static final String INDEX_PATH = "/assets/index.html";
     private static final String FONT_PATH = "/assets/fonts/NotoSansGujarati.ttf";
@@ -43,7 +42,6 @@ public final class MainActivity extends Activity {
     private FrameLayout root;
     private WebView webView;
     private boolean pendingBack;
-    private OnBackInvokedCallback backCallback;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -72,11 +70,14 @@ public final class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         webView.loadUrl(APP_URL);
 
-        if (Build.VERSION.SDK_INT >= 33) {
-            backCallback = this::handleAppBack;
-            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
-                    OnBackInvokedDispatcher.PRIORITY_DEFAULT, backCallback);
-        }
+        // AndroidX dispatches both legacy and predictive system Back events.
+        // Binding the callback to this Activity also removes it on destruction.
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                handleAppBack();
+            }
+        });
     }
 
     @SuppressWarnings("deprecation")
@@ -223,15 +224,8 @@ public final class MainActivity extends Activity {
         }
     }
 
-    @Override
-    @SuppressWarnings("deprecation")
-    public void onBackPressed() {
-        // Android API 26–32 dispatch back here; newer systems use OnBackInvokedCallback.
-        handleAppBack();
-    }
-
     private void handleAppBack() {
-        if (pendingBack || isFinishing()) return;
+        if (pendingBack || isFinishing() || isDestroyed()) return;
         final WebView view = webView;
         if (view == null || view.getUrl() == null || !isApprovedPage(Uri.parse(view.getUrl()))) {
             finish();
@@ -245,7 +239,7 @@ public final class MainActivity extends Activity {
                         + "window.AnandvanAndroidBack()===true;}catch(e){return false;}})()",
                 result -> {
                     pendingBack = false;
-                    if (!isFinishing() && !"true".equals(result)) finish();
+                    if (!isFinishing() && !isDestroyed() && !"true".equals(result)) finish();
                 });
     }
 
@@ -263,10 +257,6 @@ public final class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        if (Build.VERSION.SDK_INT >= 33 && backCallback != null) {
-            getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(backCallback);
-            backCallback = null;
-        }
         if (webView != null) {
             root.removeView(webView);
             webView.stopLoading();

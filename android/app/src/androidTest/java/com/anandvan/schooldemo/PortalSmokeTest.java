@@ -72,10 +72,9 @@ public class PortalSmokeTest {
             awaitTrue(scenario, CHOOSER);
 
             selectParent(scenario);
-            // Both framework back callbacks invoke the same handler. Calling the
-            // legacy method directly checks that native-to-JS bridge contract
-            // without depending on emulator navigation gesture settings.
-            scenario.onActivity(MainActivity::onBackPressed);
+            // Dispatch through AndroidX as real system Back events do, without
+            // depending on emulator navigation gesture settings.
+            scenario.onActivity(activity -> activity.getOnBackPressedDispatcher().onBackPressed());
             awaitTrue(scenario, CHOOSER);
             assertEquals("false", evaluate(scenario, "window.AnandvanAndroidBack()"));
 

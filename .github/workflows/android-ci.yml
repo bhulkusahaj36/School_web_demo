@@ -73,6 +73,10 @@ jobs:
       - name: Lint, unit tests and APK
         working-directory: android
         run: ./gradlew --no-daemon :app:lintDebug :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest
+      - name: Print lint diagnostics on failure
+        if: failure()
+        run: |
+          find android/app/build -name 'lint-results-debug.txt' -exec cat {} \;
       - name: Validate APK signature, contents and permissions
         run: |
           set -eux
