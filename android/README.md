@@ -77,3 +77,15 @@ and mobile bottom sheets for the role-scoped menu and settings. The six
 existing roles, local data, offline artwork, and route boundaries are unchanged.
 The browser suite checks navigation focus/labels, 48dp targets, role-scoped
 menu content and 320px enlarged text. CI exports dashboard and menu previews.
+
+## Native emulator CI
+
+The API 35 device job uses a pinned Ubuntu 24.04 runner and logs the actual
+virtualization capability. It uses KVM when accessible; otherwise it attempts
+experimental, slower software emulation (TCG) with a bounded boot timeout.
+The same native instrumentation tests must execute in either mode; neither
+an unavailable emulator nor a missing/skipped test report counts as success.
+The workflow uploads device diagnostics, raw XML and HTML test reports. For
+local device testing, connect an authorized API 35 emulator or phone and run
+`./gradlew :app:connectedDebugAndroidTest` from `android/`. Physical-device
+acceptance remains separate from emulator testing.
