@@ -31,6 +31,10 @@ const actionRoutes = {
   trustee: ['forecast', 'enrolment', 'defaulters', 'hiring'],
   clerk: ['register', 'fees', 'certs', 'receipts'],
 };
+const spritePosition = {
+  student: '0% 0%', parent: '50% 0%', teacher: '100% 0%',
+  principal: '0% 100%', trustee: '50% 100%', clerk: '100% 100%',
+};
 const publicPaths = ['', 'visitor', 'enquiry', 'track', 'teachers', 'about', 'gallery',
   'careers', 'contact', 'events', 'calendar', 'notices', 'tour', 'brand'];
 const invalidPaths = ['not-a-route', '%', '%E0%A4%A', '%76isitor', '%65nquiry',
@@ -174,7 +178,7 @@ async function verifyDecorativeSprite(scope, asset) {
         const style = getComputedStyle(el, pseudo);
         if (!(style.backgroundImage === 'url("' + source + '")' || style.backgroundImage === 'url(' + source + ')')) continue;
         if ((pseudo && style.content === 'none') || Number(style.opacity) === 0) continue;
-        matching.push({ position: style.backgroundPosition, size: style.backgroundSize,
+        matching.push({ position: style.backgroundPosition, size: style.backgroundSize, repeat: style.backgroundRepeat,
           decorative: !!el.closest('[aria-hidden="true"]') || (!!pseudo && style.content === '""'),
           contained: rect.left >= -1 && rect.right <= innerWidth + 1 });
       }
@@ -182,11 +186,11 @@ async function verifyDecorativeSprite(scope, asset) {
     const img = new Image();
     img.src = source;
     await img.decode();
-    return { matching, decoded: img.complete && img.naturalWidth > 0 && img.naturalHeight > 0 };
+    return { matching, decoded: img.complete && img.naturalWidth > 0 && img.naturalHeight > 0 && img.naturalWidth * 2 === img.naturalHeight * 3 };
   }, source);
   assert.ok(result.decoded, asset + ' does not decode');
   assert.ok(result.matching.length > 0, asset + ' is not used as visible CSS artwork');
-  assert.ok(result.matching.every(sprite => sprite.decorative && sprite.contained && sprite.size !== 'auto'), asset + ' sprite is not decorative, fitted or sliced');
+  assert.ok(result.matching.every(sprite => sprite.decorative && sprite.contained && sprite.size === '300% 200%' && sprite.repeat === 'no-repeat'), asset + ' sprite is not decorative, fitted or sliced');
   return result.matching[0].position;
 }
 
@@ -226,7 +230,9 @@ async function verifyChooser(page) {
   for (const role of roles) {
     const portrait = page.locator('#android-welcome [data-act="setRole"][data-role="' + role + '"] .app-campus-portrait[data-campus-role="' + role + '"][aria-hidden="true"]');
     assert.equal(await portrait.count(), 1, 'chooser role portrait missing or duplicated: ' + role);
-    rolePositions.push(await verifyDecorativeSprite(portrait, roleAtlas));
+    const position = await verifyDecorativeSprite(portrait, roleAtlas);
+    assert.equal(position, spritePosition[role], 'chooser uses wrong portrait tile for ' + role);
+    rolePositions.push(position);
   }
   assert.equal(new Set(rolePositions).size, 6, 'each role chooser card must select its own sprite');
   await verifyNoPublicLinks(page);
@@ -312,8 +318,8 @@ async function verifyCampusHome(page, role, lang) {
   const scene = main.locator('.app-campus-hero .app-campus-scene[data-campus-role="' + role + '"][aria-hidden="true"]');
   assert.equal(await portrait.count(), 1, 'role greeting portrait missing or duplicated');
   assert.equal(await scene.count(), 1, 'role hero scene missing or duplicated');
-  await verifyDecorativeSprite(portrait, roleAtlas);
-  await verifyDecorativeSprite(scene, sceneAtlas);
+  assert.equal(await verifyDecorativeSprite(portrait, roleAtlas), spritePosition[role], 'member greeting uses wrong portrait tile');
+  assert.equal(await verifyDecorativeSprite(scene, sceneAtlas), spritePosition[role], 'member hero uses wrong scene tile');
   const actions = main.locator('.app-campus-actions a.app-campus-action');
   const data = await actions.evaluateAll(nodes => {
     const rects = nodes.map(el => el.getBoundingClientRect());

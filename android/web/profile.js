@@ -103,7 +103,7 @@
 
   function staffGreeting(role) {
     const r = ROLES[role];
-    return `<section class="app-campus-greeting" data-campus-role="${role}">${campusArt('portrait', role)}<div class="app-campus-greeting-copy"><b>${esc(L('નમસ્તે, ' + r.gu + '!', 'Hello, ' + r.en + '!'))}</b><p>${esc(r.who)}</p></div></section>`;
+    return `<section class="app-campus-greeting" data-campus-role="${role}">${campusArt('portrait', role)}<div class="app-campus-greeting-copy"><b>${esc(L('નમસ્તે, ' + r.gu + '!', 'Hello, ' + r.en + '!'))}</b><p>${esc(L(...ROLE_DETAILS[role]))}</p></div></section>`;
   }
 
   function syncTeacherCampusCount() {
