@@ -57,3 +57,14 @@ CI also emits screenshots of the successful Android profile for review.
 The APK is debug-signed. If a prior debug APK was signed by a different CI
 runner, Android may require uninstalling it before installing this version
 (which deletes its fictional demo data).
+
+## v0.3.0 graphics refresh
+
+Original fictional school artwork, generated for this project using the
+built-in image generator: a tactile miniature cream-and-terracotta primary
+school, green courtyard tree, books and school bell in soft warm light.
+No real campus photography, people, logos or text. Optimized offline WebP
+(768 × 512, 46,470 bytes); source asset: `web/art/school-welcome.webp`.
+The app packages only that approved local artwork, with a CI cap of 85 KB.
+The existing role-specific illustrations, graphic surfaces and icons remain
+local and retain their original functionality. Website remains unchanged.

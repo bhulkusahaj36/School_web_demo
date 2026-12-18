@@ -106,6 +106,8 @@ jobs:
           fi
           unzip -p "$apk" assets/index.html | cmp - android/app/build/generated/portalAssets/index.html
           unzip -p "$apk" assets/fonts/NotoSansGujarati.woff2 | cmp - android/web/fonts/NotoSansGujarati.woff2
+          unzip -p "$apk" assets/art/school-welcome.webp | cmp - android/web/art/school-welcome.webp
+          test "$(wc -c < android/web/art/school-welcome.webp)" -le 85000
           if unzip -Z1 "$apk" | grep -q 'assets/fonts/NotoSansGujarati.ttf'; then
             echo "Uncompressed font unexpectedly packaged" >&2
             exit 1

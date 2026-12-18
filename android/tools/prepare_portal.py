@@ -64,8 +64,13 @@ def prepare(source: Path, out: Path):
     for filename in ("NotoSansGujarati.woff2", "OFL.txt"):
         if not (WEB / "fonts" / filename).is_file():
             raise FileNotFoundError(WEB / "fonts" / filename)
+    artwork = WEB / "art" / "school-welcome.webp"
+    if not artwork.is_file():
+        raise FileNotFoundError(artwork)
     out.mkdir(parents=True, exist_ok=True)
     (out / "fonts").mkdir(exist_ok=True)
+    (out / "art").mkdir(exist_ok=True)
+    shutil.copyfile(artwork, out / "art" / artwork.name)
     # Do not accidentally package the old, uncompressed font after an incremental build.
     (out / "fonts" / "NotoSansGujarati.ttf").unlink(missing_ok=True)
     for filename in ("NotoSansGujarati.woff2", "OFL.txt"):

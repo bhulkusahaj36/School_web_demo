@@ -37,6 +37,8 @@ import static org.junit.Assert.assertTrue;
 public class PortalSmokeTest {
     private static final String APP_URL =
             "https://appassets.androidplatform.net/assets/index.html";
+    private static final String ART_URL =
+            "https://appassets.androidplatform.net/assets/art/school-welcome.webp";
     private static final String CHOOSER =
             "!!document.querySelector('#android-welcome')"
                     + " && location.hash === '#/app-welcome'"
@@ -132,6 +134,24 @@ public class PortalSmokeTest {
                 assertApproved(client.shouldInterceptRequest(webView, new Request(
                         "https://appassets.androidplatform.net/assets/fonts/NotoSansGujarati.woff2",
                         "GET", false)), "font/woff2");
+                assertApproved(client.shouldInterceptRequest(webView,
+                        new Request(ART_URL, "GET", false)), "image/webp");
+                // The bundled artwork is only a subresource, not a navigable page.
+                WebResourceRequest artNavigation = new Request(ART_URL, "GET", true);
+                assertTrue(client.shouldOverrideUrlLoading(webView, artNavigation));
+                assertDenied(client, webView, artNavigation);
+
+                for (String url : new String[]{
+                        "https://example.invalid/assets/art/school-welcome.webp",
+                        "https://appassets.androidplatform.net/assets/art/unknown.webp",
+                        "https://appassets.androidplatform.net/assets/art/../art/school-welcome.webp",
+                        "https://appassets.androidplatform.net/assets/art/%2e%2e/art/school-welcome.webp",
+                        ART_URL + "?unexpected=1"
+                }) {
+                    // Direct policy invocation, never a browser load.
+                    assertDenied(client, webView, new Request(url, "GET", false));
+                }
+
                 // The original TTF remains a source asset only; it is no longer
                 // packaged or accessible to the app.
                 assertDenied(client, webView, new Request(

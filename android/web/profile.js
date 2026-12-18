@@ -103,9 +103,12 @@
     clearNavigation();
     $('#main').innerHTML = `<section id="android-welcome" aria-labelledby="android-welcome-title">
       <div class="app-intro">
-        <span class="app-offline">${icon('wifiOff')} ${L('ઑફલાઇન ડેમો', 'Offline demo')}</span>
-        <h1 id="android-welcome-title" tabindex="-1">${L('આપની ભૂમિકા પસંદ કરો', 'Choose your role')}</h1>
-        <p>${L('પાસવર્ડ વિના કાલ્પનિક શાળા પોર્ટલનો અનુભવ કરો.', 'Explore the fictional school portal without an account.')}</p>
+        <div class="app-intro-copy">
+          <span class="app-offline">${icon('wifiOff')} ${L('ઑફલાઇન ડેમો', 'Offline demo')}</span>
+          <h1 id="android-welcome-title" tabindex="-1">${L('આપની ભૂમિકા પસંદ કરો', 'Choose your role')}</h1>
+          <p>${L('પાસવર્ડ વિના કાલ્પનિક શાળા પોર્ટલનો અનુભવ કરો.', 'Explore the fictional school portal without an account.')}</p>
+        </div>
+        <img class="app-welcome-art" src="art/school-welcome.webp" width="768" height="512" alt="" decoding="async" fetchpriority="high">
       </div>
       <div class="rolecards app-rolecards">${APP_ROLES.map(k => {
         const r = ROLES[k];
@@ -134,6 +137,14 @@
       return;
     }
     originalRender();
+    if (!locked() && path === SES.role) {
+      const heading = $('#main .ph');
+      if (heading && heading.querySelector('.rb')) {
+        heading.classList.add('app-home-head');
+        const copy = heading.querySelector(':scope > div');
+        if (copy) copy.classList.add('app-head-copy');
+      }
+    }
     sanitizeLinks($('#hdr'));
     sanitizeLinks($('#side'));
     sanitizeLinks($('#bnav'));

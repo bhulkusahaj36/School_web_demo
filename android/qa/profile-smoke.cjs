@@ -32,7 +32,7 @@ const contentTypes = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8', '.json': 'application/json',
   '.woff': 'font/woff', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.otf': 'font/otf',
-  '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg',
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp',
 };
 const failures = [];
 let visited = 0, trusteeChecked = 0, negatives = 0, narrowChecked = 0;
@@ -41,6 +41,7 @@ function verifyAssetBudget() {
   const htmlBytes = fs.statSync(html).size;
   const gzipBytes = zlib.gzipSync(fs.readFileSync(html), { level: 9 }).length;
   const fontBytes = fs.statSync(path.join(assetRoot, 'fonts', 'NotoSansGujarati.woff2')).size;
+  const artBytes = fs.statSync(path.join(assetRoot, 'art', 'school-welcome.webp')).size;
   const bundledBytes = (function treeSize(dir) {
     return fs.readdirSync(dir, { withFileTypes: true }).reduce((total, entry) => {
       const file = path.join(dir, entry.name);
@@ -50,8 +51,9 @@ function verifyAssetBudget() {
   assert.ok(htmlBytes <= 1024 * 1024, 'Android HTML exceeds 1 MiB budget');
   assert.ok(gzipBytes <= 300 * 1024, 'Android HTML exceeds 300 KiB gzip-9 budget');
   assert.ok(fontBytes <= 320 * 1024, 'Gujarati WOFF2 font exceeds 320 KiB budget');
+  assert.ok(artBytes > 0 && artBytes < 85000, 'School welcome WebP exceeds 85 KB budget or is empty');
   assert.ok(bundledBytes <= 2 * 1024 * 1024, 'Bundle exceeds 2 MiB raw asset budget');
-  console.log('Android asset budget PASS: ' + htmlBytes + ' HTML bytes, ' + gzipBytes + ' compressed HTML bytes, ' + fontBytes + ' local font bytes, ' + bundledBytes + ' total asset bytes');
+  console.log('Android asset budget PASS: ' + htmlBytes + ' HTML bytes, ' + gzipBytes + ' compressed HTML bytes, ' + fontBytes + ' local font bytes, ' + artBytes + ' local WebP bytes, ' + bundledBytes + ' total asset bytes');
 }
 
 async function fresh(browser, width, seededSession = null) {
@@ -61,6 +63,7 @@ async function fresh(browser, width, seededSession = null) {
   });
   const unexpected = [];
   const localFontRequests = [];
+  const localArtRequests = [];
   await context.route(/^https?:\/\//, async route => {
     const request = route.request();
     const u = new URL(request.url());
@@ -80,6 +83,7 @@ async function fresh(browser, width, seededSession = null) {
       return route.abort();
     }
     if (u.pathname === assetPrefix + 'fonts/NotoSansGujarati.woff2') localFontRequests.push(u.pathname);
+    if (u.pathname === assetPrefix + 'art/school-welcome.webp') localArtRequests.push(u.pathname);
     return route.fulfill({ path: file, contentType: contentTypes[path.extname(file).toLowerCase()] || 'application/octet-stream' });
   });
   const page = await context.newPage();
@@ -104,6 +108,7 @@ async function fresh(browser, width, seededSession = null) {
     async verifyClean() {
       assert.deepEqual(unexpected, [], 'profile requested unexpected network or missing assets');
       assert.ok(localFontRequests.length > 0, 'profile did not request bundled Gujarati WOFF2 font');
+      assert.ok(localArtRequests.length > 0, 'profile did not request bundled welcome graphic');
       assert.deepEqual(errors, [], 'browser console or page errors');
       assert.equal(await page.evaluate(() => !!window.__profileCsp), false, 'CSP violation');
       assert.equal(new URL(page.url()).origin, origin, 'profile navigated away from local asset origin');
@@ -142,6 +147,18 @@ async function verifyChooser(page) {
     !!document.querySelector('#android-welcome'));
   await page.locator('#android-welcome').waitFor({ state: 'visible' });
   await fontsReady(page);
+  const hero = page.locator('#android-welcome img[src="art/school-welcome.webp"]');
+  assert.equal(await hero.count(), 1, 'chooser must contain one dedicated local welcome image');
+  await hero.waitFor({ state: 'visible' });
+  await hero.evaluate(image => image.decode());
+  await settled(page);
+  const art = await hero.evaluate(image => {
+    const rect = image.getBoundingClientRect();
+    return { source: image.currentSrc, complete: image.complete, naturalWidth: image.naturalWidth,
+      decorative: image.getAttribute('alt') === '', fits: rect.left >= -1 && rect.right <= innerWidth + 1 && rect.width > 0 && rect.height > 0 };
+  });
+  assert.equal(art.source, origin + assetPrefix + 'art/school-welcome.webp', 'welcome graphic must load from the packaged asset origin');
+  assert.ok(art.complete && art.naturalWidth > 0 && art.decorative && art.fits, 'welcome graphic failed decoding/decorative-label/layout checks');
   const data = await page.evaluate(() => {
     const chooser = document.querySelector('#android-welcome');
     return {

@@ -159,3 +159,162 @@ html[data-android-portal] .bnav button:focus-visible { outline-offset: -3px; }
 /* Prevent narrow dashboard KPI badges from clipping within their cards. */
 html[data-android-portal] .kpi .k { flex-wrap: wrap; justify-content: flex-start; align-items: flex-start; min-width: 0; }
 html[data-android-portal] .kpi .k .demo-chip { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+
+/* Android visual identity — quiet cream, warm paper, forest-green branding. */
+html[data-android-portal] {
+  --app-forest: #234C3D;
+  --app-hero: #F1F3E7;
+  --app-hero-rule: #D7DFCE;
+  --app-card-rule: #E1D8C5;
+}
+html[data-android-portal] body {
+  background-color: var(--paper);
+  background-image: none;
+}
+html[data-android-portal] body[data-role="chooser"] {
+  --accent: var(--app-forest);
+  --accent-text: var(--app-forest);
+  --accent-wash: #E5EDE3;
+}
+html[data-android-portal] #hdr .toran { height: 4px; background: var(--app-forest); }
+html[data-android-portal] #hdr .toran::before,
+html[data-android-portal] #hdr .toran::after { display: none; }
+html[data-android-portal] #hdr .brand b { color: var(--app-forest); }
+
+/* The campus artwork is bundled and never fetched remotely. */
+#android-welcome .app-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  max-width: none;
+  padding: 16px 14px;
+  margin-bottom: 18px;
+  border: 1px solid var(--app-hero-rule);
+  border-radius: 20px;
+  background: var(--app-hero);
+}
+#android-welcome .app-intro-copy { min-width: 0; overflow-wrap: anywhere; }
+#android-welcome .app-offline {
+  background: #DDEBDC;
+  color: var(--app-forest);
+  padding: 4px 8px;
+}
+#android-welcome .app-intro h1 {
+  color: var(--app-forest);
+  font-size: clamp(1.45rem, 5.3vw, 2.25rem);
+  line-height: 1.2;
+  margin: 10px 0 8px;
+}
+#android-welcome .app-intro p { font-size: var(--fs-s); line-height: 1.5; }
+#android-welcome .app-welcome-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
+  border-radius: 12px;
+  min-width: 0;
+}
+#android-welcome .app-rolecards { gap: 10px; margin-bottom: 20px; }
+#android-welcome .rcard {
+  min-height: 120px;
+  padding: 12px 11px;
+  gap: 8px;
+  border-color: var(--app-card-rule);
+  border-radius: 16px;
+  box-shadow: 0 2px 6px rgba(56, 48, 31, .035);
+}
+#android-welcome .rcard::after { height: 3px; opacity: .9; }
+#android-welcome .rcard .rg { width: 38px; height: 38px; border-radius: 12px; }
+#android-welcome .rcard .rg svg { width: 22px; height: 22px; }
+#android-welcome .rcard:focus-visible { outline-color: var(--app-forest); }
+#android-welcome .app-welcome-foot { border-color: var(--app-card-rule); }
+@media (max-width: 339px) {
+  #android-welcome .app-intro { grid-template-columns: minmax(0,1fr); gap: 9px; }
+  #android-welcome .app-welcome-art { max-height: 112px; width: auto; max-width: 100%; margin-inline: auto; }
+  #android-welcome .rcard { min-height: 83px; gap: 12px; }
+}
+@media (max-width: 400px) {
+  html[data-android-portal][data-scale="l"] #android-welcome .app-intro { grid-template-columns: minmax(0,1fr); gap: 9px; }
+  html[data-android-portal][data-scale="l"] #android-welcome .app-welcome-art { max-height: 120px; width: auto; max-width: 100%; margin-inline: auto; }
+}
+@media (min-width: 550px) {
+  #android-welcome .app-intro { padding: 24px; gap: 24px; }
+  #android-welcome .app-rolecards { gap: 14px; }
+  #android-welcome .rcard { min-height: 140px; padding: 16px; gap: 10px; }
+}
+
+/* Member dashboard visuals: retain the role illustrations, but keep them out
+   of the heading's text flow and remove busy background patterns. */
+html[data-android-portal] #main .ph {
+  background: color-mix(in srgb, var(--accent-wash) 74%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--rule));
+  border-radius: 16px;
+  padding: 14px 15px;
+}
+html[data-android-portal] #main .ph h1 { overflow-wrap: anywhere; }
+html[data-android-portal] #main .ph h1::after,
+html[data-android-portal] #main .card-h h2::after { display: none; }
+html[data-android-portal] #main .ph.app-home-head {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,96px);
+  align-items: center;
+  gap: 12px;
+}
+html[data-android-portal] #main .app-home-head > * { grid-column: 1 / -1; min-width: 0; }
+html[data-android-portal] #main .app-home-head > .app-head-copy { grid-column: 1; grid-row: 1; }
+html[data-android-portal] #main .app-home-head > .rb {
+  position: static;
+  grid-column: 2;
+  grid-row: 1;
+  order: initial;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  pointer-events: none;
+  opacity: 1;
+}
+html[data-android-portal][data-saver="on"] #main .ph.app-home-head { grid-template-columns: minmax(0,1fr); }
+html[data-android-portal][data-saver="on"] #main .app-home-head > .app-head-copy { grid-column: 1 / -1; }
+html[data-android-portal] #main .card:not(.flat):not(.chalk):not(.board):not(.facts),
+html[data-android-portal] #main .kpi {
+  border-color: var(--app-card-rule);
+  border-radius: 16px;
+  box-shadow: 0 2px 8px rgba(56, 48, 31, .035);
+}
+html[data-android-portal] #main .kpi { transition: none; }
+html[data-android-portal] #main .kpi::after { width: 3px; }
+html[data-android-portal] #main .board,
+html[data-android-portal] #main .nb,
+html[data-android-portal] #main .chalk { background-image: none; }
+html[data-android-portal] #main .board .list > li { transform: none; }
+html[data-android-portal] #main .board .list > li::before,
+html[data-android-portal] #main .nb::before { display: none; }
+html[data-android-portal] #main .nb { padding-left: 16px; }
+html[data-android-portal] #main .chalk,
+html[data-android-portal] #main .facts { box-shadow: var(--shadow-1); }
+
+@media (min-width: 700px) {
+  html[data-android-portal] #main .ph.app-home-head { grid-template-columns: minmax(0,1fr) minmax(0,150px); }
+}
+@media (max-width: 339px) {
+  html[data-android-portal] #main .ph.app-home-head { grid-template-columns: minmax(0,1fr); }
+  html[data-android-portal] #main .app-home-head > .app-head-copy,
+  html[data-android-portal] #main .app-home-head > .rb { grid-column: 1 / -1; grid-row: auto; }
+  html[data-android-portal] #main .app-home-head > .rb { width: 92px; order: 2; justify-self: end; }
+}
+@media (max-width: 400px) {
+  html[data-android-portal][data-scale="l"] #main .ph.app-home-head { grid-template-columns: minmax(0,1fr); }
+  html[data-android-portal][data-scale="l"] #main .app-home-head > .app-head-copy,
+  html[data-android-portal][data-scale="l"] #main .app-home-head > .rb { grid-column: 1 / -1; grid-row: auto; }
+  html[data-android-portal][data-scale="l"] #main .app-home-head > .rb { width: 100px; order: 2; justify-self: end; }
+}
+
+/* Better active-navigation distinction without busy decoration. The label
+   remains ink-colored for AA contrast in all role palettes. */
+html[data-android-portal] .bnav [aria-current="page"] {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--accent-wash) 85%, var(--surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent);
+}

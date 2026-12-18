@@ -42,6 +42,7 @@ public final class MainActivity extends ComponentActivity {
     private static final String ASSET_HOST = "appassets.androidplatform.net";
     private static final String INDEX_PATH = "/assets/index.html";
     private static final String FONT_PATH = "/assets/fonts/NotoSansGujarati.woff2";
+    private static final String ART_PATH = "/assets/art/school-welcome.webp";
     private static final String APP_URL = "https://" + ASSET_HOST + INDEX_PATH;
     private static final int PAPER = Color.rgb(251, 246, 236);
 
@@ -181,7 +182,9 @@ public final class MainActivity extends ComponentActivity {
 
     private static boolean isApprovedAsset(Uri uri) {
         return isApprovedOrigin(uri)
-                && (INDEX_PATH.equals(uri.getEncodedPath()) || FONT_PATH.equals(uri.getEncodedPath()));
+                && (INDEX_PATH.equals(uri.getEncodedPath())
+                        || FONT_PATH.equals(uri.getEncodedPath())
+                        || ART_PATH.equals(uri.getEncodedPath()));
     }
 
     private static WebResourceResponse rejected(int status, String reason) {
@@ -211,9 +214,10 @@ public final class MainActivity extends ComponentActivity {
                 return rejected(404, "Not Found");
             }
             // The AndroidX handler derives MIME types from file extensions, which
-            // varies on older devices for fonts. State both approved types exactly.
+            // can vary on older devices. State the three approved types exactly.
             final boolean page = INDEX_PATH.equals(uri.getEncodedPath());
-            response.setMimeType(page ? "text/html" : "font/woff2");
+            response.setMimeType(page ? "text/html"
+                    : FONT_PATH.equals(uri.getEncodedPath()) ? "font/woff2" : "image/webp");
             response.setEncoding(page ? "UTF-8" : null);
             response.setStatusCodeAndReasonPhrase(200, "OK");
             response.setResponseHeaders(Collections.singletonMap("Cache-Control", "no-store"));
