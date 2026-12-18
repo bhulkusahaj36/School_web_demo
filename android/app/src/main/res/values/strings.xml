@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Anandvan School Demo</string>
+    <string name="export_unavailable">File exports are unavailable in the offline Android demo.</string>
+    <string name="renderer_unavailable">The demo closed unexpectedly. Please open it again.</string>
+</resources>

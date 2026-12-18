@@ -1,0 +1,46 @@
+/* Native Android portal-only styles; Google Fonts are never requested. */
+@font-face {
+  font-family: "Anandvan Gujarati";
+  src: url("fonts/NotoSansGujarati.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+html[data-android-portal] {
+  --font-ui: "Anandvan Gujarati", system-ui, sans-serif;
+  --font-display: "Anandvan Gujarati", system-ui, sans-serif;
+  --font-play: "Anandvan Gujarati", system-ui, sans-serif;
+}
+html[data-android-portal] [hidden] { display: none !important; }
+html[data-android-portal] body[data-role="chooser"] #main {
+  width: min(100%, 700px);
+  margin-inline: auto;
+  padding: 24px var(--gutter) 32px;
+}
+.app-welcome-bar { justify-content: space-between; }
+.app-welcome-bar .brand { min-width: 0; }
+.app-welcome-bar .seg-mini { flex: none; }
+#android-welcome h1 { margin-top: .6em; }
+#android-welcome .app-rolecards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-block: 20px;
+}
+#android-welcome .rcard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 104px;
+  padding: 12px 8px;
+  gap: 8px;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+#android-welcome .rcard b { line-height: 1.35; }
+@media (min-width: 550px) {
+  #android-welcome .app-rolecards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
