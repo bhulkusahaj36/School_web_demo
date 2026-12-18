@@ -90,7 +90,7 @@ jobs:
           find android/app/build -name 'lint-results-debug.txt' -exec cat {} \;
       - name: Validate APK signature, contents and permissions
         run: |
-          set -eux
+          set -euxo pipefail
           apk=android/app/build/outputs/apk/debug/app-debug.apk
           test -s "$apk"
           unzip -t "$apk"
@@ -106,12 +106,19 @@ jobs:
           fi
           unzip -p "$apk" assets/index.html | cmp - android/app/build/generated/portalAssets/index.html
           unzip -p "$apk" assets/fonts/NotoSansGujarati.woff2 | cmp - android/web/fonts/NotoSansGujarati.woff2
+          unzip -p "$apk" assets/fonts/OFL.txt | cmp - android/web/fonts/OFL.txt
           unzip -p "$apk" assets/art/school-welcome.webp | cmp - android/web/art/school-welcome.webp
+          unzip -p "$apk" assets/art/campus-roles.webp | cmp - android/web/art/campus-roles.webp
+          unzip -p "$apk" assets/art/campus-scenes.webp | cmp - android/web/art/campus-scenes.webp
           test "$(wc -c < android/web/art/school-welcome.webp)" -le 85000
-          if unzip -Z1 "$apk" | grep -q 'assets/fonts/NotoSansGujarati.ttf'; then
-            echo "Uncompressed font unexpectedly packaged" >&2
-            exit 1
-          fi
+          test "$(wc -c < android/web/art/campus-roles.webp)" -le 100000
+          test "$(wc -c < android/web/art/campus-scenes.webp)" -le 100000
+          test "$(cat android/web/art/school-welcome.webp android/web/art/campus-roles.webp android/web/art/campus-scenes.webp | wc -c)" -le 250000
+          # Exact package manifest: reject extra assets (including the TTF) and
+          # missing or duplicate entries, rather than silently bundling them.
+          unzip -Z1 "$apk" | LC_ALL=C sort | sed -n '/^assets\//p' > /tmp/portal-apk-assets.txt
+          printf '%s\n' assets/art/campus-roles.webp assets/art/campus-scenes.webp assets/art/school-welcome.webp assets/fonts/NotoSansGujarati.woff2 assets/fonts/OFL.txt assets/index.html | LC_ALL=C sort > /tmp/portal-expected-assets.txt
+          diff -u /tmp/portal-expected-assets.txt /tmp/portal-apk-assets.txt
           test "$(wc -c < android/web/fonts/NotoSansGujarati.woff2)" -le 300000
           test "$(wc -c < android/app/build/generated/portalAssets/index.html)" -le 1000000
           test "$(wc -c < "$apk")" -le 5242880

@@ -37,8 +37,11 @@ import static org.junit.Assert.assertTrue;
 public class PortalSmokeTest {
     private static final String APP_URL =
             "https://appassets.androidplatform.net/assets/index.html";
-    private static final String ART_URL =
-            "https://appassets.androidplatform.net/assets/art/school-welcome.webp";
+    private static final String ART_DIRECTORY =
+            "https://appassets.androidplatform.net/assets/art/";
+    private static final String[] ART_FILENAMES = {
+            "school-welcome.webp", "campus-roles.webp", "campus-scenes.webp"
+    };
     private static final String CHOOSER =
             "!!document.querySelector('#android-welcome')"
                     + " && location.hash === '#/app-welcome'"
@@ -55,6 +58,14 @@ public class PortalSmokeTest {
             // the bundled HTTPS font request with network loads blocked.
             awaitTrue(scenario, "Array.from(document.fonts).some(x=>"
                     + "x.family.includes('Anandvan Gujarati') && x.status === 'loaded')");
+            // Decode both new bundled atlases through the real WebView; no
+            // external requests or reliance on a particular CSS tile layout.
+            evaluate(scenario, "window.__smokeAtlasImages = "
+                    + "['art/campus-roles.webp','art/campus-scenes.webp'].map(src=>{"
+                    + "const image = new Image();image.src=src;return image;})");
+            awaitTrue(scenario, "window.__smokeAtlasImages.every(image=>"
+                    + "image.complete && image.naturalWidth>0 && image.naturalHeight>0)");
+            evaluate(scenario, "delete window.__smokeAtlasImages");
             assertEquals("\"clerk,parent,principal,student,teacher,trustee\"", evaluate(scenario,
                     "Array.from(document.querySelectorAll('#android-welcome [data-act=setRole]'))"
                             + ".map(x=>x.dataset.role).sort().join(',')"));
@@ -134,23 +145,30 @@ public class PortalSmokeTest {
                 assertApproved(client.shouldInterceptRequest(webView, new Request(
                         "https://appassets.androidplatform.net/assets/fonts/NotoSansGujarati.woff2",
                         "GET", false)), "font/woff2");
-                assertApproved(client.shouldInterceptRequest(webView,
-                        new Request(ART_URL, "GET", false)), "image/webp");
-                // The bundled artwork is only a subresource, not a navigable page.
-                WebResourceRequest artNavigation = new Request(ART_URL, "GET", true);
-                assertTrue(client.shouldOverrideUrlLoading(webView, artNavigation));
-                assertDenied(client, webView, artNavigation);
+                for (String filename : ART_FILENAMES) {
+                    String artUrl = ART_DIRECTORY + filename;
+                    assertApproved(client.shouldInterceptRequest(webView,
+                            new Request(artUrl, "GET", false)), "image/webp");
+                    // Bundled artwork remains a subresource, not a navigable page.
+                    WebResourceRequest artNavigation = new Request(artUrl, "GET", true);
+                    assertTrue(client.shouldOverrideUrlLoading(webView, artNavigation));
+                    assertDenied(client, webView, artNavigation);
+                    assertDenied(client, webView, new Request(artUrl, "POST", false));
 
-                for (String url : new String[]{
-                        "https://example.invalid/assets/art/school-welcome.webp",
-                        "https://appassets.androidplatform.net/assets/art/unknown.webp",
-                        "https://appassets.androidplatform.net/assets/art/../art/school-welcome.webp",
-                        "https://appassets.androidplatform.net/assets/art/%2e%2e/art/school-welcome.webp",
-                        ART_URL + "?unexpected=1"
-                }) {
-                    // Direct policy invocation, never a browser load.
-                    assertDenied(client, webView, new Request(url, "GET", false));
+                    for (String url : new String[]{
+                            "https://example.invalid/assets/art/" + filename,
+                            artUrl.replace("androidplatform.net", "androidplatform.net.example.invalid"),
+                            artUrl.replace("androidplatform.net", "androidplatform.net:443"),
+                            ART_DIRECTORY + "../art/" + filename,
+                            ART_DIRECTORY + "%2e%2e/art/" + filename,
+                            artUrl + "?unexpected=1"
+                    }) {
+                        // Direct policy invocation, never a browser load.
+                        assertDenied(client, webView, new Request(url, "GET", false));
+                    }
                 }
+                assertDenied(client, webView, new Request(
+                        ART_DIRECTORY + "unknown.webp", "GET", false));
 
                 // The original TTF remains a source asset only; it is no longer
                 // packaged or accessible to the app.

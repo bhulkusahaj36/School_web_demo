@@ -6,11 +6,63 @@ Usage:
 """
 import argparse
 from pathlib import Path
-import shutil
 
 
 ANDROID = Path(__file__).resolve().parents[1]
 WEB = ANDROID / "web"
+FONT_FILES = ("NotoSansGujarati.woff2", "OFL.txt")
+# Decimal byte limits, shared with the APK verification step in android-ci.yml.
+ART_LIMITS = {
+    "school-welcome.webp": 85_000,
+    "campus-roles.webp": 100_000,
+    "campus-scenes.webp": 100_000,
+}
+ART_TOTAL_LIMIT = 250_000
+
+
+def portal_assets():
+    """Read only assets in the package manifest, validating before writing."""
+    assets = {}
+    for filename in FONT_FILES:
+        rel = f"fonts/{filename}"
+        assets[rel] = (WEB / rel).read_bytes()
+        if not assets[rel]:
+            raise ValueError(f"Empty required asset: {rel}")
+    if len(assets["fonts/NotoSansGujarati.woff2"]) > 300_000:
+        raise ValueError("Compressed Gujarati font exceeds 300,000 bytes")
+
+    total = 0
+    for filename, limit in ART_LIMITS.items():
+        rel = f"art/{filename}"
+        data = (WEB / rel).read_bytes()
+        if len(data) < 12 or data[:4] != b"RIFF" or data[8:12] != b"WEBP":
+            raise ValueError(f"Invalid WebP container: {rel}")
+        if int.from_bytes(data[4:8], "little") != len(data) - 8:
+            raise ValueError(f"Truncated or malformed WebP container: {rel}")
+        if len(data) > limit:
+            raise ValueError(f"{rel}: {len(data):,} bytes exceeds {limit:,} bytes")
+        total += len(data)
+        assets[rel] = data
+    if total > ART_TOTAL_LIMIT:
+        raise ValueError(f"Artwork: {total:,} bytes exceeds {ART_TOTAL_LIMIT:,} bytes")
+    return assets
+
+
+def validate_output(out: Path, assets):
+    """Reject unrecognized output entries; incremental builds must stay clean."""
+    if out.is_symlink() or (out.exists() and not out.is_dir()):
+        raise ValueError("Output must be a real directory")
+    expected = {"index.html", *assets}
+    legacy_font = "fonts/NotoSansGujarati.ttf"
+    for entry in out.rglob("*"):
+        rel = entry.relative_to(out).as_posix()
+        if entry.is_symlink():
+            raise ValueError(f"Unexpected output symlink: {rel}")
+        if rel in ("fonts", "art") and entry.is_dir():
+            continue
+        if rel in expected | {legacy_font} and entry.is_file():
+            continue
+        raise ValueError(f"Unexpected output entry (use a clean directory): {rel}")
 
 
 def replace_once(text, marker, replacement):
@@ -61,23 +113,22 @@ def prepare(source: Path, out: Path):
 
     if source.resolve() == (out / "index.html").resolve() or out.resolve() == WEB.resolve():
         raise ValueError("Output directory must not overwrite the source index.html")
-    for filename in ("NotoSansGujarati.woff2", "OFL.txt"):
-        if not (WEB / "fonts" / filename).is_file():
-            raise FileNotFoundError(WEB / "fonts" / filename)
-    artwork = WEB / "art" / "school-welcome.webp"
-    if not artwork.is_file():
-        raise FileNotFoundError(artwork)
+    assets = portal_assets()
+    validate_output(out, assets)
+    html_bytes = len(text.encode("utf-8"))
+    if html_bytes > 1_000_000:
+        raise ValueError(f"Android HTML: {html_bytes:,} bytes exceeds 1,000,000 bytes")
     out.mkdir(parents=True, exist_ok=True)
     (out / "fonts").mkdir(exist_ok=True)
     (out / "art").mkdir(exist_ok=True)
-    shutil.copyfile(artwork, out / "art" / artwork.name)
     # Do not accidentally package the old, uncompressed font after an incremental build.
     (out / "fonts" / "NotoSansGujarati.ttf").unlink(missing_ok=True)
-    for filename in ("NotoSansGujarati.woff2", "OFL.txt"):
-        shutil.copyfile(WEB / "fonts" / filename, out / "fonts" / filename)
+    for filename, data in assets.items():
+        (out / filename).write_bytes(data)
     with (out / "index.html").open("w", encoding="utf-8", newline="\n") as f:
         f.write(text)
-    print(f"Android portal assets: {out} ({len(text.encode('utf-8')):,} HTML bytes)")
+    print(f"Android portal assets: {out} ({html_bytes:,} HTML bytes)")
+    print(f"Artwork: {sum(len(assets[f'art/{name}']) for name in ART_LIMITS):,} / {ART_TOTAL_LIMIT:,} bytes")
 
 
 if __name__ == "__main__":
