@@ -106,13 +106,13 @@
         <div class="app-intro-copy">
           <span class="app-offline">${icon('wifiOff')} ${L('ઑફલાઇન ડેમો', 'Offline demo')}</span>
           <h1 id="android-welcome-title" tabindex="-1">${L('આપની ભૂમિકા પસંદ કરો', 'Choose your role')}</h1>
-          <p>${L('પાસવર્ડ વિના કાલ્પનિક શાળા પોર્ટલનો અનુભવ કરો.', 'Explore the fictional school portal without an account.')}</p>
+          <p>${L('ખાતાની જરૂર નથી. ડેમો અજમાવો.', 'No account needed. Explore the demo.')}</p>
         </div>
         <img class="app-welcome-art" src="art/school-welcome.webp" width="768" height="512" alt="" decoding="async" fetchpriority="high">
       </div>
       <div class="rolecards app-rolecards">${APP_ROLES.map(k => {
         const r = ROLES[k];
-        return `<button type="button" class="rcard" data-role="${k}" data-act="setRole"><span class="rg">${icon(r.ic)}</span><span class="app-role-text"><b>${esc(L(r.gu, r.en))}</b><span class="app-role-desc">${esc(L(...ROLE_DETAILS[k]))}</span></span></button>`;
+        return `<button type="button" class="rcard" data-role="${k}" data-act="setRole"><span class="app-tile-top"><span class="rg">${icon(r.ic)}</span><span class="app-chevron" aria-hidden="true"></span></span><span class="app-role-text"><b>${esc(L(r.gu, r.en))}</b><span class="app-role-desc">${esc(L(...ROLE_DETAILS[k]))}</span></span></button>`;
       }).join('')}</div>
       <div class="app-welcome-foot">
         <p class="small muted">${L('વાસ્તવિક વિદ્યાર્થી કે શાળાની માહિતી દાખલ કરશો નહીં.', 'Do not enter real student or school information.')}</p>
@@ -159,7 +159,25 @@
     const brand = $('#hdr .bname');
     if (brand && role) {
       brand.querySelector('b').textContent = L(brandName(), brandNameEn());
-      brand.querySelector('small').textContent = L(role.gu, role.en) + ' · ' + L('ઑફલાઇન ડેમો', 'Offline demo');
+      brand.querySelector('small').textContent = L('ઑફલાઇન ડેમો', 'Offline demo');
+    }
+    const bar = $('#hdr .bar');
+    if (bar) {
+      bar.classList.add('app-member-bar');
+      const tools = bar.querySelector('.tools');
+      const picker = tools?.querySelector('.rolechip');
+      if (picker) {
+        tools.prepend(picker);
+        picker.insertAdjacentHTML('beforeend', '<span class="app-chevron" aria-hidden="true"></span>');
+      }
+      const settings = tools?.querySelector('[data-act="hdrMore"]');
+      if (settings) {
+        settings.innerHTML = icon('gear');
+        settings.setAttribute('aria-label', L('સેટિંગ્સ: ભાષા, અક્ષર કદ અને ડેમો', 'Settings: language, text size and demo'));
+        settings.setAttribute('aria-haspopup', 'dialog');
+      }
+      const search = tools?.querySelector('[data-act="palette"]');
+      if (search) search.setAttribute('aria-label', L('શોધો', 'Search'));
     }
     if (locked()) {
       $('#hdr').querySelectorAll('[data-act="palette"],[data-act="bell"],[data-act="hdrMore"],[data-act="lockNow"]').forEach(e => e.remove());
@@ -192,6 +210,25 @@
         label.textContent = shortLabels[full];
       });
     }
+    // An icon island separates the active destination from the text label.
+    // The full accessible name and badge remain on the actual control.
+    nav.setAttribute('aria-label', L('મુખ્ય મેનુ', 'Main navigation'));
+    [...nav.children].forEach(item => {
+      const svg = item.querySelector(':scope > svg');
+      const text = item.querySelector(':scope > span:not(.nbadge)');
+      if (svg) {
+        const island = document.createElement('span');
+        island.className = 'app-nav-icon';
+        island.setAttribute('aria-hidden', 'true');
+        item.insertBefore(island, svg);
+        island.append(svg);
+      }
+      if (text) text.classList.add('app-nav-label');
+      if (item.dataset.act === 'moreNav') {
+        item.setAttribute('aria-haspopup', 'dialog');
+        item.setAttribute('aria-controls', 'dlg');
+      }
+    });
     $('#side').querySelectorAll('.rule-d').forEach(e => e.remove());
     sanitizeLinks($('#side'));
     sanitizeLinks($('#bnav'));
@@ -233,13 +270,15 @@
   ACT.moreNav = function () {
     if (!isMember(SES.role) || locked()) return;
     const { path } = route();
-    openDlg(L('મેનુ', 'Menu'), `<nav class="moresheet" aria-label="${L('બધાં પાનાં', 'All pages')}">${navGrouped(NAV[SES.role], ([q,g,e,ic]) => `<a class="navlink" href="#/${q}" data-act="navClose" ${q === path ? 'aria-current="page"' : ''}>${icon(ic)}<span>${esc(L(g,e))}</span>${navBadge(q)}</a>`)}</nav>`);
+    const role = ROLES[SES.role];
+    openDlg(L('મેનુ', 'Menu'), `<div class="app-menu-role"><span class="app-menu-role-icon">${icon(role.ic)}</span><div class="app-menu-role-copy"><b>${esc(L(role.gu, role.en))}</b><small>${L('ઑફલાઇન ડેમો', 'Offline demo')}</small></div><button class="btn ghost sm app-menu-switch" data-act="rolePicker">${L('બદલો', 'Switch role')}</button></div><nav class="moresheet app-menu-list" aria-label="${L('બધાં પાનાં', 'All pages')}">${navGrouped(NAV[SES.role], ([q,g,e,ic]) => `<a class="navlink" href="#/${q}" data-act="navClose" ${q === path ? 'aria-current="page"' : ''}><span class="app-menu-icon" aria-hidden="true">${icon(ic)}</span><span class="app-menu-label">${esc(L(g,e))}</span>${navBadge(q)}<span class="app-chevron" aria-hidden="true"></span></a>`)}</nav>`, '', { cls: 'app-menu-sheet', focus: '.app-menu-list [aria-current="page"], .app-menu-list a' });
   };
 
   const originalHdrMore = ACT.hdrMore;
   ACT.hdrMore = function (el) {
     if (!isMember(SES.role) || locked()) return;
     originalHdrMore(el);
+    $('#dlg').classList.add('app-settings-sheet');
     // Remove the entire showcase-tour setting row, not just its link.
     $('#dlg').querySelectorAll('.hrow').forEach(row => {
       if (row.querySelector('a[href="#/tour"]') || !row.querySelector('button,a,input')) row.remove();
@@ -249,6 +288,8 @@
   openDlg = function () {
     const result = originalDialog.apply(this, arguments);
     sanitizeLinks($('#dlg'));
+    const close = $('#dlg [data-act="closeDlg"]');
+    if (close) close.setAttribute('aria-label', L('બંધ કરો', 'Close'));
     return result;
   };
 

@@ -324,3 +324,142 @@ html[data-android-portal] .bnav [aria-current="page"] {
   background: color-mix(in srgb, var(--accent-wash) 85%, var(--surface));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent);
 }
+
+/* v0.4 — cohesive app chrome, compact touch navigation and a task-first UI. */
+html[data-android-portal] {
+  --app-canvas: #F5F4EE;
+  --app-elevated: #FFFEFB;
+  --app-outline: #DEDCD0;
+  --app-forest: #214D3D;
+}
+html[data-android-portal] body { background: var(--app-canvas); }
+html[data-android-portal] .hdr { background: var(--app-elevated); box-shadow: 0 1px 0 var(--app-outline); }
+html[data-android-portal] #hdr .toran { height: 3px; }
+html[data-android-portal] #hdr .brand b { font-weight: 750; }
+html[data-android-portal] .app-chevron {
+  width: 8px; height: 8px; flex: 0 0 8px;
+  border-top: 1.7px solid currentColor; border-right: 1.7px solid currentColor;
+  transform: rotate(45deg); margin-inline: 3px 5px;
+}
+
+/* A stronger entry experience: artwork, clear role choices, no extra copy. */
+#android-welcome .app-intro {
+  background: var(--app-forest); border-color: var(--app-forest);
+  grid-template-columns: minmax(0,1.15fr) minmax(0,1fr);
+  padding: 20px 16px; gap: 8px; border-radius: 24px;
+}
+#android-welcome .app-intro h1 { color: #FFFDF8; margin: 12px 0 8px; font-weight: 750; }
+#android-welcome .app-intro p { color: #E6EFE7; font-size: var(--fs-s); }
+#android-welcome .app-offline { background: #39644F; color: #FFFDF8; }
+#android-welcome .app-welcome-art { border-radius: 16px; }
+#android-welcome .rcard {
+  background: var(--app-elevated); border: 1px solid var(--app-outline);
+  border-radius: 18px; padding: 13px; min-height: 126px; gap: 8px;
+  box-shadow: 0 2px 4px rgba(38,52,38,.04);
+}
+#android-welcome .rcard::after { display: none; }
+#android-welcome .app-tile-top { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+#android-welcome .app-tile-top .app-chevron { color: var(--accent-text); }
+#android-welcome .rcard .rg { width: 40px; height: 40px; border-radius: 13px; }
+#android-welcome .rcard b { font-weight: 700; }
+#android-welcome .rcard:active { background: var(--accent-wash); border-color: var(--accent-text); }
+#android-welcome .app-welcome-foot { border-color: var(--app-outline); }
+@media (max-width: 339px) {
+  #android-welcome .app-intro { grid-template-columns: minmax(0,1fr); gap: 12px; }
+  #android-welcome .rcard { min-height: 78px; gap: 12px; }
+  #android-welcome .app-tile-top { width: auto; flex: 0 0 auto; }
+  #android-welcome .app-tile-top .app-chevron { display: none; }
+}
+@media (max-width: 400px) {
+  html[data-android-portal][data-scale="l"] #android-welcome .app-intro { grid-template-columns: minmax(0,1fr); gap: 12px; }
+  html[data-android-portal][data-scale="l"] #android-welcome .app-tile-top { width: auto; flex: 0 0 auto; }
+  html[data-android-portal][data-scale="l"] #android-welcome .app-tile-top .app-chevron { display: none; }
+}
+@media (min-width: 550px) {
+  #android-welcome .app-intro { padding: 25px 28px; gap: 24px; }
+  #android-welcome .rcard { min-height: 142px; padding: 17px; }
+}
+
+/* The role switch is the first control, rather than hidden among utility icons. */
+html[data-android-portal] #hdr .app-member-bar .tools { gap: 4px; }
+html[data-android-portal] #hdr .app-member-bar .rolechip { border-radius: 14px; border-color: transparent; padding: 0 10px 0 7px; font-weight: 650; }
+html[data-android-portal] #hdr .app-member-bar .rolechip .app-chevron { transform: rotate(135deg); margin: -4px 2px 0 1px; width: 7px; height: 7px; flex-basis: 7px; }
+html[data-android-portal] #hdr .app-member-bar .rolechip .rg { width: 30px; height: 30px; }
+html[data-android-portal] #hdr .app-member-bar .ibtn { border: 1px solid transparent; border-radius: 14px; }
+html[data-android-portal] #hdr .app-member-bar .ibtn:active { background: var(--paper-2); border-color: var(--app-outline); }
+@media (max-width: 599px) {
+  html[data-android-portal] #hdr .app-member-bar { padding: 7px 12px 5px; gap: 6px; }
+  html[data-android-portal] #hdr .app-member-bar .brand { min-height: 40px; }
+  html[data-android-portal] #hdr .app-member-bar .brand b { font-size: 1rem; }
+  html[data-android-portal] #hdr .app-member-bar .tools { justify-content: flex-end; gap: 0; border-top: 1px solid var(--app-outline); padding-top: 3px; }
+  html[data-android-portal] #hdr .app-member-bar .rolechip { margin-inline-end: auto; }
+  html[data-android-portal] #hdr .app-member-bar .tools .ibtn { flex: 0 0 48px; }
+}
+@media (max-width: 339px) {
+  html[data-android-portal] #hdr .app-member-bar .rolechip { padding-inline: 6px; }
+  html[data-android-portal] #hdr .app-member-bar .rolechip .rl { max-width: 54px; }
+  html[data-android-portal] #hdr .app-member-bar .rolechip .app-chevron { display: none; }
+}
+
+/* Dashboard hierarchy, readable figures and consistent interactive surfaces. */
+html[data-android-portal] #main .ph { border-radius: 20px; border-color: color-mix(in srgb,var(--accent) 20%,var(--app-outline)); background: color-mix(in srgb,var(--accent-wash) 68%,var(--app-elevated)); }
+html[data-android-portal] #main .ph h1 { font-weight: 750; line-height: 1.25; }
+html[data-android-portal] #main .ph .kick { font-weight: 650; }
+html[data-android-portal] #main .card:not(.flat):not(.chalk):not(.board):not(.facts),
+html[data-android-portal] #main .kpi { background-color: var(--app-elevated); border-color: var(--app-outline); border-radius: 18px; box-shadow: 0 2px 5px rgba(38,52,38,.045); }
+html[data-android-portal] #main .card-h h2 { background: none; padding: 0; font-weight: 700; }
+html[data-android-portal] #main .kpi .v { font-variant-numeric: tabular-nums; font-weight: 750; margin-block: 5px; }
+html[data-android-portal] #main .kpi::after { top: 10px; bottom: 10px; width: 3px; border-radius: 0 4px 4px 0; }
+html[data-android-portal] #main a.kpi:active { border-color: var(--accent-text); background: var(--accent-wash); }
+html[data-android-portal] #main .btn:not(.sm), html[data-android-portal] #dlg .btn:not(.sm) { min-height: 48px; border-radius: 13px; }
+html[data-android-portal] #main .btn.pri { font-weight: 700; }
+
+/* Android-style navigation: icon island for selection, clear stable labels. */
+html[data-android-portal] .bnav {
+  background: var(--app-elevated); border-top-color: var(--app-outline);
+  box-shadow: 0 -3px 16px rgba(26,52,38,.06);
+  padding: 4px 4px calc(5px + env(safe-area-inset-bottom));
+}
+html[data-android-portal] .bnav a, html[data-android-portal] .bnav button {
+  justify-content: start; min-height: 62px; gap: 3px; padding: 4px 2px; border-radius: 14px;
+}
+html[data-android-portal] .bnav .app-nav-icon {
+  display: grid; place-items: center; flex: none; width: min(52px,100%); height: 30px; border-radius: 18px;
+}
+html[data-android-portal] .bnav .app-nav-label { min-width: 0; max-width: 100%; font-size: .76rem; font-weight: 550; overflow-wrap: anywhere; }
+html[data-android-portal] .bnav [aria-current="page"] { background: none; box-shadow: none; }
+html[data-android-portal] .bnav [aria-current="page"] .app-nav-icon { background: var(--accent-wash); color: var(--accent-text); }
+html[data-android-portal] .bnav [aria-current="page"] .app-nav-label { font-weight: 750; color: var(--ink); }
+html[data-android-portal] .bnav [aria-current="page"]::after { display: none; }
+html[data-android-portal] .bnav .nbadge { top: 3px; }
+
+/* More and settings become usable bottom sheets with meaningful icon rows. */
+html[data-android-portal] #dlg.app-menu-sheet, html[data-android-portal] #dlg.app-settings-sheet {
+  background: var(--app-elevated); border-radius: 24px; border: 1px solid var(--app-outline);
+}
+html[data-android-portal] #dlg.app-menu-sheet .dlg-h,
+html[data-android-portal] #dlg.app-settings-sheet .dlg-h { background: var(--app-elevated); border-color: var(--app-outline); }
+html[data-android-portal] #dlg .app-menu-role {
+  display: flex; align-items: center; gap: 10px; padding: 12px;
+  border-radius: 16px; background: var(--accent-wash); margin-bottom: 14px;
+}
+html[data-android-portal] #dlg .app-menu-role-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; flex: none; background: var(--app-elevated); color: var(--accent-text); }
+html[data-android-portal] #dlg .app-menu-role-icon svg { width: 24px; height: 24px; }
+html[data-android-portal] #dlg .app-menu-role-copy { display: grid; gap: 2px; min-width: 0; flex: 1; overflow-wrap: anywhere; }
+html[data-android-portal] #dlg .app-menu-role-copy small { color: var(--ink-2); }
+html[data-android-portal] #dlg .app-menu-switch { min-height: 48px; white-space: normal; text-align: center; }
+html[data-android-portal] #dlg .app-menu-list { gap: 5px; }
+html[data-android-portal] #dlg .app-menu-list .navgrp { margin: 12px 4px 2px; }
+html[data-android-portal] #dlg .app-menu-list .navlink { min-height: 56px; display: flex; align-items: center; gap: 12px; border-radius: 14px; padding: 8px; border: 1px solid transparent; }
+html[data-android-portal] #dlg .app-menu-list .app-menu-icon { width: 36px; height: 36px; flex: 0 0 36px; display: grid; place-items: center; border-radius: 12px; background: var(--paper-2); color: var(--accent-text); }
+html[data-android-portal] #dlg .app-menu-list .app-menu-label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+html[data-android-portal] #dlg .app-menu-list [aria-current="page"] { border-color: color-mix(in srgb,var(--accent) 35%,var(--app-outline)); background: var(--accent-wash); }
+html[data-android-portal] #dlg .app-menu-list [aria-current="page"] .app-menu-icon { background: var(--app-elevated); }
+@media (max-width: 599px) {
+  html[data-android-portal] #dlg.app-menu-sheet, html[data-android-portal] #dlg.app-settings-sheet {
+    width: 100%; max-width: 100%; max-height: 85vh; max-height: 85dvh;
+    margin: auto auto 0; border-radius: 24px 24px 0 0; border-bottom: 0;
+  }
+  html[data-android-portal] #dlg.app-menu-sheet .dlg-b,
+  html[data-android-portal] #dlg.app-settings-sheet .dlg-b { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+}

@@ -68,3 +68,12 @@ No real campus photography, people, logos or text. Optimized offline WebP
 The app packages only that approved local artwork, with a CI cap of 85 KB.
 The existing role-specific illustrations, graphic surfaces and icons remain
 local and retain their original functionality. Website remains unchanged.
+
+## v0.4.0 UI and design refresh
+
+Android-only forest-green welcome with clearer role tiles, role-first app bar,
+settings icon, icon-island bottom navigation, consistent dashboard surfaces,
+and mobile bottom sheets for the role-scoped menu and settings. The six
+existing roles, local data, offline artwork, and route boundaries are unchanged.
+The browser suite checks navigation focus/labels, 48dp targets, role-scoped
+menu content and 320px enlarged text. CI exports dashboard and menu previews.

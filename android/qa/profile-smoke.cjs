@@ -195,6 +195,44 @@ async function changeLang(page, lang) {
   await settled(page);
 }
 
+async function verifyMobileChrome(page, role) {
+  const chrome = await page.evaluate(() => {
+    const header = document.querySelector('#hdr .app-member-bar');
+    const tools = header?.querySelector('.tools');
+    const nav = document.querySelector('#bnav');
+    const rect = el => { const b = el.getBoundingClientRect(); return { width: b.width, height: b.height, contained: b.left >= -1 && b.right <= innerWidth + 1 }; };
+    const visible = el => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+    return {
+      roleFirst: tools?.firstElementChild?.dataset.act === 'rolePicker',
+      targets: [...(tools?.children || [])].filter(visible).map(el => ({ ...rect(el), label: el.getAttribute('aria-label') || el.innerText.trim() })),
+      navVisible: !!nav && visible(nav),
+      nav: [...(nav?.children || [])].map(el => ({ ...rect(el), icon: !!el.querySelector('.app-nav-icon > svg'), label: !!el.querySelector('.app-nav-label')?.textContent.trim(), current: el.getAttribute('aria-current') === 'page' })),
+    };
+  });
+  assert.ok(chrome.roleFirst, 'role switch must be the first utility');
+  assert.ok(chrome.targets.every(t => t.width >= 47 && t.height >= 47 && t.contained && t.label), 'header touch controls need 48px size and readable names');
+  if (chrome.navVisible) {
+    assert.equal(chrome.nav.length, 5, 'mobile nav should have four destinations and More');
+    assert.equal(chrome.nav.filter(n => n.current).length, 1, 'exactly one active destination');
+    assert.ok(chrome.nav.every(n => n.icon && n.label && n.contained && n.width >= 47 && n.height >= 47), 'accessible mobile tab layout');
+  }
+}
+
+async function verifyMenu(page, role) {
+  await page.locator('#bnav [data-act="moreNav"]').click();
+  const sheet = page.locator('#dlg.app-menu-sheet[open]');
+  await sheet.waitFor();
+  const result = await sheet.evaluate((el, role) => {
+    const b = el.getBoundingClientRect();
+    const links = [...el.querySelectorAll('.app-menu-list a')];
+    return { links: links.length, allowed: links.every(a => a.hash === '#/' + role || a.hash.startsWith('#/' + role + '/')), current: links.filter(a => a.getAttribute('aria-current') === 'page').length,
+      hasSwitcher: !!el.querySelector('[data-act="rolePicker"]'), bottom: b.bottom, height: b.height, viewport: innerHeight, noOverflow: el.scrollWidth <= el.clientWidth + 1 };
+  }, role);
+  assert.ok(result.links >= 4 && result.allowed && result.hasSwitcher && result.current === 1, 'role-scoped menu needs valid destinations, active state and role switch');
+  assert.ok(Math.abs(result.bottom - result.viewport) <= 2 && result.height <= result.viewport && result.noOverflow, 'menu bottom sheet layout overflow');
+  await verifyNoPublicLinks(page);
+}
+
 async function verifyHome(page, role, lang, width) {
   const data = await page.evaluate(() => ({
     lang: document.documentElement.lang, role: document.body.dataset.role,
@@ -210,6 +248,7 @@ async function verifyHome(page, role, lang, width) {
   assert.ok(data.scrollWidth <= data.width + 1, 'horizontal page overflow: ' + data.scrollWidth + ' > ' + data.width);
   assert.equal(data.csp, false, 'CSP violation');
   await verifyNoPublicLinks(page);
+  await verifyMobileChrome(page, role);
   if (role === 'trustee') {
     const result = await page.evaluate(() => {
       const tables = Array.from(document.querySelectorAll('#main table.reg.trustee-summary'));
@@ -269,6 +308,17 @@ async function run() {
               await select(page, role);
               await verifyHome(page, role, lang, width);
               if (width === 360 && lang === 'en') await preview(page, role + '-en');
+              if (previewOnly && role === 'teacher') {
+                await verifyMenu(page, role);
+                await preview(page, 'teacher-menu-en');
+                await page.locator('#dlg [data-act="closeDlg"]').click();
+              }
+              if (previewOnly && role === 'parent') {
+                await page.locator('#hdr [data-act="hdrMore"]').click();
+                await page.locator('#dlg.app-settings-sheet[open]').waitFor();
+                await preview(page, 'settings-en');
+                await page.locator('#dlg [data-act="closeDlg"]').click();
+              }
               await env.verifyClean();
               visited++;
             });
@@ -279,7 +329,7 @@ async function run() {
     if (previewOnly) {
       if (visited !== 6) failures.push('expected 6 preview role homes, got ' + visited);
       if (trusteeChecked !== 1) failures.push('expected 1 preview trustee layout, got ' + trusteeChecked);
-      const expectedScreens = ['chooser-gu', 'chooser-en', ...roles.map(role => role + '-en')];
+      const expectedScreens = ['chooser-gu', 'chooser-en', ...roles.map(role => role + '-en'), 'teacher-menu-en', 'settings-en'];
       for (const name of expectedScreens) {
         const file = path.join(shotDir, 'preview-' + name + '.png');
         if (!fs.existsSync(file) || fs.statSync(file).size < 1000) failures.push('missing preview screenshot ' + name);
@@ -305,9 +355,13 @@ async function run() {
             }));
             assert.ok(targets.every(target => target.width >= 48 && target.height >= 48 && target.name && target.focusable), 'chooser role targets need 48px and accessible names at 320px');
           }
+          await select(env.page, 'teacher');
+          await verifyMobileChrome(env.page, 'teacher');
+          await verifyMenu(env.page, 'teacher');
+          await env.page.locator('#dlg [data-act="closeDlg"]').click();
           await env.verifyClean();
           narrowChecked++;
-          console.log('PASS 320px ' + lang + ' default and enlarged text chooser');
+          console.log('PASS 320px ' + lang + ' default/enlarged chooser, enlarged teacher chrome and menu');
         });
       } finally { await env.context.close(); }
     }
@@ -347,9 +401,7 @@ async function run() {
         // User-facing mobile More and palette must not advertise public navigation.
         const more = page.locator('[data-act="moreNav"]:visible').first();
         assert.ok(await more.count(), 'mobile More navigation missing');
-        await more.click();
-        await page.locator('#dlg[open]').waitFor();
-        await verifyNoPublicLinks(page);
+        await verifyMenu(page, 'parent');
         await page.keyboard.press('Escape');
         await page.locator('#dlg[open]').waitFor({ state: 'hidden' });
         // palItems() checks routing metadata as well as entries hidden by search.
