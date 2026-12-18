@@ -109,7 +109,7 @@ def prepare(source: Path, out: Path):
         raise ValueError("Expected exactly one initial main element")
     begin = text.index(main_marker) + len(main_marker)
     end = text.index("</main>", begin)
-    text = text[:begin] + '<section id="android-loading"><h1>આનંદવન · Anandvan</h1><p>ડેમો પોર્ટલ · Demo portal</p><noscript>JavaScript જરૂરી છે · JavaScript is required.</noscript></section>' + text[end:]
+    text = text[:begin] + '<section id="android-loading"><h1>Bhulku</h1><p>ડેમો પોર્ટલ · Demo portal</p><noscript>JavaScript જરૂરી છે · JavaScript is required.</noscript></section>' + text[end:]
 
     if source.resolve() == (out / "index.html").resolve() or out.resolve() == WEB.resolve():
         raise ValueError("Output directory must not overwrite the source index.html")

@@ -97,3 +97,41 @@ The first successful API 35 emulator launch exposed an Activity startup crash:
 DecorView. Install the content view before configuring window insets and system
 bar appearance. The existing native tests exercise Activity startup, local asset
 loading, role isolation, navigation and failure/retry paths.
+
+## v0.5.0 — Bhulku, Illustrated Campus
+
+The displayed Android app name is **Bhulku** in both locales. Anandvan remains
+its fictional school identity. The application ID `com.anandvan.schooldemo`
+and the local demo storage schema are unchanged; version code 6 replaces 5.
+An update still requires the same signing certificate.
+
+The approved Concept C brings a warm ivory, forest-green, marigold and sky-blue
+visual identity to the role chooser and all six role dashboards. Role-specific
+artwork, actions and navigation retain the underlying offline demo routes and
+synthetic data. The mockups are a design reference rather than a new feature
+specification; reports, metrics and totals are derived from existing demo data.
+No visitor role, real payment, identity service or network access is added.
+
+Two original generated clay-style image atlases are packaged as static,
+locally served WebP images:
+
+| Asset | Dimensions | Bytes |
+| --- | --- | ---: |
+| `web/art/campus-roles.webp` | 768 × 512 | 41,884 |
+| `web/art/campus-scenes.webp` | 768 × 512 | 46,436 |
+| `web/art/school-welcome.webp` | 768 × 512 | 46,470 |
+
+Each atlas is arranged in a 3 × 2 grid: student, parent, teacher, principal,
+trustee, clerk. The two new atlases were generated specifically for this
+fictional app using the built-in image generator with the approved Concept C
+as stylistic reference, then downsampled and encoded to WebP quality 86.
+They add 88,320 bytes; total packaged art is 134,790 bytes. Decorative images
+have no semantic meaning and are not needed to operate controls. The package
+checks exact local asset names and limits all artwork to 250,000 bytes, plus
+an overall debug APK cap of 5 MiB. No claims about physical-device startup
+latency are made without a separate measurement.
+
+CI retains the website's 42-view gate, Android 36-view gate, APK verification,
+and real API 35 emulator smoke tests. The role preview job captures all six
+roles in English and Gujarati. The APK remains a debug-only test build;
+physical-device acceptance and production release signing remain backlog.

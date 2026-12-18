@@ -43,7 +43,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
-          name: Anandvan-Android-screen-previews
+          name: Bhulku-Android-screen-previews
           path: qa-results/previews/
           if-no-files-found: error
           retention-days: 14
@@ -96,7 +96,9 @@ jobs:
           unzip -t "$apk"
           sdk="$ANDROID_HOME/build-tools/36.0.0"
           "$sdk/apksigner" verify --verbose "$apk"
-          "$sdk/aapt" dump badging "$apk"
+          "$sdk/aapt" dump badging "$apk" | tee /tmp/bhulku-badging.txt
+          grep -Fx "application-label:'Bhulku'" /tmp/bhulku-badging.txt
+          grep -F "name='com.anandvan.schooldemo'" /tmp/bhulku-badging.txt | grep -F "versionName='0.5.0'"
           "$sdk/aapt" dump permissions "$apk" | tee /tmp/permissions.txt
           # AndroidX may declare its own package-scoped signature permission.
           # Reject all other permissions, including INTERNET and device access.
@@ -123,11 +125,11 @@ jobs:
           test "$(wc -c < android/app/build/generated/portalAssets/index.html)" -le 1000000
           test "$(wc -c < "$apk")" -le 5242880
           mkdir -p apk-out
-          cp "$apk" apk-out/Anandvan-School-Demo-debug.apk
-          (cd apk-out && sha256sum Anandvan-School-Demo-debug.apk > SHA256SUMS.txt)
+          cp "$apk" apk-out/Bhulku-debug.apk
+          (cd apk-out && sha256sum Bhulku-debug.apk > SHA256SUMS.txt)
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: Anandvan-School-Demo-debug
+          name: Bhulku-debug
           path: apk-out/
           if-no-files-found: error
           retention-days: 14
