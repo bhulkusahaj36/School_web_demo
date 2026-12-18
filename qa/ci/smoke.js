@@ -1,6 +1,7 @@
 // Independent offline smoke gate, not a full privacy/accessibility/E2E audit.
 const assert = require('node:assert/strict');
 const path = require('node:path');
+const fs = require('node:fs');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
 const url = pathToFileURL(path.resolve(__dirname, '../../index.html')).href;
@@ -10,6 +11,9 @@ async function run() {
   const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
   const browser = await chromium.launch(executablePath ? { executablePath } : {});
   let checked = 0;
+  let trusteeChecked = 0;
+  const shotDir = process.env.SCHOOL_SMOKE_SCREENSHOTS;
+  if (shotDir) fs.mkdirSync(shotDir, { recursive: true });
   const failures = [];
   const record = (label, ok, details = '') => {
     if (!ok) { failures.push(label + (details ? ': ' + details : '')); console.error('FAIL ' + failures[failures.length - 1]); }
@@ -71,6 +75,45 @@ async function run() {
           record(label + ' horizontal overflow', state.scrollWidth <= state.viewport + 1,
             state.scrollWidth + ' > ' + state.viewport + ' ' + JSON.stringify(state.offenders));
           record(label + ' CSP violation', !state.csp);
+          if (role === 'trustee') {
+            const details = await page.evaluate(() => {
+              const tables = [...document.querySelectorAll('#main table.reg.trustee-summary')];
+              const fitsCard = tables.every(table => {
+                const wrapper = table.parentElement;
+                const card = table.closest('.card');
+                const style = getComputedStyle(card);
+                const a = wrapper.getBoundingClientRect(), b = card.getBoundingClientRect();
+                return wrapper.classList.contains('tw') &&
+                  a.left >= b.left + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft) - 1 &&
+                  a.right <= b.right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight) + 1;
+              });
+              const numericCells = tables.flatMap(table => [...table.querySelectorAll('td.num')]);
+              const numericReadable = numericCells.length === 14 && numericCells.every(td =>
+                td.textContent.trim().length > 0 && getComputedStyle(td).whiteSpace === 'nowrap' &&
+                td.scrollWidth <= td.clientWidth + 1);
+              const wrappersUsable = tables.every(table => {
+                const wrapper = table.parentElement;
+                const heading = document.getElementById(wrapper.getAttribute('aria-labelledby'));
+                return !!heading && wrapper.getAttribute('role') === 'region' &&
+                  (wrapper.scrollWidth <= wrapper.clientWidth + 1 || wrapper.tabIndex === 0);
+              });
+              const digits = value => String(value).replace(/[૦-૯]/g, d => String('૦૧૨૩૪૫૬૭૮૯'.indexOf(d))).replace(/[^0-9]/g, '');
+              return {
+                rows: tables.map(table => table.tBodies[0].rows.length),
+                fitsCard, numericReadable, wrappersUsable,
+                totalMatches: digits(document.querySelector('#t-coll')?.textContent) === digits(feeTotals().collected),
+                scrollWidths: tables.map(table => [table.parentElement.clientWidth, table.parentElement.scrollWidth]),
+              };
+            });
+            record(label + ' trustee table row counts', details.rows.join(',') === '3,4,5', JSON.stringify(details.rows));
+            record(label + ' trustee tables contained', details.fitsCard, JSON.stringify(details.scrollWidths));
+            record(label + ' trustee monetary values readable', details.numericReadable);
+            record(label + ' trustee accessible scroll fallback', details.wrappersUsable);
+            record(label + ' trustee collected total unchanged', details.totalMatches);
+            console.log('Trustee table widths ' + label + ': ' + JSON.stringify(details.scrollWidths));
+            if (shotDir) await page.screenshot({ path: path.join(shotDir, 'trustee-' + width + '-' + lang + '.png'), fullPage: true, animations: 'disabled' });
+            trusteeChecked++;
+          }
           if (failures.length === before) console.log('PASS ' + label);
           checked++;
         }
@@ -80,6 +123,9 @@ async function run() {
       await context.close();
     }
   } finally { await browser.close(); }
+  record('all 42 role-home views checked', checked === 42, String(checked));
+  record('all 6 trustee layouts checked', trusteeChecked === 6, String(trusteeChecked));
+  console.log(trusteeChecked + ' trustee table regressions checked');
   console.log(checked + ' role-home views checked; ' + failures.length + ' failed assertions');
   if (failures.length) process.exitCode = 1;
 }

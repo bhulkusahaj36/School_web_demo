@@ -50,4 +50,14 @@ jobs:
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.62.1
           npx --no-install playwright install --with-deps chromium
       - name: Smoke test in fresh offline contexts
+        env:
+          SCHOOL_SMOKE_SCREENSHOTS: ${{ runner.temp }}/school-smoke-screenshots
         run: node qa/ci/smoke.js
+      - name: Upload trustee screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: trustee-smoke-screenshots
+          path: ${{ runner.temp }}/school-smoke-screenshots/
+          if-no-files-found: warn
+          retention-days: 14
