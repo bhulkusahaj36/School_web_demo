@@ -745,3 +745,13 @@ html[data-android-portal] .bnav [aria-current="page"] { background: var(--app-fo
 html[data-android-portal] .bnav [aria-current="page"] .app-nav-icon { background: none; color: #FFF9ED; }
 html[data-android-portal] .bnav [aria-current="page"] svg,
 html[data-android-portal] .bnav [aria-current="page"] .app-nav-label { color: #FFF9ED; }
+
+/* Keep short destination names intact on narrow two-column cards. The arrow
+   is decorative; reclaim its space for Gujarati and English text. */
+@media (min-width: 340px) and (max-width: 699px) {
+  html[data-android-portal] #main .app-campus-action { gap: 6px; padding-inline: 8px; }
+  html[data-android-portal] #main .app-campus-action-icon { width: 29px; height: 29px; border-radius: 9px; }
+  html[data-android-portal] #main .app-campus-action-icon svg { width: 20px; height: 20px; }
+  html[data-android-portal] #main .app-campus-action .app-chevron { display: none; }
+  html[data-android-portal] #main .app-campus-action b { overflow-wrap: break-word; }
+}
