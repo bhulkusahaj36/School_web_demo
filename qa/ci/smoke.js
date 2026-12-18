@@ -10,6 +10,10 @@ async function run() {
   const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
   const browser = await chromium.launch(executablePath ? { executablePath } : {});
   let checked = 0;
+  const failures = [];
+  const record = (label, ok, details = '') => {
+    if (!ok) { failures.push(label + (details ? ': ' + details : '')); console.error('FAIL ' + failures[failures.length - 1]); }
+  };
   try {
     for (const width of [360, 768, 1440]) {
       const context = await browser.newContext({ viewport: { width, height: 900 }, timezoneId: 'Asia/Kolkata', reducedMotion: 'reduce' });
@@ -50,22 +54,33 @@ async function run() {
           const state = await page.evaluate(() => ({
             lang: document.documentElement.lang,
             text: document.querySelector('#main').innerText.trim(),
-            overflow: document.documentElement.scrollWidth > innerWidth + 1,
+            viewport: innerWidth,
+            scrollWidth: document.documentElement.scrollWidth,
+            offenders: [...document.querySelectorAll('#main *')].map(el => ({
+              tag: el.tagName, class: typeof el.className === 'string' ? el.className : '',
+              right: Math.round(el.getBoundingClientRect().right), clientWidth: el.clientWidth, scrollWidth: el.scrollWidth,
+              contained: !!el.closest('.tw,.kanban,.tt-wrap,.scroll-x,dialog'),
+            })).filter(x => x.right > innerWidth + 1 && !x.contained).slice(0, 10),
+            gate: !!document.querySelector('#main .gate'),
             csp: !!window.__ciCsp,
           }));
           const label = width + 'px ' + lang + ' ' + role;
-          assert.equal(state.lang, lang, label);
-          assert.ok(state.text.length >= 40 && !/આ પાનું બતાવવામાં તકલીફ આવી|આ પાનું મળ્યું નથી/.test(state.text), label + ': missing/error content');
-          assert.equal(state.overflow, false, label + ': overflow');
-          assert.equal(state.csp, false, label + ': CSP violation');
-          console.log('PASS ' + label); checked++;
+          const before = failures.length;
+          record(label + ' document language', state.lang === lang);
+          record(label + ' missing/error/gated content', !state.gate && state.text.length >= 40 && !/આ પાનું બતાવવામાં તકલીફ આવી|આ પાનું મળ્યું નથી/.test(state.text));
+          record(label + ' horizontal overflow', state.scrollWidth <= state.viewport + 1,
+            state.scrollWidth + ' > ' + state.viewport + ' ' + JSON.stringify(state.offenders));
+          record(label + ' CSP violation', !state.csp);
+          if (failures.length === before) console.log('PASS ' + label);
+          checked++;
         }
       }
-      assert.deepEqual(requests, [], width + 'px: unexpected external requests');
-      assert.deepEqual(errors, [], width + 'px: browser logged errors/warnings');
+      record(width + 'px unexpected external requests', requests.length === 0, String(requests.length));
+      record(width + 'px browser errors/warnings', errors.length === 0, String(errors.length));
       await context.close();
     }
   } finally { await browser.close(); }
-  console.log(checked + ' role-home checks passed');
+  console.log(checked + ' role-home views checked; ' + failures.length + ' failed assertions');
+  if (failures.length) process.exitCode = 1;
 }
 run().catch(err => { console.error(err); process.exitCode = 1; });
