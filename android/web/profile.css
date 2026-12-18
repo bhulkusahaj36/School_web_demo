@@ -298,6 +298,12 @@ html[data-android-portal] #main .facts { box-shadow: var(--shadow-1); }
 @media (min-width: 700px) {
   html[data-android-portal] #main .ph.app-home-head { grid-template-columns: minmax(0,1fr) minmax(0,150px); }
 }
+/* Keep English headings such as “Take attendance” readable at 360dp. */
+@media (min-width: 340px) and (max-width: 440px) {
+  html[data-android-portal] #main .ph.app-home-head { grid-template-columns: minmax(0,1fr) minmax(0,64px); gap: 9px; }
+  html[data-android-portal] #main .app-home-head h1 { font-size: 1.65rem; }
+  html[data-android-portal][data-scale="l"] #main .app-home-head h1 { font-size: 1.85rem; }
+}
 @media (max-width: 339px) {
   html[data-android-portal] #main .ph.app-home-head { grid-template-columns: minmax(0,1fr); }
   html[data-android-portal] #main .app-home-head > .app-head-copy,
