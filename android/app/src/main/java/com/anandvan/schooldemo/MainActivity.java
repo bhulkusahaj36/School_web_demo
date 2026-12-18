@@ -57,8 +57,11 @@ public final class MainActivity extends ComponentActivity {
 
         root = new FrameLayout(this);
         root.setBackgroundColor(PAPER);
-        configureWindow();
+        // Installing the content creates PhoneWindow's DecorView. On Android 15
+        // getInsetsController() dereferences it, so configuring bars first can
+        // crash the Activity before its first screen appears.
         setContentView(root);
+        configureWindow();
         root.requestApplyInsets();
 
         openPortal();

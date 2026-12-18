@@ -89,3 +89,11 @@ The workflow uploads device diagnostics, raw XML and HTML test reports. For
 local device testing, connect an authorized API 35 emulator or phone and run
 `./gradlew :app:connectedDebugAndroidTest` from `android/`. Physical-device
 acceptance remains separate from emulator testing.
+
+## v0.4.1 startup fix
+
+The first successful API 35 emulator launch exposed an Activity startup crash:
+`Window.getInsetsController()` was called before the framework had created its
+DecorView. Install the content view before configuring window insets and system
+bar appearance. The existing native tests exercise Activity startup, local asset
+loading, role isolation, navigation and failure/retry paths.
