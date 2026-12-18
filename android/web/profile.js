@@ -3,6 +3,14 @@
 (() => {
   'use strict';
   const APP_ROLES = Object.freeze(['student', 'parent', 'teacher', 'principal', 'trustee', 'clerk']);
+  const ROLE_DETAILS = Object.freeze({
+    student: ['પાઠ, ગૃહકાર્ય અને પરિણામ', 'Lessons, homework & results'],
+    parent: ['હાજરી, સૂચનાઓ અને ફી', 'Attendance, notices & fees'],
+    teacher: ['હાજરી, ગૃહકાર્ય અને ગુણ', 'Attendance, homework & marks'],
+    principal: ['શાળા સંચાલન અને મંજૂરીઓ', 'School oversight & approvals'],
+    trustee: ['નાણાકીય ઝલક અને આયોજન', 'Finances & planning'],
+    clerk: ['પ્રવેશ, રજિસ્ટર અને ફી', 'Admissions, records & fees'],
+  });
   const SHARED = new Set(['privacy', 'privacy/request', 'verify']);
   const WELCOME = 'app-welcome';
   const WELCOME_HASH = '#/' + WELCOME;
@@ -91,18 +99,22 @@
     document.documentElement.dataset.scale = SES.textScale;
     document.documentElement.lang = SES.lang === 'en' ? 'en' : 'gu';
     $('#hdr').innerHTML = `<div class="toran" aria-hidden="true"></div>
-      <div class="bar app-welcome-bar"><div class="brand">${emblem(38)}<span><b>${esc(L(brandName(), brandNameEn()))}</b><small>${L('શાળા પોર્ટલ · ડેમો', 'School portal · demo')}</small></span></div>${langSeg()}</div>`;
+      <div class="bar app-welcome-bar"><div class="brand">${emblem(42)}<span><b>${esc(L(brandName(), brandNameEn()))}</b><small>${L('શાળા પોર્ટલ', 'School portal')}</small></span></div>${langSeg()}</div>`;
     clearNavigation();
     $('#main').innerHTML = `<section id="android-welcome" aria-labelledby="android-welcome-title">
-      <span class="demo-chip">${L('ડેમો', 'Demo')}</span>
-      <h1 id="android-welcome-title" tabindex="-1">${L('આપની ભૂમિકા પસંદ કરો', 'Choose your role')}</h1>
-      <p class="muted">${L('આ કાલ્પનિક શાળા પોર્ટલ છે. જોડાવા માટે પાસવર્ડ જરૂરી નથી.', 'This is a fictional school portal. No password is required to use the demo.')}</p>
+      <div class="app-intro">
+        <span class="app-offline">${icon('wifiOff')} ${L('ઑફલાઇન ડેમો', 'Offline demo')}</span>
+        <h1 id="android-welcome-title" tabindex="-1">${L('આપની ભૂમિકા પસંદ કરો', 'Choose your role')}</h1>
+        <p>${L('પાસવર્ડ વિના કાલ્પનિક શાળા પોર્ટલનો અનુભવ કરો.', 'Explore the fictional school portal without an account.')}</p>
+      </div>
       <div class="rolecards app-rolecards">${APP_ROLES.map(k => {
         const r = ROLES[k];
-        return `<button type="button" class="rcard" data-role="${k}" data-act="setRole"><span class="rg">${icon(r.ic)}</span><b>${esc(L(r.gu, r.en))}</b></button>`;
+        return `<button type="button" class="rcard" data-role="${k}" data-act="setRole"><span class="rg">${icon(r.ic)}</span><span class="app-role-text"><b>${esc(L(r.gu, r.en))}</b><span class="app-role-desc">${esc(L(...ROLE_DETAILS[k]))}</span></span></button>`;
       }).join('')}</div>
-      <p class="small muted mt">${L('વાસ્તવિક વિદ્યાર્થી કે શાળાની માહિતી દાખલ કરશો નહીં.', 'Do not enter real student or school information.')}</p>
-      <div class="row"><button class="btn ghost sm" data-act="reset">${icon('refresh')} ${L('ડેમો ડેટા રીસેટ કરો', 'Reset demo data')}</button>${sizeSeg()}</div>
+      <div class="app-welcome-foot">
+        <p class="small muted">${L('વાસ્તવિક વિદ્યાર્થી કે શાળાની માહિતી દાખલ કરશો નહીં.', 'Do not enter real student or school information.')}</p>
+        <div class="row"><button class="btn ghost sm" data-act="reset">${icon('refresh')} ${L('ડેમો ડેટા રીસેટ કરો', 'Reset demo data')}</button>${sizeSeg()}</div>
+      </div>
     </section>`;
     document.title = L('ભૂમિકા પસંદ કરો · ડેમો', 'Choose your role · demo');
     presentScrub($('#hdr'));
@@ -132,6 +144,12 @@
   const originalHeader = renderHeader;
   renderHeader = function () {
     originalHeader();
+    const role = ROLES[SES.role];
+    const brand = $('#hdr .bname');
+    if (brand && role) {
+      brand.querySelector('b').textContent = L(brandName(), brandNameEn());
+      brand.querySelector('small').textContent = L(role.gu, role.en) + ' · ' + L('ઑફલાઇન ડેમો', 'Offline demo');
+    }
     if (locked()) {
       $('#hdr').querySelectorAll('[data-act="palette"],[data-act="bell"],[data-act="hdrMore"],[data-act="lockNow"]').forEach(e => e.remove());
     }
@@ -145,6 +163,8 @@
       const el = document.getElementById(id); if (el) el.hidden = false;
     });
     originalNav(path, prole || SES.role);
+    const nav = $('#bnav');
+    if (nav.children.length) nav.style.gridTemplateColumns = 'repeat(' + nav.children.length + ', minmax(0,1fr))';
     $('#side').querySelectorAll('.rule-d').forEach(e => e.remove());
     sanitizeLinks($('#side'));
     sanitizeLinks($('#bnav'));

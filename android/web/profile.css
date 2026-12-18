@@ -1,7 +1,7 @@
 /* Native Android portal-only styles; Google Fonts are never requested. */
 @font-face {
   font-family: "Anandvan Gujarati";
-  src: url("fonts/NotoSansGujarati.ttf") format("truetype");
+  src: url("fonts/NotoSansGujarati.woff2") format("woff2");
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
@@ -12,35 +12,146 @@ html[data-android-portal] {
   --font-play: "Anandvan Gujarati", system-ui, sans-serif;
 }
 html[data-android-portal] [hidden] { display: none !important; }
-html[data-android-portal] body[data-role="chooser"] #main {
-  width: min(100%, 700px);
-  margin-inline: auto;
-  padding: 24px var(--gutter) 32px;
+
+/* Static surfaces rather than continuously composited texture and blur. */
+html[data-android-portal] body::before { display: none; }
+html[data-android-portal] .hdr {
+  background: var(--paper);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
-.app-welcome-bar { justify-content: space-between; }
+html[data-android-portal] .bnav { background: var(--surface); }
+html[data-android-portal] .rv,
+html[data-android-portal].rv-js .rv:not(.in) { opacity: 1; transform: none; transition: none; }
+html[data-android-portal] .draw .d { animation: none; stroke-dashoffset: 0; }
+html[data-android-portal] .kite,
+html[data-android-portal] .rippled,
+html[data-android-portal] .delta,
+html[data-android-portal] .doc .seal.stamp,
+html[data-android-portal] .toast,
+html[data-android-portal] dialog[open] { animation: none; }
+html[data-android-portal] .rcard { transition: none; }
+html[data-android-portal] .rcard:hover { transform: none; }
+
+/* App role selection. */
+html[data-android-portal] body[data-role="chooser"] #main {
+  width: min(100%, 780px);
+  margin-inline: auto;
+  padding: clamp(22px, 5vw, 40px) var(--gutter) 32px;
+}
+.app-welcome-bar { justify-content: space-between; gap: 10px; max-width: 780px; }
 .app-welcome-bar .brand { min-width: 0; }
+.app-welcome-bar .brand b { white-space: normal; overflow-wrap: anywhere; }
+.app-welcome-bar .brand small { display: block; margin-top: 4px; white-space: normal; }
 .app-welcome-bar .seg-mini { flex: none; }
-#android-welcome h1 { margin-top: .6em; }
+#android-welcome .app-intro {
+  max-width: 42rem;
+  margin-bottom: 22px;
+}
+#android-welcome .app-offline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--neem-ink);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  background: var(--neem-wash);
+  border-radius: 999px;
+  padding: 5px 10px;
+  line-height: 1.4;
+}
+#android-welcome .app-offline svg { width: 16px; height: 16px; }
+#android-welcome h1 {
+  font-size: clamp(1.65rem, 5.5vw, 2.25rem);
+  line-height: 1.3;
+  margin: 12px 0 7px;
+}
+#android-welcome .app-intro p { color: var(--ink-2); line-height: 1.55; margin: 0; }
 #android-welcome .app-rolecards {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
-  margin-block: 20px;
+  margin-block: 0 24px;
 }
 #android-welcome .rcard {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 104px;
-  padding: 12px 8px;
-  gap: 8px;
+  align-items: flex-start;
+  justify-content: flex-start;
+  min-height: 136px;
+  padding: 15px 12px 13px;
+  gap: 12px;
   min-width: 0;
   white-space: normal;
   overflow-wrap: anywhere;
+  text-align: start;
+  box-shadow: var(--shadow-1);
+}
+#android-welcome .rcard::after { height: 4px; }
+#android-welcome .rcard .rg { width: 40px; height: 40px; flex: none; color: var(--accent-text); }
+#android-welcome .rcard .app-role-text { display: grid; gap: 4px; min-width: 0; }
+#android-welcome .rcard b { font-size: 1.0625rem; color: var(--ink); line-height: 1.35; }
+#android-welcome .app-role-desc { font-size: .825rem; line-height: 1.45; color: var(--ink-2); }
+#android-welcome .rcard:active { background: var(--accent-wash); }
+#android-welcome .app-welcome-foot { padding-top: 17px; border-top: 1px solid var(--rule); }
+#android-welcome .app-welcome-foot p { margin-bottom: 10px; }
+#android-welcome .app-welcome-foot .row { gap: 8px 12px; justify-content: space-between; }
+@media (max-width: 339px) {
+  #android-welcome .app-rolecards { grid-template-columns: minmax(0,1fr); gap: 10px; }
+  #android-welcome .rcard { min-height: 92px; flex-direction: row; align-items: center; gap: 12px; }
+}
+@media (max-width: 400px) {
+  html[data-android-portal][data-scale="l"] #android-welcome .app-rolecards { grid-template-columns: minmax(0,1fr); }
+  html[data-android-portal][data-scale="l"] #android-welcome .rcard { min-height: 92px; flex-direction: row; align-items: center; }
+}
+@media (min-width: 550px) {
+  #android-welcome .app-rolecards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  #android-welcome .rcard { min-height: 150px; padding: 18px; }
+}
+
+/* Android tap targets and mobile navigation that can wrap longer EN/GU labels. */
+html[data-android-portal] .seg-mini button { min-width: 48px; min-height: 48px; padding-inline: 8px; }
+html[data-android-portal] #android-welcome .btn,
+html[data-android-portal] .ibtn,
+html[data-android-portal] .rolechip,
+html[data-android-portal] .navlink,
+html[data-android-portal] .hchips .chip { min-height: 48px; }
+html[data-android-portal] .ibtn { min-width: 48px; }
+html[data-android-portal] .bnav a,
+html[data-android-portal] .bnav button {
+  min-width: 0;
+  min-height: 60px;
+  padding: 5px 3px;
+  gap: 4px;
+  font-size: .77rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
   text-align: center;
 }
-#android-welcome .rcard b { line-height: 1.35; }
-@media (min-width: 550px) {
-  #android-welcome .app-rolecards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+html[data-android-portal] .bnav [aria-current="page"] { background: var(--accent-wash); }
+html[data-android-portal] .bnav [aria-current="page"]::after { flex: none; margin-top: 0; }
+html[data-android-portal] .bnav a:focus-visible,
+html[data-android-portal] .bnav button:focus-visible { outline-offset: -3px; }
+
+@media (max-width: 899px) {
+  html[data-android-portal] #hdr .bar:not(.app-welcome-bar) { flex-wrap: wrap; gap: 4px 8px; }
+  html[data-android-portal] #hdr .brand { flex: 1 1 150px; min-width: 0; }
+  html[data-android-portal] #hdr .brand b { overflow-wrap: anywhere; }
+  html[data-android-portal] #hdr .brand .bname small {
+    display: block; white-space: normal; margin-top: 4px; line-height: 1.35;
+  }
+  html[data-android-portal] #hdr .tools { flex-wrap: wrap; min-width: 0; gap: 2px; justify-content: space-between; }
+  html[data-android-portal] #hdr .tools .ibtn { width: 48px; height: 48px; }
+  html[data-android-portal] #hdr .rolechip { padding-inline: 8px; gap: 5px; min-width: 48px; }
+  html[data-android-portal] #hdr .rolechip .rl {
+    position: static; width: auto; height: auto; clip: auto; overflow: hidden; text-overflow: ellipsis;
+    max-width: 80px; white-space: nowrap;
+  }
+}
+@media (max-width: 599px) {
+  html[data-android-portal] { scroll-padding-top: 132px; }
+  html[data-android-portal] #hdr .bar:not(.app-welcome-bar) .tools { flex: 1 1 100%; }
+}
+@media (max-width: 339px) {
+  html[data-android-portal] #hdr .rolechip .rl { max-width: 56px; }
 }

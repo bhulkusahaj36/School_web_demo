@@ -2,5 +2,7 @@
 <resources>
     <string name="app_name">Anandvan School Demo</string>
     <string name="export_unavailable">File exports are unavailable in the offline Android demo.</string>
-    <string name="renderer_unavailable">The demo closed unexpectedly. Please open it again.</string>
+    <string name="portal_unavailable_title">Unable to open the demo</string>
+    <string name="portal_unavailable_message">The offline portal couldn’t be opened. Try opening it again.</string>
+    <string name="portal_retry">Try again</string>
 </resources>

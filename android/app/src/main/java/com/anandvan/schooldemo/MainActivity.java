@@ -4,6 +4,7 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
@@ -12,12 +13,17 @@ import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.webkit.CookieManager;
 import android.webkit.RenderProcessGoneDetail;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Button;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.ComponentActivity;
@@ -35,12 +41,13 @@ import java.util.Collections;
 public final class MainActivity extends ComponentActivity {
     private static final String ASSET_HOST = "appassets.androidplatform.net";
     private static final String INDEX_PATH = "/assets/index.html";
-    private static final String FONT_PATH = "/assets/fonts/NotoSansGujarati.ttf";
+    private static final String FONT_PATH = "/assets/fonts/NotoSansGujarati.woff2";
     private static final String APP_URL = "https://" + ASSET_HOST + INDEX_PATH;
     private static final int PAPER = Color.rgb(251, 246, 236);
 
     private FrameLayout root;
     private WebView webView;
+    private View failurePanel;
     private boolean pendingBack;
 
     @Override
@@ -53,6 +60,19 @@ public final class MainActivity extends ComponentActivity {
         setContentView(root);
         root.requestApplyInsets();
 
+        openPortal();
+
+        // AndroidX dispatches both legacy and predictive system Back events.
+        // Binding the callback to this Activity also removes it on destruction.
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                handleAppBack();
+            }
+        });
+    }
+
+    private void openPortal() {
         final WebViewAssetLoader assetLoader = new WebViewAssetLoader.Builder()
                 .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
                 .build();
@@ -69,15 +89,6 @@ public final class MainActivity extends ComponentActivity {
         root.addView(webView, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         webView.loadUrl(APP_URL);
-
-        // AndroidX dispatches both legacy and predictive system Back events.
-        // Binding the callback to this Activity also removes it on destruction.
-        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
-            @Override
-            public void handleOnBackPressed() {
-                handleAppBack();
-            }
-        });
     }
 
     @SuppressWarnings("deprecation")
@@ -134,6 +145,8 @@ public final class MainActivity extends ComponentActivity {
         final WebSettings settings = view.getSettings();
         settings.setJavaScriptEnabled(true); // bundled app only
         settings.setDomStorageEnabled(true); // synthetic demo state only
+        // Leave the WebView's system font-scale preference intact; the portal
+        // also has a user-controlled larger-text mode.
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         settings.setAllowFileAccessFromFileURLs(false);
@@ -200,7 +213,7 @@ public final class MainActivity extends ComponentActivity {
             // The AndroidX handler derives MIME types from file extensions, which
             // varies on older devices for fonts. State both approved types exactly.
             final boolean page = INDEX_PATH.equals(uri.getEncodedPath());
-            response.setMimeType(page ? "text/html" : "font/ttf");
+            response.setMimeType(page ? "text/html" : "font/woff2");
             response.setEncoding(page ? "UTF-8" : null);
             response.setStatusCodeAndReasonPhrase(200, "OK");
             response.setResponseHeaders(Collections.singletonMap("Cache-Control", "no-store"));
@@ -214,18 +227,111 @@ public final class MainActivity extends ComponentActivity {
 
         // Hash navigation is handled by the app's Android-only JS role guard.
         @Override
+        public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+            if (request.isForMainFrame() && isApprovedPage(request.getUrl())) {
+                showPortalFailure(view);
+            }
+        }
+
+        @Override
+        public void onReceivedHttpError(WebView view, WebResourceRequest request,
+                                        WebResourceResponse errorResponse) {
+            if (request.isForMainFrame() && isApprovedPage(request.getUrl())) {
+                showPortalFailure(view);
+            }
+        }
+
+        @Override
         public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+            // A terminated renderer cannot be reused. Dispose of its WebView,
+            // then show a native recovery option instead of closing the app.
+            boolean current = view == webView;
+            if (current) webView = null;
             root.removeView(view);
             view.destroy();
-            if (view == webView) webView = null;
-            Toast.makeText(MainActivity.this, R.string.renderer_unavailable, Toast.LENGTH_LONG).show();
-            finish();
+            if (current) showPortalFailure(null);
             return true;
+        }
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
+    private void showPortalFailure(WebView failedView) {
+        if (isFinishing() || isDestroyed() || failurePanel != null || failedView != webView) return;
+        pendingBack = false;
+        if (failedView != null) {
+            // Never present a browser-generated error page or local URL to the user.
+            failedView.setVisibility(View.GONE);
+            failedView.stopLoading();
+        }
+
+        // Native controls remain usable even when the bundle/renderer has failed.
+        // A scrolling container also accommodates large system fonts and landscape.
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setGravity(Gravity.CENTER);
+        content.setPadding(dp(24), dp(24), dp(24), dp(24));
+
+        TextView title = new TextView(this);
+        title.setText(R.string.portal_unavailable_title);
+        title.setTextSize(22);
+        title.setGravity(Gravity.CENTER);
+        if (Build.VERSION.SDK_INT >= 28) title.setAccessibilityHeading(true);
+        content.addView(title, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        TextView message = new TextView(this);
+        message.setText(R.string.portal_unavailable_message);
+        message.setTextSize(16);
+        message.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams messageLayout = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        messageLayout.topMargin = dp(12);
+        content.addView(message, messageLayout);
+
+        Button retry = new Button(this);
+        retry.setId(R.id.portal_retry);
+        retry.setText(R.string.portal_retry);
+        retry.setAllCaps(false);
+        retry.setMinHeight(dp(48));
+        LinearLayout.LayoutParams retryLayout = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        retryLayout.topMargin = dp(20);
+        content.addView(retry, retryLayout);
+        retry.setOnClickListener(button -> {
+            if (isFinishing() || isDestroyed() || failurePanel != scroll) return;
+            root.removeView(scroll);
+            failurePanel = null;
+            disposeWebView();
+            openPortal(); // Recreate the fixed asset URL; no previous route or network.
+        });
+        scroll.addView(content);
+        failurePanel = scroll;
+        root.addView(scroll, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+    }
+
+    private void disposeWebView() {
+        final WebView view = webView;
+        webView = null;
+        pendingBack = false;
+        if (view != null) {
+            root.removeView(view);
+            view.stopLoading();
+            view.destroy();
         }
     }
 
     private void handleAppBack() {
         if (pendingBack || isFinishing() || isDestroyed()) return;
+        if (failurePanel != null) {
+            finish();
+            return;
+        }
         final WebView view = webView;
         if (view == null || view.getUrl() == null || !isApprovedPage(Uri.parse(view.getUrl()))) {
             finish();
@@ -238,6 +344,8 @@ public final class MainActivity extends ComponentActivity {
                 "(function(){try{return typeof window.AnandvanAndroidBack==='function'&&"
                         + "window.AnandvanAndroidBack()===true;}catch(e){return false;}})()",
                 result -> {
+                    // Ignore a result from a renderer that has been replaced.
+                    if (view != webView || failurePanel != null) return;
                     pendingBack = false;
                     if (!isFinishing() && !isDestroyed() && !"true".equals(result)) finish();
                 });
@@ -257,12 +365,7 @@ public final class MainActivity extends ComponentActivity {
 
     @Override
     protected void onDestroy() {
-        if (webView != null) {
-            root.removeView(webView);
-            webView.stopLoading();
-            webView.destroy();
-            webView = null;
-        }
+        disposeWebView();
         super.onDestroy();
     }
 }

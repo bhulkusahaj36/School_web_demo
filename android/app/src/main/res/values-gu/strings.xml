@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">આનંદવન શાળા ડેમો</string>
+    <string name="export_unavailable">ઑફલાઇન Android ડેમોમાં ફાઇલ નિકાસ ઉપલબ્ધ નથી.</string>
+    <string name="portal_unavailable_title">ડેમો ખોલી શકાયો નહીં</string>
+    <string name="portal_unavailable_message">ઑફલાઇન પોર્ટલ ખોલી શકાયું નહીં. ફરી ખોલવાનો પ્રયાસ કરો.</string>
+    <string name="portal_retry">ફરી પ્રયાસ કરો</string>
+</resources>

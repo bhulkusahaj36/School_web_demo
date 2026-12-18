@@ -42,3 +42,18 @@ SIL Open Font License 1.1 (see web/fonts/OFL.txt). Its upstream blob is
 Native screens, real identity and backend services, push notifications, online
 sync, native document sharing/printing, physical-device acceptance, production
 release signing and Play Store publication require separate review and approval.
+
+## v0.2.0 enhancement
+
+The bundled variable Noto Sans Gujarati is packaged in WOFF2 (248,168 bytes,
+63% smaller than the 672,904-byte TTF), preserving all glyphs, Unicode mapping
+and variation axes. The original licensed TTF stays in source only.
+To regenerate, run `python3 android/tools/compress_font.py` from the repo root
+with fontTools 4.57.0 and Brotli 1.1.0; the app build uses the committed output.
+CI budgets: WOFF2 at most 300 KB, generated HTML at most 1 MB and debug APK
+at most 5 MiB. These are size gates, not claims about measured phone startup speed.
+CI also emits screenshots of the successful Android profile for review.
+
+The APK is debug-signed. If a prior debug APK was signed by a different CI
+runner, Android may require uninstalling it before installing this version
+(which deletes its fictional demo data).

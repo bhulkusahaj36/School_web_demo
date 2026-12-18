@@ -1,14 +1,17 @@
 // Chromium approximation of the Android WebView asset/role profile, not a native device test.
-// Usage: node android/qa/profile-smoke.cjs <generated Android index.html>
+// Usage: node android/qa/profile-smoke.cjs <generated Android index.html> [--preview]
 // The generated HTML's parent directory is the local asset root (including any bundled fonts).
 'use strict';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const zlib = require('node:zlib');
 const { chromium } = require('playwright');
 
-const input = process.argv[2];
-if (!input) throw new Error('Usage: node android/qa/profile-smoke.cjs <generated Android index.html>');
+const args = process.argv.slice(2);
+const previewOnly = args.includes('--preview');
+const input = args.find(arg => !arg.startsWith('--'));
+if (!input || args.filter(arg => !arg.startsWith('--')).length !== 1 || args.some(arg => arg.startsWith('--') && arg !== '--preview')) throw new Error('Usage: node android/qa/profile-smoke.cjs <generated Android index.html> [--preview]');
 const html = path.resolve(input);
 const assetRoot = path.dirname(html);
 assert.ok(fs.statSync(html).isFile(), 'Android HTML artifact must exist');
@@ -23,6 +26,7 @@ const invalidPaths = ['not-a-route', '%', '%E0%A4%A', '%76isitor', '%65nquiry',
   'enquiry/?q=example', 'visitor/home', 'parent/does-not-exist'];
 const forbiddenHref = publicPaths.map(p => '#/' + p);
 const shotDir = process.env.SCHOOL_SMOKE_SCREENSHOTS;
+if (previewOnly && !shotDir) throw new Error('--preview requires SCHOOL_SMOKE_SCREENSHOTS output directory');
 if (shotDir) fs.mkdirSync(shotDir, { recursive: true });
 const contentTypes = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -31,7 +35,24 @@ const contentTypes = {
   '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg',
 };
 const failures = [];
-let visited = 0, trusteeChecked = 0, negatives = 0;
+let visited = 0, trusteeChecked = 0, negatives = 0, narrowChecked = 0;
+
+function verifyAssetBudget() {
+  const htmlBytes = fs.statSync(html).size;
+  const gzipBytes = zlib.gzipSync(fs.readFileSync(html), { level: 9 }).length;
+  const fontBytes = fs.statSync(path.join(assetRoot, 'fonts', 'NotoSansGujarati.woff2')).size;
+  const bundledBytes = (function treeSize(dir) {
+    return fs.readdirSync(dir, { withFileTypes: true }).reduce((total, entry) => {
+      const file = path.join(dir, entry.name);
+      return total + (entry.isDirectory() ? treeSize(file) : fs.statSync(file).size);
+    }, 0);
+  })(assetRoot);
+  assert.ok(htmlBytes <= 1024 * 1024, 'Android HTML exceeds 1 MiB budget');
+  assert.ok(gzipBytes <= 300 * 1024, 'Android HTML exceeds 300 KiB gzip-9 budget');
+  assert.ok(fontBytes <= 320 * 1024, 'Gujarati WOFF2 font exceeds 320 KiB budget');
+  assert.ok(bundledBytes <= 2 * 1024 * 1024, 'Bundle exceeds 2 MiB raw asset budget');
+  console.log('Android asset budget PASS: ' + htmlBytes + ' HTML bytes, ' + gzipBytes + ' compressed HTML bytes, ' + fontBytes + ' local font bytes, ' + bundledBytes + ' total asset bytes');
+}
 
 async function fresh(browser, width, seededSession = null) {
   const context = await browser.newContext({
@@ -39,6 +60,7 @@ async function fresh(browser, width, seededSession = null) {
     reducedMotion: 'reduce', serviceWorkers: 'block',
   });
   const unexpected = [];
+  const localFontRequests = [];
   await context.route(/^https?:\/\//, async route => {
     const request = route.request();
     const u = new URL(request.url());
@@ -57,6 +79,7 @@ async function fresh(browser, width, seededSession = null) {
       unexpected.push('Missing or unsafe local asset: ' + u.pathname);
       return route.abort();
     }
+    if (u.pathname === assetPrefix + 'fonts/NotoSansGujarati.woff2') localFontRequests.push(u.pathname);
     return route.fulfill({ path: file, contentType: contentTypes[path.extname(file).toLowerCase()] || 'application/octet-stream' });
   });
   const page = await context.newPage();
@@ -80,6 +103,7 @@ async function fresh(browser, width, seededSession = null) {
     page, context, unexpected, errors,
     async verifyClean() {
       assert.deepEqual(unexpected, [], 'profile requested unexpected network or missing assets');
+      assert.ok(localFontRequests.length > 0, 'profile did not request bundled Gujarati WOFF2 font');
       assert.deepEqual(errors, [], 'browser console or page errors');
       assert.equal(await page.evaluate(() => !!window.__profileCsp), false, 'CSP violation');
       assert.equal(new URL(page.url()).origin, origin, 'profile navigated away from local asset origin');
@@ -91,11 +115,31 @@ async function settled(page) {
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 }
 
+async function fontsReady(page) {
+  const result = await page.evaluate(async () => {
+    const family = '400 16px "Anandvan Gujarati"';
+    const sample = 'ગુજરાતી શાળા';
+    const fonts = await document.fonts.load(family, sample);
+    await document.fonts.ready;
+    return fonts.length > 0 && fonts.every(font => font.status === 'loaded') && document.fonts.check(family, sample);
+  });
+  assert.equal(result, true, 'bundled Gujarati font did not load');
+  await settled(page);
+}
+
+async function preview(page, name) {
+  if (!shotDir) return;
+  await fontsReady(page);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await settled(page);
+  await page.screenshot({ path: path.join(shotDir, 'preview-' + name + '.png'), fullPage: false, animations: 'disabled' });
+}
+
 async function verifyChooser(page) {
   await page.waitForFunction(() => location.hash === '#/app-welcome' && document.body.dataset.role === 'chooser' &&
     !!document.querySelector('#android-welcome'));
   await page.locator('#android-welcome').waitFor({ state: 'visible' });
-  await settled(page);
+  await fontsReady(page);
   const data = await page.evaluate(() => {
     const chooser = document.querySelector('#android-welcome');
     return {
@@ -187,11 +231,12 @@ async function check(label, page, fn) {
 }
 
 async function run() {
+  verifyAssetBudget();
   const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
   const browser = await chromium.launch(executablePath ? { executablePath } : {});
   try {
-    for (const width of [360, 768, 1440]) {
-      for (const lang of ['gu', 'en']) {
+    for (const width of previewOnly ? [360] : [360, 768, 1440]) {
+      for (const lang of previewOnly ? ['en'] : ['gu', 'en']) {
         for (const role of roles) {
           const env = await fresh(browser, width);
           const { page } = env;
@@ -199,15 +244,53 @@ async function run() {
             await check(width + ' ' + lang + ' ' + role, page, async () => {
               await page.goto(appUrl);
               await verifyChooser(page);
+              if (previewOnly && role === 'parent') await preview(page, 'chooser-gu');
               await changeLang(page, lang);
+              if (width === 360 && role === 'parent') await preview(page, 'chooser-' + lang);
               await select(page, role);
               await verifyHome(page, role, lang, width);
+              if (width === 360 && lang === 'en') await preview(page, role + '-en');
               await env.verifyClean();
               visited++;
             });
           } finally { await env.context.close(); }
         }
       }
+    }
+    if (previewOnly) {
+      if (visited !== 6) failures.push('expected 6 preview role homes, got ' + visited);
+      if (trusteeChecked !== 1) failures.push('expected 1 preview trustee layout, got ' + trusteeChecked);
+      const expectedScreens = ['chooser-gu', 'chooser-en', ...roles.map(role => role + '-en')];
+      for (const name of expectedScreens) {
+        const file = path.join(shotDir, 'preview-' + name + '.png');
+        if (!fs.existsSync(file) || fs.statSync(file).size < 1000) failures.push('missing preview screenshot ' + name);
+      }
+      console.log(visited + '/6 preview role homes passed; ' + expectedScreens.length + ' expected PNG previews; ' + failures.length + ' failures');
+      if (failures.length) process.exitCode = 1;
+      return;
+    }
+    // Extra narrow-screen acceptance check, including enlarged text and 48px role targets.
+    for (const lang of ['gu', 'en']) {
+      const env = await fresh(browser, 320);
+      try {
+        await check('320px ' + lang + ' narrow chooser', env.page, async () => {
+          await env.page.goto(appUrl);
+          await verifyChooser(env.page);
+          await changeLang(env.page, lang);
+          for (const scale of ['m', 'l']) {
+            await env.page.locator('#android-welcome [data-act="scale"][data-v="' + scale + '"]').click();
+            await verifyChooser(env.page);
+            const targets = await env.page.locator('#android-welcome [data-act="setRole"][data-role]').evaluateAll(nodes => nodes.map(el => {
+              const rect = el.getBoundingClientRect();
+              return { width: rect.width, height: rect.height, name: (el.getAttribute('aria-label') || el.innerText).trim(), focusable: el.tabIndex >= 0 };
+            }));
+            assert.ok(targets.every(target => target.width >= 48 && target.height >= 48 && target.name && target.focusable), 'chooser role targets need 48px and accessible names at 320px');
+          }
+          await env.verifyClean();
+          narrowChecked++;
+          console.log('PASS 320px ' + lang + ' default and enlarged text chooser');
+        });
+      } finally { await env.context.close(); }
     }
     // Every negative route is tested from a selected member, not just an empty session.
     for (const badPath of [...publicPaths, ...invalidPaths, 'teacher', 'teacher/marks']) {
@@ -306,10 +389,12 @@ async function run() {
   } finally { await browser.close(); }
   if (visited !== 36) failures.push('expected 36 passing role homes, got ' + visited);
   if (trusteeChecked !== 6) failures.push('expected 6 passing trustee table checks, got ' + trusteeChecked);
+  if (narrowChecked !== 2) failures.push('expected 2 passing narrow chooser language checks, got ' + narrowChecked);
   const expectedNegatives = publicPaths.length + invalidPaths.length + 2 + 3;
   if (negatives !== expectedNegatives) failures.push('expected ' + expectedNegatives + ' passing invalid-route/startup cases, got ' + negatives);
   console.log(visited + '/36 Android role-home views passed; ' + trusteeChecked + '/6 trustee layouts passed');
   console.log(negatives + '/' + expectedNegatives + ' denied route/startup cases passed; ' + failures.length + ' failures');
+  console.log(narrowChecked + '/2 narrow chooser checks passed');
   if (failures.length) process.exitCode = 1;
 }
 run().catch(err => { console.error(err); process.exitCode = 1; });

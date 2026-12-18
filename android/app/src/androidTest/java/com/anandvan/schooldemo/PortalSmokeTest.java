@@ -128,12 +128,41 @@ public class PortalSmokeTest {
                 assertFalse(client.shouldOverrideUrlLoading(webView,
                         new Request(APP_URL + "#/app-welcome", "GET", true)));
                 assertApproved(client.shouldInterceptRequest(webView,
-                        new Request(APP_URL, "GET", true)));
+                        new Request(APP_URL, "GET", true)), "text/html");
                 assertApproved(client.shouldInterceptRequest(webView, new Request(
+                        "https://appassets.androidplatform.net/assets/fonts/NotoSansGujarati.woff2",
+                        "GET", false)), "font/woff2");
+                // The original TTF remains a source asset only; it is no longer
+                // packaged or accessible to the app.
+                assertDenied(client, webView, new Request(
                         "https://appassets.androidplatform.net/assets/fonts/NotoSansGujarati.ttf",
-                        "GET", false)));
+                        "GET", false));
             });
             assertEquals("true", evaluate(scenario, CHOOSER));
+        }
+    }
+
+    @Test
+    public void nativeLocalAssetFailureCanRetryWithoutRestoringRole() throws Exception {
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            awaitTrue(scenario, CHOOSER);
+            selectParent(scenario);
+            scenario.onActivity(activity -> {
+                WebView view = requireWebView(activity);
+                WebResourceResponse missing = new WebResourceResponse(
+                        "text/plain", "UTF-8", 404, "Not Found", Collections.emptyMap(),
+                        new java.io.ByteArrayInputStream(new byte[0]));
+                view.getWebViewClient().onReceivedHttpError(
+                        view, new Request(APP_URL, "GET", true), missing);
+                View retry = activity.findViewById(R.id.portal_retry);
+                assertNotNull("Expected native retry button", retry);
+                assertEquals(View.GONE, view.getVisibility());
+                assertTrue("Retry must be visible", retry.isShown());
+                assertTrue("Retry must be actionable", retry.performClick());
+                closeResponse(missing);
+                assertTrue("Retry must use a new WebView", requireWebView(activity) != view);
+            });
+            awaitTrue(scenario, CHOOSER);
         }
     }
 
@@ -174,9 +203,10 @@ public class PortalSmokeTest {
         closeResponse(response);
     }
 
-    private static void assertApproved(WebResourceResponse response) {
+    private static void assertApproved(WebResourceResponse response, String mimeType) {
         assertNotNull(response);
         assertEquals(200, response.getStatusCode());
+        assertEquals(mimeType, response.getMimeType());
         assertNotNull("Bundled asset missing", response.getData());
         closeResponse(response);
     }

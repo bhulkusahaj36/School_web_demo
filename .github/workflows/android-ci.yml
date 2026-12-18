@@ -36,6 +36,17 @@ jobs:
         run: |
           npm install --no-save --ignore-scripts playwright@1.62.1
           npx playwright install --with-deps chromium
+      - name: Capture successful app previews
+        env:
+          SCHOOL_SMOKE_SCREENSHOTS: qa-results/previews
+        run: node android/qa/profile-smoke.cjs /tmp/android-portal/index.html --preview
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: Anandvan-Android-screen-previews
+          path: qa-results/previews/
+          if-no-files-found: error
+          retention-days: 14
       - name: Existing website (42 views)
         env:
           SCHOOL_SMOKE_SCREENSHOTS: qa-results/website
@@ -94,7 +105,14 @@ jobs:
             exit 1
           fi
           unzip -p "$apk" assets/index.html | cmp - android/app/build/generated/portalAssets/index.html
-          unzip -p "$apk" assets/fonts/NotoSansGujarati.ttf | cmp - android/web/fonts/NotoSansGujarati.ttf
+          unzip -p "$apk" assets/fonts/NotoSansGujarati.woff2 | cmp - android/web/fonts/NotoSansGujarati.woff2
+          if unzip -Z1 "$apk" | grep -q 'assets/fonts/NotoSansGujarati.ttf'; then
+            echo "Uncompressed font unexpectedly packaged" >&2
+            exit 1
+          fi
+          test "$(wc -c < android/web/fonts/NotoSansGujarati.woff2)" -le 300000
+          test "$(wc -c < android/app/build/generated/portalAssets/index.html)" -le 1000000
+          test "$(wc -c < "$apk")" -le 5242880
           mkdir -p apk-out
           cp "$apk" apk-out/Anandvan-School-Demo-debug.apk
           (cd apk-out && sha256sum Anandvan-School-Demo-debug.apk > SHA256SUMS.txt)

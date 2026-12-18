@@ -47,7 +47,7 @@ def prepare(source: Path, out: Path):
 </script>""" + text[end:]
     text = replace_once(text, "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;", "style-src 'self' 'unsafe-inline';")
     text = replace_once(text, "font-src https://fonts.gstatic.com;", "font-src 'self' data:;")
-    text = replace_once(text, "</head>", "<style>\n" + profile_css + "\n</style>\n</head>")
+    text = replace_once(text, "</head>", '<link rel="preload" href="fonts/NotoSansGujarati.woff2" as="font" type="font/woff2" crossorigin>\n<style>\n' + profile_css + "\n</style>\n</head>")
     text = replace_once(text, '<html lang="gu">', '<html lang="gu" data-android-portal="true">')
     text = replace_once(text, '<body data-role="visitor">', '<body data-role="chooser">')
 
@@ -59,14 +59,16 @@ def prepare(source: Path, out: Path):
     end = text.index("</main>", begin)
     text = text[:begin] + '<section id="android-loading"><h1>આનંદવન · Anandvan</h1><p>ડેમો પોર્ટલ · Demo portal</p><noscript>JavaScript જરૂરી છે · JavaScript is required.</noscript></section>' + text[end:]
 
-    if source.resolve() == (out / "index.html").resolve():
+    if source.resolve() == (out / "index.html").resolve() or out.resolve() == WEB.resolve():
         raise ValueError("Output directory must not overwrite the source index.html")
-    for filename in ("NotoSansGujarati.ttf", "OFL.txt"):
+    for filename in ("NotoSansGujarati.woff2", "OFL.txt"):
         if not (WEB / "fonts" / filename).is_file():
             raise FileNotFoundError(WEB / "fonts" / filename)
     out.mkdir(parents=True, exist_ok=True)
     (out / "fonts").mkdir(exist_ok=True)
-    for filename in ("NotoSansGujarati.ttf", "OFL.txt"):
+    # Do not accidentally package the old, uncompressed font after an incremental build.
+    (out / "fonts" / "NotoSansGujarati.ttf").unlink(missing_ok=True)
+    for filename in ("NotoSansGujarati.woff2", "OFL.txt"):
         shutil.copyfile(WEB / "fonts" / filename, out / "fonts" / filename)
     with (out / "index.html").open("w", encoding="utf-8", newline="\n") as f:
         f.write(text)
