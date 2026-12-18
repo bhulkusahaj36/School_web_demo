@@ -165,6 +165,22 @@
     originalNav(path, prole || SES.role);
     const nav = $('#bnav');
     if (nav.children.length) nav.style.gridTemplateColumns = 'repeat(' + nav.children.length + ', minmax(0,1fr))';
+    // Compact mobile labels avoid lonely trailing letters at 320–360px.
+    // Keep the full destination name available to assistive technologies.
+    if (SES.lang === 'en') {
+      const shortLabels = { 'Attendance': 'Attend.', 'Today at a glance': 'Today',
+        'Marks & results': 'Marks', 'Finance overview': 'Finance',
+        'Forecast (demo)': 'Forecast', 'Fees overdue': 'Overdue', 'Fee counter': 'Fees',
+        'Admissions': 'Admit' };
+      nav.querySelectorAll('a > span:first-of-type').forEach(label => {
+        const full = label.textContent.trim();
+        if (!Object.prototype.hasOwnProperty.call(shortLabels, full)) return;
+        const link = label.parentElement;
+        const badge = link.querySelector('.nbadge');
+        link.setAttribute('aria-label', full + (badge ? ' · ' + badge.textContent.trim() : ''));
+        label.textContent = shortLabels[full];
+      });
+    }
     $('#side').querySelectorAll('.rule-d').forEach(e => e.remove());
     sanitizeLinks($('#side'));
     sanitizeLinks($('#bnav'));
@@ -178,7 +194,14 @@
     if (!el || !el.dataset || !isMember(el.dataset.role)) { showChooser(); return; }
     if (el.dataset.stay) delete el.dataset.stay;
     document.body.dataset.role = el.dataset.role;
+    const earlier = new Set($('#toasts').children);
     originalSetRole(el);
+    // The website's welcome toast contains Gujarati demo names even in EN.
+    // Keep the status announcement, but make it brief and bilingual.
+    [...$('#toasts').children].filter(t => !earlier.has(t) && t.classList.contains('ok')).forEach(t => {
+      const text = t.querySelector('span');
+      if (text) text.textContent = L(ROLES[el.dataset.role].gu + ' ડેમો', 'Viewing ' + ROLES[el.dataset.role].en + ' demo');
+    });
   };
 
   const originalPalItems = palItems;

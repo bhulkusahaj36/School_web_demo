@@ -130,6 +130,8 @@ async function fontsReady(page) {
 async function preview(page, name) {
   if (!shotDir) return;
   await fontsReady(page);
+  // Capture stable dashboards, not temporary role-selection notifications.
+  await page.locator('#toasts .toast').first().waitFor({ state: 'hidden', timeout: 7000 });
   await page.evaluate(() => window.scrollTo(0, 0));
   await settled(page);
   await page.screenshot({ path: path.join(shotDir, 'preview-' + name + '.png'), fullPage: false, animations: 'disabled' });

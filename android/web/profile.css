@@ -155,3 +155,7 @@ html[data-android-portal] .bnav button:focus-visible { outline-offset: -3px; }
 @media (max-width: 339px) {
   html[data-android-portal] #hdr .rolechip .rl { max-width: 56px; }
 }
+
+/* Prevent narrow dashboard KPI badges from clipping within their cards. */
+html[data-android-portal] .kpi .k { flex-wrap: wrap; justify-content: flex-start; align-items: flex-start; min-width: 0; }
+html[data-android-portal] .kpi .k .demo-chip { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
