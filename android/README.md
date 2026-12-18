@@ -1,0 +1,44 @@
+# Anandvan School Demo – Android Phase 1
+
+This is an offline Android companion to the fictional Gujarati-first school portal.
+It has six demo roles: Parent, Student, Teacher, Principal, Trustee, and Clerk.
+Public visitor pages remain on the website, not in this app.
+
+## Build (debug only)
+
+Prerequisites: JDK 17, Android SDK platform 36, SDK build tools, Python 3, and an
+up-to-date Android System WebView on devices (Android 8.0/API 26 or newer).
+From the repository root:
+
+```sh
+cd android
+./gradlew --no-daemon :app:lintDebug :app:testDebugUnitTest :app:assembleDebug
+```
+
+Windows: use `gradlew.bat` and set `PYTHON=python` if needed.
+The APK is at `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+The build generates an Android-only HTML profile from the checked-in website
+`index.html` into the app build directory; do not edit generated assets. Update
+the shared website source and rebuild its HTML separately before repackaging.
+
+## Scope and security
+
+This is a demo, not a production school information system. No real student
+records, passwords, payment processing, cloud synchronization, or production
+identity service. Demo data changes are stored on the device. The Android
+wrapper restricts loading to local packaged assets and has no internet
+permission or native JavaScript bridge. Use an updated WebView for this demo.
+The first deliverable is a debug-signed APK for testing, not a Play Store release.
+
+Gradle wrapper 8.13 comes from the official Gradle release and uses the
+published distribution SHA-256. Bundled Noto Sans Gujarati is distributed under
+SIL Open Font License 1.1 (see web/fonts/OFL.txt). Its upstream blob is
+3c760c2d69bf49c43d6fa2a0bed24c1b59263b43 in google/fonts, SHA-256
+9901d8552f1dd5d2c50dbd4caa6f6e174e74e8264f06594ab259ae6e7b1ac428.
+
+## Backlog (not part of Phase 1)
+
+Native screens, real identity and backend services, push notifications, online
+sync, native document sharing/printing, physical-device acceptance, production
+release signing and Play Store publication require separate review and approval.

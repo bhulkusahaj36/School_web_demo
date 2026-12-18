@@ -1,0 +1,315 @@
+// Chromium approximation of the Android WebView asset/role profile, not a native device test.
+// Usage: node android/qa/profile-smoke.cjs <generated Android index.html>
+// The generated HTML's parent directory is the local asset root (including any bundled fonts).
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { chromium } = require('playwright');
+
+const input = process.argv[2];
+if (!input) throw new Error('Usage: node android/qa/profile-smoke.cjs <generated Android index.html>');
+const html = path.resolve(input);
+const assetRoot = path.dirname(html);
+assert.ok(fs.statSync(html).isFile(), 'Android HTML artifact must exist');
+const origin = 'https://appassets.androidplatform.net';
+const assetPrefix = '/assets/';
+const appUrl = origin + assetPrefix + 'index.html';
+const roles = ['parent', 'student', 'teacher', 'principal', 'trustee', 'clerk'];
+const allowed = [...roles].sort();
+const publicPaths = ['', 'visitor', 'enquiry', 'track', 'teachers', 'about', 'gallery',
+  'careers', 'contact', 'events', 'calendar', 'notices', 'tour', 'brand'];
+const invalidPaths = ['not-a-route', '%', '%E0%A4%A', '%76isitor', '%65nquiry',
+  'enquiry/?q=example', 'visitor/home', 'parent/does-not-exist'];
+const forbiddenHref = publicPaths.map(p => '#/' + p);
+const shotDir = process.env.SCHOOL_SMOKE_SCREENSHOTS;
+if (shotDir) fs.mkdirSync(shotDir, { recursive: true });
+const contentTypes = {
+  '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8', '.json': 'application/json',
+  '.woff': 'font/woff', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.otf': 'font/otf',
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg',
+};
+const failures = [];
+let visited = 0, trusteeChecked = 0, negatives = 0;
+
+async function fresh(browser, width, seededSession = null) {
+  const context = await browser.newContext({
+    viewport: { width, height: 900 }, timezoneId: 'Asia/Kolkata',
+    reducedMotion: 'reduce', serviceWorkers: 'block',
+  });
+  const unexpected = [];
+  await context.route(/^https?:\/\//, async route => {
+    const request = route.request();
+    const u = new URL(request.url());
+    // Serve only the same local assets that would be packaged in the APK.
+    if (u.origin !== origin || !u.pathname.startsWith(assetPrefix) || request.method() !== 'GET') {
+      unexpected.push(u.origin + u.pathname);
+      return route.abort();
+    }
+    let file;
+    try {
+      const relative = decodeURIComponent(u.pathname.slice(assetPrefix.length));
+      file = relative === 'index.html' ? html : path.resolve(assetRoot, relative);
+      assert.ok(file.startsWith(assetRoot + path.sep), 'asset path outside root');
+      assert.ok(fs.statSync(file).isFile(), 'asset missing');
+    } catch (_) {
+      unexpected.push('Missing or unsafe local asset: ' + u.pathname);
+      return route.abort();
+    }
+    return route.fulfill({ path: file, contentType: contentTypes[path.extname(file).toLowerCase()] || 'application/octet-stream' });
+  });
+  const page = await context.newPage();
+  page.setDefaultTimeout(8000);
+  page.setDefaultNavigationTimeout(12000);
+  await page.clock.setFixedTime(new Date('2026-12-14T10:00:00+05:30'));
+  await page.addInitScript(session => {
+    document.addEventListener('securitypolicyviolation', () => { window.__profileCsp = true; });
+    // Inject initial stale-session fixtures only once per browser context, not on reload.
+    if (!sessionStorage.getItem('__profileTestSeeded')) {
+      sessionStorage.setItem('__profileTestSeeded', '1');
+      if (session) localStorage.setItem('anandvan.session', JSON.stringify(session));
+    }
+  }, seededSession);
+  const errors = [];
+  page.on('pageerror', err => errors.push(err.message));
+  page.on('console', msg => {
+    if (msg.type() === 'error' || msg.type() === 'warning') errors.push(msg.text());
+  });
+  return {
+    page, context, unexpected, errors,
+    async verifyClean() {
+      assert.deepEqual(unexpected, [], 'profile requested unexpected network or missing assets');
+      assert.deepEqual(errors, [], 'browser console or page errors');
+      assert.equal(await page.evaluate(() => !!window.__profileCsp), false, 'CSP violation');
+      assert.equal(new URL(page.url()).origin, origin, 'profile navigated away from local asset origin');
+    },
+  };
+}
+
+async function settled(page) {
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+}
+
+async function verifyChooser(page) {
+  await page.waitForFunction(() => location.hash === '#/app-welcome' && document.body.dataset.role === 'chooser' &&
+    !!document.querySelector('#android-welcome'));
+  await page.locator('#android-welcome').waitFor({ state: 'visible' });
+  await settled(page);
+  const data = await page.evaluate(() => {
+    const chooser = document.querySelector('#android-welcome');
+    return {
+      roles: [...chooser.querySelectorAll('[data-act="setRole"][data-role]')].map(el => el.dataset.role).sort(),
+      visitorCards: document.querySelectorAll('[data-act="setRole"][data-role="visitor"]').length,
+      text: chooser.innerText,
+      width: innerWidth, scrollWidth: document.documentElement.scrollWidth,
+    };
+  });
+  assert.deepEqual(data.roles, allowed, 'chooser contains exactly six internal role controls');
+  assert.equal(data.visitorCards, 0, 'visitor role rendered');
+  assert.match(data.text, /ડેમો|demo/i, 'chooser does not identify demo');
+  assert.ok(data.scrollWidth <= data.width + 1, 'chooser horizontal page overflow');
+  await verifyNoPublicLinks(page);
+}
+
+async function verifyNoPublicLinks(page) {
+  const links = await page.locator('a[href^="#/"]').evaluateAll(nodes => nodes.map(a => a.getAttribute('href')));
+  assert.deepEqual(links.filter(href => forbiddenHref.includes(href)), [], 'public route link rendered in Android DOM');
+}
+
+async function select(page, role) {
+  await verifyChooser(page);
+  await page.locator('#android-welcome [data-act="setRole"][data-role="' + role + '"]').click();
+  await page.waitForFunction(role => document.body.dataset.role === role && location.hash === '#/' + role, role);
+  await settled(page);
+}
+
+async function changeLang(page, lang) {
+  const control = page.locator('[data-act="lang"][data-v="' + lang + '"]:visible').first();
+  assert.ok(await control.count(), 'Android profile needs a visible language switch');
+  await control.click();
+  await page.waitForFunction(lang => document.documentElement.lang === lang, lang);
+  await settled(page);
+}
+
+async function verifyHome(page, role, lang, width) {
+  const data = await page.evaluate(() => ({
+    lang: document.documentElement.lang, role: document.body.dataset.role,
+    text: document.querySelector('#main').innerText.trim(),
+    gate: !!document.querySelector('#main .gate, #main .lockov, #android-welcome'),
+    width: innerWidth, scrollWidth: document.documentElement.scrollWidth,
+    csp: !!window.__profileCsp,
+  }));
+  assert.equal(data.role, role);
+  assert.equal(data.lang, lang);
+  assert.equal(data.gate, false, 'member portal is missing or gated');
+  assert.ok(data.text.length >= 40 && !/આ પાનું બતાવવામાં તકલીફ આવી|આ પાનું મળ્યું નથી/.test(data.text), 'portal content missing');
+  assert.ok(data.scrollWidth <= data.width + 1, 'horizontal page overflow: ' + data.scrollWidth + ' > ' + data.width);
+  assert.equal(data.csp, false, 'CSP violation');
+  await verifyNoPublicLinks(page);
+  if (role === 'trustee') {
+    const result = await page.evaluate(() => {
+      const tables = Array.from(document.querySelectorAll('#main table.reg.trustee-summary'));
+      const cells = tables.flatMap(table => [...table.querySelectorAll('td.num')]);
+      const digits = value => String(value).replace(/[૦-૯]/g, d => String('૦૧૨૩૪૫૬૭૮૯'.indexOf(d))).replace(/[^0-9]/g, '');
+      return {
+        rows: tables.map(table => table.tBodies[0].rows.length),
+        numericReadable: cells.length === 14 && cells.every(td =>
+          td.textContent.trim() && getComputedStyle(td).whiteSpace === 'nowrap' && td.scrollWidth <= td.clientWidth + 1),
+        contained: tables.every(table => {
+          const wrapper = table.parentElement, card = table.closest('.card');
+          if (!card || !wrapper.classList.contains('tw')) return false;
+          const s = getComputedStyle(card), a = wrapper.getBoundingClientRect(), b = card.getBoundingClientRect();
+          return a.left >= b.left + parseFloat(s.borderLeftWidth) + parseFloat(s.paddingLeft) - 1 &&
+            a.right <= b.right - parseFloat(s.borderRightWidth) - parseFloat(s.paddingRight) + 1 &&
+            (wrapper.scrollWidth <= wrapper.clientWidth + 1 || wrapper.tabIndex === 0);
+        }),
+        totalMatches: digits(document.querySelector('#t-coll')?.textContent) === digits(feeTotals().collected),
+      };
+    });
+    assert.deepEqual(result.rows, [3, 4, 5], 'trustee table row counts');
+    assert.ok(result.numericReadable && result.contained && result.totalMatches, 'trustee table layout or amounts regressed');
+    trusteeChecked++;
+  }
+  console.log('PASS ' + width + 'px ' + lang + ' ' + role);
+}
+
+async function check(label, page, fn) {
+  try { await fn(); }
+  catch (err) {
+    failures.push(label + ': ' + err.message);
+    console.error('FAIL ' + failures[failures.length - 1]);
+    if (shotDir) {
+      try { await page.screenshot({ path: path.join(shotDir, 'android-' + label.replace(/[^\w-]+/g, '-') + '.png'), fullPage: true }); }
+      catch (_) { /* keep original assertion failure */ }
+    }
+  }
+}
+
+async function run() {
+  const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
+  const browser = await chromium.launch(executablePath ? { executablePath } : {});
+  try {
+    for (const width of [360, 768, 1440]) {
+      for (const lang of ['gu', 'en']) {
+        for (const role of roles) {
+          const env = await fresh(browser, width);
+          const { page } = env;
+          try {
+            await check(width + ' ' + lang + ' ' + role, page, async () => {
+              await page.goto(appUrl);
+              await verifyChooser(page);
+              await changeLang(page, lang);
+              await select(page, role);
+              await verifyHome(page, role, lang, width);
+              await env.verifyClean();
+              visited++;
+            });
+          } finally { await env.context.close(); }
+        }
+      }
+    }
+    // Every negative route is tested from a selected member, not just an empty session.
+    for (const badPath of [...publicPaths, ...invalidPaths, 'teacher', 'teacher/marks']) {
+      const env = await fresh(browser, 360);
+      const { page } = env;
+      try {
+        await check('denied ' + (badPath || 'empty route'), page, async () => {
+          await page.goto(appUrl);
+          await select(page, 'parent');
+          await page.evaluate(hash => { location.hash = '#/' + hash; }, badPath);
+          await verifyChooser(page);
+          await env.verifyClean();
+          negatives++;
+        });
+      } finally { await env.context.close(); }
+    }
+    for (const staleRole of ['visitor', 'invalid-role', 'teacher']) {
+      const env = await fresh(browser, 360, { role: staleRole, lang: 'en', present: false, dataSaver: 'off' });
+      try {
+        await check('startup with stored role ' + staleRole, env.page, async () => {
+          await env.page.goto(appUrl + '#/teacher/marks');
+          await verifyChooser(env.page);
+          await env.verifyClean();
+          negatives++;
+        });
+      } finally { await env.context.close(); }
+    }
+    const env = await fresh(browser, 360);
+    const { page } = env;
+    try {
+      await check('role switching, navigation, persistence, reset', page, async () => {
+        await page.goto(appUrl);
+        await changeLang(page, 'en');
+        await select(page, 'parent');
+        // User-facing mobile More and palette must not advertise public navigation.
+        const more = page.locator('[data-act="moreNav"]:visible').first();
+        assert.ok(await more.count(), 'mobile More navigation missing');
+        await more.click();
+        await page.locator('#dlg[open]').waitFor();
+        await verifyNoPublicLinks(page);
+        await page.keyboard.press('Escape');
+        await page.locator('#dlg[open]').waitFor({ state: 'hidden' });
+        // palItems() checks routing metadata as well as entries hidden by search.
+        const publicPalette = await page.evaluate(hrefs => palItems().filter(item => hrefs.includes(item.href)).length, forbiddenHref);
+        assert.equal(publicPalette, 0, 'command palette exposes public navigation');
+        const palette = page.locator('[data-act="palette"]:visible').first();
+        assert.ok(await palette.count(), 'member search missing');
+        await palette.click();
+        await page.locator('#dlg[open] #palq').fill('admission enquiry');
+        assert.equal(await page.locator('#pallist [data-act="palGo"]').count(), 0, 'public enquiry advertised by member search');
+        await page.keyboard.press('Escape');
+        await page.locator('#dlg[open]').waitFor({ state: 'hidden' });
+        for (const sharedPath of ['privacy', 'verify']) {
+          await page.evaluate(hash => { location.hash = '#/' + hash; }, sharedPath);
+          await page.waitForFunction(hash => location.hash === '#/' + hash && document.body.dataset.role === 'parent', sharedPath);
+          await settled(page);
+          assert.equal(await page.locator('#android-welcome, #main .gate').count(), 0, 'shared member route gated');
+          await verifyNoPublicLinks(page);
+        }
+        await page.evaluate(() => { location.hash = '#/parent'; });
+        await page.waitForFunction(() => location.hash === '#/parent' && document.body.dataset.role === 'parent');
+        const picker = page.locator('[data-act="rolePicker"]:visible').first();
+        assert.ok(await picker.count(), 'role switch missing from member portal');
+        await picker.click();
+        // Reuse role controls whether role switching opens a dialog or the dedicated chooser.
+        const roleButtons = page.locator('[data-act="setRole"][data-role]:visible');
+        await roleButtons.first().waitFor();
+        assert.deepEqual((await roleButtons.evaluateAll(nodes => nodes.map(el => el.dataset.role))).sort(), allowed);
+        await page.locator('[data-act="setRole"][data-role="student"]:visible').first().click();
+        await page.waitForFunction(() => location.hash === '#/student' && document.body.dataset.role === 'student');
+        // Persist only synthetic test data, not any real records.
+        await page.evaluate(() => { S.meta.__androidProfileSmoke = 'synthetic-persistence-marker'; save(); });
+        await page.reload();
+        await verifyChooser(page);
+        assert.equal(await page.evaluate(() => S.meta.__androidProfileSmoke), 'synthetic-persistence-marker');
+        assert.equal(await page.locator('html').getAttribute('lang'), 'en', 'language preference was not preserved on restart');
+        await select(page, 'student');
+        // Reset from chooser/portal state using existing confirmation path.
+        const reset = page.locator('[data-act="reset"]:visible').first();
+        if (await reset.count()) await reset.click();
+        else await page.evaluate(() => ACT.reset());
+        await page.locator('#dlg[open] [data-act="confirmOk"]').waitFor();
+        await page.keyboard.press('Escape');
+        await page.locator('#dlg[open]').waitFor({ state: 'hidden' });
+        assert.equal(await page.evaluate(() => S.meta.__androidProfileSmoke), 'synthetic-persistence-marker', 'cancel reset lost data');
+        if (await reset.count()) await reset.click();
+        else await page.evaluate(() => ACT.reset());
+        await page.locator('#dlg[open] [data-act="confirmOk"]').click();
+        await page.waitForFunction(() => S.meta.__androidProfileSmoke === undefined);
+        // Guard against a forged visitor role action, even when called directly in a demo.
+        await page.evaluate(() => ACT.setRole({ dataset: { role: 'visitor' } }));
+        await verifyChooser(page);
+        await env.verifyClean();
+      });
+    } finally { await env.context.close(); }
+  } finally { await browser.close(); }
+  if (visited !== 36) failures.push('expected 36 passing role homes, got ' + visited);
+  if (trusteeChecked !== 6) failures.push('expected 6 passing trustee table checks, got ' + trusteeChecked);
+  const expectedNegatives = publicPaths.length + invalidPaths.length + 2 + 3;
+  if (negatives !== expectedNegatives) failures.push('expected ' + expectedNegatives + ' passing invalid-route/startup cases, got ' + negatives);
+  console.log(visited + '/36 Android role-home views passed; ' + trusteeChecked + '/6 trustee layouts passed');
+  console.log(negatives + '/' + expectedNegatives + ' denied route/startup cases passed; ' + failures.length + ' failures');
+  if (failures.length) process.exitCode = 1;
+}
+run().catch(err => { console.error(err); process.exitCode = 1; });
