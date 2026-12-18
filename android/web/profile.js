@@ -11,6 +11,14 @@
     trustee: ['નાણાકીય ઝલક અને આયોજન', 'Finances & planning'],
     clerk: ['પ્રવેશ, રજિસ્ટર અને ફી', 'Admissions, records & fees'],
   });
+  const CAMPUS_LINKS = Object.freeze({
+    student: ['student/homework', 'student/results', 'student/notices', 'student/calendar'],
+    parent: ['parent/homework', 'parent/results', 'parent/notices', 'parent/fees'],
+    teacher: ['teacher/homework', 'teacher/marks', 'teacher/notices', 'teacher/timetable'],
+    principal: ['principal/approvals', 'principal/notices', 'principal/staffatt', 'principal/admissions'],
+    trustee: ['trustee/forecast', 'trustee/enrolment', 'trustee/defaulters', 'trustee/hiring'],
+    clerk: ['clerk/register', 'clerk/fees', 'clerk/certs', 'clerk/receipts'],
+  });
   const SHARED = new Set(['privacy', 'privacy/request', 'verify']);
   const WELCOME = 'app-welcome';
   const WELCOME_HASH = '#/' + WELCOME;
@@ -75,6 +83,136 @@
     });
   }
 
+  function campusArt(kind, role) {
+    return `<span class="app-campus-${kind}" data-campus-role="${role}" aria-hidden="true"></span>`;
+  }
+
+  function campusActions(role) {
+    const nav = NAV[role];
+    return `<nav class="app-campus-actions" data-campus-role="${role}" aria-label="${L('ઝડપી લિંક્સ', 'Quick links')}">${CAMPUS_LINKS[role].map((path, i) => {
+      const item = nav.find(it => it[0] === path);
+      if (!item || !belongsTo(path, role)) return '';
+      const label = L(item[1], item[2]);
+      return `<a class="app-campus-action" data-campus-route="${path}" href="#/${path}"><span class="app-campus-action-icon app-campus-tone-${i % 2}" aria-hidden="true">${icon(item[3])}</span><b>${esc(label)}</b><span class="app-chevron" aria-hidden="true"></span></a>`;
+    }).join('')}</nav>`;
+  }
+
+  function campusHero(role, title, content) {
+    return `<section class="app-campus-hero" data-campus-role="${role}"><div class="app-campus-hero-copy"><h2>${esc(title)}</h2>${content}</div>${campusArt('scene', role)}</section>`;
+  }
+
+  function staffGreeting(role) {
+    const r = ROLES[role];
+    return `<section class="app-campus-greeting" data-campus-role="${role}">${campusArt('portrait', role)}<div class="app-campus-greeting-copy"><b>${esc(L('નમસ્તે, ' + r.gu + '!', 'Hello, ' + r.en + '!'))}</b><p>${esc(r.who)}</p></div></section>`;
+  }
+
+  function syncTeacherCampusCount() {
+    const main = $('#main');
+    if (!main || main.dataset.campusRole !== 'teacher' || !Array.isArray(UI.att?.marks)) return;
+    ['P', 'A', 'L'].forEach(status => {
+      const output = main.querySelector('[data-campus-count="' + status + '"]');
+      const count = UI.att.marks.filter(mark => mark === status).length;
+      if (output) output.textContent = L(gu(count), String(count));
+    });
+  }
+
+  const originalAttCounts = attCounts;
+  attCounts = function () {
+    originalAttCounts();
+    syncTeacherCampusCount();
+  };
+
+  // Move and restyle the real role-home content rather than replacing its
+  // controls, records, charts, forms, consent prompts or attendance workflow.
+  function decorateCampusHome(role) {
+    const main = $('#main');
+    const head = main.querySelector('.ph');
+    if (!head) return;
+    main.dataset.campusRole = role;
+    head.querySelectorAll(':scope > .rb').forEach(el => el.remove());
+
+    function markGreeting(el) {
+      el.classList.add('app-campus-greeting');
+      el.dataset.campusRole = role;
+      const copy = el.querySelector(':scope > div');
+      if (copy) copy.classList.add('app-campus-greeting-copy');
+      el.insertAdjacentHTML('afterbegin', campusArt('portrait', role));
+    }
+    function markHero(el) {
+      el.classList.add('app-campus-hero');
+      el.dataset.campusRole = role;
+      const copy = el.querySelector(':scope > div');
+      if (copy) copy.classList.add('app-campus-hero-copy');
+      el.insertAdjacentHTML('beforeend', campusArt('scene', role));
+    }
+    function after(el, html) { if (el) el.insertAdjacentHTML('afterend', html); }
+
+    if (role === 'student') {
+      markGreeting(head);
+      const schedule = timetable(today());
+      const snippet = schedule && schedule.length
+        ? `<ul class="app-campus-schedule">${schedule.slice(0, 3).map(([from, , subject, brk]) => `<li><time>${esc(fmtTime12(from))}</time><span>${esc(ttLbl(subject, brk))}</span></li>`).join('')}</ul>`
+        : `<p>${L('આજે શાળા બંધ છે.', 'No school today.')}</p>`;
+      after(head, campusHero(role, L('આજનું સમયપત્રક', 'Today’s timetable'), snippet));
+      after(main.querySelector('.app-campus-hero'), campusActions(role));
+    } else if (role === 'parent') {
+      markGreeting(head);
+      const child = hetvi();
+      const [status, tone] = todayStatus(child.id);
+      const trans = { 'હાજર': 'Present', 'ગેરહાજર': 'Absent', 'રજા': 'Holiday', 'રજા (મંજૂર)': 'Approved leave', 'હાજરી હજી ભરાઈ નથી': 'Attendance not marked' };
+      const statusMark = tone === 'ok' ? 'check' : tone === 'bad' ? 'alert' : 'clock';
+      const snapshot = `<div class="app-campus-status ${esc(tone || 'pending')}">${icon(statusMark)}<b>${esc(L(status, trans[status] || status))}</b></div><p>${esc(dispName(child, 'first'))} · ${esc(secLabel(child.sectionId))}</p>`;
+      after(head, campusHero(role, L('આજની હાજરી', 'Today’s attendance'), snapshot));
+      // Keep the original consent prompt before the task shortcuts.
+      after(main.querySelector('.cprompt, .creminder') || main.querySelector('.app-campus-hero'), campusActions(role));
+    } else {
+      // The actual existing heading becomes the illustrated task hero, with
+      // its existing action controls still attached.
+      markHero(head);
+      main.insertAdjacentHTML('afterbegin', staffGreeting(role));
+      const greeting = main.querySelector('.app-campus-greeting');
+      if (head.previousElementSibling !== greeting) greeting.after(head);
+      if (role === 'teacher') {
+        if (main.querySelector('[role="status"]') && Array.isArray(UI.att?.marks)) {
+          head.insertAdjacentHTML('beforeend', `<div class="app-campus-att-stats">${[['P','હાજર','Present','ok','check'], ['A','ગેરહાજર','Absent','bad','alert'], ['L','રજા','Leave','warn','door']].map(([code, guText, enText, tone, ic]) => `<div class="app-campus-att-stat ${tone}"><span>${icon(ic)} ${L(guText, enText)}</span><strong data-campus-count="${code}"></strong></div>`).join('')}</div>`);
+          syncTeacherCampusCount();
+        }
+        const footer = main.querySelector(':scope > footer');
+        if (footer) footer.insertAdjacentHTML('beforebegin', campusActions(role));
+        else main.insertAdjacentHTML('beforeend', campusActions(role));
+      } else if (role === 'principal') {
+        const kpis = main.querySelector('.kpis');
+        if (kpis) {
+          const top = [['[data-track="pr.att.school"]','users'], ['[data-testid="kpi-teachers"]','chalk'], ['[data-track="pr.approvals"]','check']];
+          // Existing KPI nodes and original routes are preserved, only reordered.
+          top.slice().reverse().forEach(([query, ic], i) => {
+            const card = kpis.querySelector(query)?.closest('.kpi');
+            if (card) {
+              card.classList.add('app-campus-highlight', 'app-campus-highlight-' + (2 - i));
+              card.insertAdjacentHTML('afterbegin', '<span class="app-campus-kpi-icon" aria-hidden="true">' + icon(ic) + '</span>');
+              kpis.prepend(card);
+            }
+          });
+        }
+        after(kpis || head, campusActions(role));
+      } else if (role === 'trustee') {
+        const kpis = main.querySelector('.kpis');
+        if (kpis) {
+          const collected = kpis.querySelector('#t-coll')?.closest('.kpi');
+          if (collected) kpis.prepend(collected);
+          kpis.classList.add('app-campus-finance');
+        }
+        after(kpis || head, campusActions(role));
+      } else if (role === 'clerk') {
+        after(head, campusActions(role));
+      }
+    }
+
+    // Presentation mode and localization also apply to app-added text.
+    presentScrub(main);
+    I18N.sync();
+  }
+
   function showChooser() {
     const entering = document.body.dataset.role !== 'chooser' || !$('#android-welcome');
     // Do not leave previous role content, print previews or messages behind.
@@ -99,8 +237,9 @@
     document.documentElement.dataset.scale = SES.textScale;
     document.documentElement.lang = SES.lang === 'en' ? 'en' : 'gu';
     $('#hdr').innerHTML = `<div class="toran" aria-hidden="true"></div>
-      <div class="bar app-welcome-bar"><div class="brand">${emblem(42)}<span><b>${esc(L(brandName(), brandNameEn()))}</b><small>${L('શાળા પોર્ટલ', 'School portal')}</small></span></div>${langSeg()}</div>`;
+      <div class="bar app-welcome-bar"><div class="brand">${emblem(42)}<span><b>Bhulku</b><small>${esc(L(brandName(), brandNameEn()))}</small></span></div>${langSeg()}</div>`;
     clearNavigation();
+    delete $('#main').dataset.campusRole;
     $('#main').innerHTML = `<section id="android-welcome" aria-labelledby="android-welcome-title">
       <div class="app-intro">
         <div class="app-intro-copy">
@@ -112,14 +251,14 @@
       </div>
       <div class="rolecards app-rolecards">${APP_ROLES.map(k => {
         const r = ROLES[k];
-        return `<button type="button" class="rcard" data-role="${k}" data-act="setRole"><span class="app-tile-top"><span class="rg">${icon(r.ic)}</span><span class="app-chevron" aria-hidden="true"></span></span><span class="app-role-text"><b>${esc(L(r.gu, r.en))}</b><span class="app-role-desc">${esc(L(...ROLE_DETAILS[k]))}</span></span></button>`;
+        return `<button type="button" class="rcard" data-role="${k}" data-act="setRole">${campusArt('portrait', k)}<span class="app-role-text"><b>${esc(L(r.gu, r.en))}</b><span class="app-role-desc">${esc(L(...ROLE_DETAILS[k]))}</span></span></button>`;
       }).join('')}</div>
       <div class="app-welcome-foot">
         <p class="small muted">${L('વાસ્તવિક વિદ્યાર્થી કે શાળાની માહિતી દાખલ કરશો નહીં.', 'Do not enter real student or school information.')}</p>
         <div class="row"><button class="btn ghost sm" data-act="reset">${icon('refresh')} ${L('ડેમો ડેટા રીસેટ કરો', 'Reset demo data')}</button>${sizeSeg()}</div>
       </div>
     </section>`;
-    document.title = L('ભૂમિકા પસંદ કરો · ડેમો', 'Choose your role · demo');
+    document.title = 'Bhulku · ' + L('ભૂમિકા પસંદ કરો', 'Choose your role');
     presentScrub($('#hdr'));
     I18N.sync();
     if (entering) {
@@ -136,15 +275,9 @@
       showChooser();
       return;
     }
+    delete $('#main').dataset.campusRole;
     originalRender();
-    if (!locked() && path === SES.role) {
-      const heading = $('#main .ph');
-      if (heading && heading.querySelector('.rb')) {
-        heading.classList.add('app-home-head');
-        const copy = heading.querySelector(':scope > div');
-        if (copy) copy.classList.add('app-head-copy');
-      }
-    }
+    if (!locked() && path === SES.role) decorateCampusHome(SES.role);
     sanitizeLinks($('#hdr'));
     sanitizeLinks($('#side'));
     sanitizeLinks($('#bnav'));
@@ -158,8 +291,8 @@
     const role = ROLES[SES.role];
     const brand = $('#hdr .bname');
     if (brand && role) {
-      brand.querySelector('b').textContent = L(brandName(), brandNameEn());
-      brand.querySelector('small').textContent = L('ઑફલાઇન ડેમો', 'Offline demo');
+      brand.querySelector('b').textContent = 'Bhulku';
+      brand.querySelector('small').textContent = L(brandName(), brandNameEn()) + ' · ' + L('ઑફલાઇન ડેમો', 'Offline demo');
     }
     const bar = $('#hdr .bar');
     if (bar) {

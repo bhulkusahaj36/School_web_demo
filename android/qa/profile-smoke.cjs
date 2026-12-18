@@ -18,8 +18,19 @@ assert.ok(fs.statSync(html).isFile(), 'Android HTML artifact must exist');
 const origin = 'https://appassets.androidplatform.net';
 const assetPrefix = '/assets/';
 const appUrl = origin + assetPrefix + 'index.html';
+const roleAtlas = 'art/campus-roles.webp';
+const sceneAtlas = 'art/campus-scenes.webp';
+const allowedAssets = new Set(['index.html', 'fonts/NotoSansGujarati.woff2', 'art/school-welcome.webp', roleAtlas, sceneAtlas]);
 const roles = ['parent', 'student', 'teacher', 'principal', 'trustee', 'clerk'];
 const allowed = [...roles].sort();
+const actionRoutes = {
+  parent: ['homework', 'results', 'notices', 'fees'],
+  student: ['homework', 'results', 'notices', 'calendar'],
+  teacher: ['homework', 'marks', 'notices', 'timetable'],
+  principal: ['approvals', 'notices', 'staffatt', 'admissions'],
+  trustee: ['forecast', 'enrolment', 'defaulters', 'hiring'],
+  clerk: ['register', 'fees', 'certs', 'receipts'],
+};
 const publicPaths = ['', 'visitor', 'enquiry', 'track', 'teachers', 'about', 'gallery',
   'careers', 'contact', 'events', 'calendar', 'notices', 'tour', 'brand'];
 const invalidPaths = ['not-a-route', '%', '%E0%A4%A', '%76isitor', '%65nquiry',
@@ -35,13 +46,15 @@ const contentTypes = {
   '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp',
 };
 const failures = [];
-let visited = 0, trusteeChecked = 0, negatives = 0, narrowChecked = 0;
+let visited = 0, trusteeChecked = 0, negatives = 0, narrowChecked = 0, actionHomes = 0;
 
 function verifyAssetBudget() {
   const htmlBytes = fs.statSync(html).size;
   const gzipBytes = zlib.gzipSync(fs.readFileSync(html), { level: 9 }).length;
   const fontBytes = fs.statSync(path.join(assetRoot, 'fonts', 'NotoSansGujarati.woff2')).size;
   const artBytes = fs.statSync(path.join(assetRoot, 'art', 'school-welcome.webp')).size;
+  const roleArtBytes = fs.statSync(path.join(assetRoot, roleAtlas)).size;
+  const sceneArtBytes = fs.statSync(path.join(assetRoot, sceneAtlas)).size;
   const bundledBytes = (function treeSize(dir) {
     return fs.readdirSync(dir, { withFileTypes: true }).reduce((total, entry) => {
       const file = path.join(dir, entry.name);
@@ -52,8 +65,10 @@ function verifyAssetBudget() {
   assert.ok(gzipBytes <= 300 * 1024, 'Android HTML exceeds 300 KiB gzip-9 budget');
   assert.ok(fontBytes <= 320 * 1024, 'Gujarati WOFF2 font exceeds 320 KiB budget');
   assert.ok(artBytes > 0 && artBytes < 85000, 'School welcome WebP exceeds 85 KB budget or is empty');
+  assert.ok(roleArtBytes > 0 && roleArtBytes <= 100000 && sceneArtBytes > 0 && sceneArtBytes <= 100000, 'Campus sprite atlases must be present and each fit 100 KB');
+  assert.ok(artBytes + roleArtBytes + sceneArtBytes <= 250000, 'Total bundled artwork exceeds 250 KB');
   assert.ok(bundledBytes <= 2 * 1024 * 1024, 'Bundle exceeds 2 MiB raw asset budget');
-  console.log('Android asset budget PASS: ' + htmlBytes + ' HTML bytes, ' + gzipBytes + ' compressed HTML bytes, ' + fontBytes + ' local font bytes, ' + artBytes + ' local WebP bytes, ' + bundledBytes + ' total asset bytes');
+  console.log('Android asset budget PASS: ' + htmlBytes + ' HTML bytes, ' + gzipBytes + ' compressed HTML bytes, ' + fontBytes + ' local font bytes, ' + (artBytes + roleArtBytes + sceneArtBytes) + ' local WebP bytes, ' + bundledBytes + ' total asset bytes');
 }
 
 async function fresh(browser, width, seededSession = null) {
@@ -62,13 +77,14 @@ async function fresh(browser, width, seededSession = null) {
     reducedMotion: 'reduce', serviceWorkers: 'block',
   });
   const unexpected = [];
-  const localFontRequests = [];
-  const localArtRequests = [];
+  const localRequests = new Set();
   await context.route(/^https?:\/\//, async route => {
     const request = route.request();
     const u = new URL(request.url());
     // Serve only the same local assets that would be packaged in the APK.
-    if (u.origin !== origin || !u.pathname.startsWith(assetPrefix) || request.method() !== 'GET') {
+    if (u.origin !== origin || !u.pathname.startsWith(assetPrefix) || request.method() !== 'GET' || u.search ||
+        !allowedAssets.has(u.pathname.slice(assetPrefix.length)) ||
+        (request.isNavigationRequest() && u.pathname !== assetPrefix + 'index.html')) {
       unexpected.push(u.origin + u.pathname);
       return route.abort();
     }
@@ -82,8 +98,7 @@ async function fresh(browser, width, seededSession = null) {
       unexpected.push('Missing or unsafe local asset: ' + u.pathname);
       return route.abort();
     }
-    if (u.pathname === assetPrefix + 'fonts/NotoSansGujarati.woff2') localFontRequests.push(u.pathname);
-    if (u.pathname === assetPrefix + 'art/school-welcome.webp') localArtRequests.push(u.pathname);
+    localRequests.add(u.pathname.slice(assetPrefix.length));
     return route.fulfill({ path: file, contentType: contentTypes[path.extname(file).toLowerCase()] || 'application/octet-stream' });
   });
   const page = await context.newPage();
@@ -105,10 +120,12 @@ async function fresh(browser, width, seededSession = null) {
   });
   return {
     page, context, unexpected, errors,
-    async verifyClean() {
+    async verifyClean(memberRendered = false) {
       assert.deepEqual(unexpected, [], 'profile requested unexpected network or missing assets');
-      assert.ok(localFontRequests.length > 0, 'profile did not request bundled Gujarati WOFF2 font');
-      assert.ok(localArtRequests.length > 0, 'profile did not request bundled welcome graphic');
+      assert.ok(localRequests.has('fonts/NotoSansGujarati.woff2'), 'profile did not request bundled Gujarati WOFF2 font');
+      assert.ok(localRequests.has('art/school-welcome.webp'), 'profile did not request bundled welcome graphic');
+      assert.ok(localRequests.has(roleAtlas), 'profile did not request bundled role atlas');
+      if (memberRendered) assert.ok(localRequests.has(sceneAtlas), 'profile did not request bundled scene atlas');
       assert.deepEqual(errors, [], 'browser console or page errors');
       assert.equal(await page.evaluate(() => !!window.__profileCsp), false, 'CSP violation');
       assert.equal(new URL(page.url()).origin, origin, 'profile navigated away from local asset origin');
@@ -142,11 +159,42 @@ async function preview(page, name) {
   await page.screenshot({ path: path.join(shotDir, 'preview-' + name + '.png'), fullPage: false, animations: 'disabled' });
 }
 
+// CSS sprites are images too: verify the computed URL, a non-zero painted
+// decorative element, and that the actual bundled atlas decodes successfully.
+async function verifyDecorativeSprite(scope, asset) {
+  const source = origin + assetPrefix + asset;
+  const result = await scope.evaluate(async (root, source) => {
+    const elements = [root, ...root.querySelectorAll('*')];
+    const matching = [];
+    for (const el of elements) {
+      const rect = el.getBoundingClientRect();
+      if (!rect.width || !rect.height || getComputedStyle(el).visibility === 'hidden') continue;
+      for (const pseudo of [null, '::before', '::after']) {
+        const style = getComputedStyle(el, pseudo);
+        if (!(style.backgroundImage === 'url("' + source + '")' || style.backgroundImage === 'url(' + source + ')')) continue;
+        if (pseudo && style.content === 'none') continue;
+        matching.push({ position: style.backgroundPosition, size: style.backgroundSize,
+          decorative: !!el.closest('[aria-hidden="true"]') || (!!pseudo && style.content === '""'),
+          contained: rect.left >= -1 && rect.right <= innerWidth + 1 });
+      }
+    }
+    const img = new Image();
+    img.src = source;
+    await img.decode();
+    return { matching, decoded: img.complete && img.naturalWidth > 0 && img.naturalHeight > 0 };
+  }, source);
+  assert.ok(result.decoded, asset + ' does not decode');
+  assert.ok(result.matching.length > 0, asset + ' is not used as visible CSS artwork');
+  assert.ok(result.matching.every(sprite => sprite.decorative && sprite.contained && sprite.size !== 'auto'), asset + ' sprite is not decorative, fitted or sliced');
+  return result.matching[0].position;
+}
+
 async function verifyChooser(page) {
   await page.waitForFunction(() => location.hash === '#/app-welcome' && document.body.dataset.role === 'chooser' &&
     !!document.querySelector('#android-welcome'));
   await page.locator('#android-welcome').waitFor({ state: 'visible' });
   await fontsReady(page);
+  assert.equal((await page.locator('#hdr .brand b').innerText()).trim(), 'Bhulku', 'Bhulku app brand missing from chooser');
   const hero = page.locator('#android-welcome img[src="art/school-welcome.webp"]');
   assert.equal(await hero.count(), 1, 'chooser must contain one dedicated local welcome image');
   await hero.waitFor({ state: 'visible' });
@@ -172,12 +220,28 @@ async function verifyChooser(page) {
   assert.equal(data.visitorCards, 0, 'visitor role rendered');
   assert.match(data.text, /ડેમો|demo/i, 'chooser does not identify demo');
   assert.ok(data.scrollWidth <= data.width + 1, 'chooser horizontal page overflow');
+  const rolePositions = [];
+  for (const role of roles) {
+    const portrait = page.locator('#android-welcome [data-act="setRole"][data-role="' + role + '"] .app-campus-portrait[data-campus-role="' + role + '"][aria-hidden="true"]');
+    assert.equal(await portrait.count(), 1, 'chooser role portrait missing or duplicated: ' + role);
+    rolePositions.push(await verifyDecorativeSprite(portrait, roleAtlas));
+  }
+  assert.equal(new Set(rolePositions).size, 6, 'each role chooser card must select its own sprite');
   await verifyNoPublicLinks(page);
 }
 
 async function verifyNoPublicLinks(page) {
-  const links = await page.locator('a[href^="#/"]').evaluateAll(nodes => nodes.map(a => a.getAttribute('href')));
-  assert.deepEqual(links.filter(href => forbiddenHref.includes(href)), [], 'public route link rendered in Android DOM');
+  const bad = await page.locator('a[href^="#/"]').evaluateAll(nodes => {
+    const role = document.body.dataset.role;
+    const shared = ['privacy', 'privacy/request', 'verify'];
+    return nodes.map(a => a.getAttribute('href')).filter(href => {
+      let route;
+      try { route = decodeURIComponent(href.slice(2)).split(/[?#]/)[0].replace(/\/$/, ''); }
+      catch (_) { return true; }
+      return route !== 'app-welcome' && (role === 'chooser' || !(route === role || route.startsWith(role + '/') || shared.includes(route)));
+    });
+  });
+  assert.deepEqual(bad, [], 'public, malformed or cross-role route link rendered in Android DOM');
 }
 
 async function select(page, role) {
@@ -233,6 +297,96 @@ async function verifyMenu(page, role) {
   await verifyNoPublicLinks(page);
 }
 
+async function verifyCampusHome(page, role, lang) {
+  const main = page.locator('#main[data-campus-role="' + role + '"]');
+  await main.waitFor({ state: 'visible' });
+  assert.equal((await page.locator('#hdr .brand b').innerText()).trim(), 'Bhulku', 'Bhulku app brand missing from member header');
+  for (const section of ['greeting', 'hero', 'actions']) {
+    const element = main.locator('.app-campus-' + section + '[data-campus-role="' + role + '"]');
+    assert.equal(await element.count(), 1, 'campus ' + section + ' missing or duplicated for ' + role);
+    await element.waitFor({ state: 'visible' });
+  }
+  const portrait = main.locator('.app-campus-greeting .app-campus-portrait[data-campus-role="' + role + '"][aria-hidden="true"]');
+  const scene = main.locator('.app-campus-hero .app-campus-scene[data-campus-role="' + role + '"][aria-hidden="true"]');
+  assert.equal(await portrait.count(), 1, 'role greeting portrait missing or duplicated');
+  assert.equal(await scene.count(), 1, 'role hero scene missing or duplicated');
+  await verifyDecorativeSprite(portrait, roleAtlas);
+  await verifyDecorativeSprite(scene, sceneAtlas);
+  const actions = main.locator('.app-campus-actions a.app-campus-action');
+  const data = await actions.evaluateAll(nodes => {
+    const rects = nodes.map(el => el.getBoundingClientRect());
+    return {
+      routes: nodes.map(el => el.dataset.campusRoute),
+      hrefs: nodes.map(el => el.getAttribute('href')),
+      labels: nodes.map(el => (el.getAttribute('aria-label') || el.innerText).trim()),
+      fitted: rects.every(rect => rect.width >= 47 && rect.height >= 47 && rect.left >= -1 && rect.right <= innerWidth + 1),
+      nonOverlapping: rects.every((a, i) => rects.every((b, j) => i === j || a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1)),
+    };
+  });
+  const expected = actionRoutes[role].map(sub => role + '/' + sub);
+  assert.deepEqual(data.routes.sort(), [...expected].sort(), 'each role must have four unique real destinations');
+  assert.deepEqual(data.hrefs.sort(), expected.map(route => '#/' + route).sort(), 'campus action route metadata and hrefs must match active role destinations');
+  assert.ok(data.labels.every(label => lang === 'gu' ? /[\u0a80-\u0aff]/.test(label) : /[A-Za-z]/.test(label) && !/[\u0a80-\u0aff]/.test(label)), 'action labels must use selected language');
+  assert.ok(data.fitted && data.nonOverlapping, 'campus action targets overlap, overflow or are smaller than 48px');
+  // Added campus layers must leave the original, data-backed home features intact.
+  const legacy = {
+    student: '.stars', parent: '.kpis .kpi', teacher: '[data-act="attReview"]',
+    principal: '[data-act="regCsv"]', trustee: '#t-coll', clerk: '#eqq',
+  };
+  assert.ok(await main.locator(legacy[role]).count(), 'existing ' + role + ' home feature was lost');
+  if (role === 'teacher') {
+    assert.equal(await main.locator('.app-campus-hero [aria-live]').count(), 0, 'teacher hero must not duplicate live attendance announcements');
+    assert.equal(await main.locator('.app-campus-hero [data-campus-count]').count(), 3, 'teacher attendance count summary missing');
+  }
+}
+
+async function verifyCampusActions(page, role, lang) {
+  // Click the new controls rather than synthesizing navigation. All four links
+  // must retain the underlying role portal and return via Android Back.
+  for (const sub of actionRoutes[role]) {
+    const route = role + '/' + sub;
+    await page.locator('.app-campus-actions .app-campus-action[data-campus-route="' + route + '"]').click();
+    await page.waitForFunction(route => location.hash === '#/' + route && !document.querySelector('#main .app-campus-actions'), route);
+    await settled(page);
+    const valid = await page.evaluate(role => document.body.dataset.role === role && !document.querySelector('#android-welcome, #main .gate, #main .lockov') && document.querySelector('#main').innerText.trim().length >= 40 && !/આ પાનું બતાવવામાં તકલીફ આવી|આ પાનું મળ્યું નથી/.test(document.querySelector('#main').innerText), role);
+    assert.equal(valid, true, 'campus action did not render its member route: ' + route);
+    await verifyNoPublicLinks(page);
+    assert.equal(await page.evaluate(() => window.AnandvanAndroidBack()), true, 'Android Back did not accept member subroute');
+    await page.waitForFunction(role => location.hash === '#/' + role && !!document.querySelector('#main .app-campus-actions'), role);
+    await settled(page);
+  }
+  await verifyCampusHome(page, role, lang); // repeated render must not append duplicate home controls
+  if (role === 'teacher') {
+    const summary = () => page.evaluate(() => {
+      const digits = value => Number(String(value).replace(/[૦-૯]/g, d => String('૦૧૨૩૪૫૬૭૮૯'.indexOf(d))).replace(/[^0-9]/g, ''));
+      return ['P', 'A', 'L'].map(status => ({ ui: UI.att.marks.filter(x => x === status).length, display: digits(document.querySelector('[data-campus-count="' + status + '"]').textContent) }));
+    });
+    const before = await summary();
+    assert.ok(before.every(count => count.ui === count.display), 'teacher summary does not match original attendance draft');
+    const present = page.locator('#main .roll li[data-status="P"] button[data-act="attSet"][data-v="A"]:enabled:visible').first();
+    const quick = page.locator('#main .rollgrid button[data-status="P"]:enabled:visible').first();
+    const target = await present.count() ? present : quick;
+    assert.ok(await target.count(), 'no enabled attendance target for teacher integration check');
+    const index = await target.getAttribute('data-i');
+    await target.click();
+    await page.waitForFunction(index => UI.att.marks[+index] === 'A', index);
+    const after = await summary();
+    assert.ok(after.every(count => count.ui === count.display) && after[0].ui === before[0].ui - 1 && after[1].ui === before[1].ui + 1, 'teacher attendance count was not updated by real control');
+    const restore = page.locator('#main .rollgrid button[data-i="' + index + '"]:visible');
+    const original = page.locator('#main .roll button[data-act="attSet"][data-i="' + index + '"][data-v="P"]:visible');
+    if (await original.count()) await original.click();
+    else if (await restore.count()) await restore.click();
+    else throw new Error('attendance restoration target missing');
+    await page.waitForFunction(index => UI.att.marks[+index] === 'P', index);
+    assert.deepEqual(await summary(), before, 'attendance summary not restored');
+  }
+  const other = roles[(roles.indexOf(role) + 1) % roles.length];
+  const foreign = other + '/' + actionRoutes[other][0];
+  await page.evaluate(route => { location.hash = '#/' + route; }, foreign);
+  await verifyChooser(page);
+  actionHomes++;
+}
+
 async function verifyHome(page, role, lang, width) {
   const data = await page.evaluate(() => ({
     lang: document.documentElement.lang, role: document.body.dataset.role,
@@ -249,6 +403,7 @@ async function verifyHome(page, role, lang, width) {
   assert.equal(data.csp, false, 'CSP violation');
   await verifyNoPublicLinks(page);
   await verifyMobileChrome(page, role);
+  await verifyCampusHome(page, role, lang);
   if (role === 'trustee') {
     const result = await page.evaluate(() => {
       const tables = Array.from(document.querySelectorAll('#main table.reg.trustee-summary'));
@@ -294,7 +449,7 @@ async function run() {
   const browser = await chromium.launch(executablePath ? { executablePath } : {});
   try {
     for (const width of previewOnly ? [360] : [360, 768, 1440]) {
-      for (const lang of previewOnly ? ['en'] : ['gu', 'en']) {
+      for (const lang of ['gu', 'en']) {
         for (const role of roles) {
           const env = await fresh(browser, width);
           const { page } = env;
@@ -302,24 +457,24 @@ async function run() {
             await check(width + ' ' + lang + ' ' + role, page, async () => {
               await page.goto(appUrl);
               await verifyChooser(page);
-              if (previewOnly && role === 'parent') await preview(page, 'chooser-gu');
               await changeLang(page, lang);
               if (width === 360 && role === 'parent') await preview(page, 'chooser-' + lang);
               await select(page, role);
               await verifyHome(page, role, lang, width);
-              if (width === 360 && lang === 'en') await preview(page, role + '-en');
-              if (previewOnly && role === 'teacher') {
+              if (width === 360) await preview(page, role + '-' + lang);
+              if (previewOnly && role === 'teacher' && lang === 'en') {
                 await verifyMenu(page, role);
                 await preview(page, 'teacher-menu-en');
                 await page.locator('#dlg [data-act="closeDlg"]').click();
               }
-              if (previewOnly && role === 'parent') {
+              if (previewOnly && role === 'parent' && lang === 'en') {
                 await page.locator('#hdr [data-act="hdrMore"]').click();
                 await page.locator('#dlg.app-settings-sheet[open]').waitFor();
                 await preview(page, 'settings-en');
                 await page.locator('#dlg [data-act="closeDlg"]').click();
               }
-              await env.verifyClean();
+              if (width === 360) await verifyCampusActions(page, role, lang);
+              await env.verifyClean(true);
               visited++;
             });
           } finally { await env.context.close(); }
@@ -327,14 +482,15 @@ async function run() {
       }
     }
     if (previewOnly) {
-      if (visited !== 6) failures.push('expected 6 preview role homes, got ' + visited);
-      if (trusteeChecked !== 1) failures.push('expected 1 preview trustee layout, got ' + trusteeChecked);
-      const expectedScreens = ['chooser-gu', 'chooser-en', ...roles.map(role => role + '-en'), 'teacher-menu-en', 'settings-en'];
+      if (visited !== 12) failures.push('expected 12 bilingual preview role homes, got ' + visited);
+      if (trusteeChecked !== 2) failures.push('expected 2 preview trustee layouts, got ' + trusteeChecked);
+      if (actionHomes !== 12) failures.push('expected 12 passing bilingual role-action flows, got ' + actionHomes);
+      const expectedScreens = ['chooser-gu', 'chooser-en', ...roles.flatMap(role => [role + '-en', role + '-gu']), 'teacher-menu-en', 'settings-en'];
       for (const name of expectedScreens) {
         const file = path.join(shotDir, 'preview-' + name + '.png');
         if (!fs.existsSync(file) || fs.statSync(file).size < 1000) failures.push('missing preview screenshot ' + name);
       }
-      console.log(visited + '/6 preview role homes passed; ' + expectedScreens.length + ' expected PNG previews; ' + failures.length + ' failures');
+      console.log(visited + '/12 bilingual preview role homes passed; ' + expectedScreens.length + ' expected PNG previews; ' + failures.length + ' failures');
       if (failures.length) process.exitCode = 1;
       return;
     }
@@ -357,9 +513,10 @@ async function run() {
           }
           await select(env.page, 'teacher');
           await verifyMobileChrome(env.page, 'teacher');
+          await verifyCampusHome(env.page, 'teacher', lang);
           await verifyMenu(env.page, 'teacher');
           await env.page.locator('#dlg [data-act="closeDlg"]').click();
-          await env.verifyClean();
+          await env.verifyClean(true);
           narrowChecked++;
           console.log('PASS 320px ' + lang + ' default/enlarged chooser, enlarged teacher chrome and menu');
         });
@@ -375,7 +532,7 @@ async function run() {
           await select(page, 'parent');
           await page.evaluate(hash => { location.hash = '#/' + hash; }, badPath);
           await verifyChooser(page);
-          await env.verifyClean();
+          await env.verifyClean(true);
           negatives++;
         });
       } finally { await env.context.close(); }
@@ -454,18 +611,20 @@ async function run() {
         // Guard against a forged visitor role action, even when called directly in a demo.
         await page.evaluate(() => ACT.setRole({ dataset: { role: 'visitor' } }));
         await verifyChooser(page);
-        await env.verifyClean();
+        await env.verifyClean(true);
       });
     } finally { await env.context.close(); }
   } finally { await browser.close(); }
   if (visited !== 36) failures.push('expected 36 passing role homes, got ' + visited);
   if (trusteeChecked !== 6) failures.push('expected 6 passing trustee table checks, got ' + trusteeChecked);
   if (narrowChecked !== 2) failures.push('expected 2 passing narrow chooser language checks, got ' + narrowChecked);
+  if (actionHomes !== 12) failures.push('expected 12 passing bilingual role-action flows, got ' + actionHomes);
   const expectedNegatives = publicPaths.length + invalidPaths.length + 2 + 3;
   if (negatives !== expectedNegatives) failures.push('expected ' + expectedNegatives + ' passing invalid-route/startup cases, got ' + negatives);
   console.log(visited + '/36 Android role-home views passed; ' + trusteeChecked + '/6 trustee layouts passed');
   console.log(negatives + '/' + expectedNegatives + ' denied route/startup cases passed; ' + failures.length + ' failures');
   console.log(narrowChecked + '/2 narrow chooser checks passed');
+  console.log(actionHomes + '/12 bilingual role-action flows passed');
   if (failures.length) process.exitCode = 1;
 }
 run().catch(err => { console.error(err); process.exitCode = 1; });
