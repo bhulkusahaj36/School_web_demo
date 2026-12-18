@@ -288,6 +288,9 @@ table.reg td.num,table.reg th.num{text-align:right}
 table.reg tfoot td{font-weight:700;border-top:2px solid var(--rule-strong);background:var(--paper-2)}
 table.reg tr.hl td{background:var(--kumkum-wash)!important}
 table.reg.wrap td{white-space:normal}
+/* Trustee summary: labels may wrap; amounts stay whole. Any overflow is contained in .tw. */
+table.reg.trustee-summary td:not(.num){white-space:normal;overflow-wrap:anywhere}
+table.reg.trustee-summary tr>*:first-child{position:static}
 
 /* KPI */
 .kpi{display:block;text-decoration:none;color:inherit;background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius-l);padding:14px 14px 12px;position:relative;overflow:hidden;box-shadow:var(--shadow-1);transition:transform var(--dur-2) var(--ease-out),box-shadow var(--dur-2)}
