@@ -74,15 +74,17 @@ VIEWS[''] = {
   render() {
     const T = today(); const pub = sortNotices(S.notices.filter(n => n.audience.includes('public'))).slice(0, 3);
     const evs = pubEvents().filter(e => (e.endDate || e.date) >= T).sort((a, b) => a.date < b.date ? -1 : 1).slice(0, 4);
-    return `<section class="hero" data-tour="hero">
-      <div><span class="eyebrow">${icon('leaf')} આનંદવન કેળવણી મંડળ સંચાલિત · સ્થાપના ${gu(1978)}</span>
+    return `<section class="hero welcome" data-tour="hero">
+      <img class="welcome-art" src="art/school-welcome.webp" alt="" width="768" height="512" decoding="async" fetchpriority="high">
+      <div class="welcome-copy"><span class="eyebrow">${icon('leaf')} આનંદવન કેળવણી મંડળ સંચાલિત · સ્થાપના ${gu(1978)}</span>
         <h1>${esc(brandName())}</h1>
         <p class="lead">માતૃભાષામાં મજબૂત પાયો, દુનિયા માટે ખુલ્લી બારી.</p><p class="small muted">ગુજરાતી માધ્યમ · ધોરણ ૧–૮ · વિસનગર · સ્થાપના ૧૯૭૮</p>
         <div class="facts"><div><b>${gu(totalStudents())}</b>વિદ્યાર્થીઓ</div><div><b>${gu(S.staff.length)}</b>શિક્ષકો (આચાર્ય સહિત)</div><div><b>ધો. ${gu(1)}–${gu(8)}</b>ગુજરાતી માધ્યમ</div><div><b>${gu(new Date().getFullYear() - 1978)}</b>વર્ષની સફર</div></div>
         <div class="row"><a class="btn pri" href="#/enquiry">${icon('form')} પ્રવેશ પૂછપરછ</a><a class="btn" href="#/track">${icon('search')} અરજી સ્થિતિ જુઓ</a><a class="btn ghost" href="#/contact">${icon('phone')} સંપર્ક</a></div>
       </div>
-      <div>${schoolArt()}</div>
     </section>
+    <section class="mt card" data-tour="role-tiles"><div class="card-h"><h2>ડેમો: કોઈ પણ ભૂમિકા તરીકે જુઓ ${demo()}</h2></div><p class="small muted">એક જ ડેટા, સાત નજર. વાલીની રજા અરજી → શિક્ષકની મંજૂરી → હાજરીમાં "ર" — ભૂમિકા બદલીને આખી કડી જુઓ.</p>
+      <div class="rolecards">${Object.entries(ROLES).filter(([k]) => k !== 'visitor').map(([k, r]) => `<button class="rcard" data-role="${k}" data-act="setRole" style="--accent:var(--x)">${campusArt('cp', k)}<span class="rt"><b>${esc(L(r.gu, r.en))}</b><span>${esc(r.who)}</span></span></button>`).join('')}</div></section>
     <div class="mt" data-tour="today-strip">${todayStrip()}</div>
     <div class="g2 mt">${suvicharCard()}${bellStrip()}</div>
     <div class="rule-d" aria-hidden="true"></div>
@@ -93,11 +95,9 @@ VIEWS[''] = {
     <section class="mt2 rv"><div class="card-h"><h2>${doodle('abacus')} અમારી પ્રવૃત્તિઓ</h2></div>${actTiles()}</section>
     <section class="mt2 rv"><div class="card-h"><h2>${doodle('globe')} અમારા શિક્ષકો</h2><a href="#/teachers" class="small">બધા ${gu(S.staff.length)} શિક્ષકો →</a></div>
       <div class="row" style="gap:-6px">${S.staff.slice(0, 9).map(st => `<a href="#/teachers" title="${esc(st.name)}" style="margin-right:-8px">${avatar(st, 48)}</a>`).join('')}<span class="small muted" style="margin-left:18px">અનુભવી, TET/TAT પાસ, ગુજરાતી માધ્યમમાં ભણાવવાનો પ્રેમ.</span></div></section>
-    <section class="mt2"><div class="card-h"><h2>ઝલક</h2><a href="#/gallery" class="small">આખી ઝલક →</a></div><div class="gal">${GALLERY.slice(0, 3).map((g, i) => `<button class="tile rv" data-act="lightbox" data-i="${i}">${galSvg(g)}<span>${esc(g[0])}</span></button>`).join('')}</div></section>
-    <section class="mt2 card rv" style="background:var(--paper-2)"><div class="card-h"><h2>ડેમો: કોઈ પણ ભૂમિકા તરીકે જુઓ ${demo()}</h2></div><p class="small muted">એક જ ડેટા, સાત નજર. વાલીની રજા અરજી → શિક્ષકની મંજૂરી → હાજરીમાં "ર" — ભૂમિકા બદલીને આખી કડી જુઓ.</p>
-      <div class="rolecards">${Object.entries(ROLES).filter(([k]) => k !== 'visitor').map(([k, r]) => `<button class="rcard" data-role="${k}" data-act="setRole" style="--accent:var(--x)"><span class="rg">${icon(r.ic)}</span><b>${esc(L(r.gu, r.en))}</b><span>${esc(r.who)}</span></button>`).join('')}</div></section>`;
+    <section class="mt2"><div class="card-h"><h2>ઝલક</h2><a href="#/gallery" class="small">આખી ઝલક →</a></div><div class="gal">${GALLERY.slice(0, 3).map((g, i) => `<button class="tile rv" data-act="lightbox" data-i="${i}">${galSvg(g)}<span>${esc(g[0])}</span></button>`).join('')}</div></section>`;
   },
-  after() { drawOnce($('#schoolArt')); $$('.rolecards .rcard').forEach(b => { b.dataset.roleAccent = b.dataset.role; b.setAttribute('data-role', b.dataset.role); }); }
+  after() { $$('.rolecards .rcard').forEach(b => { b.dataset.roleAccent = b.dataset.role; b.setAttribute('data-role', b.dataset.role); }); }
 };
 
 VIEWS.about = {
