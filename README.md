@@ -82,6 +82,10 @@ Anandvan is a portal for a small Gujarati-medium private primary school (Std 1â€
 v1.1 totals (`qa/v11`): walk 18/18, flows 29/29, privacy 64/64, a11y 8/10 (the 2 remaining checks need the optional axe-core package, which was not installed, so they were skipped).
 v1.2 batch 1 totals: `qa/qa-flows.js` 46/46, `qa/qa-tour.js` no issues across 142 views, `qa/v12/batch1.js` 42/42 (including the English leftover-Gujarati check on every route, teacher and principal home included), and a WCAG AA contrast audit of the school-look colours (`qa/v12/contrast.js`) with every pair passing.
 
+## Coordinated AI development
+
+Future changes follow the [AI development workflow](docs/ai-development-workflow.md), with six project-scoped specialist agents, a coordinator, independent reviews, and draft pull requests for human approval. See [AGENTS.md](AGENTS.md) for source, privacy and quality rules.
+
 ## Tech notes
 
 - **One file to ship.** `index.html` holds all HTML, CSS and JavaScript inline, with the English dictionary inlined too. No framework and no backend. It is generated from `build/parts/` (see *Build* below); edit the parts, not `index.html`.
