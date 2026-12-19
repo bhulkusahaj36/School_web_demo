@@ -464,6 +464,9 @@
     });
     originalNav(path, prole || SES.role);
     const nav = $('#bnav');
+    // Accept shared website icon-island markup as well as legacy direct SVGs.
+    nav.querySelectorAll(':scope > * > .ni').forEach(el => el.replaceWith(...el.childNodes));
+    nav.querySelectorAll(':scope > * > .nl').forEach(el => el.classList.remove('nl'));
     if (nav.children.length) nav.style.gridTemplateColumns = 'repeat(' + nav.children.length + ', minmax(0,1fr))';
     // Compact mobile labels avoid lonely trailing letters at 320–360px.
     // Keep the full destination name available to assistive technologies.
