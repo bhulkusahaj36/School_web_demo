@@ -42,7 +42,9 @@ public final class MainActivity extends ComponentActivity {
     private static final String ASSET_HOST = "appassets.androidplatform.net";
     private static final String INDEX_PATH = "/assets/index.html";
     private static final String FONT_PATH = "/assets/fonts/NotoSansGujarati.woff2";
-    private static final String ART_PATH = "/assets/art/school-welcome.webp";
+    private static final String WELCOME_ART_PATH = "/assets/art/school-welcome.webp";
+    private static final String ROLES_ART_PATH = "/assets/art/campus-roles.webp";
+    private static final String SCENES_ART_PATH = "/assets/art/campus-scenes.webp";
     private static final String APP_URL = "https://" + ASSET_HOST + INDEX_PATH;
     private static final int PAPER = Color.rgb(251, 246, 236);
 
@@ -57,8 +59,11 @@ public final class MainActivity extends ComponentActivity {
 
         root = new FrameLayout(this);
         root.setBackgroundColor(PAPER);
-        configureWindow();
+        // Installing the content creates PhoneWindow's DecorView. On Android 15
+        // getInsetsController() dereferences it, so configuring bars first can
+        // crash the Activity before its first screen appears.
         setContentView(root);
+        configureWindow();
         root.requestApplyInsets();
 
         openPortal();
@@ -184,7 +189,9 @@ public final class MainActivity extends ComponentActivity {
         return isApprovedOrigin(uri)
                 && (INDEX_PATH.equals(uri.getEncodedPath())
                         || FONT_PATH.equals(uri.getEncodedPath())
-                        || ART_PATH.equals(uri.getEncodedPath()));
+                        || WELCOME_ART_PATH.equals(uri.getEncodedPath())
+                        || ROLES_ART_PATH.equals(uri.getEncodedPath())
+                        || SCENES_ART_PATH.equals(uri.getEncodedPath()));
     }
 
     private static WebResourceResponse rejected(int status, String reason) {

@@ -18,8 +18,27 @@ assert.ok(fs.statSync(html).isFile(), 'Android HTML artifact must exist');
 const origin = 'https://appassets.androidplatform.net';
 const assetPrefix = '/assets/';
 const appUrl = origin + assetPrefix + 'index.html';
+const roleAtlas = 'art/campus-roles.webp';
+const sceneAtlas = 'art/campus-scenes.webp';
+const allowedAssets = new Set(['index.html', 'fonts/NotoSansGujarati.woff2', 'art/school-welcome.webp', roleAtlas, sceneAtlas]);
 const roles = ['parent', 'student', 'teacher', 'principal', 'trustee', 'clerk'];
 const allowed = [...roles].sort();
+const schoolNames = {
+  anandvan: 'Anandvan Primary School', riverbend: 'Riverbend Primary School', sunrise: 'Sunrise Primary School',
+};
+const schoolIds = Object.keys(schoolNames);
+const actionRoutes = {
+  parent: ['homework', 'results', 'notices', 'fees'],
+  student: ['homework', 'results', 'notices', 'calendar'],
+  teacher: ['homework', 'marks', 'notices', 'timetable'],
+  principal: ['approvals', 'notices', 'staffatt', 'admissions'],
+  trustee: ['forecast', 'enrolment', 'defaulters', 'hiring'],
+  clerk: ['register', 'fees', 'certs', 'receipts'],
+};
+const spritePosition = {
+  student: '0% 0%', parent: '50% 0%', teacher: '100% 0%',
+  principal: '0% 100%', trustee: '50% 100%', clerk: '100% 100%',
+};
 const publicPaths = ['', 'visitor', 'enquiry', 'track', 'teachers', 'about', 'gallery',
   'careers', 'contact', 'events', 'calendar', 'notices', 'tour', 'brand'];
 const invalidPaths = ['not-a-route', '%', '%E0%A4%A', '%76isitor', '%65nquiry',
@@ -35,25 +54,29 @@ const contentTypes = {
   '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp',
 };
 const failures = [];
-let visited = 0, trusteeChecked = 0, negatives = 0, narrowChecked = 0;
+let visited = 0, trusteeChecked = 0, negatives = 0, narrowChecked = 0, actionHomes = 0, schoolFlows = 0;
 
 function verifyAssetBudget() {
   const htmlBytes = fs.statSync(html).size;
   const gzipBytes = zlib.gzipSync(fs.readFileSync(html), { level: 9 }).length;
   const fontBytes = fs.statSync(path.join(assetRoot, 'fonts', 'NotoSansGujarati.woff2')).size;
   const artBytes = fs.statSync(path.join(assetRoot, 'art', 'school-welcome.webp')).size;
+  const roleArtBytes = fs.statSync(path.join(assetRoot, roleAtlas)).size;
+  const sceneArtBytes = fs.statSync(path.join(assetRoot, sceneAtlas)).size;
   const bundledBytes = (function treeSize(dir) {
     return fs.readdirSync(dir, { withFileTypes: true }).reduce((total, entry) => {
       const file = path.join(dir, entry.name);
       return total + (entry.isDirectory() ? treeSize(file) : fs.statSync(file).size);
     }, 0);
   })(assetRoot);
-  assert.ok(htmlBytes <= 1024 * 1024, 'Android HTML exceeds 1 MiB budget');
+  assert.ok(htmlBytes <= 1000000, 'Android HTML exceeds 1,000,000-byte budget');
   assert.ok(gzipBytes <= 300 * 1024, 'Android HTML exceeds 300 KiB gzip-9 budget');
-  assert.ok(fontBytes <= 320 * 1024, 'Gujarati WOFF2 font exceeds 320 KiB budget');
-  assert.ok(artBytes > 0 && artBytes < 85000, 'School welcome WebP exceeds 85 KB budget or is empty');
+  assert.ok(fontBytes <= 300000, 'Gujarati WOFF2 font exceeds 300,000-byte budget');
+  assert.ok(artBytes > 0 && artBytes <= 85000, 'School welcome WebP exceeds 85 KB budget or is empty');
+  assert.ok(roleArtBytes > 0 && roleArtBytes <= 100000 && sceneArtBytes > 0 && sceneArtBytes <= 100000, 'Campus sprite atlases must be present and each fit 100 KB');
+  assert.ok(artBytes + roleArtBytes + sceneArtBytes <= 250000, 'Total bundled artwork exceeds 250 KB');
   assert.ok(bundledBytes <= 2 * 1024 * 1024, 'Bundle exceeds 2 MiB raw asset budget');
-  console.log('Android asset budget PASS: ' + htmlBytes + ' HTML bytes, ' + gzipBytes + ' compressed HTML bytes, ' + fontBytes + ' local font bytes, ' + artBytes + ' local WebP bytes, ' + bundledBytes + ' total asset bytes');
+  console.log('Android asset budget PASS: ' + htmlBytes + ' HTML bytes, ' + gzipBytes + ' compressed HTML bytes, ' + fontBytes + ' local font bytes, ' + (artBytes + roleArtBytes + sceneArtBytes) + ' local WebP bytes, ' + bundledBytes + ' total asset bytes');
 }
 
 async function fresh(browser, width, seededSession = null) {
@@ -62,13 +85,14 @@ async function fresh(browser, width, seededSession = null) {
     reducedMotion: 'reduce', serviceWorkers: 'block',
   });
   const unexpected = [];
-  const localFontRequests = [];
-  const localArtRequests = [];
+  const localRequests = new Set();
   await context.route(/^https?:\/\//, async route => {
     const request = route.request();
     const u = new URL(request.url());
     // Serve only the same local assets that would be packaged in the APK.
-    if (u.origin !== origin || !u.pathname.startsWith(assetPrefix) || request.method() !== 'GET') {
+    if (u.origin !== origin || !u.pathname.startsWith(assetPrefix) || request.method() !== 'GET' || u.search ||
+        !allowedAssets.has(u.pathname.slice(assetPrefix.length)) ||
+        (request.isNavigationRequest() && u.pathname !== assetPrefix + 'index.html')) {
       unexpected.push(u.origin + u.pathname);
       return route.abort();
     }
@@ -82,8 +106,7 @@ async function fresh(browser, width, seededSession = null) {
       unexpected.push('Missing or unsafe local asset: ' + u.pathname);
       return route.abort();
     }
-    if (u.pathname === assetPrefix + 'fonts/NotoSansGujarati.woff2') localFontRequests.push(u.pathname);
-    if (u.pathname === assetPrefix + 'art/school-welcome.webp') localArtRequests.push(u.pathname);
+    localRequests.add(u.pathname.slice(assetPrefix.length));
     return route.fulfill({ path: file, contentType: contentTypes[path.extname(file).toLowerCase()] || 'application/octet-stream' });
   });
   const page = await context.newPage();
@@ -105,10 +128,12 @@ async function fresh(browser, width, seededSession = null) {
   });
   return {
     page, context, unexpected, errors,
-    async verifyClean() {
+    async verifyClean(memberRendered = false) {
       assert.deepEqual(unexpected, [], 'profile requested unexpected network or missing assets');
-      assert.ok(localFontRequests.length > 0, 'profile did not request bundled Gujarati WOFF2 font');
-      assert.ok(localArtRequests.length > 0, 'profile did not request bundled welcome graphic');
+      assert.ok(localRequests.has('fonts/NotoSansGujarati.woff2'), 'profile did not request bundled Gujarati WOFF2 font');
+      assert.ok(localRequests.has('art/school-welcome.webp'), 'profile did not request bundled welcome graphic');
+      assert.ok(localRequests.has(roleAtlas), 'profile did not request bundled role atlas');
+      if (memberRendered) assert.ok(localRequests.has(sceneAtlas), 'profile did not request bundled scene atlas');
       assert.deepEqual(errors, [], 'browser console or page errors');
       assert.equal(await page.evaluate(() => !!window.__profileCsp), false, 'CSP violation');
       assert.equal(new URL(page.url()).origin, origin, 'profile navigated away from local asset origin');
@@ -142,11 +167,90 @@ async function preview(page, name) {
   await page.screenshot({ path: path.join(shotDir, 'preview-' + name + '.png'), fullPage: false, animations: 'disabled' });
 }
 
+// CSS sprites are images too: verify the computed URL, a non-zero painted
+// decorative element, and that the actual bundled atlas decodes successfully.
+async function verifyDecorativeSprite(scope, asset) {
+  const source = origin + assetPrefix + asset;
+  const result = await scope.evaluate(async (root, source) => {
+    const elements = [root, ...root.querySelectorAll('*')];
+    const matching = [];
+    for (const el of elements) {
+      const rect = el.getBoundingClientRect();
+      const painted = !el.checkVisibility || el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
+      if (!rect.width || !rect.height || !painted || getComputedStyle(el).visibility === 'hidden') continue;
+      for (const pseudo of [null, '::before', '::after']) {
+        const style = getComputedStyle(el, pseudo);
+        if (!(style.backgroundImage === 'url("' + source + '")' || style.backgroundImage === 'url(' + source + ')')) continue;
+        if ((pseudo && style.content === 'none') || Number(style.opacity) === 0) continue;
+        matching.push({ position: style.backgroundPosition, size: style.backgroundSize, repeat: style.backgroundRepeat,
+          decorative: !!el.closest('[aria-hidden="true"]') || (!!pseudo && style.content === '""'),
+          contained: rect.left >= -1 && rect.right <= innerWidth + 1 });
+      }
+    }
+    const img = new Image();
+    img.src = source;
+    await img.decode();
+    return { matching, decoded: img.complete && img.naturalWidth > 0 && img.naturalHeight > 0 && img.naturalWidth * 2 === img.naturalHeight * 3 };
+  }, source);
+  assert.ok(result.decoded, asset + ' does not decode');
+  assert.ok(result.matching.length > 0, asset + ' is not used as visible CSS artwork');
+  assert.ok(result.matching.every(sprite => sprite.decorative && sprite.contained && sprite.size === '300% 200%' && sprite.repeat === 'no-repeat'), asset + ' sprite is not decorative, fitted or sliced');
+  return result.matching[0].position;
+}
+
+async function verifySchoolContext(page, expectedSchool = null, scope = '#hdr') {
+  const school = await page.evaluate(() => {
+    const api = window.BhulkuSchool;
+    if (!api) return null;
+    return { id: api.active.id, root: document.documentElement.dataset.school,
+      lang: document.documentElement.lang,
+      en: api.active.en, gu: api.active.gu, year: S.meta.academicYear,
+      all: api.list.map(s => ({ id: s.id, en: s.en, gu: s.gu })) };
+  });
+  assert.ok(school && schoolNames[school.id], 'missing or invalid active school context');
+  assert.equal(school.id, school.root, 'active school context does not match document school');
+  if (expectedSchool) assert.equal(school.id, expectedSchool, 'wrong active campus');
+  assert.deepEqual(school.all.map(item => item.id).sort(), [...schoolIds].sort(), 'expected exactly three fictional schools');
+  assert.ok(school.all.every(item => item.en === schoolNames[item.id] && /[\u0a80-\u0aff]/.test(item.gu)), 'school catalog must have bilingual school names');
+  const context = page.locator(scope + ' .app-campus-context[data-school="' + school.id + '"]');
+  assert.equal(await context.count(), 1, 'active campus identity missing or duplicated in ' + scope);
+  await context.waitFor({ state: 'visible' });
+  const data = await context.evaluate(element => {
+    const rect = element.getBoundingClientRect();
+    return { text: element.querySelector('.app-campus-context-copy')?.innerText || '',
+      fit: rect.left >= -1 && rect.right <= innerWidth + 1 && rect.width > 0 && rect.height > 0 };
+  });
+  assert.ok(data.text.includes(school.lang === 'en' ? school.en : school.gu), 'campus identity not localized');
+  const digits = value => String(value).replace(/[૦-૯]/g, d => String('૦૧૨૩૪૫૬૭૮૯'.indexOf(d))).replace(/[^0-9]/g, '');
+  assert.ok(digits(school.year).length > 0 && digits(data.text).includes(digits(school.year)), 'academic year missing from campus identity');
+  assert.ok(data.fit, 'campus context overflows viewport');
+  return school;
+}
+
+async function verifySchoolSelector(page, expectedSchool = null) {
+  const school = await verifySchoolContext(page, expectedSchool);
+  const selector = page.locator('#android-welcome .app-campus-selector');
+  assert.equal(await selector.count(), 1, 'school selector missing or duplicated');
+  const choices = await selector.locator('button.app-campus-choice[data-act="appSchoolSelect"][data-school]').evaluateAll(nodes => nodes.map(el => {
+    const rect = el.getBoundingClientRect();
+    return { id: el.dataset.school, pressed: el.getAttribute('aria-pressed'), label: el.innerText.trim(),
+      fit: rect.left >= -1 && rect.right <= innerWidth + 1 && rect.width >= 47 && rect.height >= 47,
+      focusable: el.tabIndex >= 0 && !el.disabled };
+  }));
+  assert.deepEqual(choices.map(choice => choice.id).sort(), [...schoolIds].sort(), 'school selector must offer exactly the three campuses');
+  assert.deepEqual(choices.filter(choice => choice.pressed === 'true').map(choice => choice.id), [school.id], 'exactly the active school must be selected');
+  assert.ok(choices.every(choice => (choice.pressed === 'true' || choice.pressed === 'false') && choice.fit && choice.focusable &&
+    choice.label.includes(school.all.find(item => item.id === choice.id)[school.lang])), 'school choices need localized readable 48px targets');
+  return school;
+}
+
 async function verifyChooser(page) {
   await page.waitForFunction(() => location.hash === '#/app-welcome' && document.body.dataset.role === 'chooser' &&
     !!document.querySelector('#android-welcome'));
   await page.locator('#android-welcome').waitFor({ state: 'visible' });
   await fontsReady(page);
+  assert.equal((await page.locator('#hdr .brand b').innerText()).trim(), 'Bhulku', 'Bhulku app brand missing from chooser');
+  await verifySchoolSelector(page);
   const hero = page.locator('#android-welcome img[src="art/school-welcome.webp"]');
   assert.equal(await hero.count(), 1, 'chooser must contain one dedicated local welcome image');
   await hero.waitFor({ state: 'visible' });
@@ -170,14 +274,33 @@ async function verifyChooser(page) {
   });
   assert.deepEqual(data.roles, allowed, 'chooser contains exactly six internal role controls');
   assert.equal(data.visitorCards, 0, 'visitor role rendered');
+  assert.equal(await page.locator('#main[data-campus-role], #main .app-campus-greeting, #main .app-campus-hero, #main .app-campus-actions').count(), 0, 'chooser retained old member dashboard markers');
   assert.match(data.text, /ડેમો|demo/i, 'chooser does not identify demo');
   assert.ok(data.scrollWidth <= data.width + 1, 'chooser horizontal page overflow');
+  const rolePositions = [];
+  for (const role of roles) {
+    const portrait = page.locator('#android-welcome [data-act="setRole"][data-role="' + role + '"] .app-campus-portrait[data-campus-role="' + role + '"][aria-hidden="true"]');
+    assert.equal(await portrait.count(), 1, 'chooser role portrait missing or duplicated: ' + role);
+    const position = await verifyDecorativeSprite(portrait, roleAtlas);
+    assert.equal(position, spritePosition[role], 'chooser uses wrong portrait tile for ' + role);
+    rolePositions.push(position);
+  }
+  assert.equal(new Set(rolePositions).size, 6, 'each role chooser card must select its own sprite');
   await verifyNoPublicLinks(page);
 }
 
 async function verifyNoPublicLinks(page) {
-  const links = await page.locator('a[href^="#/"]').evaluateAll(nodes => nodes.map(a => a.getAttribute('href')));
-  assert.deepEqual(links.filter(href => forbiddenHref.includes(href)), [], 'public route link rendered in Android DOM');
+  const bad = await page.locator('a[href^="#/"]').evaluateAll(nodes => {
+    const role = document.body.dataset.role;
+    const shared = ['privacy', 'privacy/request', 'verify'];
+    return nodes.map(a => a.getAttribute('href')).filter(href => {
+      let route;
+      try { route = decodeURIComponent(href.slice(2)).split(/[?#]/)[0].replace(/\/$/, ''); }
+      catch (_) { return true; }
+      return route !== 'app-welcome' && (role === 'chooser' || !(route === role || route.startsWith(role + '/') || shared.includes(route)));
+    });
+  });
+  assert.deepEqual(bad, [], 'public, malformed or cross-role route link rendered in Android DOM');
 }
 
 async function select(page, role) {
@@ -230,7 +353,286 @@ async function verifyMenu(page, role) {
   }, role);
   assert.ok(result.links >= 4 && result.allowed && result.hasSwitcher && result.current === 1, 'role-scoped menu needs valid destinations, active state and role switch');
   assert.ok(Math.abs(result.bottom - result.viewport) <= 2 && result.height <= result.viewport && result.noOverflow, 'menu bottom sheet layout overflow');
+  await verifySchoolContext(page, null, '#dlg');
+  assert.equal(await sheet.locator('.app-campus-context-change[data-act="rolePicker"]').count(), 1, 'menu school switch missing');
   await verifyNoPublicLinks(page);
+}
+
+async function verifyCampusHome(page, role, lang) {
+  const main = page.locator('#main[data-campus-role="' + role + '"]');
+  await main.waitFor({ state: 'visible' });
+  assert.equal((await page.locator('#hdr .brand b').innerText()).trim(), 'Bhulku', 'Bhulku app brand missing from member header');
+  await verifySchoolContext(page);
+  assert.equal(await page.locator('#hdr .app-campus-context-change[data-act="rolePicker"]').count(), 1, 'member school switch missing');
+  for (const section of ['greeting', 'hero', 'actions']) {
+    const element = main.locator('.app-campus-' + section + '[data-campus-role="' + role + '"]');
+    assert.equal(await element.count(), 1, 'campus ' + section + ' missing or duplicated for ' + role);
+    await element.waitFor({ state: 'visible' });
+  }
+  const portrait = main.locator('.app-campus-greeting .app-campus-portrait[data-campus-role="' + role + '"][aria-hidden="true"]');
+  const scene = main.locator('.app-campus-hero .app-campus-scene[data-campus-role="' + role + '"][aria-hidden="true"]');
+  assert.equal(await portrait.count(), 1, 'role greeting portrait missing or duplicated');
+  assert.equal(await scene.count(), 1, 'role hero scene missing or duplicated');
+  assert.equal(await verifyDecorativeSprite(portrait, roleAtlas), spritePosition[role], 'member greeting uses wrong portrait tile');
+  assert.equal(await verifyDecorativeSprite(scene, sceneAtlas), spritePosition[role], 'member hero uses wrong scene tile');
+  const actions = main.locator('.app-campus-actions a.app-campus-action');
+  const data = await actions.evaluateAll(nodes => {
+    const rects = nodes.map(el => el.getBoundingClientRect());
+    return {
+      routes: nodes.map(el => el.dataset.campusRoute),
+      hrefs: nodes.map(el => el.getAttribute('href')),
+      labels: nodes.map(el => (el.getAttribute('aria-label') || el.innerText).trim()),
+      fitted: rects.every(rect => rect.width >= 47 && rect.height >= 47 && rect.left >= -1 && rect.right <= innerWidth + 1),
+      nonOverlapping: rects.every((a, i) => rects.every((b, j) => i === j || a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1)),
+    };
+  });
+  const expected = actionRoutes[role].map(sub => role + '/' + sub);
+  assert.deepEqual(data.routes.sort(), [...expected].sort(), 'each role must have four unique real destinations');
+  assert.deepEqual(data.hrefs.sort(), expected.map(route => '#/' + route).sort(), 'campus action route metadata and hrefs must match active role destinations');
+  assert.ok(data.labels.every(label => lang === 'gu' ? /[\u0a80-\u0aff]/.test(label) : /[A-Za-z]/.test(label) && !/[\u0a80-\u0aff]/.test(label)), 'action labels must use selected language');
+  assert.ok(data.fitted && data.nonOverlapping, 'campus action targets overlap, overflow or are smaller than 48px');
+  // Added campus layers must leave the original, data-backed home features intact.
+  const legacy = {
+    student: '.stars', parent: '.kpis .kpi', teacher: '[data-act="attReview"]',
+    principal: '[data-act="regCsv"]', trustee: '#t-coll', clerk: '#eqq',
+  };
+  assert.ok(await main.locator(legacy[role]).count(), 'existing ' + role + ' home feature was lost');
+  if (role === 'teacher') {
+    assert.equal(await main.locator('.app-campus-hero [aria-live]').count(), 0, 'teacher hero must not duplicate live attendance announcements');
+    assert.equal(await main.locator('.app-campus-hero [data-campus-count]').count(), 3, 'teacher attendance count summary missing');
+  }
+}
+
+async function verifyCampusActions(page, role, lang) {
+  // Click the new controls rather than synthesizing navigation. All four links
+  // must retain the underlying role portal and return via Android Back.
+  for (const sub of actionRoutes[role]) {
+    const route = role + '/' + sub;
+    await page.locator('.app-campus-actions .app-campus-action[data-campus-route="' + route + '"]').click();
+    await page.waitForFunction(route => location.hash === '#/' + route && !document.querySelector('#main[data-campus-role], #main .app-campus-actions'), route);
+    await settled(page);
+    const valid = await page.evaluate(role => document.body.dataset.role === role && !document.querySelector('#android-welcome, #main .gate, #main .lockov') && document.querySelector('#main').innerText.trim().length >= 40 && !/આ પાનું બતાવવામાં તકલીફ આવી|આ પાનું મળ્યું નથી/.test(document.querySelector('#main').innerText), role);
+    assert.equal(valid, true, 'campus action did not render its member route: ' + route);
+    await verifyNoPublicLinks(page);
+    assert.equal(await page.evaluate(() => window.AnandvanAndroidBack()), true, 'Android Back did not accept member subroute');
+    await page.waitForFunction(role => location.hash === '#/' + role && !!document.querySelector('#main .app-campus-actions'), role);
+    await settled(page);
+  }
+  await verifyCampusHome(page, role, lang); // repeated render must not append duplicate home controls
+  if (role === 'teacher') {
+    const summary = () => page.evaluate(() => {
+      const digits = value => Number(String(value).replace(/[૦-૯]/g, d => String('૦૧૨૩૪૫૬૭૮૯'.indexOf(d))).replace(/[^0-9]/g, ''));
+      return ['P', 'A', 'L'].map(status => ({ ui: UI.att.marks.filter(x => x === status).length, display: digits(document.querySelector('[data-campus-count="' + status + '"]').textContent) }));
+    });
+    const before = await summary();
+    const filter = page.locator('#app-att-search');
+    if (await filter.isVisible()) {
+      const rows = page.locator('#app-att-roster li');
+      const total = await rows.count();
+      assert.ok(total > 1, 'attendance roster is missing');
+      const roll = (await rows.first().locator('.rn').innerText()).trim();
+      await filter.fill(roll);
+      assert.equal(await page.locator('#app-att-roster li:visible').count(), 1);
+      await filter.fill('no-match-QA-903');
+      assert.equal(await page.locator('#app-att-roster li:visible').count(), 0);
+      await filter.fill('');
+      assert.equal(await page.locator('#app-att-roster li:visible').count(), total);
+      assert.deepEqual(await summary(), before, 'filter altered attendance marks');
+    }
+    assert.ok(before.every(count => count.ui === count.display), 'teacher summary does not match original attendance draft');
+    const present = page.locator('#main .roll li[data-status="P"] button[data-act="attSet"][data-v="A"]:enabled:visible').first();
+    const quick = page.locator('#main .rollgrid button[data-status="P"]:enabled:visible').first();
+    const target = await present.count() ? present : quick;
+    assert.ok(await target.count(), 'no enabled attendance target for teacher integration check');
+    const index = await target.getAttribute('data-i');
+    await target.click();
+    await page.waitForFunction(index => UI.att.marks[+index] === 'A', index);
+    const after = await summary();
+    assert.ok(after.every(count => count.ui === count.display) && after[0].ui === before[0].ui - 1 && after[1].ui === before[1].ui + 1, 'teacher attendance count was not updated by real control');
+    const restore = page.locator('#main .rollgrid button[data-i="' + index + '"]:visible');
+    const original = page.locator('#main .roll button[data-act="attSet"][data-i="' + index + '"][data-v="P"]:visible');
+    if (await original.count()) await original.click();
+    else if (await restore.count()) await restore.click();
+    else throw new Error('attendance restoration target missing');
+    await page.waitForFunction(index => UI.att.marks[+index] === 'P', index);
+    assert.deepEqual(await summary(), before, 'attendance summary not restored');
+  }
+  const other = roles[(roles.indexOf(role) + 1) % roles.length];
+  const foreign = other + '/' + actionRoutes[other][0];
+  await page.evaluate(route => { location.hash = '#/' + route; }, foreign);
+  await verifyChooser(page);
+  actionHomes++;
+}
+
+async function schoolSnapshot(page) {
+  return page.evaluate(() => {
+    const school = window.BhulkuSchool;
+    const names = ['anandvan.v1', 'anandvan.session', 'anandvan.brand', 'anandvan.tourSnap', 'av.tab', 'av.saver', 'anandvan.drawn'];
+    const read = key => JSON.parse(localStorage.getItem(school.key(key)) || 'null');
+    return { id: school.active.id, lang: SES.lang, scale: SES.textScale, role: SES.role,
+      marker: S.meta.__bhulkuSchoolQa || null, brandEn: brandNameEn(), brandGu: brandName(), custom: read('anandvan.brand'),
+      storedMarker: read('anandvan.v1')?.meta?.__bhulkuSchoolQa || null,
+      storedSession: read('anandvan.session'),
+      keys: Object.fromEntries(names.map(name => [name, school.key(name)])) };
+  });
+}
+
+async function assertSchoolState(page, id, marker, lang, scale, custom = null) {
+  const state = await schoolSnapshot(page);
+  assert.equal(state.id, id);
+  assert.equal(state.marker, marker, 'school data leaked or was lost');
+  assert.equal(state.storedMarker, marker, 'school data not persisted in its own key');
+  assert.equal(state.lang, lang, 'language preference leaked or was lost');
+  assert.equal(state.scale, scale, 'text scale leaked or was lost');
+  assert.equal(state.storedSession?.lang, lang, 'school language setting not persisted');
+  assert.equal(state.storedSession?.textScale, scale, 'school text-size setting not persisted');
+  for (const [base, key] of Object.entries(state.keys)) {
+    assert.equal(key, id === 'anandvan' ? base : 'bhulku.school.' + id + ':' + base, 'legacy or school namespace changed unexpectedly');
+  }
+  assert.equal(state.custom?.nameEn || null, custom, 'school brand leaked or was lost');
+  assert.equal(state.brandEn, custom || schoolNames[id], 'display branding does not match active school');
+  return state;
+}
+
+async function chooseSchool(page, id) {
+  const before = await verifySchoolSelector(page);
+  const choice = page.locator('#android-welcome .app-campus-choice[data-school="' + id + '"]');
+  assert.equal(await choice.count(), 1, 'school option not found: ' + id);
+  if (id === before.id) {
+    await page.evaluate(() => { window.__schoolQASameDocument = true; });
+    await choice.click();
+    await settled(page);
+    assert.equal(await page.evaluate(() => window.__schoolQASameDocument), true, 'selecting active school unexpectedly reloaded');
+  } else {
+    await Promise.all([page.waitForEvent('domcontentloaded'), choice.click()]);
+    await verifyChooser(page);
+  }
+  await verifySchoolSelector(page, id);
+  assert.equal(await page.evaluate(() => SES.role), 'visitor', 'school switching restored a member role instead of the chooser');
+  assert.equal(await page.locator('#dlg[open], #main .gate, #main .lockov').count(), 0, 'school switching retained a previous dialog or lock');
+}
+
+async function editSchoolBrand(page, id) {
+  const nameEn = 'QA fictional ' + id;
+  const nameGu = 'ડેમો પરીક્ષણ ' + (id === 'anandvan' ? 'આનંદવન' : id === 'riverbend' ? 'રિવરબેન્ડ' : 'સનરાઇઝ');
+  await page.locator('#android-welcome [data-act="appBrandEdit"]').click();
+  const form = page.locator('#dlg.app-campus-brand-sheet[open] form[data-form="appBrand"]');
+  await form.waitFor();
+  await form.locator('#app-brand-gu').fill(nameGu);
+  await form.locator('#app-brand-en').fill(nameEn);
+  await form.locator('button[type="submit"]').click();
+  await page.locator('#dlg[open]').waitFor({ state: 'hidden' });
+  await page.waitForFunction(name => brandNameEn() === name, nameEn);
+  await verifySchoolSelector(page, id);
+  return { nameEn, nameGu };
+}
+
+async function persistSchoolFixture(page, id, lang, scale) {
+  await changeLang(page, lang);
+  await page.locator('#android-welcome [data-act="scale"][data-v="' + scale + '"]').click();
+  await page.waitForFunction(scale => document.documentElement.dataset.scale === scale, scale);
+  const brand = await editSchoolBrand(page, id);
+  await select(page, 'parent');
+  // Only write a synthetic marker through the app's existing save() path.
+  const marker = 'qa-fixture-' + id;
+  await page.evaluate(marker => { S.meta.__bhulkuSchoolQa = marker; save(); }, marker);
+  await page.reload();
+  await verifyChooser(page);
+  const state = await assertSchoolState(page, id, marker, lang, scale, brand.nameEn);
+  assert.equal(state.brandGu, brand.nameGu, 'localized school brand was not saved');
+  assert.equal(state.role, 'visitor', 'relaunch restored member access');
+  return { id, marker, lang, scale, nameEn: brand.nameEn };
+}
+
+async function verifySchoolWorkflow(page) {
+  await page.goto(appUrl);
+  await verifyChooser(page);
+  await assertSchoolState(page, 'anandvan', null, 'gu', 'm');
+  await chooseSchool(page, 'anandvan');
+  // Capture a real, default-brand chooser for each school; preserve the 16 baseline previews.
+  const fixtures = [];
+  const prefs = { anandvan: ['en', 'l'], riverbend: ['gu', 's'], sunrise: ['en', 'm'] };
+  for (const id of schoolIds) {
+    if (id !== 'anandvan') await chooseSchool(page, id);
+    await assertSchoolState(page, id, null, 'gu', 'm');
+    await changeLang(page, 'en');
+    await preview(page, 'school-' + id + '-en');
+    fixtures.push(await persistSchoolFixture(page, id, ...prefs[id]));
+    // Fresh chooser following reload must retain only the active school, never its member role.
+    await select(page, 'parent');
+    await verifySchoolContext(page, id);
+    // Verify the actual mobile settings switch path; there must be no route bypass.
+    await page.locator('#hdr [data-act="hdrMore"]').click();
+    const settings = page.locator('#dlg.app-settings-sheet[open]');
+    await settings.waitFor();
+    await verifySchoolContext(page, id, '#dlg');
+    await settings.locator('.app-campus-context-change[data-act="rolePicker"]').click();
+    await verifyChooser(page);
+  }
+  // Revisit all three: independent stores, brands and sessions must have persisted.
+  for (const expected of fixtures) {
+    await chooseSchool(page, expected.id);
+    await assertSchoolState(page, expected.id, expected.marker, expected.lang, expected.scale, expected.nameEn);
+  }
+  // Both explicit invalid API requests and forged chooser events must stay in the same school/document.
+  const current = await schoolSnapshot(page);
+  assert.equal(await page.evaluate(() => window.BhulkuSchool.select('unknown-school')), false, 'invalid school selection should fail closed');
+  await page.evaluate(() => { window.__schoolQAInvalidAlive = true; ACT.appSchoolSelect({ dataset: { school: 'unknown-school' } }); });
+  await settled(page);
+  assert.equal(await page.evaluate(() => window.__schoolQAInvalidAlive), true, 'invalid school selection reloaded unexpectedly');
+  await verifySchoolSelector(page, current.id);
+  await assertSchoolState(page, current.id, current.marker, current.lang, current.scale, current.custom.nameEn);
+  // Hash/deep-link attempts cannot select a different campus or recover a role.
+  await page.evaluate(() => { location.hash = '#/teacher/marks?school=anandvan'; });
+  await verifyChooser(page);
+  await verifySchoolSelector(page, current.id);
+  await select(page, 'parent');
+  await page.evaluate(() => { location.hash = '#/teacher/marks?school=anandvan'; });
+  await verifyChooser(page);
+  await verifySchoolSelector(page, current.id);
+  // Snapshot uses the actual chooser controls and survives a demo reset.
+  await page.locator('#android-welcome [data-act="appBackup"]').click();
+  await page.locator('#dlg [data-op="save"]').click();
+  await page.locator('#dlg [data-act="confirmOk"]').click();
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem(BhulkuSchool.key('bhulku.backup'))).school), 'sunrise');
+  // Reset in Sunrise only; all other fixtures and UI preferences remain recoverable.
+  const reset = page.locator('#android-welcome [data-act="reset"]');
+  await reset.click();
+  await page.locator('#dlg[open] [data-act="confirmOk"]').click();
+  await page.waitForFunction(() => S.meta.__bhulkuSchoolQa === undefined);
+  await assertSchoolState(page, 'sunrise', null, prefs.sunrise[0], prefs.sunrise[1], current.custom.nameEn);
+  await page.locator('#android-welcome [data-act="appBackup"]').click();
+  await page.locator('#dlg [data-op="restore"]').click();
+  await page.locator('#dlg .dlg-f [data-act="closeDlg"]').click();
+  await assertSchoolState(page, 'sunrise', null, prefs.sunrise[0], prefs.sunrise[1], current.custom.nameEn);
+  await page.locator('#android-welcome [data-act="appBackup"]').click();
+  await page.locator('#dlg [data-op="restore"]').click();
+  await Promise.all([page.waitForEvent('domcontentloaded'), page.locator('#dlg [data-act="confirmOk"]').click()]);
+  await verifyChooser(page);
+  await assertSchoolState(page, 'sunrise', current.marker, prefs.sunrise[0], prefs.sunrise[1], current.custom.nameEn);
+  await page.locator('#android-welcome [data-act="appBackup"]').click();
+  await page.locator('#dlg [data-op="delete"]').click();
+  await page.locator('#dlg [data-act="confirmOk"]').click();
+  assert.equal(await page.evaluate(() => localStorage.getItem(BhulkuSchool.key('bhulku.backup'))), null);
+  await reset.click();
+  await page.locator('#dlg[open] [data-act="confirmOk"]').click();
+  await page.waitForFunction(() => S.meta.__bhulkuSchoolQa === undefined);
+  await page.locator('#android-welcome [data-act="appBrandEdit"]').click();
+  await page.locator('#dlg.app-campus-brand-sheet[open] [data-act="appBrandReset"]').click();
+  await page.locator('#dlg[open]').waitFor({ state: 'hidden' });
+  await page.waitForFunction(() => brandNameEn() === window.BhulkuSchool.active.en);
+  await assertSchoolState(page, 'sunrise', null, prefs.sunrise[0], prefs.sunrise[1]);
+  for (const expected of fixtures.slice(0, 2)) {
+    await chooseSchool(page, expected.id);
+    await assertSchoolState(page, expected.id, expected.marker, expected.lang, expected.scale, expected.nameEn);
+  }
+  // Corrupting the stored pointer must fall back safely to legacy Anandvan.
+  await page.evaluate(() => { localStorage.setItem('bhulku.activeSchool', 'unknown-school'); });
+  await page.reload();
+  await verifyChooser(page);
+  const legacy = fixtures[0];
+  await assertSchoolState(page, legacy.id, legacy.marker, legacy.lang, legacy.scale, legacy.nameEn);
+  assert.equal(await page.evaluate(() => localStorage.getItem('anandvan.v1') !== null && localStorage.getItem('bhulku.school.anandvan:anandvan.v1') === null), true, 'legacy Anandvan storage key was altered');
 }
 
 async function verifyHome(page, role, lang, width) {
@@ -249,6 +651,7 @@ async function verifyHome(page, role, lang, width) {
   assert.equal(data.csp, false, 'CSP violation');
   await verifyNoPublicLinks(page);
   await verifyMobileChrome(page, role);
+  await verifyCampusHome(page, role, lang);
   if (role === 'trustee') {
     const result = await page.evaluate(() => {
       const tables = Array.from(document.querySelectorAll('#main table.reg.trustee-summary'));
@@ -294,7 +697,7 @@ async function run() {
   const browser = await chromium.launch(executablePath ? { executablePath } : {});
   try {
     for (const width of previewOnly ? [360] : [360, 768, 1440]) {
-      for (const lang of previewOnly ? ['en'] : ['gu', 'en']) {
+      for (const lang of ['gu', 'en']) {
         for (const role of roles) {
           const env = await fresh(browser, width);
           const { page } = env;
@@ -302,39 +705,52 @@ async function run() {
             await check(width + ' ' + lang + ' ' + role, page, async () => {
               await page.goto(appUrl);
               await verifyChooser(page);
-              if (previewOnly && role === 'parent') await preview(page, 'chooser-gu');
               await changeLang(page, lang);
               if (width === 360 && role === 'parent') await preview(page, 'chooser-' + lang);
               await select(page, role);
               await verifyHome(page, role, lang, width);
-              if (width === 360 && lang === 'en') await preview(page, role + '-en');
-              if (previewOnly && role === 'teacher') {
+              if (width === 360) await preview(page, role + '-' + lang);
+              if (previewOnly && role === 'teacher' && lang === 'en') {
                 await verifyMenu(page, role);
                 await preview(page, 'teacher-menu-en');
                 await page.locator('#dlg [data-act="closeDlg"]').click();
               }
-              if (previewOnly && role === 'parent') {
+              if (previewOnly && role === 'parent' && lang === 'en') {
                 await page.locator('#hdr [data-act="hdrMore"]').click();
                 await page.locator('#dlg.app-settings-sheet[open]').waitFor();
                 await preview(page, 'settings-en');
                 await page.locator('#dlg [data-act="closeDlg"]').click();
               }
-              await env.verifyClean();
+              if (width === 360) await verifyCampusActions(page, role, lang);
+              await env.verifyClean(true);
               visited++;
             });
           } finally { await env.context.close(); }
         }
       }
     }
+    // Run one independent campus isolation round in both full and preview modes.
+    const schoolEnv = await fresh(browser, 360);
+    try {
+      await check('three-school enterprise foundation', schoolEnv.page, async () => {
+        await verifySchoolWorkflow(schoolEnv.page);
+        await schoolEnv.verifyClean(true);
+        schoolFlows++;
+        console.log('PASS three fictional schools: bilingual context, role reset, names/data/session isolation, switch and active-only reset');
+      });
+    } finally { await schoolEnv.context.close(); }
     if (previewOnly) {
-      if (visited !== 6) failures.push('expected 6 preview role homes, got ' + visited);
-      if (trusteeChecked !== 1) failures.push('expected 1 preview trustee layout, got ' + trusteeChecked);
-      const expectedScreens = ['chooser-gu', 'chooser-en', ...roles.map(role => role + '-en'), 'teacher-menu-en', 'settings-en'];
+      if (visited !== 12) failures.push('expected 12 bilingual preview role homes, got ' + visited);
+      if (trusteeChecked !== 2) failures.push('expected 2 preview trustee layouts, got ' + trusteeChecked);
+      if (actionHomes !== 12) failures.push('expected 12 passing bilingual role-action flows, got ' + actionHomes);
+      if (schoolFlows !== 1) failures.push('expected 1 passing school isolation workflow, got ' + schoolFlows);
+      const expectedScreens = ['chooser-gu', 'chooser-en', ...roles.flatMap(role => [role + '-en', role + '-gu']), 'teacher-menu-en', 'settings-en', ...schoolIds.map(id => 'school-' + id + '-en')];
       for (const name of expectedScreens) {
         const file = path.join(shotDir, 'preview-' + name + '.png');
         if (!fs.existsSync(file) || fs.statSync(file).size < 1000) failures.push('missing preview screenshot ' + name);
       }
-      console.log(visited + '/6 preview role homes passed; ' + expectedScreens.length + ' expected PNG previews; ' + failures.length + ' failures');
+      console.log(visited + '/12 bilingual preview role homes passed; ' + expectedScreens.length + ' expected PNG previews; ' + failures.length + ' failures');
+      console.log(schoolFlows + '/1 three-school isolation workflow passed');
       if (failures.length) process.exitCode = 1;
       return;
     }
@@ -357,9 +773,22 @@ async function run() {
           }
           await select(env.page, 'teacher');
           await verifyMobileChrome(env.page, 'teacher');
+          await verifyCampusHome(env.page, 'teacher', lang);
           await verifyMenu(env.page, 'teacher');
           await env.page.locator('#dlg [data-act="closeDlg"]').click();
-          await env.verifyClean();
+          await env.page.locator('#hdr [data-act="hdrMore"]').click();
+          const settings = env.page.locator('#dlg.app-settings-sheet[open]');
+          await settings.waitFor();
+          await verifySchoolContext(env.page, 'anandvan', '#dlg');
+          const nextLang = lang === 'gu' ? 'en' : 'gu';
+          await settings.locator('[data-act="lang"][data-v="' + nextLang + '"]').click();
+          await env.page.waitForFunction(next => document.documentElement.lang === next && document.documentElement.dataset.scale === 'l', nextLang);
+          if (await env.page.locator('#dlg[open]').count()) await env.page.keyboard.press('Escape');
+          await env.page.locator('#dlg[open]').waitFor({ state: 'hidden' });
+          await verifySchoolContext(env.page, 'anandvan');
+          await verifyMobileChrome(env.page, 'teacher');
+          await verifyCampusHome(env.page, 'teacher', nextLang);
+          await env.verifyClean(true);
           narrowChecked++;
           console.log('PASS 320px ' + lang + ' default/enlarged chooser, enlarged teacher chrome and menu');
         });
@@ -375,7 +804,7 @@ async function run() {
           await select(page, 'parent');
           await page.evaluate(hash => { location.hash = '#/' + hash; }, badPath);
           await verifyChooser(page);
-          await env.verifyClean();
+          await env.verifyClean(true);
           negatives++;
         });
       } finally { await env.context.close(); }
@@ -454,18 +883,22 @@ async function run() {
         // Guard against a forged visitor role action, even when called directly in a demo.
         await page.evaluate(() => ACT.setRole({ dataset: { role: 'visitor' } }));
         await verifyChooser(page);
-        await env.verifyClean();
+        await env.verifyClean(true);
       });
     } finally { await env.context.close(); }
   } finally { await browser.close(); }
   if (visited !== 36) failures.push('expected 36 passing role homes, got ' + visited);
   if (trusteeChecked !== 6) failures.push('expected 6 passing trustee table checks, got ' + trusteeChecked);
   if (narrowChecked !== 2) failures.push('expected 2 passing narrow chooser language checks, got ' + narrowChecked);
+  if (actionHomes !== 12) failures.push('expected 12 passing bilingual role-action flows, got ' + actionHomes);
+  if (schoolFlows !== 1) failures.push('expected 1 passing school isolation workflow, got ' + schoolFlows);
   const expectedNegatives = publicPaths.length + invalidPaths.length + 2 + 3;
   if (negatives !== expectedNegatives) failures.push('expected ' + expectedNegatives + ' passing invalid-route/startup cases, got ' + negatives);
   console.log(visited + '/36 Android role-home views passed; ' + trusteeChecked + '/6 trustee layouts passed');
   console.log(negatives + '/' + expectedNegatives + ' denied route/startup cases passed; ' + failures.length + ' failures');
   console.log(narrowChecked + '/2 narrow chooser checks passed');
+  console.log(actionHomes + '/12 bilingual role-action flows passed');
+  console.log(schoolFlows + '/1 three-school isolation workflow passed');
   if (failures.length) process.exitCode = 1;
 }
 run().catch(err => { console.error(err); process.exitCode = 1; });

@@ -1,11 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp" android:height="108dp"
-    android:viewportWidth="108" android:viewportHeight="108">
-    <!-- Keep the original book and growing-leaf identity, inside the adaptive mask's safe area. -->
-    <path android:fillColor="#F8F1DF" android:pathData="M25,47 Q41,43 54,53 Q67,43 83,47 L83,76 Q67,72 54,83 Q41,72 25,76 Z" />
-    <path android:strokeColor="#254B3D" android:strokeWidth="2.6" android:strokeLineCap="round" android:pathData="M54,54 L54,79 M32,55 Q42,53 48,58 M32,63 Q42,61 48,66 M60,58 Q66,53 76,55 M60,66 Q66,61 76,63" />
-    <path android:strokeColor="#D6E5BB" android:strokeWidth="3.6" android:strokeLineCap="round" android:pathData="M54,51 L54,34 Q54,28 46,25" />
-    <path android:fillColor="#C9DEB1" android:pathData="M53,36 Q35,36 35,20 Q52,18 53,36 Z" />
-    <path android:fillColor="#E7AD48" android:pathData="M56,39 Q57,21 73,21 Q75,36 56,39 Z" />
-</vector>
+<!-- Keep the complete mark inside the adaptive mask by reserving additional safe area. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/bhulku_logo"
+    android:inset="9dp" />

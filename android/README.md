@@ -77,3 +77,110 @@ and mobile bottom sheets for the role-scoped menu and settings. The six
 existing roles, local data, offline artwork, and route boundaries are unchanged.
 The browser suite checks navigation focus/labels, 48dp targets, role-scoped
 menu content and 320px enlarged text. CI exports dashboard and menu previews.
+
+## Native emulator CI
+
+The API 35 device job uses a pinned Ubuntu 24.04 runner and logs the actual
+virtualization capability. It uses KVM when accessible; otherwise it attempts
+experimental, slower software emulation (TCG) with a bounded boot timeout.
+The same native instrumentation tests must execute in either mode; neither
+an unavailable emulator nor a missing/skipped test report counts as success.
+The workflow uploads device diagnostics, raw XML and HTML test reports. For
+local device testing, connect an authorized API 35 emulator or phone and run
+`./gradlew :app:connectedDebugAndroidTest` from `android/`. Physical-device
+acceptance remains separate from emulator testing.
+
+## v0.4.1 startup fix
+
+The first successful API 35 emulator launch exposed an Activity startup crash:
+`Window.getInsetsController()` was called before the framework had created its
+DecorView. Install the content view before configuring window insets and system
+bar appearance. The existing native tests exercise Activity startup, local asset
+loading, role isolation, navigation and failure/retry paths.
+
+## v0.5.0 — Bhulku, Illustrated Campus
+
+The displayed Android app name is **Bhulku** in both locales. Anandvan remains
+its fictional school identity. The application ID `com.anandvan.schooldemo`
+and the local demo storage schema are unchanged; version code 6 replaces 5.
+An update still requires the same signing certificate.
+
+The approved Concept C brings a warm ivory, forest-green, marigold and sky-blue
+visual identity to the role chooser and all six role dashboards. Role-specific
+artwork, actions and navigation retain the underlying offline demo routes and
+synthetic data. The mockups are a design reference rather than a new feature
+specification; reports, metrics and totals are derived from existing demo data.
+No visitor role, real payment, identity service or network access is added.
+
+Two original generated clay-style image atlases are packaged as static,
+locally served WebP images:
+
+| Asset | Dimensions | Bytes |
+| --- | --- | ---: |
+| `web/art/campus-roles.webp` | 768 × 512 | 41,884 |
+| `web/art/campus-scenes.webp` | 768 × 512 | 46,436 |
+| `web/art/school-welcome.webp` | 768 × 512 | 46,470 |
+
+Each atlas is arranged in a 3 × 2 grid: student, parent, teacher, principal,
+trustee, clerk. The two new atlases were generated specifically for this
+fictional app using the built-in image generator with the approved Concept C
+as stylistic reference, then downsampled and encoded to WebP quality 86.
+They add 88,320 bytes; total packaged art is 134,790 bytes. Decorative images
+have no semantic meaning and are not needed to operate controls. The package
+checks exact local asset names and limits all artwork to 250,000 bytes, plus
+an overall debug APK cap of 5 MiB. No claims about physical-device startup
+latency are made without a separate measurement.
+
+CI retains the website's 42-view gate, Android 36-view gate, APK verification,
+and real API 35 emulator smoke tests. The role preview job captures all six
+roles in English and Gujarati. The APK remains a debug-only test build;
+physical-device acceptance and production release signing remain backlog.
+
+## v0.6.0 — enterprise foundation (offline demonstration)
+
+Bhulku provides three isolated fictional school workspaces: Anandvan (legacy),
+Riverbend, and Sunrise. The school chooser and six existing role dashboards
+retain Concept C, with visible school and read-only academic-year context.
+Locally editable school display names and preferences are scoped to the
+selected school. Switching school reloads the role chooser; resetting data in
+one school does not reset another. The original Anandvan storage keys remain
+unchanged to preserve earlier demo data under the same app identity/signing.
+
+Each school starts from a copy of the same fictional dataset template, with
+school-specific identity metadata. Some older illustrative template text may
+still mention Anandvan. These client-side namespaces are not authentication,
+server-side tenant authorization, or a production privacy boundary. No real
+student data, account registration, cloud APIs, Internet permission or payments.
+The academic year is read from the demo dataset rather than an invented selector.
+
+CI extends the existing browser/native checks with school selection,
+cross-workspace data/brand/preference isolation, reset behavior, invalid school
+IDs and legacy persistence. The role screenshots include three school chooser
+previews. All original website, Android bundle and emulator gates remain.
+See `docs/enterprise-roadmap.md` for the proposed later business-scale phases.
+
+The new Bhulku launcher mark combines a lowercase b, an open book and a
+marigold sun on forest green. Created with the built-in image generator for
+this project, downsampled to a 432 × 432 WebP in native drawable resources,
+with additional adaptive mask inset. It is an app identity distinct from
+school-specific branding; the website and school artwork remain unchanged.
+This is a proposed original brand design, not a trademark clearance opinion.
+
+## v0.7.0 — offline pilot candidate
+
+Teacher attendance has a bilingual roster filter: exact Gujarati/Arabic roll
+number or visible name. Filtering does not change marks; clear the search to
+see the full roster. Existing review and submission paths remain unchanged.
+
+The school chooser offers one local demo record snapshot per school, with
+explicit confirmation to save/replace, restore or delete. Restore reloads into
+the role chooser. The snapshot includes the synthetic record store, not the
+session or customized school display name; clearing app data removes it.
+The ordinary demo reset retains the snapshot. A checksum detects accidental
+corruption; this is not encryption or a security boundary. Storage limits may
+prevent saving a snapshot; no success is reported when a storage write fails.
+No external file import/export, cross-school restore or real student records.
+
+Pilot setup uses the existing bilingual school-name controls, preferences and
+read-only academic year; year rollover and external file recovery require
+separate design. See `docs/pilot-checklist.md`. The APK remains a debug demo.
