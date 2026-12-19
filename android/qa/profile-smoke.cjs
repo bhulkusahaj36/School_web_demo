@@ -425,6 +425,20 @@ async function verifyCampusActions(page, role, lang) {
       return ['P', 'A', 'L'].map(status => ({ ui: UI.att.marks.filter(x => x === status).length, display: digits(document.querySelector('[data-campus-count="' + status + '"]').textContent) }));
     });
     const before = await summary();
+    const filter = page.locator('#app-att-search');
+    if (await filter.isVisible()) {
+      const rows = page.locator('#app-att-roster li');
+      const total = await rows.count();
+      assert.ok(total > 1, 'attendance roster is missing');
+      const roll = (await rows.first().locator('.rn').innerText()).trim();
+      await filter.fill(roll);
+      assert.equal(await page.locator('#app-att-roster li:visible').count(), 1);
+      await filter.fill('no-match-QA-903');
+      assert.equal(await page.locator('#app-att-roster li:visible').count(), 0);
+      await filter.fill('');
+      assert.equal(await page.locator('#app-att-roster li:visible').count(), total);
+      assert.deepEqual(await summary(), before, 'filter altered attendance marks');
+    }
     assert.ok(before.every(count => count.ui === count.display), 'teacher summary does not match original attendance draft');
     const present = page.locator('#main .roll li[data-status="P"] button[data-act="attSet"][data-v="A"]:enabled:visible').first();
     const quick = page.locator('#main .rollgrid button[data-status="P"]:enabled:visible').first();
@@ -576,12 +590,33 @@ async function verifySchoolWorkflow(page) {
   await page.evaluate(() => { location.hash = '#/teacher/marks?school=anandvan'; });
   await verifyChooser(page);
   await verifySchoolSelector(page, current.id);
+  // Snapshot uses the actual chooser controls and survives a demo reset.
+  await page.locator('#android-welcome [data-act="appBackup"]').click();
+  await page.locator('#dlg [data-op="save"]').click();
+  await page.locator('#dlg [data-act="confirmOk"]').click();
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem(BhulkuSchool.key('bhulku.backup'))).school), 'sunrise');
   // Reset in Sunrise only; all other fixtures and UI preferences remain recoverable.
   const reset = page.locator('#android-welcome [data-act="reset"]');
   await reset.click();
   await page.locator('#dlg[open] [data-act="confirmOk"]').click();
   await page.waitForFunction(() => S.meta.__bhulkuSchoolQa === undefined);
   await assertSchoolState(page, 'sunrise', null, prefs.sunrise[0], prefs.sunrise[1], current.custom.nameEn);
+  await page.locator('#android-welcome [data-act="appBackup"]').click();
+  await page.locator('#dlg [data-op="restore"]').click();
+  await page.locator('#dlg .dlg-f [data-act="closeDlg"]').click();
+  await assertSchoolState(page, 'sunrise', null, prefs.sunrise[0], prefs.sunrise[1], current.custom.nameEn);
+  await page.locator('#android-welcome [data-act="appBackup"]').click();
+  await page.locator('#dlg [data-op="restore"]').click();
+  await Promise.all([page.waitForEvent('domcontentloaded'), page.locator('#dlg [data-act="confirmOk"]').click()]);
+  await verifyChooser(page);
+  await assertSchoolState(page, 'sunrise', current.marker, prefs.sunrise[0], prefs.sunrise[1], current.custom.nameEn);
+  await page.locator('#android-welcome [data-act="appBackup"]').click();
+  await page.locator('#dlg [data-op="delete"]').click();
+  await page.locator('#dlg [data-act="confirmOk"]').click();
+  assert.equal(await page.evaluate(() => localStorage.getItem(BhulkuSchool.key('bhulku.backup'))), null);
+  await reset.click();
+  await page.locator('#dlg[open] [data-act="confirmOk"]').click();
+  await page.waitForFunction(() => S.meta.__bhulkuSchoolQa === undefined);
   await page.locator('#android-welcome [data-act="appBrandEdit"]').click();
   await page.locator('#dlg.app-campus-brand-sheet[open] [data-act="appBrandReset"]').click();
   await page.locator('#dlg[open]').waitFor({ state: 'hidden' });
