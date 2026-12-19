@@ -1,0 +1,873 @@
+/* Native Android portal-only styles; Google Fonts are never requested. */
+@font-face {
+  font-family: "Anandvan Gujarati";
+  src: url("fonts/NotoSansGujarati.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+html[data-android-portal] {
+  --font-ui: "Anandvan Gujarati", system-ui, sans-serif;
+  --font-display: "Anandvan Gujarati", system-ui, sans-serif;
+  --font-play: "Anandvan Gujarati", system-ui, sans-serif;
+}
+html[data-android-portal] [hidden] { display: none !important; }
+
+/* Static surfaces rather than continuously composited texture and blur. */
+html[data-android-portal] body::before { display: none; }
+html[data-android-portal] .hdr {
+  background: var(--paper);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html[data-android-portal] .bnav { background: var(--surface); }
+html[data-android-portal] .rv,
+html[data-android-portal].rv-js .rv:not(.in) { opacity: 1; transform: none; transition: none; }
+html[data-android-portal] .draw .d { animation: none; stroke-dashoffset: 0; }
+html[data-android-portal] .kite,
+html[data-android-portal] .rippled,
+html[data-android-portal] .delta,
+html[data-android-portal] .doc .seal.stamp,
+html[data-android-portal] .toast,
+html[data-android-portal] dialog[open] { animation: none; }
+html[data-android-portal] .rcard { transition: none; }
+html[data-android-portal] .rcard:hover { transform: none; }
+
+/* App role selection. */
+html[data-android-portal] body[data-role="chooser"] #main {
+  width: min(100%, 780px);
+  margin-inline: auto;
+  padding: clamp(22px, 5vw, 40px) var(--gutter) 32px;
+}
+.app-welcome-bar { justify-content: space-between; gap: 10px; max-width: 780px; }
+.app-welcome-bar .brand { min-width: 0; }
+.app-welcome-bar .brand b { white-space: normal; overflow-wrap: anywhere; }
+.app-welcome-bar .brand small { display: block; margin-top: 4px; white-space: normal; }
+.app-welcome-bar .seg-mini { flex: none; }
+#android-welcome .app-intro {
+  max-width: 42rem;
+  margin-bottom: 22px;
+}
+#android-welcome .app-offline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--neem-ink);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  background: var(--neem-wash);
+  border-radius: 999px;
+  padding: 5px 10px;
+  line-height: 1.4;
+}
+#android-welcome .app-offline svg { width: 16px; height: 16px; }
+#android-welcome h1 {
+  font-size: clamp(1.65rem, 5.5vw, 2.25rem);
+  line-height: 1.3;
+  margin: 12px 0 7px;
+}
+#android-welcome .app-intro p { color: var(--ink-2); line-height: 1.55; margin: 0; }
+#android-welcome .app-rolecards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-block: 0 24px;
+}
+#android-welcome .rcard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  min-height: 136px;
+  padding: 15px 12px 13px;
+  gap: 12px;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: start;
+  box-shadow: var(--shadow-1);
+}
+#android-welcome .rcard::after { height: 4px; }
+#android-welcome .rcard .rg { width: 40px; height: 40px; flex: none; color: var(--accent-text); }
+#android-welcome .rcard .app-role-text { display: grid; gap: 4px; min-width: 0; }
+#android-welcome .rcard b { font-size: 1.0625rem; color: var(--ink); line-height: 1.35; }
+#android-welcome .app-role-desc { font-size: .825rem; line-height: 1.45; color: var(--ink-2); }
+#android-welcome .rcard:active { background: var(--accent-wash); }
+#android-welcome .app-welcome-foot { padding-top: 17px; border-top: 1px solid var(--rule); }
+#android-welcome .app-welcome-foot p { margin-bottom: 10px; }
+#android-welcome .app-welcome-foot .row { gap: 8px 12px; justify-content: space-between; }
+@media (max-width: 339px) {
+  #android-welcome .app-rolecards { grid-template-columns: minmax(0,1fr); gap: 10px; }
+  #android-welcome .rcard { min-height: 92px; flex-direction: row; align-items: center; gap: 12px; }
+}
+@media (max-width: 400px) {
+  html[data-android-portal][data-scale="l"] #android-welcome .app-rolecards { grid-template-columns: minmax(0,1fr); }
+  html[data-android-portal][data-scale="l"] #android-welcome .rcard { min-height: 92px; flex-direction: row; align-items: center; }
+}
+@media (min-width: 550px) {
+  #android-welcome .app-rolecards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  #android-welcome .rcard { min-height: 150px; padding: 18px; }
+}
+
+/* Android tap targets and mobile navigation that can wrap longer EN/GU labels. */
+html[data-android-portal] .seg-mini button { min-width: 48px; min-height: 48px; padding-inline: 8px; }
+html[data-android-portal] #android-welcome .btn,
+html[data-android-portal] .ibtn,
+html[data-android-portal] .rolechip,
+html[data-android-portal] .navlink,
+html[data-android-portal] .hchips .chip { min-height: 48px; }
+html[data-android-portal] .ibtn { min-width: 48px; }
+html[data-android-portal] .bnav a,
+html[data-android-portal] .bnav button {
+  min-width: 0;
+  min-height: 60px;
+  padding: 5px 3px;
+  gap: 4px;
+  font-size: .77rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+html[data-android-portal] .bnav [aria-current="page"] { background: var(--accent-wash); }
+html[data-android-portal] .bnav [aria-current="page"]::after { flex: none; margin-top: 0; }
+html[data-android-portal] .bnav a:focus-visible,
+html[data-android-portal] .bnav button:focus-visible { outline-offset: -3px; }
+
+@media (max-width: 899px) {
+  html[data-android-portal] #hdr .bar:not(.app-welcome-bar) { flex-wrap: wrap; gap: 4px 8px; }
+  html[data-android-portal] #hdr .brand { flex: 1 1 150px; min-width: 0; }
+  html[data-android-portal] #hdr .brand b { overflow-wrap: anywhere; }
+  html[data-android-portal] #hdr .brand .bname small {
+    display: block; white-space: normal; margin-top: 4px; line-height: 1.35;
+  }
+  html[data-android-portal] #hdr .tools { flex-wrap: wrap; min-width: 0; gap: 2px; justify-content: space-between; }
+  html[data-android-portal] #hdr .tools .ibtn { width: 48px; height: 48px; }
+  html[data-android-portal] #hdr .rolechip { padding-inline: 8px; gap: 5px; min-width: 48px; }
+  html[data-android-portal] #hdr .rolechip .rl {
+    position: static; width: auto; height: auto; clip: auto; overflow: hidden; text-overflow: ellipsis;
+    max-width: 80px; white-space: nowrap;
+  }
+}
+@media (max-width: 599px) {
+  html[data-android-portal] { scroll-padding-top: 132px; }
+  html[data-android-portal] #hdr .bar:not(.app-welcome-bar) .tools { flex: 1 1 100%; }
+}
+@media (max-width: 339px) {
+  html[data-android-portal] #hdr .rolechip .rl { max-width: 56px; }
+}
+
+/* Prevent narrow dashboard KPI badges from clipping within their cards. */
+html[data-android-portal] .kpi .k { flex-wrap: wrap; justify-content: flex-start; align-items: flex-start; min-width: 0; }
+html[data-android-portal] .kpi .k .demo-chip { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+
+/* Android visual identity — quiet cream, warm paper, forest-green branding. */
+html[data-android-portal] {
+  --app-forest: #234C3D;
+  --app-hero: #F1F3E7;
+  --app-hero-rule: #D7DFCE;
+  --app-card-rule: #E1D8C5;
+}
+html[data-android-portal] body {
+  background-color: var(--paper);
+  background-image: none;
+}
+html[data-android-portal] body[data-role="chooser"] {
+  --accent: var(--app-forest);
+  --accent-text: var(--app-forest);
+  --accent-wash: #E5EDE3;
+}
+html[data-android-portal] #hdr .toran { height: 4px; background: var(--app-forest); }
+html[data-android-portal] #hdr .toran::before,
+html[data-android-portal] #hdr .toran::after { display: none; }
+html[data-android-portal] #hdr .brand b { color: var(--app-forest); }
+
+/* The campus artwork is bundled and never fetched remotely. */
+#android-welcome .app-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  max-width: none;
+  padding: 16px 14px;
+  margin-bottom: 18px;
+  border: 1px solid var(--app-hero-rule);
+  border-radius: 20px;
+  background: var(--app-hero);
+}
+#android-welcome .app-intro-copy { min-width: 0; overflow-wrap: anywhere; }
+#android-welcome .app-offline {
+  background: #DDEBDC;
+  color: var(--app-forest);
+  padding: 4px 8px;
+}
+#android-welcome .app-intro h1 {
+  color: var(--app-forest);
+  font-size: clamp(1.45rem, 5.3vw, 2.25rem);
+  line-height: 1.2;
+  margin: 10px 0 8px;
+}
+#android-welcome .app-intro p { font-size: var(--fs-s); line-height: 1.5; }
+#android-welcome .app-welcome-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
+  border-radius: 12px;
+  min-width: 0;
+}
+#android-welcome .app-rolecards { gap: 10px; margin-bottom: 20px; }
+#android-welcome .rcard {
+  min-height: 120px;
+  padding: 12px 11px;
+  gap: 8px;
+  border-color: var(--app-card-rule);
+  border-radius: 16px;
+  box-shadow: 0 2px 6px rgba(56, 48, 31, .035);
+}
+#android-welcome .rcard::after { height: 3px; opacity: .9; }
+#android-welcome .rcard .rg { width: 38px; height: 38px; border-radius: 12px; }
+#android-welcome .rcard .rg svg { width: 22px; height: 22px; }
+#android-welcome .rcard:focus-visible { outline-color: var(--app-forest); }
+#android-welcome .app-welcome-foot { border-color: var(--app-card-rule); }
+@media (max-width: 339px) {
+  #android-welcome .app-intro { grid-template-columns: minmax(0,1fr); gap: 9px; }
+  #android-welcome .app-welcome-art { max-height: 112px; width: auto; max-width: 100%; margin-inline: auto; }
+  #android-welcome .rcard { min-height: 83px; gap: 12px; }
+}
+@media (max-width: 400px) {
+  html[data-android-portal][data-scale="l"] #android-welcome .app-intro { grid-template-columns: minmax(0,1fr); gap: 9px; }
+  html[data-android-portal][data-scale="l"] #android-welcome .app-welcome-art { max-height: 120px; width: auto; max-width: 100%; margin-inline: auto; }
+}
+@media (min-width: 550px) {
+  #android-welcome .app-intro { padding: 24px; gap: 24px; }
+  #android-welcome .app-rolecards { gap: 14px; }
+  #android-welcome .rcard { min-height: 140px; padding: 16px; gap: 10px; }
+}
+
+/* Member dashboard visuals: retain the role illustrations, but keep them out
+   of the heading's text flow and remove busy background patterns. */
+html[data-android-portal] #main .ph {
+  background: color-mix(in srgb, var(--accent-wash) 74%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--rule));
+  border-radius: 16px;
+  padding: 14px 15px;
+}
+html[data-android-portal] #main .ph h1 { overflow-wrap: anywhere; }
+html[data-android-portal] #main .ph h1::after,
+html[data-android-portal] #main .card-h h2::after { display: none; }
+html[data-android-portal] #main .ph.app-home-head {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,96px);
+  align-items: center;
+  gap: 12px;
+}
+html[data-android-portal] #main .app-home-head > * { grid-column: 1 / -1; min-width: 0; }
+html[data-android-portal] #main .app-home-head > .app-head-copy { grid-column: 1; grid-row: 1; }
+html[data-android-portal] #main .app-home-head > .rb {
+  position: static;
+  grid-column: 2;
+  grid-row: 1;
+  order: initial;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  pointer-events: none;
+  opacity: 1;
+}
+html[data-android-portal][data-saver="on"] #main .ph.app-home-head { grid-template-columns: minmax(0,1fr); }
+html[data-android-portal][data-saver="on"] #main .app-home-head > .app-head-copy { grid-column: 1 / -1; }
+html[data-android-portal] #main .card:not(.flat):not(.chalk):not(.board):not(.facts),
+html[data-android-portal] #main .kpi {
+  border-color: var(--app-card-rule);
+  border-radius: 16px;
+  box-shadow: 0 2px 8px rgba(56, 48, 31, .035);
+}
+html[data-android-portal] #main .kpi { transition: none; }
+html[data-android-portal] #main .kpi::after { width: 3px; }
+html[data-android-portal] #main .board,
+html[data-android-portal] #main .nb,
+html[data-android-portal] #main .chalk { background-image: none; }
+html[data-android-portal] #main .board .list > li { transform: none; }
+html[data-android-portal] #main .board .list > li::before,
+html[data-android-portal] #main .nb::before { display: none; }
+html[data-android-portal] #main .nb { padding-left: 16px; }
+html[data-android-portal] #main .chalk,
+html[data-android-portal] #main .facts { box-shadow: var(--shadow-1); }
+
+@media (min-width: 700px) {
+  html[data-android-portal] #main .ph.app-home-head { grid-template-columns: minmax(0,1fr) minmax(0,150px); }
+}
+/* Keep English headings such as “Take attendance” readable at 360dp. */
+@media (min-width: 340px) and (max-width: 440px) {
+  html[data-android-portal] #main .ph.app-home-head { grid-template-columns: minmax(0,1fr) minmax(0,64px); gap: 9px; }
+  html[data-android-portal] #main .app-home-head h1 { font-size: 1.65rem; }
+  html[data-android-portal][data-scale="l"] #main .app-home-head h1 { font-size: 1.85rem; }
+}
+@media (max-width: 339px) {
+  html[data-android-portal] #main .ph.app-home-head { grid-template-columns: minmax(0,1fr); }
+  html[data-android-portal] #main .app-home-head > .app-head-copy,
+  html[data-android-portal] #main .app-home-head > .rb { grid-column: 1 / -1; grid-row: auto; }
+  html[data-android-portal] #main .app-home-head > .rb { width: 92px; order: 2; justify-self: end; }
+}
+@media (max-width: 400px) {
+  html[data-android-portal][data-scale="l"] #main .ph.app-home-head { grid-template-columns: minmax(0,1fr); }
+  html[data-android-portal][data-scale="l"] #main .app-home-head > .app-head-copy,
+  html[data-android-portal][data-scale="l"] #main .app-home-head > .rb { grid-column: 1 / -1; grid-row: auto; }
+  html[data-android-portal][data-scale="l"] #main .app-home-head > .rb { width: 100px; order: 2; justify-self: end; }
+}
+
+/* Better active-navigation distinction without busy decoration. The label
+   remains ink-colored for AA contrast in all role palettes. */
+html[data-android-portal] .bnav [aria-current="page"] {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--accent-wash) 85%, var(--surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+/* v0.4 — cohesive app chrome, compact touch navigation and a task-first UI. */
+html[data-android-portal] {
+  --app-canvas: #F5F4EE;
+  --app-elevated: #FFFEFB;
+  --app-outline: #DEDCD0;
+  --app-forest: #214D3D;
+}
+html[data-android-portal] body { background: var(--app-canvas); }
+html[data-android-portal] .hdr { background: var(--app-elevated); box-shadow: 0 1px 0 var(--app-outline); }
+html[data-android-portal] #hdr .toran { height: 3px; }
+html[data-android-portal] #hdr .brand b { font-weight: 750; }
+html[data-android-portal] .app-chevron {
+  width: 8px; height: 8px; flex: 0 0 8px;
+  border-top: 1.7px solid currentColor; border-right: 1.7px solid currentColor;
+  transform: rotate(45deg); margin-inline: 3px 5px;
+}
+
+/* A stronger entry experience: artwork, clear role choices, no extra copy. */
+#android-welcome .app-intro {
+  background: var(--app-forest); border-color: var(--app-forest);
+  grid-template-columns: minmax(0,1.15fr) minmax(0,1fr);
+  padding: 20px 16px; gap: 8px; border-radius: 24px;
+}
+#android-welcome .app-intro h1 { color: #FFFDF8; margin: 12px 0 8px; font-weight: 750; }
+#android-welcome .app-intro p { color: #E6EFE7; font-size: var(--fs-s); }
+#android-welcome .app-offline { background: #39644F; color: #FFFDF8; }
+#android-welcome .app-welcome-art { border-radius: 16px; }
+#android-welcome .rcard {
+  background: var(--app-elevated); border: 1px solid var(--app-outline);
+  border-radius: 18px; padding: 13px; min-height: 126px; gap: 8px;
+  box-shadow: 0 2px 4px rgba(38,52,38,.04);
+}
+#android-welcome .rcard::after { display: none; }
+#android-welcome .app-tile-top { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+#android-welcome .app-tile-top .app-chevron { color: var(--accent-text); }
+#android-welcome .rcard .rg { width: 40px; height: 40px; border-radius: 13px; }
+#android-welcome .rcard b { font-weight: 700; }
+#android-welcome .rcard:active { background: var(--accent-wash); border-color: var(--accent-text); }
+#android-welcome .app-welcome-foot { border-color: var(--app-outline); }
+@media (max-width: 339px) {
+  #android-welcome .app-intro { grid-template-columns: minmax(0,1fr); gap: 12px; }
+  #android-welcome .rcard { min-height: 78px; gap: 12px; }
+  #android-welcome .app-tile-top { width: auto; flex: 0 0 auto; }
+  #android-welcome .app-tile-top .app-chevron { display: none; }
+}
+@media (max-width: 400px) {
+  html[data-android-portal][data-scale="l"] #android-welcome .app-intro { grid-template-columns: minmax(0,1fr); gap: 12px; }
+  html[data-android-portal][data-scale="l"] #android-welcome .app-tile-top { width: auto; flex: 0 0 auto; }
+  html[data-android-portal][data-scale="l"] #android-welcome .app-tile-top .app-chevron { display: none; }
+}
+@media (min-width: 550px) {
+  #android-welcome .app-intro { padding: 25px 28px; gap: 24px; }
+  #android-welcome .rcard { min-height: 142px; padding: 17px; }
+}
+
+/* The role switch is the first control, rather than hidden among utility icons. */
+html[data-android-portal] #hdr .app-member-bar .tools { gap: 4px; }
+html[data-android-portal] #hdr .app-member-bar .rolechip { border-radius: 14px; border-color: transparent; padding: 0 10px 0 7px; font-weight: 650; }
+html[data-android-portal] #hdr .app-member-bar .rolechip .app-chevron { transform: rotate(135deg); margin: -4px 2px 0 1px; width: 7px; height: 7px; flex-basis: 7px; }
+html[data-android-portal] #hdr .app-member-bar .rolechip .rg { width: 30px; height: 30px; }
+html[data-android-portal] #hdr .app-member-bar .ibtn { border: 1px solid transparent; border-radius: 14px; }
+html[data-android-portal] #hdr .app-member-bar .ibtn:active { background: var(--paper-2); border-color: var(--app-outline); }
+@media (max-width: 599px) {
+  html[data-android-portal] #hdr .app-member-bar { padding: 7px 12px 5px; gap: 6px; }
+  html[data-android-portal] #hdr .app-member-bar .brand { min-height: 40px; }
+  html[data-android-portal] #hdr .app-member-bar .brand b { font-size: 1rem; }
+  html[data-android-portal] #hdr .app-member-bar .tools { justify-content: flex-end; gap: 0; border-top: 1px solid var(--app-outline); padding-top: 3px; }
+  html[data-android-portal] #hdr .app-member-bar .rolechip { margin-inline-end: auto; }
+  html[data-android-portal] #hdr .app-member-bar .tools .ibtn { flex: 0 0 48px; }
+}
+@media (max-width: 339px) {
+  html[data-android-portal] #hdr .app-member-bar .rolechip { padding-inline: 6px; }
+  html[data-android-portal] #hdr .app-member-bar .rolechip .rl { max-width: 54px; }
+  html[data-android-portal] #hdr .app-member-bar .rolechip .app-chevron { display: none; }
+}
+
+/* Dashboard hierarchy, readable figures and consistent interactive surfaces. */
+html[data-android-portal] #main .ph { border-radius: 20px; border-color: color-mix(in srgb,var(--accent) 20%,var(--app-outline)); background: color-mix(in srgb,var(--accent-wash) 68%,var(--app-elevated)); }
+html[data-android-portal] #main .ph h1 { font-weight: 750; line-height: 1.25; }
+html[data-android-portal] #main .ph .kick { font-weight: 650; }
+html[data-android-portal] #main .card:not(.flat):not(.chalk):not(.board):not(.facts),
+html[data-android-portal] #main .kpi { background-color: var(--app-elevated); border-color: var(--app-outline); border-radius: 18px; box-shadow: 0 2px 5px rgba(38,52,38,.045); }
+html[data-android-portal] #main .card-h h2 { background: none; padding: 0; font-weight: 700; }
+html[data-android-portal] #main .kpi .v { font-variant-numeric: tabular-nums; font-weight: 750; margin-block: 5px; }
+html[data-android-portal] #main .kpi::after { top: 10px; bottom: 10px; width: 3px; border-radius: 0 4px 4px 0; }
+html[data-android-portal] #main a.kpi:active { border-color: var(--accent-text); background: var(--accent-wash); }
+html[data-android-portal] #main .btn:not(.sm), html[data-android-portal] #dlg .btn:not(.sm) { min-height: 48px; border-radius: 13px; }
+html[data-android-portal] #main .btn.pri { font-weight: 700; }
+
+/* Android-style navigation: icon island for selection, clear stable labels. */
+html[data-android-portal] .bnav {
+  background: var(--app-elevated); border-top-color: var(--app-outline);
+  box-shadow: 0 -3px 16px rgba(26,52,38,.06);
+  padding: 4px 4px calc(5px + env(safe-area-inset-bottom));
+}
+html[data-android-portal] .bnav a, html[data-android-portal] .bnav button {
+  justify-content: start; min-height: 62px; gap: 3px; padding: 4px 2px; border-radius: 14px;
+}
+html[data-android-portal] .bnav .app-nav-icon {
+  display: grid; place-items: center; flex: none; width: min(52px,100%); height: 30px; border-radius: 18px;
+}
+html[data-android-portal] .bnav .app-nav-label { min-width: 0; max-width: 100%; font-size: .76rem; font-weight: 550; overflow-wrap: anywhere; }
+html[data-android-portal] .bnav [aria-current="page"] { background: none; box-shadow: none; }
+html[data-android-portal] .bnav [aria-current="page"] .app-nav-icon { background: var(--accent-wash); color: var(--accent-text); }
+html[data-android-portal] .bnav [aria-current="page"] .app-nav-label { font-weight: 750; color: var(--ink); }
+html[data-android-portal] .bnav [aria-current="page"]::after { display: none; }
+html[data-android-portal] .bnav .nbadge { top: 3px; }
+
+/* More and settings become usable bottom sheets with meaningful icon rows. */
+html[data-android-portal] #dlg.app-menu-sheet, html[data-android-portal] #dlg.app-settings-sheet {
+  background: var(--app-elevated); border-radius: 24px; border: 1px solid var(--app-outline);
+}
+html[data-android-portal] #dlg.app-menu-sheet .dlg-h,
+html[data-android-portal] #dlg.app-settings-sheet .dlg-h { background: var(--app-elevated); border-color: var(--app-outline); }
+html[data-android-portal] #dlg .app-menu-role {
+  display: flex; align-items: center; gap: 10px; padding: 12px;
+  border-radius: 16px; background: var(--accent-wash); margin-bottom: 14px;
+}
+html[data-android-portal] #dlg .app-menu-role-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; flex: none; background: var(--app-elevated); color: var(--accent-text); }
+html[data-android-portal] #dlg .app-menu-role-icon svg { width: 24px; height: 24px; }
+html[data-android-portal] #dlg .app-menu-role-copy { display: grid; gap: 2px; min-width: 0; flex: 1; overflow-wrap: anywhere; }
+html[data-android-portal] #dlg .app-menu-role-copy small { color: var(--ink-2); }
+html[data-android-portal] #dlg .app-menu-switch { min-height: 48px; white-space: normal; text-align: center; }
+html[data-android-portal] #dlg .app-menu-list { gap: 5px; }
+html[data-android-portal] #dlg .app-menu-list .navgrp { margin: 12px 4px 2px; }
+html[data-android-portal] #dlg .app-menu-list .navlink { min-height: 56px; display: flex; align-items: center; gap: 12px; border-radius: 14px; padding: 8px; border: 1px solid transparent; }
+html[data-android-portal] #dlg .app-menu-list .app-menu-icon { width: 36px; height: 36px; flex: 0 0 36px; display: grid; place-items: center; border-radius: 12px; background: var(--paper-2); color: var(--accent-text); }
+html[data-android-portal] #dlg .app-menu-list .app-menu-label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+html[data-android-portal] #dlg .app-menu-list [aria-current="page"] { border-color: color-mix(in srgb,var(--accent) 35%,var(--app-outline)); background: var(--accent-wash); }
+html[data-android-portal] #dlg .app-menu-list [aria-current="page"] .app-menu-icon { background: var(--app-elevated); }
+@media (max-width: 599px) {
+  html[data-android-portal] #dlg.app-menu-sheet, html[data-android-portal] #dlg.app-settings-sheet {
+    width: 100%; max-width: 100%; max-height: 85vh; max-height: 85dvh;
+    margin: auto auto 0; border-radius: 24px 24px 0 0; border-bottom: 0;
+  }
+  html[data-android-portal] #dlg.app-menu-sheet .dlg-b,
+  html[data-android-portal] #dlg.app-settings-sheet .dlg-b { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+}
+
+/* Concept C: Illustrated Campus. The two small local atlases share the
+   same six square tiles, in top-left → bottom-right role order. */
+html[data-android-portal] {
+  --app-canvas: #FBF2E0;
+  --app-elevated: #FFF9ED;
+  --app-outline: #E4D4B8;
+  --app-forest: #12553B;
+  --app-sky: #D7EEF3;
+  --app-leaf: #E2EDD3;
+  --app-gold: #FBEAC8;
+}
+html[data-android-portal] .app-campus-portrait,
+html[data-android-portal] .app-campus-scene {
+  display: block;
+  aspect-ratio: 1 / 1;
+  flex: none;
+  min-width: 0;
+  background-repeat: no-repeat;
+  background-size: 300% 200%;
+  background-position: 0% 0%;
+  border-radius: 16px;
+}
+html[data-android-portal] .app-campus-portrait {
+  width: 64px;
+  background-image: url("art/campus-roles.webp");
+}
+html[data-android-portal] .app-campus-scene {
+  width: 100%;
+  background-image: url("art/campus-scenes.webp");
+  border-radius: 16px;
+}
+html[data-android-portal] :is(.app-campus-portrait,.app-campus-scene)[data-campus-role="student"] { background-position: 0% 0%; }
+html[data-android-portal] :is(.app-campus-portrait,.app-campus-scene)[data-campus-role="parent"] { background-position: 50% 0%; }
+html[data-android-portal] :is(.app-campus-portrait,.app-campus-scene)[data-campus-role="teacher"] { background-position: 100% 0%; }
+html[data-android-portal] :is(.app-campus-portrait,.app-campus-scene)[data-campus-role="principal"] { background-position: 0% 100%; }
+html[data-android-portal] :is(.app-campus-portrait,.app-campus-scene)[data-campus-role="trustee"] { background-position: 50% 100%; }
+html[data-android-portal] :is(.app-campus-portrait,.app-campus-scene)[data-campus-role="clerk"] { background-position: 100% 100%; }
+
+/* Bhulku is the app brand; Anandvan remains the demo school. */
+html[data-android-portal] #hdr .brand b { font-size: 1.28rem; letter-spacing: -.025em; }
+html[data-android-portal] #hdr .brand small { font-size: .77rem; line-height: 1.35; }
+html[data-android-portal] body:not([data-role="chooser"]) #hdr {
+  background: var(--app-forest);
+  border-color: #0E4931;
+  box-shadow: none;
+}
+html[data-android-portal] body:not([data-role="chooser"]) #hdr .toran { height: 3px; background: #F0AC54; }
+html[data-android-portal] body:not([data-role="chooser"]) #hdr .brand b,
+html[data-android-portal] body:not([data-role="chooser"]) #hdr .brand small { color: #FFF9ED; }
+html[data-android-portal] body:not([data-role="chooser"]) #hdr .brand > svg { border-radius: 50%; background: #FDF2DD; }
+html[data-android-portal] body:not([data-role="chooser"]) #hdr :is(.ibtn,.subbar,.subbar .linkbtn) { color: #FFF9ED; }
+html[data-android-portal] body:not([data-role="chooser"]) #hdr .app-member-bar .tools {
+  border-top-color: rgba(255,249,237,.22);
+}
+html[data-android-portal] body:not([data-role="chooser"]) #hdr .app-member-bar .ibtn:active { background: #286A4E; border-color: #5A9677; }
+html[data-android-portal] body:not([data-role="chooser"]) #hdr .app-member-bar .rolechip { background: #FFF1D6; color: #19462F; }
+html[data-android-portal] body:not([data-role="chooser"]) #hdr :is(button,a):focus-visible { outline-color: #FFF9ED; }
+
+/* Welcome: a clear, full-width illustrated campus above the role grid. */
+#android-welcome .app-intro {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 0;
+  padding: 0;
+  margin-bottom: 16px;
+  border: 1px solid var(--app-outline);
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--app-elevated);
+}
+#android-welcome .app-intro-copy {
+  grid-row: 2;
+  padding: 14px 15px 16px;
+}
+#android-welcome .app-welcome-art {
+  grid-row: 1;
+  width: 100%;
+  max-width: 100%;
+  height: clamp(136px, 43vw, 236px);
+  max-height: none;
+  aspect-ratio: auto;
+  margin: 0;
+  object-fit: cover;
+  object-position: 50% 48%;
+  border-radius: 0;
+}
+#android-welcome .app-intro h1 {
+  color: #183D2A;
+  font-size: clamp(1.5rem, 5.6vw, 2.05rem);
+  margin: 8px 0 4px;
+}
+#android-welcome .app-intro p { color: var(--ink-2); }
+#android-welcome .app-offline { background: #E2EDD5; color: #1D4E32; }
+#android-welcome .rcard {
+  display: grid;
+  grid-template-columns: 54px minmax(0,1fr);
+  align-items: center;
+  min-height: 104px;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 17px;
+  background: var(--app-elevated);
+  border-color: var(--app-outline);
+  box-shadow: 0 2px 4px rgba(99,66,24,.09);
+}
+#android-welcome .rcard .app-campus-portrait { width: 54px; border-radius: 12px; }
+#android-welcome .rcard b { color: #183D2A; font-size: 1rem; font-weight: 750; line-height: 1.25; }
+#android-welcome .rcard .app-role-desc { font-size: .78rem; line-height: 1.4; color: var(--ink-2); }
+#android-welcome .rcard:active { background: var(--app-leaf); border-color: var(--app-forest); }
+#android-welcome .app-rolecards { gap: 10px; }
+@media (max-width: 339px) {
+  #android-welcome .rcard { min-height: 80px; grid-template-columns: 58px minmax(0,1fr); gap: 12px; }
+  #android-welcome .rcard .app-campus-portrait { width: 58px; }
+}
+@media (max-width: 400px) {
+  html[data-android-portal][data-scale="l"] #android-welcome .app-intro { grid-template-columns: minmax(0,1fr); gap: 0; }
+  html[data-android-portal][data-scale="l"] #android-welcome .app-welcome-art { width: 100%; height: 140px; max-height: none; }
+  html[data-android-portal][data-scale="l"] #android-welcome .rcard { min-height: 88px; grid-template-columns: 64px minmax(0,1fr); gap: 12px; }
+  html[data-android-portal][data-scale="l"] #android-welcome .rcard .app-campus-portrait { width: 64px; }
+}
+@media (min-width: 550px) {
+  #android-welcome .app-intro { grid-template-columns: minmax(0,1fr) minmax(0,1.25fr); }
+  #android-welcome .app-intro-copy { grid-row: 1; grid-column: 1; padding: 26px; }
+  #android-welcome .app-welcome-art { grid-row: 1; grid-column: 2; width: 100%; height: 100%; min-height: 196px; }
+  #android-welcome .rcard { min-height: 110px; grid-template-columns: 64px minmax(0,1fr); gap: 10px; padding: 12px; }
+  #android-welcome .rcard .app-campus-portrait { width: 64px; }
+}
+
+/* Role homes use a portrait greeting, illustrated data/task hero and
+   compact links to existing pages. Original content remains underneath. */
+html[data-android-portal] #main[data-campus-role] { color: var(--ink); }
+html[data-android-portal] #main :is(.app-campus-greeting,.ph.app-campus-greeting) {
+  display: grid;
+  grid-template-columns: 72px minmax(0,1fr);
+  gap: 12px;
+  align-items: center;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--app-outline);
+  border-radius: 19px;
+  background: var(--app-elevated);
+}
+html[data-android-portal] #main .app-campus-greeting > .app-campus-portrait {
+  grid-row: 1; grid-column: 1;
+  width: 72px;
+}
+html[data-android-portal] #main .app-campus-greeting-copy {
+  grid-row: 1; grid-column: 2;
+  min-width: 0; overflow-wrap: anywhere;
+}
+html[data-android-portal] #main .app-campus-greeting-copy > b,
+html[data-android-portal] #main .app-campus-greeting-copy h1 {
+  display: block; font-weight: 750; color: #183D2A;
+  font-size: clamp(1.15rem, 4.8vw, 1.65rem);
+  line-height: 1.25; margin: 0 0 3px;
+}
+html[data-android-portal] #main .app-campus-greeting-copy p { color: var(--ink-2); font-size: var(--fs-s); margin: 0; }
+html[data-android-portal] #main .app-campus-greeting-copy .kick { color: var(--ink-2); font-size: var(--fs-xs); margin-bottom: 4px; }
+html[data-android-portal] #main .app-campus-greeting > .stars { grid-column: 2; font-size: 1rem !important; }
+html[data-android-portal] #main :is(.app-campus-hero,.ph.app-campus-hero) {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,110px);
+  gap: 12px;
+  align-items: center;
+  border: 1px solid #C0DFE3;
+  border-radius: 20px;
+  padding: 14px;
+  margin: 0 0 13px;
+  background: var(--app-sky);
+}
+html[data-android-portal] #main .app-campus-hero > * { grid-column: 1 / -1; min-width: 0; }
+html[data-android-portal] #main .app-campus-hero > .app-campus-hero-copy { grid-column: 1; grid-row: 1; overflow-wrap: anywhere; }
+html[data-android-portal] #main .app-campus-hero > .app-campus-scene { grid-column: 2; grid-row: 1; }
+html[data-android-portal] #main .app-campus-hero h1,
+html[data-android-portal] #main .app-campus-hero h2 {
+  color: #183D2A; font-weight: 750; margin: 0 0 7px;
+  font-size: clamp(1.2rem, 4.7vw, 1.75rem); line-height: 1.3;
+}
+html[data-android-portal] #main .app-campus-hero p { font-size: var(--fs-s); color: #314D43; line-height: 1.4; margin: 0; }
+html[data-android-portal] #main .app-campus-hero .kick { color: #314D43; font-size: var(--fs-xs); margin-bottom: 5px; }
+html[data-android-portal] #main .app-campus-schedule { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+html[data-android-portal] #main .app-campus-schedule li {
+  display: grid; grid-template-columns: auto minmax(0,1fr); gap: 7px; align-items: start;
+  font-size: var(--fs-xs); color: #183D2A; line-height: 1.4;
+}
+html[data-android-portal] #main .app-campus-schedule time { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+html[data-android-portal] #main .app-campus-schedule li span { min-width: 0; overflow-wrap: anywhere; }
+html[data-android-portal] #main .app-campus-status {
+  display: flex; align-items: center; gap: 8px; color: #183D2A;
+  font-size: clamp(1.1rem, 4.6vw, 1.45rem); line-height: 1.3; margin-bottom: 5px;
+}
+html[data-android-portal] #main .app-campus-status svg {
+  width: 30px; height: 30px; flex: none; border-radius: 50%; padding: 5px;
+  background: #EDE5C8; color: #705118;
+}
+html[data-android-portal] #main .app-campus-status.ok svg { background: #2E7B45; color: #FFF; }
+html[data-android-portal] #main .app-campus-status.bad svg { background: #AA3C34; color: #FFF; }
+html[data-android-portal] #main .app-campus-status.info svg { background: #235E72; color: #FFF; }
+
+html[data-android-portal] #main .app-campus-actions {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px;
+  margin: 12px 0 16px;
+}
+html[data-android-portal] #main .app-campus-action {
+  display: flex; align-items: center; min-width: 0; min-height: 66px; gap: 8px;
+  border: 1px solid var(--app-outline); border-radius: 16px;
+  padding: 9px 10px; text-decoration: none; color: #183D2A;
+  background: var(--app-elevated); box-shadow: 0 2px 4px rgba(99,66,24,.08);
+}
+html[data-android-portal] #main .app-campus-action b { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: var(--fs-s); line-height: 1.3; }
+html[data-android-portal] #main .app-campus-action-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; color: #294A34; flex: none; background: var(--app-leaf); }
+html[data-android-portal] #main .app-campus-action-icon.app-campus-tone-0 { background: var(--app-gold); color: #874A13; }
+html[data-android-portal] #main .app-campus-action-icon svg { width: 23px; height: 23px; }
+html[data-android-portal] #main .app-campus-action .app-chevron { color: #315840; width: 6px; height: 6px; flex-basis: 6px; margin-inline: 0 3px; }
+html[data-android-portal] #main .app-campus-action:active { background: var(--app-leaf); border-color: var(--app-forest); }
+
+html[data-android-portal] #main .app-campus-att-stats {
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px;
+}
+html[data-android-portal] #main .app-campus-att-stat {
+  padding: 8px 6px; text-align: center; border-radius: 13px; border: 1px solid #CDDDBB;
+  background: #F3F7DF; color: #174A2D; min-width: 0;
+}
+html[data-android-portal] #main .app-campus-att-stat.bad { background: #FAE5D8; border-color: #E6CAB8; color: #8B2D25; }
+html[data-android-portal] #main .app-campus-att-stat.warn { background: #FFF0CD; border-color: #E9D5A2; color: #705118; }
+html[data-android-portal] #main .app-campus-att-stat span { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 3px; font-size: var(--fs-xs); line-height: 1.35; overflow-wrap: anywhere; }
+html[data-android-portal] #main .app-campus-att-stat strong { display: block; line-height: 1.2; font-size: 1.55rem; font-variant-numeric: tabular-nums; margin-top: 4px; }
+html[data-android-portal] #main[data-campus-role="teacher"] .roll li {
+  border: 1px solid var(--app-outline); border-radius: 13px; padding: 8px; margin-bottom: 7px;
+  background: var(--app-elevated);
+}
+html[data-android-portal] #main[data-campus-role="teacher"] .seg button { min-width: 48px; min-height: 48px; }
+html[data-android-portal] #main[data-campus-role="teacher"] .rollgrid button { min-height: 48px; }
+html[data-android-portal] #main[data-campus-role="teacher"] .act-bar { background: var(--app-elevated); border-color: var(--app-outline); }
+
+html[data-android-portal] #main .app-campus-highlight { background: var(--app-sky); }
+html[data-android-portal] #main .app-campus-highlight-1 { background: var(--app-leaf); }
+html[data-android-portal] #main .app-campus-highlight-2 { background: var(--app-gold); }
+html[data-android-portal] #main .app-campus-kpi-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; color: #224B35; background: rgba(255,255,255,.6); margin-bottom: 7px; }
+html[data-android-portal] #main .app-campus-kpi-icon svg { width: 23px; height: 23px; }
+html[data-android-portal] #main .app-campus-finance .kpi:first-child { background: var(--app-leaf); }
+html[data-android-portal] #main .kpi[href="#/parent/fees"] { background: var(--app-leaf); }
+html[data-android-portal] #main[data-campus-role="clerk"] .app-campus-action:nth-child(4n+1),
+html[data-android-portal] #main[data-campus-role="clerk"] .app-campus-action:nth-child(4n+4) { background: var(--app-leaf); }
+html[data-android-portal] #main[data-campus-role="clerk"] .app-campus-action:nth-child(4n+2),
+html[data-android-portal] #main[data-campus-role="clerk"] .app-campus-action:nth-child(4n+3) { background: var(--app-sky); }
+
+@media (max-width: 339px) {
+  html[data-android-portal] #main .app-campus-actions { grid-template-columns: minmax(0,1fr); }
+  html[data-android-portal] #main :is(.app-campus-hero,.ph.app-campus-hero) { grid-template-columns: minmax(0,1fr); }
+  html[data-android-portal] #main .app-campus-hero > :is(.app-campus-hero-copy,.app-campus-scene) { grid-column: 1/-1; grid-row: auto; }
+  html[data-android-portal] #main .app-campus-hero > .app-campus-scene { width: 98px; justify-self: end; order: 2; }
+  html[data-android-portal] #main[data-campus-role="teacher"] .roll li {
+    display: grid; grid-template-columns: 30px minmax(0,1fr); align-items: start;
+  }
+  html[data-android-portal] #main[data-campus-role="teacher"] .roll li .seg { grid-column: 2; justify-self: start; }
+}
+@media (max-width: 400px) {
+  html[data-android-portal][data-scale="l"] #main .app-campus-actions { grid-template-columns: minmax(0,1fr); }
+  html[data-android-portal][data-scale="l"] #main :is(.app-campus-hero,.ph.app-campus-hero) { grid-template-columns: minmax(0,1fr); }
+  html[data-android-portal][data-scale="l"] #main .app-campus-hero > :is(.app-campus-hero-copy,.app-campus-scene) { grid-column: 1/-1; grid-row: auto; }
+  html[data-android-portal][data-scale="l"] #main .app-campus-hero > .app-campus-scene { width: 110px; justify-self: end; order: 2; }
+  html[data-android-portal][data-scale="l"] #main[data-campus-role="teacher"] .roll li { display: grid; grid-template-columns: 30px minmax(0,1fr); align-items: start; }
+  html[data-android-portal][data-scale="l"] #main[data-campus-role="teacher"] .roll li .seg { grid-column: 2; justify-self: start; }
+}
+@media (min-width: 700px) {
+  html[data-android-portal] #main :is(.app-campus-hero,.ph.app-campus-hero) { grid-template-columns: minmax(0,1fr) minmax(0,156px); }
+  html[data-android-portal] #main .app-campus-actions { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  html[data-android-portal] #main :is(.app-campus-greeting,.ph.app-campus-greeting) { grid-template-columns: 84px minmax(0,1fr); }
+  html[data-android-portal] #main .app-campus-greeting > .app-campus-portrait { width: 84px; }
+}
+
+/* Forest green identifies the active destination for every role. */
+html[data-android-portal] .bnav {
+  background: var(--app-elevated); border-color: var(--app-outline);
+  border-radius: 20px 20px 0 0;
+}
+html[data-android-portal] .bnav [aria-current="page"] { background: var(--app-forest); color: #FFF9ED; }
+html[data-android-portal] .bnav [aria-current="page"] .app-nav-icon { background: none; color: #FFF9ED; }
+html[data-android-portal] .bnav [aria-current="page"] svg,
+html[data-android-portal] .bnav [aria-current="page"] .app-nav-label { color: #FFF9ED; }
+
+/* Keep short destination names intact on narrow two-column cards. The arrow
+   is decorative; reclaim its space for Gujarati and English text. */
+@media (min-width: 340px) and (max-width: 699px) {
+  html[data-android-portal] #main .app-campus-action { gap: 6px; padding-inline: 8px; }
+  html[data-android-portal] #main .app-campus-action-icon { width: 29px; height: 29px; border-radius: 9px; }
+  html[data-android-portal] #main .app-campus-action-icon svg { width: 20px; height: 20px; }
+  html[data-android-portal] #main .app-campus-action .app-chevron { display: none; }
+  html[data-android-portal] #main .app-campus-action b { overflow-wrap: break-word; }
+}
+
+/* v0.6 campus onboarding and context */
+.app-campus-selector {
+  min-width: 0; padding: 14px; margin-bottom: 18px;
+  border: 1px solid var(--app-outline); border-radius: 18px;
+  background: var(--app-elevated);
+}
+.app-campus-selector h2,
+.app-onboarding {
+  color: #183D2A; font-size: var(--fs-l); font-weight: 750;
+  line-height: 1.35; overflow-wrap: anywhere; margin: 0 0 6px;
+}
+.app-campus-choice-meta {
+  color: var(--ink-2); font-size: var(--fs-s); line-height: 1.45; margin: 0 0 12px;
+}
+.app-campus-choices {
+  display: grid; grid-template-columns: minmax(0,1fr); gap: 8px;
+}
+.app-campus-choice {
+  display: grid; grid-template-columns: 36px minmax(0,1fr) 16px;
+  align-items: center; gap: 10px; width: 100%; min-width: 0; min-height: 56px;
+  padding: 8px 10px; border: 1px solid #D8C9AD; border-radius: 12px;
+  color: #183D2A; background: var(--surface); cursor: pointer;
+  text-align: start; white-space: normal;
+}
+.app-campus-choice[aria-pressed="true"] {
+  border-color: var(--app-forest); background: var(--app-leaf);
+  box-shadow: inset 0 0 0 1px var(--app-forest);
+}
+.app-campus-choice[aria-pressed="true"]::after {
+  content: ""; display: block; width: 7px; height: 12px;
+  border: solid var(--app-forest); border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg); justify-self: center; margin-bottom: 3px;
+}
+.app-campus-choice-icon {
+  display: grid; place-items: center; width: 36px; height: 36px;
+  border-radius: 11px; background: var(--app-gold); color: #533C20;
+}
+.app-campus-choice[aria-pressed="true"] .app-campus-choice-icon {
+  background: var(--app-elevated); color: var(--app-forest);
+}
+.app-campus-choice-icon svg { width: 23px; height: 23px; }
+.app-campus-choice-copy {
+  min-width: 0; line-height: 1.45; overflow-wrap: anywhere;
+  font-size: var(--fs-s);
+}
+.app-campus-choice-copy b { font-weight: 700; }
+.app-campus-choice:focus-visible { outline-color: var(--app-forest); }
+.app-onboarding { margin: 0 0 10px; }
+
+/* School and academic year context */
+.app-campus-context {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px;
+  min-width: 0; padding: 7px 10px; border: 1px solid #C9D4B5;
+  background: var(--app-leaf); color: #183D2A; border-radius: 13px;
+}
+#hdr .app-campus-context {
+  width: calc(100% - 24px); max-width: 1296px; margin: 0 auto 9px;
+}
+#dlg .app-campus-context { margin-bottom: 12px; }
+.app-campus-context-copy {
+  flex: 1 1 128px; min-width: 0; display: grid; gap: 1px;
+  font-size: var(--fs-s); line-height: 1.35; overflow-wrap: anywhere;
+}
+.app-campus-context-copy b { font-weight: 700; }
+.app-campus-context-copy small {
+  color: #39563D; font-size: var(--fs-xs); line-height: 1.4;
+}
+.btn.app-campus-context-change {
+  flex: 0 1 auto; min-width: 48px; min-height: 48px; max-width: 100%;
+  padding: 7px 10px; border: 1px solid #9DAE8F; border-radius: 10px;
+  background: var(--app-elevated); color: var(--app-forest);
+  font-size: var(--fs-s); font-weight: 700; line-height: 1.3;
+  white-space: normal; overflow-wrap: anywhere; text-align: center; cursor: pointer;
+}
+html[data-android-portal] body:not([data-role="chooser"]) #hdr .app-campus-context-change:focus-visible,
+.app-campus-context-change:focus-visible {
+  outline: 3px solid var(--app-forest); outline-offset: 2px;
+}
+@media (min-width: 700px) {
+  .app-campus-choices { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+/* Use observed header height for anchor/focus scrolling. */
+html[data-android-portal] {
+  --header-h: var(--app-header-height, 132px);
+  scroll-padding-top: calc(var(--app-header-height, 132px) + 12px);
+}
+@media (min-width: 900px) {
+  html[data-android-portal] .side {
+    top: calc(var(--header-h) + 12px);
+    max-height: calc(100vh - var(--header-h) - 24px);
+  }
+}
+#android-welcome [data-act="appBrandEdit"] {
+  margin-top: 10px; min-height: 48px; max-width: 100%;
+  color: var(--app-forest); white-space: normal; overflow-wrap: anywhere;
+}
+html[data-android-portal] #dlg.app-campus-brand-sheet {
+  background: var(--app-elevated); border-color: var(--app-outline);
+}
+#dlg .app-onboarding-form {
+  display: grid; gap: 12px; min-width: 0; overflow-wrap: anywhere;
+}
+#dlg .app-onboarding-form label {
+  display: grid; gap: 5px; min-width: 0; color: #183D2A; font-weight: 650;
+}
+#dlg .app-onboarding-form input {
+  width: 100%; min-width: 0; min-height: 48px; max-width: 100%;
+}
+#dlg .app-onboarding-actions {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px;
+}
+#dlg .app-onboarding-actions button {
+  flex: 1 1 auto; min-height: 48px; min-width: 0; max-width: 100%;
+  overflow-wrap: anywhere; white-space: normal;
+}
