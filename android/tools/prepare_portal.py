@@ -73,6 +73,18 @@ def replace_once(text, marker, replacement):
     return text.replace(marker, replacement, 1)
 
 
+def compact_profile_css(css):
+    """Drop standalone developer comments and line indentation in the APK only."""
+    # An escaped newline can continue a quoted CSS string. Preserve such input
+    # verbatim rather than altering indentation or interpreting comment markers.
+    if re.search(r"\\\r?\n", css):
+        return css
+    # Keep inline comments, all declaration values, and separating newlines.
+    css = re.sub(r"^[ \t]*/\*(?:[^*]|\*(?!/))*\*/[ \t]*$", "", css,
+                 flags=re.MULTILINE)
+    return re.sub(r"^[ \t]+", "", css, flags=re.MULTILINE)
+
+
 def scope_storage(text):
     """Rewrite known storage accesses exactly; reject unreviewed storage calls."""
     # Shared constants keep all use sites (including storage-event matching) scoped.
@@ -128,7 +140,7 @@ def prepare(source: Path, out: Path):
     text = source.read_text(encoding="utf-8")
     enterprise_js = (WEB / "enterprise.js").read_text(encoding="utf-8")
     profile_js = (WEB / "profile.js").read_text(encoding="utf-8")
-    profile_css = (WEB / "profile.css").read_text(encoding="utf-8")
+    profile_css = compact_profile_css((WEB / "profile.css").read_text(encoding="utf-8"))
 
     # Embed the profile at the end of the shared classic script, after the
     # existing render/lock hooks, but before the app's boot function executes.
