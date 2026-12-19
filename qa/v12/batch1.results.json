@@ -1,0 +1,212 @@
+[
+ {
+  "name": "CAL: public calendar renders month grid + terms",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "CAL: demo disclaimer shown",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "CAL: isSchoolDay honours holidays, vacation and Sunday",
+  "pass": true,
+  "info": "{\"xmas\":false,\"diwali\":false,\"sun\":false,\"norm\":true,\"n\":6}"
+ },
+ {
+  "name": "CAL: holiday chip carries the ડેમો tag",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "TTB: published timetable is clash-free, complete, load <= 30",
+  "pass": true,
+  "info": "{\"pub\":0,\"draft\":1,\"maxLoad\":30,\"empty\":false}"
+ },
+ {
+  "name": "TTB: seeded draft has the deliberate H1 clash and the badge shows it",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "TTB: publish blocked while hard clash exists",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "TTB: draft reset clears the clash",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "TTB: clash is flagged with a named conflicting cell",
+  "pass": true,
+  "info": "સ્મિતાબેન શાહ પહેલેથી ૬-બ, મંગળ, ૩ તાસમાં છે — ૭-અ સાથે અથડામણ"
+ },
+ {
+  "name": "TTB: checks tab lists it with a jump button",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "TTB: clean draft publishes (v2, previous kept)",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "TT1: published change shows on the student \"today\" timetable",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "TT1: ... and the parent view reads the same published grid (timeline + timetable())",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "TT1: TT5 is only a fallback (no published grid -> still renders)",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "TT1: effective date is today on a school day (no redundant ternary)",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "EV: visitor nav has ONE events/calendar item",
+  "pass": true,
+  "info": "|મુખ્ય પૃષ્ઠ,notices|સૂચનાઓ,enquiry|પ્રવેશ પૂછપરછ,teachers|અમારા શિક્ષકો,track|અરજી સ્થિતિ,about|અમારા વિશે,calendar|કાર્યક્રમો / કેલેન્ડર,gallery|ઝલક,careers|કારકિર્દી / ભરતી,contact|સંપર્ક,privacy|ગોપનીયતા"
+ },
+ {
+  "name": "EV: v1 S.events migrated once into calendar, no duplicates, key dropped",
+  "pass": true,
+  "info": "{\"n0\":25,\"n1\":26,\"n2\":26,\"gone\":true}"
+ },
+ {
+  "name": "EV: principal-added calendar event shows in the home upcoming events",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "EV: public #/events is a filtered view of the same data",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "SAT: T05 not yet in on the principal board",
+  "pass": true,
+  "info": "{\"s\":\"none\",\"kp\":\"શિક્ષકો હાજર ૧૭/૧૯\"}"
+ },
+ {
+  "name": "SAT: check-in stored; button now disabled; re-tap blocked",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "SAT: out disabled before in is fine; one check-in per day",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "SAT: check-in shows on the principal board and count moves",
+  "pass": true,
+  "info": "નયનાબેન વ્યાસ હાજર સવારે ૬:૦૬ —  | શિક્ષકો હાજર ૧૮/૧૯"
+ },
+ {
+  "name": "SAT: principal dashboard has teachers-present tile",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "SAT: correction needs a reason",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "SAT: correction saved with history and audit",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "SLV: seed has 1 open + assigned rows; suggestions never include busy/absent/not-in teachers",
+  "pass": true,
+  "info": "{\"bad\":[],\"rows\":3,\"open\":1,\"n\":6,\"seeded\":2}"
+ },
+ {
+  "name": "SLV: builder shows free-teacher dropdown with <= 3 numbered suggestions",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "SLV: approve deducts balance, marks attendance L, opens sheet for that date",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "SLV: \"accept all\" assigns, no double-booked substitute, substitutes notified",
+  "pass": true,
+  "info": "{\"dup\":0,\"open\":0,\"notes\":6}"
+ },
+ {
+  "name": "SLV: teacher can apply; request appears pending",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "PRN: class timetable print is watermarked + audited",
+  "pass": true,
+  "info": "{\"a\":true,\"wm\":true,\"printed\":1}"
+ },
+ {
+  "name": "PRN: teacher timetable print (principal) is watermarked + audited",
+  "pass": true,
+  "info": "{\"a\":true,\"wm\":true,\"printed\":2}"
+ },
+ {
+  "name": "PRN: teacher timetable print (teacher) is watermarked + audited",
+  "pass": true,
+  "info": "{\"a\":true,\"wm\":true,\"printed\":3}"
+ },
+ {
+  "name": "PRN: staff leave application print is watermarked + audited",
+  "pass": true,
+  "info": "{\"a\":true,\"wm\":true,\"printed\":4}"
+ },
+ {
+  "name": "PRN: EN print has no Gujarati headings",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "NAV: principal sidebar has group headings",
+  "pass": true,
+  "info": "આજ|શૈક્ષણિક|ઓફિસ|સ્ટાફ|સેટિંગ"
+ },
+ {
+  "name": "NAV: each portal defines items once in NAV (no late pushes), all carry a group",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "NAV: mobile bottom bar keeps 4 primary + વધુ; sheet is grouped",
+  "pass": true,
+  "info": "5/15"
+ },
+ {
+  "name": "Console: zero errors, 360+1440 x gu+en, all new routes",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "Layout: no horizontal page scroll on new routes",
+  "pass": true,
+  "info": ""
+ },
+ {
+  "name": "EN: new screens carry no Gujarati text",
+  "pass": true,
+  "info": "{}"
+ }
+]

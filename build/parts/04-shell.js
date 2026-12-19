@@ -176,7 +176,13 @@ function render() {
   document.title = (v ? L(v.title, v.en) + ' · ' : '') + L(brandName() + ' (ડેમો)', brandNameEn() + ' (demo)');
   if (path !== lastPath) { window.scrollTo(0, 0); if (lastPath !== null) main.focus({ preventScroll: true }); lastPath = path; }
   if (anchor) { const el = document.getElementById(anchor); if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 0); }
-  try { const ph = document.querySelector('.ph'); if (ph && !ph.querySelector('.rb')) ph.insertAdjacentHTML('afterbegin', roleBanner()); } catch (e) { }
+  try {
+    const ph = document.querySelector('.ph');
+    if (ph && !document.documentElement.hasAttribute('data-android-portal') && prole && SES.role === prole && path === ROLES[prole].home && ph.dataset.cr == null) {
+      ph.dataset.cr = prole; ph.classList.add('ph-campus');
+      ph.innerHTML = campusArt('cp', prole) + '<div class="ph-copy">' + ph.innerHTML + '</div>' + campusArt('cs', prole);
+    } else if (ph && !ph.querySelector('.rb')) ph.insertAdjacentHTML('afterbegin', roleBanner());
+  } catch (e) { }
   if (v && v.after && !(prole && prole !== SES.role)) { try { v.after(q); } catch (err) { console.warn(err); } }
   reveal(); tabScroll();
 }
@@ -191,6 +197,8 @@ function emblem(size = 40) {
 function sizeSeg() { return `<span class="seg-mini" role="group" aria-label="${L('અક્ષર કદ', 'Text size')}">${[['s', 'A−'], ['m', 'A'], ['l', 'A+']].map(([k, t]) => `<button data-act="scale" data-v="${k}" aria-pressed="${SES.textScale === k}" aria-label="${L('અક્ષર કદ', 'Text size')} ${t}">${t}</button>`).join('')}</span>`; }
 function langSeg() { return `<span class="seg-mini" role="group" aria-label="${L('ભાષા (EN: આખી એપ; નામ ગુજરાતીમાં રહે)', 'Language (EN: whole app; names stay in Gujarati)')}">${[['gu', 'ગુજ'], ['en', 'EN']].map(([k, t]) => `<button data-act="lang" data-v="${k}" aria-pressed="${SES.lang === k}"${k === 'gu' ? ' lang="gu"' : ''}>${t}</button>`).join('')}</span>`; }
 function hdrControls() { return sizeSeg() + ' ' + langSeg(); }
+const campusArt = (k, role) => `<span class="${k}" data-cr="${role}" aria-hidden="true"></span>`;
+const mIc = ic => `<span class="mi">${icon(ic)}</span>`;
 function renderHeader() {
   const r = ROLES[SES.role]; const unread = bellUnread(SES.role);
   $('#hdr').innerHTML = `<div class="toran" aria-hidden="true"></div>
@@ -218,8 +226,8 @@ function renderNav(path, prole) {
   const items = isPortal ? NAV[prole] : NAV.visitor;
   const cur = p => p === path ? 'aria-current="page"' : '';
   if (isPortal) {
-    side.innerHTML = `<h4>${esc(L(ROLES[prole].gu, ROLES[prole].en))} ${esc(L('પોર્ટલ', 'portal'))}</h4>` + navGrouped(items, ([p, g, e, ic]) => `<a class="navlink" href="#/${p}" ${cur(p)}>${icon(ic)}<span>${esc(L(g, e))}</span>${navBadge(p)}</a>`) +
-      `<div class="rule-d" aria-hidden="true"></div><a class="navlink" href="#/">${icon('home')}<span>${esc(L('જાહેર વેબસાઇટ', 'Public site'))}</span></a><a class="navlink" href="#/teachers">${icon('users')}<span>${esc(L('અમારા શિક્ષકો', 'Our teachers'))}</span></a>`;
+    side.innerHTML = `<h4>${esc(L(ROLES[prole].gu, ROLES[prole].en))} ${esc(L('પોર્ટલ', 'portal'))}</h4>` + navGrouped(items, ([p, g, e, ic]) => `<a class="navlink" href="#/${p}" ${cur(p)}>${mIc(ic)}<span>${esc(L(g, e))}</span>${navBadge(p)}</a>`) +
+      `<div class="rule-d" aria-hidden="true"></div><a class="navlink" href="#/">${mIc('home')}<span>${esc(L('જાહેર વેબસાઇટ', 'Public site'))}</span></a><a class="navlink" href="#/teachers">${mIc('users')}<span>${esc(L('અમારા શિક્ષકો', 'Our teachers'))}</span></a>`;
     $('#pubnav').innerHTML = '';
   } else {
     side.innerHTML = '';
@@ -231,7 +239,7 @@ function renderNav(path, prole) {
   const more = true;
   bn.style.gridTemplateColumns = `repeat(${shown.length + (more ? 1 : 0)},1fr)`;
   bn.setAttribute('aria-label', 'મુખ્ય મેનુ');
-  bn.innerHTML = shown.map(([p, g, e, ic]) => `<a href="#/${p}" ${cur(p)}>${icon(ic)}<span>${esc(L(g, e))}</span>${navBadge(p)}</a>`).join('') + (more ? `<button data-act="moreNav" data-portal="${isPortal ? prole : ''}" ${!shown.some(x => x[0] === path) && VIEWS[path] ? 'aria-current="page"' : ''}>${icon('more')}<span>${L('વધુ', 'More')}</span></button>` : '');
+  bn.innerHTML = shown.map(([p, g, e, ic]) => `<a href="#/${p}" ${cur(p)}><span class="ni">${icon(ic)}</span><span class="nl">${esc(L(g, e))}</span>${navBadge(p)}</a>`).join('') + (more ? `<button data-act="moreNav" data-portal="${isPortal ? prole : ''}" ${!shown.some(x => x[0] === path) && VIEWS[path] ? 'aria-current="page"' : ''}><span class="ni">${icon('more')}</span><span class="nl">${L('વધુ', 'More')}</span></button>` : '');
 }
 /* V11-09 data-saver footer control */
 let PAGE_KB = 0;
@@ -273,7 +281,7 @@ function toast(msg, kind = '') {
 /* dialog */
 let dlgOnClose = null;
 function openDlg(title, body, foot = '', opts = {}) {
-  const d = $('#dlg'); d.className = opts.wide ? 'wide' : (opts.cls || '');
+  const d = $('#dlg'); d.className = ((opts.wide ? 'wide ' : '') + (opts.cls || '')).trim();
   d.innerHTML = (title ? `<div class="dlg-h"><h2 id="dlgt">${title}</h2><button class="ibtn" data-act="closeDlg" aria-label="બંધ કરો">${icon('x')}</button></div>` : '') + `<div class="dlg-b">${body}</div>` + (foot ? `<div class="dlg-f">${foot}</div>` : '');
   if (title) d.setAttribute('aria-labelledby', 'dlgt'); else d.removeAttribute('aria-labelledby');
   dlgOnClose = opts.onClose || null;
@@ -314,10 +322,10 @@ function drawOnce(el) { let seen = false; try { seen = sessionStorage.getItem('a
 /* role picker */
 function rolePicker() {
   const body = `<p class="muted small">${L('ડેમોમાં પાસવર્ડ નથી. ભૂમિકા પસંદ કરો — બધી ભૂમિકાનો ડેટા એક જ જગ્યાએ સચવાય છે, એટલે એક ભૂમિકામાં કરેલો ફેરફાર બીજી ભૂમિકામાં તરત દેખાય છે.', 'No passwords in the demo. Pick a role — all roles share one data store, so a change made in one role shows up in the others at once.')}</p>
-  <div class="rolecards">${Object.entries(ROLES).map(([k, r]) => `<button class="rcard" data-role="${k}" data-act="setRole" ${SES.role === k ? 'aria-current="true"' : ''}><span class="rg">${icon(r.ic)}</span><b>${esc(L(r.gu, r.en))}</b><span>${esc(r.who)}</span></button>`).join('')}</div>
+  <div class="rolecards">${Object.entries(ROLES).map(([k, r]) => `<button class="rcard" data-role="${k}" data-act="setRole" ${SES.role === k ? 'aria-current="true"' : ''}>${k === 'visitor' ? `<span class="rg">${icon(r.ic)}</span>` : campusArt('cp', k)}<span class="rt"><b>${esc(L(r.gu, r.en))}</b><span>${esc(r.who)}</span></span></button>`).join('')}</div>
   <div class="row between mt"><span class="small muted">${L('ભૂમિકા આ ઉપકરણ પર યાદ રહે છે.', 'The role is remembered on this device.')}</span>${SES.role !== 'visitor' ? `<button class="btn sm" data-act="logout">${icon('door')} ${L('બહાર નીકળો', 'Sign out')}</button>` : ''}<button class="btn ghost sm" data-act="reset">${icon('refresh')} ${L('ડેમો ડેટા રીસેટ કરો', 'Reset demo data')}</button></div>
   <div class="row mt"><button class="btn sm" data-act="busyDay">${icon('clock')} ${L('વ્યસ્ત દિવસ (ડેમો)', 'Busy day (demo)')}</button><button class="btn sm" data-act="presentToggle" aria-pressed="${!!SES.present}">${icon('play')} ${L('પ્રસ્તુતિ', 'Presentation')}</button><a class="btn sm ghost" href="#/tour" data-act="navClose">${icon('flag')} ${L('પાંચ મિનિટનો પ્રવાસ', '5-minute tour')}</a></div>`;
-  openDlg(L('ડેમો — કોના તરીકે જોવું છે?', 'Demo — view as whom?'), body, '', { wide: true });
+  openDlg(L('ડેમો — કોના તરીકે જોવું છે?', 'Demo — view as whom?'), body, '', { wide: true, cls: 'sheet' });
 }
 
 /* notification bell */
@@ -401,7 +409,8 @@ ACT.hdrMore = () => {
 ACT.moreNav = el => {
   const p = el.dataset.portal; const items = p ? NAV[p] : NAV.visitor; const { path } = route();
   const extra = p ? [['', 'જાહેર વેબસાઇટ', 'Public site', 'home'], ['teachers', 'અમારા શિક્ષકો', 'Our teachers', 'users']] : (SES.role !== 'visitor' ? [[ROLES[SES.role].home, 'મારું પોર્ટલ', 'My portal', ROLES[SES.role].ic]] : []);
-  openDlg(L('મેનુ', 'Menu'), `<nav class="moresheet" aria-label="${L('બધાં પાનાં', 'All pages')}">${navGrouped(items.concat(extra), ([q, g, e, ic]) => `<a class="navlink" href="#/${q}" data-act="navClose" ${q === path ? 'aria-current="page"' : ''}>${icon(ic)}<span>${esc(L(g, e))}</span>${navBadge(q)}</a>`)}</nav>`);
+  const rl = ROLES[SES.role];
+  openDlg(L('મેનુ', 'Menu'), `<div class="menu-role">${SES.role === 'visitor' ? `<span class="mri">${icon(rl.ic)}</span>` : campusArt('cp', SES.role)}<div class="menu-role-copy"><b>${esc(L(rl.gu, rl.en))}</b><small>${esc(rl.who)}</small></div><button class="btn sm" data-act="rolePicker">${L('ભૂમિકા બદલો', 'Switch role')}</button></div><nav class="moresheet" aria-label="${L('બધાં પાનાં', 'All pages')}">${navGrouped(items.concat(extra), ([q, g, e, ic]) => `<a class="navlink" href="#/${q}" data-act="navClose" ${q === path ? 'aria-current="page"' : ''}>${mIc(ic)}<span>${esc(L(g, e))}</span>${navBadge(q)}</a>`)}</nav>`, '', { cls: 'sheet' });
 };
 ACT.navClose = el => { closeDlg(); location.hash = el.getAttribute('href'); };
 ACT.print = () => window.print();
