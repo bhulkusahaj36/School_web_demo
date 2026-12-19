@@ -23,6 +23,7 @@ import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
@@ -95,6 +96,34 @@ public class PortalSmokeTest {
             selectParent(scenario);
             scenario.recreate();
             awaitTrue(scenario, CHOOSER);
+
+            // The new school chooser must reset roles and load a distinct local
+            // demo store. Use a disposable synthetic metadata marker rather than
+            // altering a child, attendance or payment record.
+            assertEquals("\"anandvan,riverbend,sunrise\"", evaluate(scenario,
+                    "Array.from(document.querySelectorAll('#android-welcome .app-campus-choice'))"
+                            + ".map(x=>x.dataset.school).sort().join(',')"));
+            selectSchool(scenario, "anandvan");
+            String probe = UUID.randomUUID().toString();
+            evaluate(scenario, "S.meta.__nativeIsolationProbe='" + probe + "';save()");
+            selectParent(scenario);
+            // Reject a forged school action while a member view is active.
+            evaluate(scenario, "ACT.appSchoolSelect({dataset:{school:'riverbend'}})");
+            awaitTrue(scenario, "document.body.dataset.role==='parent' && location.hash==='#/parent'"
+                    + " && !!document.querySelector('#hdr .app-campus-context[data-school=anandvan]')");
+            scenario.onActivity(activity -> activity.getOnBackPressedDispatcher().onBackPressed());
+            awaitTrue(scenario, CHOOSER);
+            selectSchool(scenario, "riverbend");
+            assertEquals("true", evaluate(scenario,
+                    "S.meta.__nativeIsolationProbe !== '" + probe + "'"));
+            assertEquals("true", evaluate(scenario, NO_VISITOR));
+            selectParent(scenario);
+            scenario.onActivity(activity -> activity.getOnBackPressedDispatcher().onBackPressed());
+            awaitTrue(scenario, CHOOSER);
+            selectSchool(scenario, "anandvan");
+            assertEquals("true", evaluate(scenario,
+                    "S.meta.__nativeIsolationProbe === '" + probe + "'"));
+            evaluate(scenario, "delete S.meta.__nativeIsolationProbe;save()");
         }
     }
 
@@ -202,6 +231,20 @@ public class PortalSmokeTest {
             });
             awaitTrue(scenario, CHOOSER);
         }
+    }
+
+    private static void selectSchool(ActivityScenario<MainActivity> scenario, String school)
+            throws Exception {
+        String choice = "#android-welcome .app-campus-choice[data-school=" + school + "]";
+        // A campus switch may navigate/reload before a script-result callback.
+        // Dispatch the click without requiring that obsolete document's result.
+        scenario.onActivity(activity -> requireWebView(activity).evaluateJavascript(
+                "document.querySelector('" + choice + "').click()", null));
+        awaitTrue(scenario, CHOOSER
+                + " && !!document.querySelector('" + choice + "[aria-pressed=true]')"
+                + " && !!document.querySelector('#hdr .app-campus-context[data-school=" + school + "]')"
+                + " && SES.role==='visitor'"
+                + " && location.origin==='https://appassets.androidplatform.net'");
     }
 
     private static void selectParent(ActivityScenario<MainActivity> scenario) throws Exception {

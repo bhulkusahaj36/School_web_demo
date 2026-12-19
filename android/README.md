@@ -135,3 +135,52 @@ CI retains the website's 42-view gate, Android 36-view gate, APK verification,
 and real API 35 emulator smoke tests. The role preview job captures all six
 roles in English and Gujarati. The APK remains a debug-only test build;
 physical-device acceptance and production release signing remain backlog.
+
+## v0.6.0 — enterprise foundation (offline demonstration)
+
+Bhulku provides three isolated fictional school workspaces: Anandvan (legacy),
+Riverbend, and Sunrise. The school chooser and six existing role dashboards
+retain Concept C, with visible school and read-only academic-year context.
+Locally editable school display names and preferences are scoped to the
+selected school. Switching school reloads the role chooser; resetting data in
+one school does not reset another. The original Anandvan storage keys remain
+unchanged to preserve earlier demo data under the same app identity/signing.
+
+Each school starts from a copy of the same fictional dataset template, with
+school-specific identity metadata. Some older illustrative template text may
+still mention Anandvan. These client-side namespaces are not authentication,
+server-side tenant authorization, or a production privacy boundary. No real
+student data, account registration, cloud APIs, Internet permission or payments.
+The academic year is read from the demo dataset rather than an invented selector.
+
+CI extends the existing browser/native checks with school selection,
+cross-workspace data/brand/preference isolation, reset behavior, invalid school
+IDs and legacy persistence. The role screenshots include three school chooser
+previews. All original website, Android bundle and emulator gates remain.
+See `docs/enterprise-roadmap.md` for the proposed later business-scale phases.
+
+The new Bhulku launcher mark combines a lowercase b, an open book and a
+marigold sun on forest green. Created with the built-in image generator for
+this project, downsampled to a 432 × 432 WebP in native drawable resources,
+with additional adaptive mask inset. It is an app identity distinct from
+school-specific branding; the website and school artwork remain unchanged.
+This is a proposed original brand design, not a trademark clearance opinion.
+
+## v0.7.0 — offline pilot candidate
+
+Teacher attendance has a bilingual roster filter: exact Gujarati/Arabic roll
+number or visible name. Filtering does not change marks; clear the search to
+see the full roster. Existing review and submission paths remain unchanged.
+
+The school chooser offers one local demo record snapshot per school, with
+explicit confirmation to save/replace, restore or delete. Restore reloads into
+the role chooser. The snapshot includes the synthetic record store, not the
+session or customized school display name; clearing app data removes it.
+The ordinary demo reset retains the snapshot. A checksum detects accidental
+corruption; this is not encryption or a security boundary. Storage limits may
+prevent saving a snapshot; no success is reported when a storage write fails.
+No external file import/export, cross-school restore or real student records.
+
+Pilot setup uses the existing bilingual school-name controls, preferences and
+read-only academic year; year rollover and external file recovery require
+separate design. See `docs/pilot-checklist.md`. The APK remains a debug demo.

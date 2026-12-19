@@ -32,6 +32,115 @@
 
   document.documentElement.dataset.androidPortal = 'true';
 
+  const school = window.BhulkuSchool;
+  const schoolName = item => L(item.gu, item.en);
+  const displaySchoolName = () => L(brandName(), brandNameEn());
+  const atChooser = () => document.body.dataset.role === 'chooser' && !isMember(SES.role) && !!$('#android-welcome');
+  function campusContext(canChange = false) {
+    const original = schoolName(school.active);
+    const display = displaySchoolName();
+    const year = L('શૈક્ષણિક વર્ષ ', 'Academic year ') + L(gu(AYS()), AYS());
+    return `<div class="app-campus-context" data-school="${school.active.id}"><span class="app-campus-context-copy"><b>${esc(display)}</b><small>${esc(year)}${display !== original ? ' · ' + esc(original) : ''}</small></span>${canChange ? `<button type="button" class="btn ghost sm app-campus-context-change" data-act="rolePicker">${L('શાળા બદલો', 'Change school')}</button>` : ''}</div>`;
+  }
+  function campusChooser() {
+    return `<section class="app-campus-selector" aria-labelledby="app-campus-title"><h2 id="app-campus-title">${L('૧. શાળા પસંદ કરો', '1. Select school')}</h2><p class="app-campus-choice-meta">${L('કાલ્પનિક શાળાઓ · દરેકનો અલગ સ્થાનિક ડેમો ડેટા', 'Fictional schools · Separate local demo data')}</p><div class="app-campus-choices">${school.list.map(item => `<button type="button" class="app-campus-choice" data-act="appSchoolSelect" data-school="${item.id}" aria-pressed="${school.active.id === item.id}"><span class="app-campus-choice-icon" aria-hidden="true">${icon('gate')}</span><span class="app-campus-choice-copy"><b>${esc(schoolName(item))}</b></span></button>`).join('')}</div><button type="button" class="btn ghost sm" data-act="appBrandEdit">${icon('pen')} ${L('ડેમો નામ બદલો', 'Customize demo name')}</button></section>`;
+  }
+
+  // Campus switches always reload the document through the validated campus API.
+  // No school records can be moved or copied from this chooser.
+  ACT.appSchoolSelect = el => {
+    if (!atChooser()) return;
+    if (!el?.dataset || !school.list.some(item => item.id === el.dataset.school) || !school.select(el.dataset.school)) {
+      toast(L('શાળા બદલી શકાઈ નથી. હાલની શાળા જ ચાલુ છે.', 'Could not change school. The current school is still active.'), 'bad');
+    }
+  };
+
+  // Optional local demo label only; the canonical campus ID and data stay fixed.
+  ACT.appBrandEdit = () => {
+    if (!atChooser()) return;
+    openDlg(L('ડેમો શાળાનું નામ', 'Demo school name'),
+      `<p>${L('માત્ર આ ડેમો શાળાનું દેખાતું નામ બદલો. વાસ્તવિક શાળા કે વિદ્યાર્થીની માહિતી ન આપો.', 'Change only this demo school’s display name. Do not enter real school or student information.')}</p>
+      <form class="app-onboarding-form" data-form="appBrand"><label for="app-brand-gu">${L('ગુજરાતી નામ', 'Gujarati name')}</label><input id="app-brand-gu" name="name" maxlength="40" minlength="2" required autocomplete="off" value="${esc(brandName())}"><label for="app-brand-en">${L('અંગ્રેજી નામ', 'English name')}</label><input id="app-brand-en" name="nameEn" maxlength="40" minlength="2" required autocomplete="off" value="${esc(brandNameEn())}"><div class="app-onboarding-actions"><button type="submit" class="btn pri">${L('સાચવો', 'Save')}</button><button type="button" class="btn ghost" data-act="appBrandReset">${L('મૂળ નામ', 'Reset default')}</button><button type="button" class="btn ghost" data-act="closeDlg">${L('રદ કરો','Cancel')}</button></div></form>`, '', {cls: 'app-campus-brand-sheet', focus: '#app-brand-gu'});
+  };
+  function persistCampusBrand(brand) {
+    if (!atChooser() || !$('#dlg').open) return;
+    const before = BRAND;
+    saveBrand(brand);
+    let stored = false;
+    try {
+      const raw = localStorage.getItem(BRAND_KEY);
+      const record = raw && JSON.parse(raw);
+      stored = brand ? !!record && record.v === 1 && record.name === brand.name && record.nameEn === brand.nameEn : raw === null;
+    } catch (_) { /* storage denied or record missing */ }
+    if (!stored) {
+      BRAND = before;
+      applyBrandToken();
+      toast(L('ડેમો નામ સાચવી શકાયું નથી.', 'Could not save the demo name.'), 'bad');
+      return;
+    }
+    showChooser();
+    $('#android-welcome [data-act="appBrandEdit"]')?.focus({preventScroll: true});
+    toast(L('ડેમો નામ અપડેટ થયું.', 'Demo name updated.'), 'ok');
+  }
+  FORMS.appBrand = (form, fd) => {
+    if (!atChooser() || !$('#dlg').contains(form)) return;
+    const name = String(fd.name || '').trim();
+    const nameEn = String(fd.nameEn || '').trim();
+    const valid = value => value.length >= 2 && value.length <= 40 && !/[<>\x00-\x1f\x7f]/.test(value);
+    if (!valid(name) || !valid(nameEn)) {
+      toast(L('બંને નામ ૨–૪૦ અક્ષરનાં હોવાં જોઈએ.', 'Both names must be 2–40 characters, without markup or control characters.'), 'bad');
+      return;
+    }
+    persistCampusBrand({v: 1, name, nameEn, place: BRAND?.place || BRAND_DEFAULT.place, accent: BRAND?.accent || BRAND_DEFAULT.accent, at: nowISO()});
+  };
+  ACT.appBrandReset = () => persistCampusBrand(null);
+
+  // Own-device recovery only. No externally supplied data or session state.
+  const backupKey = school.key('bhulku.backup');
+  ACT.appBackup = () => {
+    if (!atChooser()) return;
+    let stamp = '';
+    try { stamp = JSON.parse(localStorage.getItem(backupKey))?.at || ''; } catch (_) {}
+    openDlg(L('સ્થાનિક ડેમો બેકઅપ', 'Local demo backup'),
+      `<p>${L('આ ઉપકરણ અને શાળા માટે એક જ બેકઅપ. એપ ડેટા કાઢવાથી બેકઅપ પણ જશે.', 'One snapshot for this school on this device. Clearing app data removes it too.')}</p><p class="small">${esc(stamp || L('બેકઅપ નથી', 'No snapshot'))}</p><div class="row"><button class="btn pri" data-act="appBackupChange" data-op="save">${L('બેકઅપ સાચવો', 'Save snapshot')}</button><button class="btn ghost" data-act="appBackupChange" data-op="restore" ${stamp?'':'disabled'}>${L('પુનઃસ્થાપિત કરો', 'Restore')}</button><button class="btn ghost" data-act="appBackupChange" data-op="delete" ${stamp?'':'disabled'}>${L('કાઢો', 'Delete')}</button></div>`);
+  };
+  ACT.appBackupChange = el => {
+    const op = el?.dataset?.op;
+    if (!atChooser() || !$('#dlg').open || !['save','restore','delete'].includes(op)) return;
+    const message = op === 'save' ? L('પહેલો બેકઅપ બદલાશે.', 'Replace any previous snapshot?') : op === 'restore' ? L('હાલના ડેમો રેકોર્ડ બદલાશે.', 'Replace current demo records?') : L('બેકઅપ કાઢી નાખવો?', 'Delete the snapshot?');
+    confirmDlg(L('ખાતરી કરો', 'Confirm'), message, L('ચાલુ રાખો', 'Continue'), () => {
+      if (!atChooser()) return;
+      try {
+        if (op === 'save') {
+          const data = JSON.stringify(S);
+          const raw = JSON.stringify({v:1, school:school.active.id, at:nowISO(), data, check:fnv1a32(data)});
+          localStorage.setItem(backupKey, raw);
+          if (localStorage.getItem(backupKey) !== raw) throw Error();
+        } else if (op === 'delete') {
+          localStorage.removeItem(backupKey);
+          if (localStorage.getItem(backupKey) !== null) throw Error();
+        } else {
+          const b = JSON.parse(localStorage.getItem(backupKey));
+          if (b?.v !== 1 || b.school !== school.active.id || typeof b.data !== 'string' || fnv1a32(b.data) !== b.check) throw Error();
+          const d = JSON.parse(b.data);
+          if (d?.v !== STORE_V || !d.meta || !Array.isArray(d.students) || !d.students.length || !d.feeLedger) throw Error();
+          localStorage.setItem(KEY, b.data);
+          if (localStorage.getItem(KEY) !== b.data) throw Error();
+          location.reload(); return;
+        }
+        toast(L('થઈ ગયું.', 'Done.'), 'ok');
+      } catch (_) { toast(L('બેકઅપ પ્રક્રિયા નિષ્ફળ.', 'Snapshot operation failed.'), 'bad'); }
+    }, op !== 'save');
+  };
+
+  // Keep scroll-to-focus positioning aligned with changing bilingual header height.
+  if (typeof ResizeObserver === 'function') {
+    new ResizeObserver(() => {
+      const h = $('#hdr').getBoundingClientRect().height;
+      document.documentElement.style.setProperty('--app-header-height', Math.ceil(h) + 'px');
+    }).observe($('#hdr'));
+  }
+
   // A cold start or reload always asks for the role, even if the demo data and
   // preferences were previously saved. The initial role is never inferred from a URL.
   const originalLoadSession = loadSession;
@@ -116,6 +225,29 @@
     });
   }
 
+  function addRosterSearch(main) {
+    const list = main.querySelector('.roll:not([hidden])');
+    if (!list || UI.att?.step !== 'mark') return;
+    list.id = 'app-att-roster';
+    list.insertAdjacentHTML('beforebegin', `<div class="f"><label for="app-att-search">${L('રોલ નંબર અથવા નામ શોધો', 'Find roll number or name')}</label><input id="app-att-search" type="search" maxlength="60" autocomplete="off" aria-controls="app-att-roster"><small class="muted" id="app-att-matches" aria-live="polite"></small></div>`);
+    const input = $('#app-att-search');
+    const rows = [...list.children];
+    const norm = text => text.trim().toLowerCase().replace(/[૦-૯]/g, digit => String('૦૧૨૩૪૫૬૭૮૯'.indexOf(digit)));
+    function filter() {
+      const q = norm(input.value);
+      let n = 0;
+      rows.forEach(row => {
+        const roll = norm(row.querySelector('.rn').textContent);
+        const name = norm(row.querySelector('.nm').firstChild?.textContent || '');
+        row.hidden = !!q && (/^[0-9]+$/.test(q) ? roll !== q : !name.includes(q));
+        if (!row.hidden) n++;
+      });
+      $('#app-att-matches').textContent = L(`${gu(n)} / ${gu(rows.length)} વિદ્યાર્થીઓ · માત્ર શોધ`, `${n} / ${rows.length} students · Filter only`);
+    }
+    input.addEventListener('input', filter);
+    filter();
+  }
+
   const originalAttCounts = attCounts;
   attCounts = function () {
     originalAttCounts();
@@ -173,6 +305,7 @@
       const greeting = main.querySelector('.app-campus-greeting');
       if (head.previousElementSibling !== greeting) greeting.after(head);
       if (role === 'teacher') {
+        addRosterSearch(main);
         if (main.querySelector('[role="status"]') && Array.isArray(UI.att?.marks)) {
           head.insertAdjacentHTML('beforeend', `<div class="app-campus-att-stats">${[['P','હાજર','Present','ok','check'], ['A','ગેરહાજર','Absent','bad','alert'], ['L','રજા','Leave','warn','door']].map(([code, guText, enText, tone, ic]) => `<div class="app-campus-att-stat ${tone}"><span>${icon(ic)} ${L(guText, enText)}</span><strong data-campus-count="${code}"></strong></div>`).join('')}</div>`);
           syncTeacherCampusCount();
@@ -237,28 +370,30 @@
     document.documentElement.dataset.scale = SES.textScale;
     document.documentElement.lang = SES.lang === 'en' ? 'en' : 'gu';
     $('#hdr').innerHTML = `<div class="toran" aria-hidden="true"></div>
-      <div class="bar app-welcome-bar"><div class="brand">${emblem(42)}<span><b>Bhulku</b><small>${esc(L(brandName(), brandNameEn()))}</small></span></div>${langSeg()}</div>`;
+      <div class="bar app-welcome-bar"><div class="brand">${emblem(42)}<span><b>Bhulku</b><small>${L('ઑફલાઇન ડેમો', 'Offline demo')}</small></span></div>${langSeg()}</div>${campusContext()}`;
     clearNavigation();
     delete $('#main').dataset.campusRole;
     $('#main').innerHTML = `<section id="android-welcome" aria-labelledby="android-welcome-title">
       <div class="app-intro">
         <div class="app-intro-copy">
           <span class="app-offline">${icon('wifiOff')} ${L('ઑફલાઇન ડેમો', 'Offline demo')}</span>
-          <h1 id="android-welcome-title" tabindex="-1">${L('આપની ભૂમિકા પસંદ કરો', 'Choose your role')}</h1>
+          <h1 id="android-welcome-title" tabindex="-1">${L('શાળા અને ભૂમિકા પસંદ કરો', 'Choose school and role')}</h1>
           <p>${L('ખાતાની જરૂર નથી. ડેમો અજમાવો.', 'No account needed. Explore the demo.')}</p>
         </div>
         <img class="app-welcome-art" src="art/school-welcome.webp" width="768" height="512" alt="" decoding="async" fetchpriority="high">
       </div>
+      ${campusChooser()}
+      <h2 class="app-onboarding">${L('૨. ભૂમિકા પસંદ કરો', '2. Choose role')}</h2>
       <div class="rolecards app-rolecards">${APP_ROLES.map(k => {
         const r = ROLES[k];
         return `<button type="button" class="rcard" data-role="${k}" data-act="setRole">${campusArt('portrait', k)}<span class="app-role-text"><b>${esc(L(r.gu, r.en))}</b><span class="app-role-desc">${esc(L(...ROLE_DETAILS[k]))}</span></span></button>`;
       }).join('')}</div>
       <div class="app-welcome-foot">
         <p class="small muted">${L('વાસ્તવિક વિદ્યાર્થી કે શાળાની માહિતી દાખલ કરશો નહીં.', 'Do not enter real student or school information.')}</p>
-        <div class="row"><button class="btn ghost sm" data-act="reset">${icon('refresh')} ${L('ડેમો ડેટા રીસેટ કરો', 'Reset demo data')}</button>${sizeSeg()}</div>
+        <div class="row"><button class="btn ghost sm" data-act="appBackup">${L('ડેમો બેકઅપ', 'Demo backup')}</button><button class="btn ghost sm" data-act="reset">${icon('refresh')} ${L('ડેમો ડેટા રીસેટ કરો', 'Reset demo data')}</button>${sizeSeg()}</div>
       </div>
     </section>`;
-    document.title = 'Bhulku · ' + L('ભૂમિકા પસંદ કરો', 'Choose your role');
+    document.title = 'Bhulku · ' + L('શાળા અને ભૂમિકા પસંદ કરો', 'Choose school and role');
     presentScrub($('#hdr'));
     I18N.sync();
     if (entering) {
@@ -292,11 +427,14 @@
     const brand = $('#hdr .bname');
     if (brand && role) {
       brand.querySelector('b').textContent = 'Bhulku';
-      brand.querySelector('small').textContent = L(brandName(), brandNameEn()) + ' · ' + L('ઑફલાઇન ડેમો', 'Offline demo');
+      brand.querySelector('small').textContent = L('ઑફલાઇન ડેમો', 'Offline demo');
+      const link = brand.closest('a');
+      if (link) link.setAttribute('aria-label', displaySchoolName() + ' · ' + L('મુખ્ય પૃષ્ઠ', 'Home'));
     }
     const bar = $('#hdr .bar');
     if (bar) {
       bar.classList.add('app-member-bar');
+      bar.insertAdjacentHTML('afterend', campusContext(!locked()));
       const tools = bar.querySelector('.tools');
       const picker = tools?.querySelector('.rolechip');
       if (picker) {
@@ -404,7 +542,7 @@
     if (!isMember(SES.role) || locked()) return;
     const { path } = route();
     const role = ROLES[SES.role];
-    openDlg(L('મેનુ', 'Menu'), `<div class="app-menu-role"><span class="app-menu-role-icon">${icon(role.ic)}</span><div class="app-menu-role-copy"><b>${esc(L(role.gu, role.en))}</b><small>${L('ઑફલાઇન ડેમો', 'Offline demo')}</small></div><button class="btn ghost sm app-menu-switch" data-act="rolePicker">${L('બદલો', 'Switch role')}</button></div><nav class="moresheet app-menu-list" aria-label="${L('બધાં પાનાં', 'All pages')}">${navGrouped(NAV[SES.role], ([q,g,e,ic]) => `<a class="navlink" href="#/${q}" data-act="navClose" ${q === path ? 'aria-current="page"' : ''}><span class="app-menu-icon" aria-hidden="true">${icon(ic)}</span><span class="app-menu-label">${esc(L(g,e))}</span>${navBadge(q)}<span class="app-chevron" aria-hidden="true"></span></a>`)}</nav>`, '', { cls: 'app-menu-sheet', focus: '.app-menu-list [aria-current="page"], .app-menu-list a' });
+    openDlg(L('મેનુ', 'Menu'), `<div class="app-menu-role"><span class="app-menu-role-icon">${icon(role.ic)}</span><div class="app-menu-role-copy"><b>${esc(L(role.gu, role.en))}</b><small>${L('ઑફલાઇન ડેમો', 'Offline demo')}</small></div><button class="btn ghost sm app-menu-switch" data-act="rolePicker">${L('બદલો', 'Switch role')}</button></div>${campusContext(true)}<nav class="moresheet app-menu-list" aria-label="${L('બધાં પાનાં', 'All pages')}">${navGrouped(NAV[SES.role], ([q,g,e,ic]) => `<a class="navlink" href="#/${q}" data-act="navClose" ${q === path ? 'aria-current="page"' : ''}><span class="app-menu-icon" aria-hidden="true">${icon(ic)}</span><span class="app-menu-label">${esc(L(g,e))}</span>${navBadge(q)}<span class="app-chevron" aria-hidden="true"></span></a>`)}</nav>`, '', { cls: 'app-menu-sheet', focus: '.app-menu-list [aria-current="page"], .app-menu-list a' });
   };
 
   const originalHdrMore = ACT.hdrMore;
@@ -412,6 +550,7 @@
     if (!isMember(SES.role) || locked()) return;
     originalHdrMore(el);
     $('#dlg').classList.add('app-settings-sheet');
+    $('#dlg .hsheet')?.insertAdjacentHTML('afterbegin', campusContext(true));
     // Remove the entire showcase-tour setting row, not just its link.
     $('#dlg').querySelectorAll('.hrow').forEach(row => {
       if (row.querySelector('a[href="#/tour"]') || !row.querySelector('button,a,input')) row.remove();
@@ -428,7 +567,7 @@
 
   footerHtml = function () {
     return `<footer class="ft"><div class="in">
-      <div class="row between"><div class="row">${emblem(28)}<b class="display">${esc(brandName())}</b></div>
+      <div class="row between"><div class="row">${emblem(28)}<b class="display">${esc(displaySchoolName())}</b></div>
       <button class="linkbtn" data-act="rolePicker">${L('ભૂમિકા બદલો','Switch role')}</button></div>
       <div class="row small"><a href="#/privacy">${L('ગોપનીયતા · ફરિયાદ','Privacy · Grievance')}</a><a href="#/verify">${L('પાવતી ચકાસો','Verify receipt')}</a><button class="linkbtn" data-act="reset">${L('ડેમો ડેટા રીસેટ કરો','Reset demo data')}</button></div>
       <p class="small mb0">${L('આ કાલ્પનિક, ઑફલાઇન ડેમો પોર્ટલ છે. સાચી શાળાનો ડેટા દાખલ ન કરો.', 'This is a fictional, offline demo portal. Do not enter real school data.')}</p>
