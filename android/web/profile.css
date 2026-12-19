@@ -823,7 +823,7 @@ html[data-android-portal] .bnav [aria-current="page"] .app-nav-label { color: #F
 .app-campus-context-copy small {
   color: #39563D; font-size: var(--fs-xs); line-height: 1.4;
 }
-.app-campus-context-change {
+.btn.app-campus-context-change {
   flex: 0 1 auto; min-width: 48px; min-height: 48px; max-width: 100%;
   padding: 7px 10px; border: 1px solid #9DAE8F; border-radius: 10px;
   background: var(--app-elevated); color: var(--app-forest);

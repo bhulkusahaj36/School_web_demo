@@ -43,14 +43,14 @@
     return `<div class="app-campus-context" data-school="${school.active.id}"><span class="app-campus-context-copy"><b>${esc(display)}</b><small>${esc(year)}${display !== original ? ' · ' + esc(original) : ''}</small></span>${canChange ? `<button type="button" class="btn ghost sm app-campus-context-change" data-act="rolePicker">${L('શાળા બદલો', 'Change school')}</button>` : ''}</div>`;
   }
   function campusChooser() {
-    return `<section class="app-campus-selector" aria-labelledby="app-campus-title"><h2 id="app-campus-title">${L('૧. શાળા પસંદ કરો', '1. Select school')}</h2><p class="app-campus-choice-meta">${L('કાલ્પનિક શાળાઓ · દરેકનો અલગ સ્થાનિક ડેમો ડેટા', 'Fictional schools · Separate local demo data')}</p><div class="app-campus-choices">${school.list.map(item => `<button type="button" class="app-campus-choice" data-act="appSchoolSelect" data-school="${item.id}" aria-pressed="${school.active.id === item.id}"><span class="app-campus-choice-icon" aria-hidden="true">${icon('gate')}</span><span class="app-campus-choice-copy"><b>${esc(schoolName(item))}</b></span></button>`).join('')}</div><button type="button" class="btn ghost sm" data-act="appBrandEdit">${icon('edit')} ${L('ડેમો નામ બદલો', 'Customize demo name')}</button></section>`;
+    return `<section class="app-campus-selector" aria-labelledby="app-campus-title"><h2 id="app-campus-title">${L('૧. શાળા પસંદ કરો', '1. Select school')}</h2><p class="app-campus-choice-meta">${L('કાલ્પનિક શાળાઓ · દરેકનો અલગ સ્થાનિક ડેમો ડેટા', 'Fictional schools · Separate local demo data')}</p><div class="app-campus-choices">${school.list.map(item => `<button type="button" class="app-campus-choice" data-act="appSchoolSelect" data-school="${item.id}" aria-pressed="${school.active.id === item.id}"><span class="app-campus-choice-icon" aria-hidden="true">${icon('gate')}</span><span class="app-campus-choice-copy"><b>${esc(schoolName(item))}</b></span></button>`).join('')}</div><button type="button" class="btn ghost sm" data-act="appBrandEdit">${icon('pen')} ${L('ડેમો નામ બદલો', 'Customize demo name')}</button></section>`;
   }
 
   // Campus switches always reload the document through the validated campus API.
   // No school records can be moved or copied from this chooser.
   ACT.appSchoolSelect = el => {
     if (!atChooser()) return;
-    if (!el || !school.list.some(item => item.id === el.dataset.school) || !school.select(el.dataset.school)) {
+    if (!el?.dataset || !school.list.some(item => item.id === el.dataset.school) || !school.select(el.dataset.school)) {
       toast(L('શાળા બદલી શકાઈ નથી. હાલની શાળા જ ચાલુ છે.', 'Could not change school. The current school is still active.'), 'bad');
     }
   };
@@ -60,7 +60,7 @@
     if (!atChooser()) return;
     openDlg(L('ડેમો શાળાનું નામ', 'Demo school name'),
       `<p>${L('માત્ર આ ડેમો શાળાનું દેખાતું નામ બદલો. વાસ્તવિક શાળા કે વિદ્યાર્થીની માહિતી ન આપો.', 'Change only this demo school’s display name. Do not enter real school or student information.')}</p>
-      <form class="app-onboarding-form" data-form="appBrand"><label for="app-brand-gu">${L('ગુજરાતી નામ', 'Gujarati name')}</label><input id="app-brand-gu" name="name" maxlength="40" minlength="2" required autocomplete="off" value="${esc(brandName())}"><label for="app-brand-en">${L('અંગ્રેજી નામ', 'English name')}</label><input id="app-brand-en" name="nameEn" maxlength="40" minlength="2" required autocomplete="off" value="${esc(brandNameEn())}"><div class="app-onboarding-actions"><button type="submit" class="btn pri">${L('સાચવો', 'Save')}</button><button type="button" class="btn ghost" data-act="appBrandReset">${L('મૂળ નામ', 'Reset default')}</button></div></form>`, '', {cls: 'app-campus-brand-sheet', focus: '#app-brand-gu'});
+      <form class="app-onboarding-form" data-form="appBrand"><label for="app-brand-gu">${L('ગુજરાતી નામ', 'Gujarati name')}</label><input id="app-brand-gu" name="name" maxlength="40" minlength="2" required autocomplete="off" value="${esc(brandName())}"><label for="app-brand-en">${L('અંગ્રેજી નામ', 'English name')}</label><input id="app-brand-en" name="nameEn" maxlength="40" minlength="2" required autocomplete="off" value="${esc(brandNameEn())}"><div class="app-onboarding-actions"><button type="submit" class="btn pri">${L('સાચવો', 'Save')}</button><button type="button" class="btn ghost" data-act="appBrandReset">${L('મૂળ નામ', 'Reset default')}</button><button type="button" class="btn ghost" data-act="closeDlg">${L('રદ કરો','Cancel')}</button></div></form>`, '', {cls: 'app-campus-brand-sheet', focus: '#app-brand-gu'});
   };
   function persistCampusBrand(brand) {
     if (!atChooser() || !$('#dlg').open) return;
@@ -79,6 +79,7 @@
       return;
     }
     showChooser();
+    $('#android-welcome [data-act="appBrandEdit"]')?.focus({preventScroll: true});
     toast(L('ડેમો નામ અપડેટ થયું.', 'Demo name updated.'), 'ok');
   }
   FORMS.appBrand = (form, fd) => {

@@ -73,7 +73,6 @@ def replace_once(text, marker, replacement):
     return text.replace(marker, replacement, 1)
 
 
-
 def scope_storage(text):
     """Rewrite known storage accesses exactly; reject unreviewed storage calls."""
     # Shared constants keep all use sites (including storage-event matching) scoped.
@@ -116,6 +115,12 @@ def scope_storage(text):
         actual[call] = actual.get(call, 0) + 1
     if actual != expected:
         raise ValueError(f"Shared storage call inventory changed: {actual!r}")
+    # Beyond the call inventory, the shared build has exactly three privacy
+    # text mentions and one documented brand-key expression. Reject additional
+    # references too (e.g. a bracket access or a new Storage alias).
+    mentions = len(re.findall(r"\b(?:localStorage|sessionStorage)\b", text))
+    if mentions != sum(expected.values()) + 4:
+        raise ValueError("Unreviewed shared storage reference")
     return text
 
 
@@ -146,6 +151,18 @@ def prepare(source: Path, out: Path):
         "const BRAND_DEFAULT = { name: BhulkuSchool.active.gu, nameEn: BhulkuSchool.active.en, place: BhulkuSchool.active.place, accent: BhulkuSchool.active.accent };")
     text = replace_once(text, "const SCHOOL_SALT = 'anandvan-demo-1978';",
         "const SCHOOL_SALT = BhulkuSchool.active.id + '-demo-1978';")
+    # Only fresh alternate-campus seeds get alternate fictional metadata.
+    # Do not rewrite saved records or the original Anandvan seed.
+    text = replace_once(text,
+        "  /* sections: Std 1–8 only (no Balvatika), two divisions each. Total 412 */",
+        "  if (BhulkuSchool.active.id !== 'anandvan') {\n"
+        "    const campus = BhulkuSchool.active;\n"
+        "    Object.assign(d.school, { name: campus.gu, nameEn: campus.en, "
+        "trust: campus.gu.replace('પ્રાથમિક શાળા','કેળવણી મંડળ'), "
+        "address: campus.place + ' · કાલ્પનિક ડેમો કેમ્પસ', "
+        "email: 'office@' + campus.id + '.example', udise: 'DEMO-' + campus.id.toUpperCase() });\n"
+        "  }\n"
+        "  /* sections: Std 1–8 only (no Balvatika), two divisions each. Total 412 */")
     # Insert before the scoped data-saver script and all portal boot code.
     text = text[:begin] + "<script>\n" + enterprise_js + """
 (function () {

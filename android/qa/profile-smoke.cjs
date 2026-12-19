@@ -23,6 +23,10 @@ const sceneAtlas = 'art/campus-scenes.webp';
 const allowedAssets = new Set(['index.html', 'fonts/NotoSansGujarati.woff2', 'art/school-welcome.webp', roleAtlas, sceneAtlas]);
 const roles = ['parent', 'student', 'teacher', 'principal', 'trustee', 'clerk'];
 const allowed = [...roles].sort();
+const schoolNames = {
+  anandvan: 'Anandvan Primary School', riverbend: 'Riverbend Primary School', sunrise: 'Sunrise Primary School',
+};
+const schoolIds = Object.keys(schoolNames);
 const actionRoutes = {
   parent: ['homework', 'results', 'notices', 'fees'],
   student: ['homework', 'results', 'notices', 'calendar'],
@@ -50,7 +54,7 @@ const contentTypes = {
   '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp',
 };
 const failures = [];
-let visited = 0, trusteeChecked = 0, negatives = 0, narrowChecked = 0, actionHomes = 0;
+let visited = 0, trusteeChecked = 0, negatives = 0, narrowChecked = 0, actionHomes = 0, schoolFlows = 0;
 
 function verifyAssetBudget() {
   const htmlBytes = fs.statSync(html).size;
@@ -65,10 +69,10 @@ function verifyAssetBudget() {
       return total + (entry.isDirectory() ? treeSize(file) : fs.statSync(file).size);
     }, 0);
   })(assetRoot);
-  assert.ok(htmlBytes <= 1024 * 1024, 'Android HTML exceeds 1 MiB budget');
+  assert.ok(htmlBytes <= 1000000, 'Android HTML exceeds 1,000,000-byte budget');
   assert.ok(gzipBytes <= 300 * 1024, 'Android HTML exceeds 300 KiB gzip-9 budget');
-  assert.ok(fontBytes <= 320 * 1024, 'Gujarati WOFF2 font exceeds 320 KiB budget');
-  assert.ok(artBytes > 0 && artBytes < 85000, 'School welcome WebP exceeds 85 KB budget or is empty');
+  assert.ok(fontBytes <= 300000, 'Gujarati WOFF2 font exceeds 300,000-byte budget');
+  assert.ok(artBytes > 0 && artBytes <= 85000, 'School welcome WebP exceeds 85 KB budget or is empty');
   assert.ok(roleArtBytes > 0 && roleArtBytes <= 100000 && sceneArtBytes > 0 && sceneArtBytes <= 100000, 'Campus sprite atlases must be present and each fit 100 KB');
   assert.ok(artBytes + roleArtBytes + sceneArtBytes <= 250000, 'Total bundled artwork exceeds 250 KB');
   assert.ok(bundledBytes <= 2 * 1024 * 1024, 'Bundle exceeds 2 MiB raw asset budget');
@@ -194,12 +198,59 @@ async function verifyDecorativeSprite(scope, asset) {
   return result.matching[0].position;
 }
 
+async function verifySchoolContext(page, expectedSchool = null, scope = '#hdr') {
+  const school = await page.evaluate(() => {
+    const api = window.BhulkuSchool;
+    if (!api) return null;
+    return { id: api.active.id, root: document.documentElement.dataset.school,
+      lang: document.documentElement.lang,
+      en: api.active.en, gu: api.active.gu, year: S.meta.academicYear,
+      all: api.list.map(s => ({ id: s.id, en: s.en, gu: s.gu })) };
+  });
+  assert.ok(school && schoolNames[school.id], 'missing or invalid active school context');
+  assert.equal(school.id, school.root, 'active school context does not match document school');
+  if (expectedSchool) assert.equal(school.id, expectedSchool, 'wrong active campus');
+  assert.deepEqual(school.all.map(item => item.id).sort(), [...schoolIds].sort(), 'expected exactly three fictional schools');
+  assert.ok(school.all.every(item => item.en === schoolNames[item.id] && /[\u0a80-\u0aff]/.test(item.gu)), 'school catalog must have bilingual school names');
+  const context = page.locator(scope + ' .app-campus-context[data-school="' + school.id + '"]');
+  assert.equal(await context.count(), 1, 'active campus identity missing or duplicated in ' + scope);
+  await context.waitFor({ state: 'visible' });
+  const data = await context.evaluate(element => {
+    const rect = element.getBoundingClientRect();
+    return { text: element.querySelector('.app-campus-context-copy')?.innerText || '',
+      fit: rect.left >= -1 && rect.right <= innerWidth + 1 && rect.width > 0 && rect.height > 0 };
+  });
+  assert.ok(data.text.includes(school.lang === 'en' ? school.en : school.gu), 'campus identity not localized');
+  const digits = value => String(value).replace(/[૦-૯]/g, d => String('૦૧૨૩૪૫૬૭૮૯'.indexOf(d))).replace(/[^0-9]/g, '');
+  assert.ok(digits(school.year).length > 0 && digits(data.text).includes(digits(school.year)), 'academic year missing from campus identity');
+  assert.ok(data.fit, 'campus context overflows viewport');
+  return school;
+}
+
+async function verifySchoolSelector(page, expectedSchool = null) {
+  const school = await verifySchoolContext(page, expectedSchool);
+  const selector = page.locator('#android-welcome .app-campus-selector');
+  assert.equal(await selector.count(), 1, 'school selector missing or duplicated');
+  const choices = await selector.locator('button.app-campus-choice[data-act="appSchoolSelect"][data-school]').evaluateAll(nodes => nodes.map(el => {
+    const rect = el.getBoundingClientRect();
+    return { id: el.dataset.school, pressed: el.getAttribute('aria-pressed'), label: el.innerText.trim(),
+      fit: rect.left >= -1 && rect.right <= innerWidth + 1 && rect.width >= 47 && rect.height >= 47,
+      focusable: el.tabIndex >= 0 && !el.disabled };
+  }));
+  assert.deepEqual(choices.map(choice => choice.id).sort(), [...schoolIds].sort(), 'school selector must offer exactly the three campuses');
+  assert.deepEqual(choices.filter(choice => choice.pressed === 'true').map(choice => choice.id), [school.id], 'exactly the active school must be selected');
+  assert.ok(choices.every(choice => (choice.pressed === 'true' || choice.pressed === 'false') && choice.fit && choice.focusable &&
+    choice.label.includes(school.all.find(item => item.id === choice.id)[school.lang])), 'school choices need localized readable 48px targets');
+  return school;
+}
+
 async function verifyChooser(page) {
   await page.waitForFunction(() => location.hash === '#/app-welcome' && document.body.dataset.role === 'chooser' &&
     !!document.querySelector('#android-welcome'));
   await page.locator('#android-welcome').waitFor({ state: 'visible' });
   await fontsReady(page);
   assert.equal((await page.locator('#hdr .brand b').innerText()).trim(), 'Bhulku', 'Bhulku app brand missing from chooser');
+  await verifySchoolSelector(page);
   const hero = page.locator('#android-welcome img[src="art/school-welcome.webp"]');
   assert.equal(await hero.count(), 1, 'chooser must contain one dedicated local welcome image');
   await hero.waitFor({ state: 'visible' });
@@ -302,6 +353,8 @@ async function verifyMenu(page, role) {
   }, role);
   assert.ok(result.links >= 4 && result.allowed && result.hasSwitcher && result.current === 1, 'role-scoped menu needs valid destinations, active state and role switch');
   assert.ok(Math.abs(result.bottom - result.viewport) <= 2 && result.height <= result.viewport && result.noOverflow, 'menu bottom sheet layout overflow');
+  await verifySchoolContext(page, null, '#dlg');
+  assert.equal(await sheet.locator('.app-campus-context-change[data-act="rolePicker"]').count(), 1, 'menu school switch missing');
   await verifyNoPublicLinks(page);
 }
 
@@ -309,6 +362,8 @@ async function verifyCampusHome(page, role, lang) {
   const main = page.locator('#main[data-campus-role="' + role + '"]');
   await main.waitFor({ state: 'visible' });
   assert.equal((await page.locator('#hdr .brand b').innerText()).trim(), 'Bhulku', 'Bhulku app brand missing from member header');
+  await verifySchoolContext(page);
+  assert.equal(await page.locator('#hdr .app-campus-context-change[data-act="rolePicker"]').count(), 1, 'member school switch missing');
   for (const section of ['greeting', 'hero', 'actions']) {
     const element = main.locator('.app-campus-' + section + '[data-campus-role="' + role + '"]');
     assert.equal(await element.count(), 1, 'campus ' + section + ' missing or duplicated for ' + role);
@@ -393,6 +448,156 @@ async function verifyCampusActions(page, role, lang) {
   await page.evaluate(route => { location.hash = '#/' + route; }, foreign);
   await verifyChooser(page);
   actionHomes++;
+}
+
+async function schoolSnapshot(page) {
+  return page.evaluate(() => {
+    const school = window.BhulkuSchool;
+    const names = ['anandvan.v1', 'anandvan.session', 'anandvan.brand', 'anandvan.tourSnap', 'av.tab', 'av.saver', 'anandvan.drawn'];
+    const read = key => JSON.parse(localStorage.getItem(school.key(key)) || 'null');
+    return { id: school.active.id, lang: SES.lang, scale: SES.textScale, role: SES.role,
+      marker: S.meta.__bhulkuSchoolQa || null, brandEn: brandNameEn(), brandGu: brandName(), custom: read('anandvan.brand'),
+      storedMarker: read('anandvan.v1')?.meta?.__bhulkuSchoolQa || null,
+      storedSession: read('anandvan.session'),
+      keys: Object.fromEntries(names.map(name => [name, school.key(name)])) };
+  });
+}
+
+async function assertSchoolState(page, id, marker, lang, scale, custom = null) {
+  const state = await schoolSnapshot(page);
+  assert.equal(state.id, id);
+  assert.equal(state.marker, marker, 'school data leaked or was lost');
+  assert.equal(state.storedMarker, marker, 'school data not persisted in its own key');
+  assert.equal(state.lang, lang, 'language preference leaked or was lost');
+  assert.equal(state.scale, scale, 'text scale leaked or was lost');
+  assert.equal(state.storedSession?.lang, lang, 'school language setting not persisted');
+  assert.equal(state.storedSession?.textScale, scale, 'school text-size setting not persisted');
+  for (const [base, key] of Object.entries(state.keys)) {
+    assert.equal(key, id === 'anandvan' ? base : 'bhulku.school.' + id + ':' + base, 'legacy or school namespace changed unexpectedly');
+  }
+  assert.equal(state.custom?.nameEn || null, custom, 'school brand leaked or was lost');
+  assert.equal(state.brandEn, custom || schoolNames[id], 'display branding does not match active school');
+  return state;
+}
+
+async function chooseSchool(page, id) {
+  const before = await verifySchoolSelector(page);
+  const choice = page.locator('#android-welcome .app-campus-choice[data-school="' + id + '"]');
+  assert.equal(await choice.count(), 1, 'school option not found: ' + id);
+  if (id === before.id) {
+    await page.evaluate(() => { window.__schoolQASameDocument = true; });
+    await choice.click();
+    await settled(page);
+    assert.equal(await page.evaluate(() => window.__schoolQASameDocument), true, 'selecting active school unexpectedly reloaded');
+  } else {
+    await Promise.all([page.waitForEvent('domcontentloaded'), choice.click()]);
+    await verifyChooser(page);
+  }
+  await verifySchoolSelector(page, id);
+  assert.equal(await page.evaluate(() => SES.role), 'visitor', 'school switching restored a member role instead of the chooser');
+  assert.equal(await page.locator('#dlg[open], #main .gate, #main .lockov').count(), 0, 'school switching retained a previous dialog or lock');
+}
+
+async function editSchoolBrand(page, id) {
+  const nameEn = 'QA fictional ' + id;
+  const nameGu = 'ડેમો પરીક્ષણ ' + (id === 'anandvan' ? 'આનંદવન' : id === 'riverbend' ? 'રિવરબેન્ડ' : 'સનરાઇઝ');
+  await page.locator('#android-welcome [data-act="appBrandEdit"]').click();
+  const form = page.locator('#dlg.app-campus-brand-sheet[open] form[data-form="appBrand"]');
+  await form.waitFor();
+  await form.locator('#app-brand-gu').fill(nameGu);
+  await form.locator('#app-brand-en').fill(nameEn);
+  await form.locator('button[type="submit"]').click();
+  await page.locator('#dlg[open]').waitFor({ state: 'hidden' });
+  await page.waitForFunction(name => brandNameEn() === name, nameEn);
+  await verifySchoolSelector(page, id);
+  return { nameEn, nameGu };
+}
+
+async function persistSchoolFixture(page, id, lang, scale) {
+  await changeLang(page, lang);
+  await page.locator('#android-welcome [data-act="scale"][data-v="' + scale + '"]').click();
+  await page.waitForFunction(scale => document.documentElement.dataset.scale === scale, scale);
+  const brand = await editSchoolBrand(page, id);
+  await select(page, 'parent');
+  // Only write a synthetic marker through the app's existing save() path.
+  const marker = 'qa-fixture-' + id;
+  await page.evaluate(marker => { S.meta.__bhulkuSchoolQa = marker; save(); }, marker);
+  await page.reload();
+  await verifyChooser(page);
+  const state = await assertSchoolState(page, id, marker, lang, scale, brand.nameEn);
+  assert.equal(state.brandGu, brand.nameGu, 'localized school brand was not saved');
+  assert.equal(state.role, 'visitor', 'relaunch restored member access');
+  return { id, marker, lang, scale, nameEn: brand.nameEn };
+}
+
+async function verifySchoolWorkflow(page) {
+  await page.goto(appUrl);
+  await verifyChooser(page);
+  await assertSchoolState(page, 'anandvan', null, 'gu', 'm');
+  await chooseSchool(page, 'anandvan');
+  // Capture a real, default-brand chooser for each school; preserve the 16 baseline previews.
+  const fixtures = [];
+  const prefs = { anandvan: ['en', 'l'], riverbend: ['gu', 's'], sunrise: ['en', 'm'] };
+  for (const id of schoolIds) {
+    if (id !== 'anandvan') await chooseSchool(page, id);
+    await assertSchoolState(page, id, null, 'gu', 'm');
+    await changeLang(page, 'en');
+    await preview(page, 'school-' + id + '-en');
+    fixtures.push(await persistSchoolFixture(page, id, ...prefs[id]));
+    // Fresh chooser following reload must retain only the active school, never its member role.
+    await select(page, 'parent');
+    await verifySchoolContext(page, id);
+    // Verify the actual mobile settings switch path; there must be no route bypass.
+    await page.locator('#hdr [data-act="hdrMore"]').click();
+    const settings = page.locator('#dlg.app-settings-sheet[open]');
+    await settings.waitFor();
+    await verifySchoolContext(page, id, '#dlg');
+    await settings.locator('.app-campus-context-change[data-act="rolePicker"]').click();
+    await verifyChooser(page);
+  }
+  // Revisit all three: independent stores, brands and sessions must have persisted.
+  for (const expected of fixtures) {
+    await chooseSchool(page, expected.id);
+    await assertSchoolState(page, expected.id, expected.marker, expected.lang, expected.scale, expected.nameEn);
+  }
+  // Both explicit invalid API requests and forged chooser events must stay in the same school/document.
+  const current = await schoolSnapshot(page);
+  assert.equal(await page.evaluate(() => window.BhulkuSchool.select('unknown-school')), false, 'invalid school selection should fail closed');
+  await page.evaluate(() => { window.__schoolQAInvalidAlive = true; ACT.appSchoolSelect({ dataset: { school: 'unknown-school' } }); });
+  await settled(page);
+  assert.equal(await page.evaluate(() => window.__schoolQAInvalidAlive), true, 'invalid school selection reloaded unexpectedly');
+  await verifySchoolSelector(page, current.id);
+  await assertSchoolState(page, current.id, current.marker, current.lang, current.scale, current.custom.nameEn);
+  // Hash/deep-link attempts cannot select a different campus or recover a role.
+  await page.evaluate(() => { location.hash = '#/teacher/marks?school=anandvan'; });
+  await verifyChooser(page);
+  await verifySchoolSelector(page, current.id);
+  await select(page, 'parent');
+  await page.evaluate(() => { location.hash = '#/teacher/marks?school=anandvan'; });
+  await verifyChooser(page);
+  await verifySchoolSelector(page, current.id);
+  // Reset in Sunrise only; all other fixtures and UI preferences remain recoverable.
+  const reset = page.locator('#android-welcome [data-act="reset"]');
+  await reset.click();
+  await page.locator('#dlg[open] [data-act="confirmOk"]').click();
+  await page.waitForFunction(() => S.meta.__bhulkuSchoolQa === undefined);
+  await assertSchoolState(page, 'sunrise', null, prefs.sunrise[0], prefs.sunrise[1], current.custom.nameEn);
+  await page.locator('#android-welcome [data-act="appBrandEdit"]').click();
+  await page.locator('#dlg.app-campus-brand-sheet[open] [data-act="appBrandReset"]').click();
+  await page.locator('#dlg[open]').waitFor({ state: 'hidden' });
+  await page.waitForFunction(() => brandNameEn() === window.BhulkuSchool.active.en);
+  await assertSchoolState(page, 'sunrise', null, prefs.sunrise[0], prefs.sunrise[1]);
+  for (const expected of fixtures.slice(0, 2)) {
+    await chooseSchool(page, expected.id);
+    await assertSchoolState(page, expected.id, expected.marker, expected.lang, expected.scale, expected.nameEn);
+  }
+  // Corrupting the stored pointer must fall back safely to legacy Anandvan.
+  await page.evaluate(() => { localStorage.setItem('bhulku.activeSchool', 'unknown-school'); });
+  await page.reload();
+  await verifyChooser(page);
+  const legacy = fixtures[0];
+  await assertSchoolState(page, legacy.id, legacy.marker, legacy.lang, legacy.scale, legacy.nameEn);
+  assert.equal(await page.evaluate(() => localStorage.getItem('anandvan.v1') !== null && localStorage.getItem('bhulku.school.anandvan:anandvan.v1') === null), true, 'legacy Anandvan storage key was altered');
 }
 
 async function verifyHome(page, role, lang, width) {
@@ -489,16 +694,28 @@ async function run() {
         }
       }
     }
+    // Run one independent campus isolation round in both full and preview modes.
+    const schoolEnv = await fresh(browser, 360);
+    try {
+      await check('three-school enterprise foundation', schoolEnv.page, async () => {
+        await verifySchoolWorkflow(schoolEnv.page);
+        await schoolEnv.verifyClean(true);
+        schoolFlows++;
+        console.log('PASS three fictional schools: bilingual context, role reset, names/data/session isolation, switch and active-only reset');
+      });
+    } finally { await schoolEnv.context.close(); }
     if (previewOnly) {
       if (visited !== 12) failures.push('expected 12 bilingual preview role homes, got ' + visited);
       if (trusteeChecked !== 2) failures.push('expected 2 preview trustee layouts, got ' + trusteeChecked);
       if (actionHomes !== 12) failures.push('expected 12 passing bilingual role-action flows, got ' + actionHomes);
-      const expectedScreens = ['chooser-gu', 'chooser-en', ...roles.flatMap(role => [role + '-en', role + '-gu']), 'teacher-menu-en', 'settings-en'];
+      if (schoolFlows !== 1) failures.push('expected 1 passing school isolation workflow, got ' + schoolFlows);
+      const expectedScreens = ['chooser-gu', 'chooser-en', ...roles.flatMap(role => [role + '-en', role + '-gu']), 'teacher-menu-en', 'settings-en', ...schoolIds.map(id => 'school-' + id + '-en')];
       for (const name of expectedScreens) {
         const file = path.join(shotDir, 'preview-' + name + '.png');
         if (!fs.existsSync(file) || fs.statSync(file).size < 1000) failures.push('missing preview screenshot ' + name);
       }
       console.log(visited + '/12 bilingual preview role homes passed; ' + expectedScreens.length + ' expected PNG previews; ' + failures.length + ' failures');
+      console.log(schoolFlows + '/1 three-school isolation workflow passed');
       if (failures.length) process.exitCode = 1;
       return;
     }
@@ -524,6 +741,18 @@ async function run() {
           await verifyCampusHome(env.page, 'teacher', lang);
           await verifyMenu(env.page, 'teacher');
           await env.page.locator('#dlg [data-act="closeDlg"]').click();
+          await env.page.locator('#hdr [data-act="hdrMore"]').click();
+          const settings = env.page.locator('#dlg.app-settings-sheet[open]');
+          await settings.waitFor();
+          await verifySchoolContext(env.page, 'anandvan', '#dlg');
+          const nextLang = lang === 'gu' ? 'en' : 'gu';
+          await settings.locator('[data-act="lang"][data-v="' + nextLang + '"]').click();
+          await env.page.waitForFunction(next => document.documentElement.lang === next && document.documentElement.dataset.scale === 'l', nextLang);
+          if (await env.page.locator('#dlg[open]').count()) await env.page.keyboard.press('Escape');
+          await env.page.locator('#dlg[open]').waitFor({ state: 'hidden' });
+          await verifySchoolContext(env.page, 'anandvan');
+          await verifyMobileChrome(env.page, 'teacher');
+          await verifyCampusHome(env.page, 'teacher', nextLang);
           await env.verifyClean(true);
           narrowChecked++;
           console.log('PASS 320px ' + lang + ' default/enlarged chooser, enlarged teacher chrome and menu');
@@ -627,12 +856,14 @@ async function run() {
   if (trusteeChecked !== 6) failures.push('expected 6 passing trustee table checks, got ' + trusteeChecked);
   if (narrowChecked !== 2) failures.push('expected 2 passing narrow chooser language checks, got ' + narrowChecked);
   if (actionHomes !== 12) failures.push('expected 12 passing bilingual role-action flows, got ' + actionHomes);
+  if (schoolFlows !== 1) failures.push('expected 1 passing school isolation workflow, got ' + schoolFlows);
   const expectedNegatives = publicPaths.length + invalidPaths.length + 2 + 3;
   if (negatives !== expectedNegatives) failures.push('expected ' + expectedNegatives + ' passing invalid-route/startup cases, got ' + negatives);
   console.log(visited + '/36 Android role-home views passed; ' + trusteeChecked + '/6 trustee layouts passed');
   console.log(negatives + '/' + expectedNegatives + ' denied route/startup cases passed; ' + failures.length + ' failures');
   console.log(narrowChecked + '/2 narrow chooser checks passed');
   console.log(actionHomes + '/12 bilingual role-action flows passed');
+  console.log(schoolFlows + '/1 three-school isolation workflow passed');
   if (failures.length) process.exitCode = 1;
 }
 run().catch(err => { console.error(err); process.exitCode = 1; });
