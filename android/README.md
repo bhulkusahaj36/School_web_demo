@@ -158,3 +158,10 @@ cross-workspace data/brand/preference isolation, reset behavior, invalid school
 IDs and legacy persistence. The role screenshots include three school chooser
 previews. All original website, Android bundle and emulator gates remain.
 See `docs/enterprise-roadmap.md` for the proposed later business-scale phases.
+
+The new Bhulku launcher mark combines a lowercase b, an open book and a
+marigold sun on forest green. Created with the built-in image generator for
+this project, downsampled to a 432 × 432 WebP in native drawable resources,
+with additional adaptive mask inset. It is an app identity distinct from
+school-specific branding; the website and school artwork remain unchanged.
+This is a proposed original brand design, not a trademark clearance opinion.
