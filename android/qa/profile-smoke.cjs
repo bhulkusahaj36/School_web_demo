@@ -424,6 +424,9 @@ async function verifyCampusActions(page, role, lang) {
       const digits = value => Number(String(value).replace(/[૦-૯]/g, d => String('૦૧૨૩૪૫૬૭૮૯'.indexOf(d))).replace(/[^0-9]/g, ''));
       return ['P', 'A', 'L'].map(status => ({ ui: UI.att.marks.filter(x => x === status).length, display: digits(document.querySelector('[data-campus-count="' + status + '"]').textContent) }));
     });
+    // v0.7.1 T03: nobody defaults to present; the teacher explicitly confirms 'all present' first.
+    await page.locator('#main [data-act="attAllP"]').click();
+    await page.waitForFunction(() => !UI.att.marks.includes('?'));
     const before = await summary();
     const filter = page.locator('#app-att-search');
     if (await filter.isVisible()) {

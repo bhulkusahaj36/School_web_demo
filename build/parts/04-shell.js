@@ -189,7 +189,8 @@ function render() {
 /* WCAG 2.1.1: a table wrapper that scrolls sideways must be reachable by keyboard */
 function tabScroll() { document.querySelectorAll('#main .tw').forEach(t => { if (t.scrollWidth > t.clientWidth + 1) { t.tabIndex = 0; t.setAttribute('role', 'region'); if (!t.hasAttribute('aria-label')) { const h = t.closest('section,.card'); const hh = h && h.querySelector('h2,h1'); t.setAttribute('aria-label', (hh ? hh.textContent.trim() + ' — ' : '') + 'કોષ્ટક (બાજુમાં સરકાવો)'); } } }); }
 function rerender() { const y = window.scrollY; render(); window.scrollTo(0, y); }
-function commit(fn) { fn(); save(); rerender(); }
+/* Returns true when the write succeeded. opts.rollback restores the in-memory store on failure (no half-applied change). */
+function commit(fn, opts) { const snap = opts && opts.rollback ? JSON.stringify(S) : null; fn(); const ok = save(); if (!ok && snap) S = JSON.parse(snap); rerender(); return ok; }
 
 function emblem(size = 40) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22.5" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5"/><circle cx="24" cy="24" r="19" fill="none" stroke="var(--haldi)" stroke-width="1" stroke-dasharray="1.5 2.5"/><g fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 36V22M24 27l-5-4M24 25l5-4M21 36c0-3 1-4 1-6M27 36c0-3-1-4-1-6"/><path d="M14 22c-3-6 3-12 10-11 7-1 13 5 10 11-2 3-6 3-10 2-4 1-8 1-10-2z" fill="var(--neem-wash)"/><path d="M12 36h24"/></g></svg>`;

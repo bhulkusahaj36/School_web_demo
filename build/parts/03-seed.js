@@ -70,7 +70,6 @@ function seed() {
   d.staff = staffSeed();
   d.office = [{ id: 'C01', name: 'મહેશભાઈ પંચાલ', designation: 'કારકુન' }, { id: 'X01', name: 'રામજીભાઈ પરમાર', designation: 'સેવક' }];
 
-  /* 5-અ detailed students */
   const L5 = [
     [1, 'ક્રિષ્ના', 'ભરતભાઈ', 'ચૌધરી', 'ભાવનાબેન', 'F'], [2, 'ખુશી', 'રાજુભાઈ', 'ઠાકોર', 'નીતાબેન', 'F'], [3, 'જાનવી', 'દિનેશભાઈ', 'પ્રજાપતિ', 'હેતલબેન', 'F'],
     [4, 'ઝીલ', 'અશોકભાઈ', 'મોદી', 'મનીષાબેન', 'F'], [5, 'ઝોયા', 'ઇમરાનભાઈ', 'મન્સૂરી', 'શબાનાબેન', 'F'], [6, 'દિયા', 'સંજયભાઈ', 'રાવલ', 'દક્ષાબેન', 'F'],
@@ -91,7 +90,6 @@ function seed() {
 
   d.users = { student: { userId: 'S507', displayName: 'હેતવી પટેલ', linkedStudentIds: ['S507'] }, parent: { userId: 'P507', displayName: 'ગીતાબેન પટેલ', linkedStudentIds: ['S507'] } };
 
-  /* attendance: 5-અ detailed for ~40 school days, aggregates for others */
   const days = []; let x = addDays(T, -1); while (days.length < 40) { if (isSchoolDay(x, events)) days.unshift(x); x = addDays(x, -1); }
   d.attendance = { '5A': {} }; d.attendanceAgg = {};
   const li = Math.max(0, days.findIndex((d0, i) => i >= 20 && days[i + 1] === addDays(d0, 1))); const leaveDays = [days[li], days[li + 1]];
@@ -109,14 +107,12 @@ function seed() {
     days.slice(-30).forEach((day, i) => { let v = .86 + R() * .1; const prev = addDays(day, -1); if (holidayOn(prev, events) && !holidayOn(day, events)) v -= .07; d.attendanceAgg[s.id][day] = Math.round(v * 1000) / 1000; });
   });
 
-  /* leaves */
   d.leaves = [
     { id: 'LV-0001', studentId: 'S507', from: leaveDays[0], to: leaveDays[1], type: 'બીમારી', note: 'તાવ આવ્યો છે.', status: 'approved', decidedBy: 'T05', decidedAt: leaveDays[0] + 'T09:10:00', comment: 'તબિયત સાચવજો.', createdAt: addDays(leaveDays[0], -1) + 'T20:15:00' },
     { id: 'LV-0002', studentId: 'S513', from: days[30], to: days[30], type: 'પ્રસંગ', note: 'કુટુંબમાં લગ્ન.', status: 'approved', decidedBy: 'T05', decidedAt: days[29] + 'T12:00:00', comment: '', createdAt: days[28] + 'T19:00:00' },
     { id: 'LV-0003', studentId: 'S510', from: nextSchoolDay(T, 1), to: nextSchoolDay(T, 2), type: 'બહારગામ', note: 'મામાના ઘરે અમદાવાદ જવાનું છે.', status: 'pending', decidedBy: null, decidedAt: null, comment: '', createdAt: addDays(T, -1) + 'T21:05:00' },
   ];
 
-  /* homework */
   const H = (id, subj, title, details, assignedOn, due, doneRate, hetviDone, seenRate) => {
     const done = {}, parentSeen = {};
     d.students.forEach(s => { if (s.roll === 7) { if (hetviDone) { done[s.id] = due + 'T18:00:00'; parentSeen[s.id] = due + 'T20:30:00'; } return; } if (R() < doneRate) { done[s.id] = addDays(assignedOn, 1) + 'T19:00:00'; if (R() < seenRate) parentSeen[s.id] = addDays(assignedOn, 1) + 'T21:00:00'; } });
@@ -132,14 +128,12 @@ function seed() {
   ];
   d.homework[1].title = 'પાઠ ૭ – પ્રશ્ન ૧ થી ૫ના ઉત્તર'; d.homework[1].details = 'ઉત્તર બે-ત્રણ વાક્યમાં લખો. અઘરા શબ્દો નીચે લીટી દોરો.';
 
-  /* marks */
   d.exams = [{ id: 'UT1', label: 'એકમ કસોટી – ૧', max: 25 }, { id: 'SEM1', label: 'પ્રથમ સત્રાંત પરીક્ષા', max: 80 }];
   d.marks = { '5A': {} };
   const ability = {}; d.students.forEach(s => { ability[s.id] = s.roll === 7 ? .84 : clamp(.5 + R() * .45, .3, .97); });
   d.exams.forEach(ex => { d.marks['5A'][ex.id] = {}; SUBJ5.forEach(sub => { const by = {}; d.students.forEach(s => { by[s.id] = Math.round(ex.max * clamp(ability[s.id] + (R() - .5) * .18, .15, 1)); }); d.marks['5A'][ex.id][sub] = { max: ex.max, byStudent: by }; }); });
   d.remarks = { S507: 'હેતવી વર્ગમાં ઉત્સાહથી ભાગ લે છે. ગુજરાતી લેખનમાં ખૂબ સારી પ્રગતિ; ગણિતમાં ઝડપ વધારવા રોજ અભ્યાસ કરે.' };
 
-  /* fees */
   d.feeLedger = {};
   const CONC = { 21: { type: 'sibling', amount: 660, reason: 'મોટી બહેન ધો. ૮-અમાં અભ્યાસ કરે છે.', status: 'approved' }, 12: { type: 'staff', amount: 3300, reason: 'સ્ટાફ સંતાન (પિતા શાળામાં શિક્ષક).', status: 'approved' } };
   const OVERDUE2 = [5, 7, 17, 22];
@@ -161,14 +155,11 @@ function seed() {
     d.feeLedger[s.id] = led;
   });
   d.payments.sort((a, b) => a.at < b.at ? -1 : 1);
-  // receipt numbers interleave with the aggregate (summarised) series; all ≤ 456
   d.payments.forEach((p, i) => { p.receiptNo = 'AVR/' + AY + '/' + pad(Math.round(12 + i * (440 / d.payments.length)), 4); });
-  // a pending trust-support concession for the principal to see
   d.concessions = [{ id: 'CN-0003', studentId: 'S522', type: 'trust', amount: 1500, reason: 'પિતાની નોકરી છૂટી છે; ટ્રસ્ટ સહાય માટે વિનંતી.', status: 'pending', by: 'C01', at: addDays(T, -2) + 'T12:40:00', decidedAt: null, note: '' },
   { id: 'CN-0001', studentId: 'S521', type: 'sibling', amount: 660, reason: CONC[21].reason, status: 'approved', by: 'C01', at: ay + '-06-20T11:00:00', decidedAt: ay + '-06-21T10:00:00', note: '' },
   { id: 'CN-0002', studentId: 'S512', type: 'staff', amount: 3300, reason: CONC[12].reason, status: 'approved', by: 'C01', at: ay + '-06-20T11:10:00', decidedAt: ay + '-06-21T10:00:00', note: '' }];
 
-  /* fee aggregates for the other 11 sections */
   const dd = instDates(ay); const dueFrac = { tuition: [.4, .3, .3], activity: [1, 0, 0], exam: [.5, .5, 0], van: [1 / 3, 1 / 3, 1 / 3] };
   const nDue = dd.filter(x => x <= T).length;
   const agg = { sections: {}, monthly: {}, receiptsCount: 456 - d.payments.length };
@@ -205,7 +196,6 @@ function seed() {
   d.buildingFund = { target: 2500000, raisedBefore: 1312000 };
   d.enrolTrend = [[ayLabel(ay - 4), 376], [ayLabel(ay - 3), 389], [ayLabel(ay - 2), 397], [ayLabel(ay - 1), 405], [AY, 412]];
 
-  /* notices */
   const N = (id, ago, title, body, category, audience, opt = {}) => ({ id, title, body, category, audience, stds: opt.stds || [], sections: opt.sections || [], pinned: !!opt.pinned, ackRequired: !!opt.ack, by: opt.by || 'T00', publishedAt: addDays(T, -ago) + 'T' + (opt.time || '09:30') + ':00', acks: [], seededAckPct: opt.pct || {} });
   d.notices = [
     N('NT-0001', 1, 'ઉત્તરાયણ નિમિત્તે ૧૪ અને ૧૫ જાન્યુઆરીએ રજા', 'ઉત્તરાયણ અને વાસી ઉત્તરાયણ નિમિત્તે શાળા બે દિવસ બંધ રહેશે. ૧૬ જાન્યુઆરીથી શાળા નિયમિત સમયે શરૂ થશે. પતંગ ચગાવતી વખતે બાળકો ધાબાની ધાર અને વીજળીના તારથી દૂર રહે — વાલીઓ ખાસ ધ્યાન રાખે.', 'holiday', ['public', 'parent', 'student', 'teacher'], { pinned: true, ack: true, pct: {} }),
@@ -217,12 +207,9 @@ function seed() {
     N('NT-0007', 6, 'એકમ કસોટી – ૨: સમયપત્રક', 'એકમ કસોટી – ૨ ફેબ્રુઆરીમાં લેવાશે. વિષયવાર તારીખ: ગુજરાતી, ગણિત, પર્યાવરણ/વિજ્ઞાન, અંગ્રેજી, હિન્દી — દરરોજ એક વિષય. અભ્યાસક્રમ વર્ગશિક્ષક આપશે.', 'exam', ['parent', 'student'], { ack: true, pct: { parent: .58, student: .66 } }),
     N('NT-0008', 4, '૫-અ: વિજ્ઞાન પ્રદર્શનનાં મોડેલ પાછાં લઈ જવાં', 'વિજ્ઞાન પ્રદર્શનમાં મૂકેલાં મોડેલ શુક્રવાર સુધીમાં વર્ગમાંથી લઈ જવાં. મોડેલ પર બાળકનું નામ લખેલું છે.', 'event', ['parent', 'student'], { sections: ['5A'], by: 'T05', pct: { parent: .62, student: .7 } }),
   ];
-  // seeded acks for detailed 5-અ parents/students (deterministic)
   d.notices.forEach(n => { ['parent', 'student'].forEach(role => { const p = n.seededAckPct[role]; if (!p) return; d.students.forEach(s => { if (s.roll === 7) return; if (R() < p) n.acks.push({ role, userId: (role === 'parent' ? 'P' : 'S') + s.id.slice(1), at: addDays(n.publishedAt, Math.floor(R() * 3)) + 'T20:' + pad(Math.floor(R() * 60)) + ':00', seeded: true }); }); }); });
-  // Hetvi's mother already read the exam timetable
   d.notices[6].acks.push({ role: 'parent', userId: 'P507', at: addDays(T, -5) + 'T21:10:00' });
 
-  /* enquiries (2027-28 style admissions; Std 1 is the entry class) */
   const E = (no, child, g, dob, std, parent, mob, village, prev, status, ago, extra = {}) => {
     const id = 'ANV-' + (ay + 1) + '-' + pad(no, 4);
     const created = addDays(T, -ago) + 'T1' + (no % 8) + ':2' + (no % 6) + ':00';
@@ -253,7 +240,6 @@ function seed() {
   ];
   d.newStudents = [{ id: 'N4870', gr: 4870, name: 'ધ્રુવી', fatherName: 'રાકેશભાઈ', surname: 'પટેલ', motherName: 'સંગીતાબેન', gender: 'F', dob: (yb) + '-09-14', sectionId: 'NEW', std: 1, year: NY, admittedOn: addDays(T, -18), admittedStd: 1, rte: false, category: 'SEBC', birthPlace: 'વિસનગર', prevSchool: '', parentPhone: '90000 00611', leftOn: null, enquiryId: 'ANV-' + (ay + 1) + '-0001' }];
 
-  /* recruitment (WF-8) */
   d.vacancies = [
     { id: 'VAC-001', title: 'પ્રાથમિક શિક્ષક (ધો. ૧–૫)', subject: 'ગુજરાતી / ગણિત / પર્યાવરણ', stds: '૧–૫', posts: 1, eligibility: 'D.El.Ed. (PTC) + TET-1 પાસ; ગુજરાતી માધ્યમમાં અભ્યાસ ઇચ્છનીય', salary: '₹૧૮,૦૦૦ – ₹૨૨,૦૦૦ (ડેમો)', status: 'open', postedAt: addDays(T, -21), lastDate: addDays(T, 12) },
     { id: 'VAC-002', title: 'ગણિત-વિજ્ઞાન શિક્ષક (ધો. ૬–૮)', subject: 'ગણિત-વિજ્ઞાન', stds: '૬–૮', posts: 1, eligibility: 'B.Sc. + B.Ed. + TET-2 પાસ', salary: '₹૨૨,૦૦૦ – ₹૨૬,૦૦૦ (ડેમો)', status: 'open', postedAt: addDays(T, -14), lastDate: addDays(T, 16) },
@@ -273,7 +259,6 @@ function seed() {
     J(4, 'VAC-002', 'કેતનભાઈ રમણભાઈ પટેલ', 'M', 'B.Sc., B.Ed.', 'TET-2 પરિણામ બાકી', 0, 'ગણિત-વિજ્ઞાન', 'તાજેતરમાં B.Ed. પૂર્ણ કર્યું છે.', 'B.Sc. ગણિત (૨૦૨૩), B.Ed. (૨૦૨૫). (ડેમો રિઝ્યુમે)', 'new', 2),
   ];
 
-  /* notifications, sms, log */
   d.notifications = []; d.sms = []; d.log = []; d.certificates = [];
   S = d;
   notify('teacher', 'leave', 'LV-0003', 'પ્રિયાંશી શાહ (૫-અ)ની રજા અરજી મંજૂરી માટે', '#/teacher/leaves', addDays(T, -1) + 'T21:05:00');
@@ -293,7 +278,6 @@ function seed() {
   return d;
 }
 
-/* ---------- persistence ---------- */
 function loadSession() {
   try { const r = localStorage.getItem(SKEY); if (r) { const o = JSON.parse(r); if (o && ROLES[o.role]) { const d = SES_DEFAULTS(); Object.keys(d).forEach(k => { if (o[k] !== undefined && o[k] !== null && typeof o[k] === typeof d[k]) d[k] = o[k]; else if (k === 'lastActiveAt' && o[k]) d[k] = o[k]; }); SES = d; } } } catch (e) { /* defaults */ }
 }
@@ -311,16 +295,14 @@ function load() {
   save();
   simulateOthersToday();
 }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { if (storageOK) { storageOK = false; if (typeof renderStorageWarn === 'function' && document.getElementById('swarn')) renderStorageWarn(); } } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch (e) { if (storageOK) { storageOK = false; if (typeof renderStorageWarn === 'function' && document.getElementById('swarn')) renderStorageWarn(); } return false; } }
 function resetData() { S = seed(); simulateOthersToday(); save(); }
 
-/* Other sections' attendance today is simulated (two are deliberately "not yet marked"). */
 function simulateOthersToday() {
   const T = today(); if (!isSchoolDay(T)) return; const R = rng(+T.replace(/-/g, ''));
   S.sections.filter(s => !s.detailed).forEach(s => { const a = S.attendanceAgg[s.id] || (S.attendanceAgg[s.id] = {}); const v = .86 + R() * .1; if (a[T] == null && !['3B', '7B'].includes(s.id)) a[T] = Math.round(v * 1000) / 1000; });
 }
 
-/* ---------- cross-role plumbing ---------- */
 function nid(prefix, key, w = 4) { S.meta.counters[key] = (S.meta.counters[key] || 0) + 1; return prefix + pad(S.meta.counters[key], w); }
 function notify(role, kind, ref, text, href, at) { S.notifications.unshift({ id: nid('NF-', 'notif', 5), role, kind, ref, text, href: href || '', at: at || nowISO(), read: false, batched: role === 'parent' && !['absence', 'leave', 'emergency'].includes(kind) && typeof digestMode === 'function' && digestMode(), urgent: ['absence', 'leave', 'emergency'].includes(kind) }); }
 function sendSms(to, text, trigger, at) { S.sms.unshift({ id: nid('SMS-', 'sms', 5), to, text, trigger, at: at || nowISO() }); }

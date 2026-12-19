@@ -33,8 +33,8 @@ const TOUR = [
       const lv = S.leaves.find(l => l.studentId === 'S507' && l.status === 'pending');
       if (lv) { if (fast) ACT.leaveDecide({ dataset: { id: lv.id, v: 'approved' } }); else { const b = $(`[data-act=leaveDecide][data-id="${lv.id}"][data-v=approved]`); if (b) await tourTap(`[data-act=leaveDecide][data-id="${lv.id}"][data-v=approved]`); else ACT.leaveDecide({ dataset: { id: lv.id, v: 'approved' } }); } }
       if (this.done()) return;
-      attDraft(); const all = allRoster('5A'); const absent = all.filter(s => [9, 18].includes(s.roll)).map(s => all.indexOf(s));
-      if (fast) { absent.forEach(i => { if (UI.att.marks[i] === 'P') UI.att.marks[i] = 'A'; }); ACT.attSubmit(); return; }
+      attDraft(); attConfirmP(); const all = allRoster('5A'); const absent = all.filter(s => [9, 18].includes(s.roll)).map(s => all.indexOf(s));
+      if (fast) { absent.forEach(i => { if (UI.att.marks[i] === 'P') UI.att.marks[i] = 'A'; }); UI.att.step = 'review'; ACT.attSubmit(); return; }
       UI.attQuick = true; rerender(); await tourWait(500);
       for (const i of absent) await tourTap(`.rollgrid [data-i="${i}"]`);
       tourPulse('[data-tour=act-bar]'); await tourWait(700); await tourTap('[data-act=attReview]'); await tourWait(900); await tourTap('[data-act=attSubmit]');
