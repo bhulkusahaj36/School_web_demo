@@ -14,7 +14,7 @@
   try { chosen = find(localStorage.getItem(pointer)); } catch (_) {}
   const active = chosen || list[0];
   const keys = new Set(['anandvan.v1', 'anandvan.session', 'anandvan.brand',
-    'anandvan.tourSnap', 'av.tab', 'av.saver', 'anandvan.drawn']);
+    'anandvan.tourSnap', 'bhulku.backup', 'av.tab', 'av.saver', 'anandvan.drawn']);
   function key(base) {
     if (!keys.has(base)) throw new TypeError('Unknown demo storage key');
     return active.id === 'anandvan' ? base : 'bhulku.school.' + active.id + ':' + base;

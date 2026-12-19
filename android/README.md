@@ -165,3 +165,22 @@ this project, downsampled to a 432 × 432 WebP in native drawable resources,
 with additional adaptive mask inset. It is an app identity distinct from
 school-specific branding; the website and school artwork remain unchanged.
 This is a proposed original brand design, not a trademark clearance opinion.
+
+## v0.7.0 — offline pilot candidate
+
+Teacher attendance has a bilingual roster filter: exact Gujarati/Arabic roll
+number or visible name. Filtering does not change marks; clear the search to
+see the full roster. Existing review and submission paths remain unchanged.
+
+The school chooser offers one local demo record snapshot per school, with
+explicit confirmation to save/replace, restore or delete. Restore reloads into
+the role chooser. The snapshot includes the synthetic record store, not the
+session or customized school display name; clearing app data removes it.
+The ordinary demo reset retains the snapshot. A checksum detects accidental
+corruption; this is not encryption or a security boundary. Storage limits may
+prevent saving a snapshot; no success is reported when a storage write fails.
+No external file import/export, cross-school restore or real student records.
+
+Pilot setup uses the existing bilingual school-name controls, preferences and
+read-only academic year; year rollover and external file recovery require
+separate design. See `docs/pilot-checklist.md`. The APK remains a debug demo.

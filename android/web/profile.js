@@ -95,6 +95,44 @@
   };
   ACT.appBrandReset = () => persistCampusBrand(null);
 
+  // Own-device recovery only. No externally supplied data or session state.
+  const backupKey = school.key('bhulku.backup');
+  ACT.appBackup = () => {
+    if (!atChooser()) return;
+    let stamp = '';
+    try { stamp = JSON.parse(localStorage.getItem(backupKey))?.at || ''; } catch (_) {}
+    openDlg(L('સ્થાનિક ડેમો બેકઅપ', 'Local demo backup'),
+      `<p>${L('આ ઉપકરણ અને શાળા માટે એક જ બેકઅપ. એપ ડેટા કાઢવાથી બેકઅપ પણ જશે.', 'One snapshot for this school on this device. Clearing app data removes it too.')}</p><p class="small">${esc(stamp || L('બેકઅપ નથી', 'No snapshot'))}</p><div class="row"><button class="btn pri" data-act="appBackupChange" data-op="save">${L('બેકઅપ સાચવો', 'Save snapshot')}</button><button class="btn ghost" data-act="appBackupChange" data-op="restore" ${stamp?'':'disabled'}>${L('પુનઃસ્થાપિત કરો', 'Restore')}</button><button class="btn ghost" data-act="appBackupChange" data-op="delete" ${stamp?'':'disabled'}>${L('કાઢો', 'Delete')}</button></div>`);
+  };
+  ACT.appBackupChange = el => {
+    const op = el?.dataset?.op;
+    if (!atChooser() || !$('#dlg').open || !['save','restore','delete'].includes(op)) return;
+    const message = op === 'save' ? L('પહેલો બેકઅપ બદલાશે.', 'Replace any previous snapshot?') : op === 'restore' ? L('હાલના ડેમો રેકોર્ડ બદલાશે.', 'Replace current demo records?') : L('બેકઅપ કાઢી નાખવો?', 'Delete the snapshot?');
+    confirmDlg(L('ખાતરી કરો', 'Confirm'), message, L('ચાલુ રાખો', 'Continue'), () => {
+      if (!atChooser()) return;
+      try {
+        if (op === 'save') {
+          const data = JSON.stringify(S);
+          const raw = JSON.stringify({v:1, school:school.active.id, at:nowISO(), data, check:fnv1a32(data)});
+          localStorage.setItem(backupKey, raw);
+          if (localStorage.getItem(backupKey) !== raw) throw Error();
+        } else if (op === 'delete') {
+          localStorage.removeItem(backupKey);
+          if (localStorage.getItem(backupKey) !== null) throw Error();
+        } else {
+          const b = JSON.parse(localStorage.getItem(backupKey));
+          if (b?.v !== 1 || b.school !== school.active.id || typeof b.data !== 'string' || fnv1a32(b.data) !== b.check) throw Error();
+          const d = JSON.parse(b.data);
+          if (d?.v !== STORE_V || !d.meta || !Array.isArray(d.students) || !d.students.length || !d.feeLedger) throw Error();
+          localStorage.setItem(KEY, b.data);
+          if (localStorage.getItem(KEY) !== b.data) throw Error();
+          location.reload(); return;
+        }
+        toast(L('થઈ ગયું.', 'Done.'), 'ok');
+      } catch (_) { toast(L('બેકઅપ પ્રક્રિયા નિષ્ફળ.', 'Snapshot operation failed.'), 'bad'); }
+    }, op !== 'save');
+  };
+
   // Keep scroll-to-focus positioning aligned with changing bilingual header height.
   if (typeof ResizeObserver === 'function') {
     new ResizeObserver(() => {
@@ -187,6 +225,29 @@
     });
   }
 
+  function addRosterSearch(main) {
+    const list = main.querySelector('.roll:not([hidden])');
+    if (!list || UI.att?.step !== 'mark') return;
+    list.id = 'app-att-roster';
+    list.insertAdjacentHTML('beforebegin', `<div class="f"><label for="app-att-search">${L('રોલ નંબર અથવા નામ શોધો', 'Find roll number or name')}</label><input id="app-att-search" type="search" maxlength="60" autocomplete="off" aria-controls="app-att-roster"><small class="muted" id="app-att-matches" aria-live="polite"></small></div>`);
+    const input = $('#app-att-search');
+    const rows = [...list.children];
+    const norm = text => text.trim().toLowerCase().replace(/[૦-૯]/g, digit => String('૦૧૨૩૪૫૬૭૮૯'.indexOf(digit)));
+    function filter() {
+      const q = norm(input.value);
+      let n = 0;
+      rows.forEach(row => {
+        const roll = norm(row.querySelector('.rn').textContent);
+        const name = norm(row.querySelector('.nm').firstChild?.textContent || '');
+        row.hidden = !!q && (/^[0-9]+$/.test(q) ? roll !== q : !name.includes(q));
+        if (!row.hidden) n++;
+      });
+      $('#app-att-matches').textContent = L(`${gu(n)} / ${gu(rows.length)} વિદ્યાર્થીઓ · માત્ર શોધ`, `${n} / ${rows.length} students · Filter only`);
+    }
+    input.addEventListener('input', filter);
+    filter();
+  }
+
   const originalAttCounts = attCounts;
   attCounts = function () {
     originalAttCounts();
@@ -244,6 +305,7 @@
       const greeting = main.querySelector('.app-campus-greeting');
       if (head.previousElementSibling !== greeting) greeting.after(head);
       if (role === 'teacher') {
+        addRosterSearch(main);
         if (main.querySelector('[role="status"]') && Array.isArray(UI.att?.marks)) {
           head.insertAdjacentHTML('beforeend', `<div class="app-campus-att-stats">${[['P','હાજર','Present','ok','check'], ['A','ગેરહાજર','Absent','bad','alert'], ['L','રજા','Leave','warn','door']].map(([code, guText, enText, tone, ic]) => `<div class="app-campus-att-stat ${tone}"><span>${icon(ic)} ${L(guText, enText)}</span><strong data-campus-count="${code}"></strong></div>`).join('')}</div>`);
           syncTeacherCampusCount();
@@ -328,7 +390,7 @@
       }).join('')}</div>
       <div class="app-welcome-foot">
         <p class="small muted">${L('વાસ્તવિક વિદ્યાર્થી કે શાળાની માહિતી દાખલ કરશો નહીં.', 'Do not enter real student or school information.')}</p>
-        <div class="row"><button class="btn ghost sm" data-act="reset">${icon('refresh')} ${L('ડેમો ડેટા રીસેટ કરો', 'Reset demo data')}</button>${sizeSeg()}</div>
+        <div class="row"><button class="btn ghost sm" data-act="appBackup">${L('ડેમો બેકઅપ', 'Demo backup')}</button><button class="btn ghost sm" data-act="reset">${icon('refresh')} ${L('ડેમો ડેટા રીસેટ કરો', 'Reset demo data')}</button>${sizeSeg()}</div>
       </div>
     </section>`;
     document.title = 'Bhulku · ' + L('શાળા અને ભૂમિકા પસંદ કરો', 'Choose school and role');
