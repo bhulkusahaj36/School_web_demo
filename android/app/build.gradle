@@ -1,0 +1,54 @@
+plugins {
+    id 'com.android.application'
+}
+
+def portalSource = rootProject.layout.projectDirectory.file('../index.html')
+def profileDir = rootProject.layout.projectDirectory.dir('web')
+def generator = rootProject.layout.projectDirectory.file('tools/prepare_portal.py')
+def generatedPortal = layout.buildDirectory.dir('generated/portalAssets')
+def preparePortal = tasks.register('preparePortal', Exec) {
+    inputs.file(portalSource)
+    inputs.file(generator)
+    inputs.dir(profileDir)
+    outputs.dir(generatedPortal)
+    workingDir(rootProject.projectDir)
+    commandLine(System.getenv('PYTHON') ?: 'python3', generator.asFile.absolutePath,
+        '--source', portalSource.asFile.absolutePath,
+        '--out', generatedPortal.get().asFile.absolutePath)
+}
+
+android {
+    namespace 'com.anandvan.schooldemo'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.anandvan.schooldemo'
+        minSdk 26
+        targetSdk 36
+        versionCode 8
+        versionName '0.7.0'
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+    }
+    sourceSets {
+        main.assets.srcDir(generatedPortal)
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+}
+
+tasks.named('preBuild').configure { dependsOn(preparePortal) }
+
+dependencies {
+    implementation 'androidx.activity:activity:1.10.1'
+    implementation 'androidx.webkit:webkit:1.12.1'
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test:rules:1.6.1'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+}
