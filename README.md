@@ -46,6 +46,7 @@ Anandvan is a portal for a small Gujarati-medium private primary school (Std 1�
 - **One warm-paper theme on purpose.** There is no dark mode: the paper-and-ink "school register" look is the brand. Comfort comes from text size (A−/A/A+) and language.
 - **Shipped in v1.1 (10 Dec 2026):** a guided 5-minute tour (`#/tour`), presentation mode (children's names swapped for "વિદ્યાર્થી ૧, ૨…") and a white-label preview.
 - **v1.2 batch 1:** an academic **calendar** (terms, holidays, exams, events), a clash-checked **timetable** with publish and restore, **staff attendance**, and staff **leave with substitution**. The calendar is the single source for events: the public home page, the Events page and the portals read the same data, and the published timetable feeds the student and parent "today" views.
+- **Same look as the Bhulku app (v0.13):** forest-green header, icon-island bottom navigation, bottom sheets, illustrated campus art and role tiles ([notes](docs/13-website-app-design.md)).
 - **Navigation scales:** portals group their links (આજ / શૈક્ષણિક / ઓફિસ / સ્ટાફ / સેટિંગ) in a desktop sidebar and a grouped "વધુ" sheet on phones.
 
 | Before (v1.0, round-4 critique) | After (current build) |
@@ -96,7 +97,7 @@ Future changes follow the [AI development workflow](docs/ai-development-workflow
 - **Accessibility:** targets WCAG 2.2 AA, with visible focus, trapped and restorable dialogs, announced status messages, `prefers-reduced-motion`, and `lang` attributes for Gujarati and English.
 - **Testing:** Playwright suites in `qa/`. All paths are relative to the repo, so they run from any folder:
   ```bash
-  node qa/qa-flows.js && node qa/qa-tour.js && node qa/v12/batch1.js && node qa/v12/contrast.js
+  node qa/qa-flows.js && node qa/qa-tour.js && node qa/v12/batch1.js && node qa/v12/contrast.js && node qa/v13/app-design.js
   cd qa/v11 && npm install && node walk.js && node flows.js && node privacy.js && node a11y.js
   ```
 - **Browsers:** current Chrome, Edge, Firefox and Safari. Tested at 360, 768 and 1440 px.

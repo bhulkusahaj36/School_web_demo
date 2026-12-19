@@ -1,35 +1,4 @@
 /* V12 school vibe: hero scene, doodles, activity tiles, role banners (SVG only, no external images) */
-function kid(x, y, c, h, f = 1) {
-  return `<g transform="translate(${x} ${y}) scale(${f} 1)"><ellipse cx="0" cy="30" rx="9" ry="2.2" fill="#000" opacity=".14"/><path d="M-3 18v11M3 18v11" stroke="#2b3a67" stroke-width="3.4" stroke-linecap="round"/><rect x="-7" y="4" width="14" height="17" rx="5" fill="${c}"/><rect x="-12" y="6" width="7" height="12" rx="2.4" fill="${h}"/><circle cx="0" cy="-2" r="6" fill="#C98B5E"/><path d="M-6.4 -3a6.4 6.4 0 0 1 12.8 0c-3-2-9-2-12.8 0z" fill="#2a1a12"/></g>`;
-}
-function schoolArt() {
-  return `<svg class="school-art" id="schoolArt" viewBox="0 0 480 310" role="img" aria-label="શાળાનું રંગીન ચિત્ર: ઘંટડી અને ઘડિયાળવાળું મકાન, ધ્વજ, લીમડાનાં ઝાડ, પીળી સ્કૂલ વાન, દફતર સાથે ચાલતાં બાળકો, હીંચકો, કાળું પાટિયું અને આકાશમાં પતંગો">
-<defs><linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ED6F2"/><stop offset="1" stop-color="#E9F6FB"/></linearGradient><filter id="sh" x="-10%" y="-10%" width="130%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#2a2019" flood-opacity=".22"/></filter></defs>
-<rect width="480" height="310" rx="18" fill="url(#skyg)"/>
-<circle cx="420" cy="48" r="22" fill="#F6BE2C"/><circle cx="420" cy="48" r="30" fill="#F6BE2C" opacity=".25"/>
-<g fill="#fff" opacity=".95"><ellipse cx="86" cy="52" rx="30" ry="10"/><ellipse cx="108" cy="44" rx="20" ry="10"/><ellipse cx="330" cy="72" rx="26" ry="8"/><ellipse cx="348" cy="65" rx="16" ry="8"/></g>
-<g class="kite"><path d="M52 98l14-18 14 18-14 20z" fill="#C8402F"/><path d="M66 80v38M52 98h28" stroke="#fff" stroke-width="1" opacity=".7"/><path d="M66 118c-6 14 8 22 0 38" fill="none" stroke="#5a4b3e" stroke-width="1.2"/></g>
-<g class="kite k2"><path d="M168 30l11-14 11 14-11 17z" fill="#F6BE2C"/><path d="M179 16v31M168 30h22" stroke="#8A5D00" stroke-width="1" opacity=".6"/><path d="M179 47c-5 12 6 18 0 32" fill="none" stroke="#5a4b3e" stroke-width="1.2"/></g>
-<g class="kite k3"><path d="M392 108l12-15 12 15-12 18z" fill="#2E86C1"/><path d="M404 93v33M392 108h24" stroke="#fff" stroke-width="1" opacity=".7"/><path d="M404 126c-6 12 6 20 0 34" fill="none" stroke="#5a4b3e" stroke-width="1.2"/></g>
-<path d="M0 232c60-26 120-30 190-18s170 18 290-6v102H0z" fill="#8CC477"/>
-<path d="M0 252c90-14 200-10 480-22v80H0z" fill="#6FAE5E"/>
-<path d="M150 310l50-70h80l60 70z" fill="#E8D5A8"/>
-<g filter="url(#sh)"><rect x="110" y="150" width="270" height="92" rx="4" fill="#F7E7C6"/><rect x="110" y="150" width="270" height="10" fill="#C8402F"/><rect x="110" y="232" width="270" height="10" fill="#B9A276"/>
-<rect x="206" y="104" width="78" height="138" rx="3" fill="#FBEFD3"/><path d="M196 106l49-38 49 38z" fill="#C8402F"/><path d="M196 106h98" stroke="#8E2A20" stroke-width="4"/></g>
-<rect x="150" y="116" width="190" height="30" rx="5" fill="#2F5D50" stroke="#B9854A" stroke-width="4"/><text x="245" y="137" text-anchor="middle" font-family="Anek Gujarati,Noto Serif Gujarati,serif" font-weight="700" font-size="17" fill="#F7F3E4">આનંદવન પ્રાથમિક શાળા</text>
-<circle cx="245" cy="92" r="13" fill="#fff" stroke="#8E2A20" stroke-width="3"/><path d="M245 92v-8M245 92l6 3" stroke="#2a2019" stroke-width="2" stroke-linecap="round"/>
-<path d="M238 66h14l-2-9h-10z" fill="#E3A72F"/><circle cx="245" cy="68" r="2.4" fill="#8A5D00"/>
-<path d="M245 56V30" stroke="#5a4b3e" stroke-width="2.4"/><path d="M246 30h26v6h-26z" fill="#F08A24"/><path d="M246 36h26v6h-26z" fill="#fff"/><path d="M246 42h26v6h-26z" fill="#2F9E5B"/><circle cx="259" cy="39" r="2" fill="#2E4A9A"/>
-<g fill="#7FC4E8" stroke="#fff" stroke-width="2"><rect x="124" y="176" width="24" height="26" rx="2"/><rect x="156" y="176" width="24" height="26" rx="2"/><rect x="310" y="176" width="24" height="26" rx="2"/><rect x="342" y="176" width="24" height="26" rx="2"/><rect x="215" y="162" width="18" height="20" rx="2"/><rect x="257" y="162" width="18" height="20" rx="2"/></g>
-<path d="M229 242v-34a16 16 0 0 1 32 0v34z" fill="#8B5A2B"/><path d="M245 192v50" stroke="#5E3B1B" stroke-width="2"/><circle cx="240" cy="222" r="1.8" fill="#F6BE2C"/>
-<g filter="url(#sh)"><rect x="24" y="194" width="62" height="46" rx="4" fill="#2F5D50" stroke="#B9854A" stroke-width="4"/><path d="M34 208h20M34 218h30M34 228h14" stroke="#F4F1E6" stroke-width="2.2" stroke-linecap="round" opacity=".9"/><path d="M40 240l-6 14M70 240l6 14" stroke="#B9854A" stroke-width="3"/></g>
-<g filter="url(#sh)"><rect x="380" y="150" width="8" height="90" fill="#8B5A2B"/><circle cx="384" cy="132" r="30" fill="#4C9A5B"/><circle cx="364" cy="148" r="20" fill="#3E7A4C"/><circle cx="406" cy="146" r="22" fill="#5BAA68"/></g>
-<g filter="url(#sh)"><rect x="92" y="170" width="8" height="70" fill="#8B5A2B"/><circle cx="96" cy="154" r="24" fill="#4C9A5B"/><circle cx="80" cy="168" r="16" fill="#3E7A4C"/></g>
-<g><path d="M410 252v-66M456 252v-66M404 186h58" stroke="#B9501C" stroke-width="4" stroke-linecap="round"/><path d="M424 188v34M442 188v34" stroke="#5a4b3e" stroke-width="1.6"/><rect x="418" y="222" width="30" height="5" rx="2" fill="#F6BE2C"/></g>
-<g filter="url(#sh)"><rect x="36" y="262" width="92" height="34" rx="8" fill="#F6BE2C"/><path d="M96 262l12-16h-48l-6 16z" fill="#F6BE2C"/><rect x="66" y="248" width="30" height="12" rx="2" fill="#CFE9F7"/><rect x="104" y="252" width="14" height="10" rx="2" fill="#CFE9F7"/><rect x="36" y="276" width="92" height="5" fill="#C8402F"/><circle cx="58" cy="298" r="9" fill="#2a2019"/><circle cx="58" cy="298" r="3.6" fill="#ddd"/><circle cx="108" cy="298" r="9" fill="#2a2019"/><circle cx="108" cy="298" r="3.6" fill="#ddd"/></g>
-${kid(176, 268, '#E4572E', '#2E86C1')}${kid(204, 274, '#2E86C1', '#F6BE2C', -1)}${kid(300, 270, '#2F9E5B', '#C8402F')}${kid(330, 276, '#F6BE2C', '#2F5D50', -1)}${kid(362, 270, '#8E44AD', '#F6BE2C')}
-</svg>`;
-}
 const DOODLES = {
   pencil: '<path d="M4 20l1.5-5L16 4.5l3.5 3.5L9 18.5z"/><path d="M14 6.5l3.5 3.5M4 20l4-1"/>',
   book: '<path d="M4 5.5c3-1.5 5-1.5 8 .5 3-2 5-2 8-.5V19c-3-1.5-5-1.5-8 .5C9 17.5 7 17.5 4 19z"/><path d="M12 6v13.5"/>',

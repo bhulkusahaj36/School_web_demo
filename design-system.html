@@ -14,13 +14,16 @@
 <style>
 /* ======================================================================
    APP CSS, copied verbatim from the <style> block of index.html
-   (snapshot: 2026-12-10, sha1 9940526410, 59929 chars). Tokens and component classes are the real ones,
+   (snapshot: 2026-12-19, sha1 1cfb3e1d85, 76521 chars). Tokens and component classes are the real ones,
    so a diff of this block against the build shows any drift.
    ====================================================================== */
 :root{
   color-scheme: light;
-  --paper:#FBF6EC; --paper-2:#F4ECDC; --paper-3:#EADFC9; --surface:#FFFDF8;
-  --ink:#2A2019; --ink-2:#5A4B3E; --ink-3:#8A7A69; --rule:#E2D4BC; --rule-strong:#C9B796;
+  --paper:#FBF2E0; --paper-2:#F3E7CD; --paper-3:#EADCBE; --surface:#FFF9ED;
+  --ink:#2A2019; --ink-2:#5A4B3E; --ink-3:#8A7A69; --rule:#E4D4B8; --rule-strong:#CDBA96;
+  /* v0.13 app design: forest, ivory, marigold + soft campus washes */
+  --forest:#12553B; --forest-2:#0E4931; --marigold:#F0AC54; --ivory:#FFF9ED; --forest-ink:#183D2A;
+  --sky-wash:#D7EEF3; --leaf-wash:#E2EDD3; --gold-wash:#FBEAC8;
   --haldi:#E3A72F; --haldi-ink:#8A5D00; --haldi-wash:#FBEBC6;
   --kumkum:#B42A30; --kumkum-wash:#F7DEDB; --neem:#3E7A4C; --neem-wash:#DFEEDC;
   --gali:#2D3B7A; --gali-wash:#E1E4F3; --geru:#A9532B; --geru-wash:#F5E1D4;
@@ -31,18 +34,18 @@
   --shadow-2:0 2px 0 rgba(42,32,25,.04),0 6px 18px -6px rgba(42,32,25,.18);
   --shadow-3:0 4px 0 rgba(42,32,25,.03),0 24px 60px -18px rgba(42,32,25,.35);
   --gutter:16px; --measure:68ch;
-  --font-ui:"Anek Gujarati","Hind Vadodara","Noto Sans Gujarati","Shruti",system-ui,sans-serif;
-  --font-display:"Noto Serif Gujarati","Anek Gujarati",Georgia,serif;
-  --font-play:"Baloo Bhai 2","Anek Gujarati",sans-serif;
+  --font-ui:"Noto Sans Gujarati","Hind Vadodara","Shruti",system-ui,sans-serif;
+  --font-display:var(--font-ui);
+  --font-play:var(--font-ui);
   --lh-body:1.65; --lh-tight:1.3;
   --fs-xs:.8125rem; --fs-s:.9375rem; --fs-m:1.0625rem; --fs-l:1.25rem; --fs-xl:1.625rem; --fs-2xl:2.125rem;
   --fs-3xl:clamp(2.1rem,1.5rem + 3vw,3.4rem);
-  --ease-out:cubic-bezier(.2,.7,.2,1); --nav-h:64px; --ease-in-out:cubic-bezier(.6,0,.3,1);
+  --ease-out:cubic-bezier(.2,.7,.2,1); --nav-h:72px; --ease-in-out:cubic-bezier(.6,0,.3,1);
   --dur-1:120ms; --dur-2:220ms; --dur-3:360ms; --dur-draw:1400ms;
-  --accent:#2D3B7A; --accent-ink:#fff; --accent-wash:#E1E4F3;
+  --accent:#12553B; --accent-ink:#fff; --accent-wash:#E5EDE3;
   --header-h:64px;
 }
-[data-role="visitor"]{--accent:#2D3B7A;--accent-ink:#fff;--accent-wash:#E1E4F3}
+[data-role="visitor"]{--accent:#12553B;--accent-ink:#fff;--accent-wash:#E5EDE3}
 [data-role="student"]{--accent:#E3A72F;--accent-ink:#2A2019;--accent-wash:#FBEBC6;--accent-text:#8A5D00}
 [data-role="parent"]{--accent:#3E7A4C;--accent-ink:#fff;--accent-wash:#DFEEDC}
 [data-role="teacher"]{--accent:#A9532B;--accent-ink:#fff;--accent-wash:#F5E1D4}
@@ -125,6 +128,7 @@ main{padding:18px var(--gutter) 110px;min-width:0}
   .pubnav{display:flex;gap:2px;flex-wrap:wrap;padding:0 var(--gutter) 8px;max-width:1320px;margin:0 auto}
 }
 .side h4{font-size:var(--fs-xs);color:var(--ink-2);margin:0 0 8px 12px;font-weight:600}
+.navgrp{font-size:var(--fs-xs);font-weight:700;letter-spacing:.04em;color:var(--ink-2);margin:14px 0 4px 12px;text-transform:none}.side .navgrp:first-of-type{margin-top:4px}.moresheet{display:grid;gap:0}.moresheet .navgrp{margin:12px 0 2px 4px}
 .navlink{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;text-decoration:none;color:var(--ink-2);min-height:44px;position:relative}
 .navlink svg{width:20px;height:20px;flex:none}
 .navlink:hover{background:var(--paper-2);color:var(--ink)}
@@ -145,7 +149,6 @@ main{padding:18px var(--gutter) 110px;min-width:0}
 .ph .kick{font-size:var(--fs-s);color:var(--accent-text);font-weight:600;display:flex;align-items:center;gap:8px;margin-bottom:2px}
 .ph h1{margin:0}
 .ph p{margin:.2em 0 0;color:var(--ink-2)}
-.rule-d{height:10px;margin:22px 0;background:radial-gradient(circle,var(--rule-strong) 1.4px,transparent 2px) center/14px 10px repeat-x}
 .card{background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius-l);padding:16px;box-shadow:var(--shadow-1);min-width:0}
 .card.flat{box-shadow:none;background:transparent}
 .card>h2,.card>h3{font-size:var(--fs-l);margin-bottom:10px}
@@ -332,13 +335,10 @@ a.kpi:hover{transform:translateY(-2px);box-shadow:var(--shadow-2)}
 .hero .eyebrow{display:inline-flex;gap:8px;align-items:center;font-size:var(--fs-s);color:var(--accent);font-weight:600}
 .facts{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0;padding:10px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
 .facts div{font-size:var(--fs-s);color:var(--ink-2)} .facts b{display:block;font-family:var(--font-display);font-size:1.35rem;color:var(--ink)}
-.school-art{width:100%;height:auto;display:block}
 .draw .d{fill:none;stroke:var(--ink-2);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw var(--dur-draw) var(--ease-out) forwards;animation-delay:calc(var(--i,0) * 90ms)}
 .draw .d.h{stroke:var(--haldi)} .draw .d.k{stroke:var(--kumkum)} .draw .d.n{stroke:var(--neem)} .draw .d.g{stroke:var(--gali)}
 .draw.drawn .d{animation:none;stroke-dashoffset:0}
 @keyframes draw{to{stroke-dashoffset:0}}
-.kite{transform-origin:center;animation:kite 6s ease-in-out infinite alternate}
-@keyframes kite{from{transform:translate(0,0) rotate(-4deg)}to{transform:translate(6px,-5px) rotate(5deg)}}
 
 .today{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:var(--radius-l);background:var(--surface);border:1px solid var(--rule);box-shadow:var(--shadow-1);flex-wrap:wrap}
 .today .dot{width:12px;height:12px;border-radius:50%;background:var(--neem);box-shadow:0 0 0 4px var(--neem-wash);flex:none}
@@ -574,7 +574,6 @@ html.rv-js .rv:not(.in){opacity:0;transform:translateY(8px)}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   .draw .d{stroke-dashoffset:0!important}
   .rv{opacity:1;transform:none}
-  .kite{animation:none}
 }
 /* V11-10 verify */
 .vcode{font-size:.8rem;margin-top:2px;color:var(--ink-2)}.vcode b{letter-spacing:.1em;font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}
@@ -596,12 +595,13 @@ html.rv-js .rv:not(.in){opacity:0;transform:translateY(8px)}
 .fc-t tr.tight td{background:var(--kumkum-wash)}.fc-t tr.past td{color:var(--ink-2)}.fc-how ul{margin:8px 0 0;padding-left:18px;display:grid;gap:4px}.fc-how summary{cursor:pointer;min-height:32px}
 .fc-doc .fc-chart svg{max-height:230px}.fc-doc table{font-size:.78rem}.fc-doc td,.fc-doc th{padding:2px 6px!important}
 /* V11-13 brand */
+.ft .row{min-width:0}.ft b.display{overflow-wrap:anywhere;min-width:0}.hero h1{overflow-wrap:anywhere}
 .brand .bname{min-width:0;display:flex;flex-direction:column}.brand .bname b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.brand{min-width:0}
 [data-brand] .brand svg circle:first-child{stroke:var(--brand)}[data-brand] .doc .dh b,.bp .doc .dh b{color:var(--brand)}[data-brand] .doc .seal,.bp .doc .seal{color:var(--brand)}
 .pvchip{flex:none;text-decoration:none;font-size:.72rem;background:var(--haldi-wash);border-color:var(--haldi);color:#5C3F00}
 .sw-row{display:flex;flex-wrap:wrap;gap:8px}.swc{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;min-width:52px}.swc input{position:absolute;opacity:0;width:1px;height:1px}.swc .dot{width:44px;height:44px;border-radius:50%;border:3px solid var(--surface);box-shadow:0 0 0 1px var(--rule-strong)}.swc input:checked+.dot{box-shadow:0 0 0 3px var(--ink)}.swc input:focus-visible+.dot{box-shadow:var(--focus-ring)}
 .bad-t{color:var(--kumkum);font-weight:700}.swatches{border:0;padding:0;margin:0;min-width:0}
-.bp{display:grid;gap:12px}.bp figure{margin:0}.bp-bar{display:flex;gap:10px;align-items:center;border:1px solid var(--rule);border-radius:12px;padding:8px 10px;background:var(--surface);min-width:0}.bp-bar svg circle:first-child{stroke:var(--brand)}.bp-bar .bname{min-width:0;display:flex;flex-direction:column}.bp-bar b{color:var(--brand);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bp{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}.bp-bar .bname{flex:1}.bp figure{margin:0}.bp-bar{overflow:hidden;display:flex;gap:10px;align-items:center;border:1px solid var(--rule);border-radius:12px;padding:8px 10px;background:var(--surface);min-width:0}.bp-bar svg circle:first-child{stroke:var(--brand)}.bp-bar .bname{min-width:0;display:flex;flex-direction:column}.bp-bar b{color:var(--brand);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bp-docs{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.bp-doc{padding:12px!important;font-size:.8rem;min-height:190px;overflow:hidden}.bp-doc .seal{width:64px;height:64px;bottom:10px;right:10px}.bp-doc h3{font-size:.95rem;margin:4px 0 0}.bp-doc .wm{font-size:1.2rem}
 /* V11-14 showcase: presentation, ripple, tour */
 html[data-present]{font-size:112.5%}html[data-present][data-scale="l"]{font-size:125%}html[data-present][data-scale="s"]{font-size:101%}html[data-present] .kpi .v{font-size:clamp(1.4rem,6.5vw,2.4rem)}
@@ -633,6 +633,166 @@ html[data-phone] #main .g2,html[data-phone] #main .kpis,html[data-phone] #main .
 @media (prefers-reduced-motion:reduce){.rippled,.delta,.tour-hl,#tourRail .tr-in{animation:none!important}.tr-prog i{transition:none}}
 [data-saver=on] .rippled,[data-saver=on] .tour-hl{animation:none}
 @media print{#tourRail,.halo{display:none!important}}
+
+/* V12 school vibe */
+:root{--chalk:#244A3F;--chalk-2:#1B3A31;--chalk-ink:#F4F1E6;--crayon:#C8402F;--sky:#2E86C1;--sun:#F6BE2C;--cork:#C79A63}
+.hero .eyebrow{background:var(--haldi-wash);padding:3px 12px;border-radius:999px;color:var(--ink)}
+.facts{background:var(--chalk);color:var(--chalk-ink);border:6px solid #A9743A;border-radius:10px;padding:12px 16px;box-shadow:inset 0 0 18px rgba(0,0,0,.35)}
+.facts div{color:#DCE8DF}.facts b{color:var(--chalk-ink);font-family:var(--font-play)}
+.doodle{width:1.05em;height:1.05em;vertical-align:-.12em;margin-right:6px;color:var(--crayon)}
+.card-h h2,.ph h1{position:relative}
+.card-h h2::after{content:"";display:block;height:7px;margin-top:2px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 7' preserveAspectRatio='none'%3E%3Cpath d='M0 4Q5 0 10 4T20 4T30 4T40 4' fill='none' stroke='%23C8402F' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") 0 0/40px 7px repeat-x;opacity:.85}
+.ph h1::after{content:"";display:block;width:min(180px,60%);height:9px;margin-top:4px;border-radius:2px;background:linear-gradient(90deg,var(--sun) 0 70%,#2a2019 70% 74%,#E8B8A0 74%);transform:rotate(-.8deg)}
+.chalk{background:var(--chalk);color:var(--chalk-ink);border:8px solid #A9743A;border-radius:12px;padding:18px 20px;box-shadow:inset 0 0 28px rgba(0,0,0,.4),var(--shadow-1);display:flex;flex-direction:column;justify-content:space-between;min-height:190px;background-image:radial-gradient(ellipse at 20% 10%,rgba(255,255,255,.09),transparent 60%)}
+.chalk-k{font-family:var(--font-play);font-size:1.05rem;color:#F6D77B;display:flex;align-items:center}.chalk .doodle{color:#F6D77B}
+.chalk-q{font-family:var(--font-play);font-size:1.6rem;line-height:1.35;margin:.5em 0;text-shadow:0 0 1px rgba(255,255,255,.5);letter-spacing:.01em}
+.chalk-f{display:flex;align-items:center;gap:10px;justify-content:space-between}.chalk-f span{height:7px;width:70px;background:#F4F1E6;border-radius:3px;opacity:.85}
+.nb{background-color:var(--surface);background-image:linear-gradient(90deg,transparent 40px,rgba(200,64,47,.7) 40px 42px,transparent 42px),repeating-linear-gradient(transparent 0 27px,rgba(46,134,193,.22) 27px 28px);background-position:0 0;padding-left:56px;position:relative}
+.board{background-color:#E7C791;background-image:radial-gradient(rgba(120,80,30,.18) 1px,transparent 1.5px);background-size:7px 7px;border:8px solid #A9743A;position:relative;padding-top:24px}
+.board .list>li{background:var(--surface);border:1px solid var(--rule);border-radius:4px;padding:10px 12px;margin-bottom:12px;position:relative;box-shadow:0 3px 6px -2px rgba(60,40,10,.35);transform:rotate(-.4deg)}
+.board .list>li:nth-child(even){transform:rotate(.5deg)}
+.board .card-h h2{background:var(--surface);padding:2px 10px;border-radius:4px}.board .card-h h2::after{display:none}
+.bells{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bells li{background:var(--surface);border:1px solid var(--rule);border-top:4px solid var(--sky);border-radius:8px;padding:6px 8px;line-height:1.3}
+.bells li.a{border-top-color:var(--crayon)}.bells li.b{border-top-color:var(--sun)}
+.bells b{display:block;font-family:var(--font-play);font-size:1.05rem;color:var(--ink)}.bells span{font-size:var(--fs-xs);color:var(--ink-2)}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:700px){.acts{grid-template-columns:repeat(3,minmax(0,1fr))}.bells{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1000px){.acts{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.act{border-radius:16px;padding:12px 8px 10px;text-align:center;border:2px solid var(--rule);background:var(--surface);transition:transform var(--dur-2) var(--ease-out)}
+.act:hover{transform:translateY(-3px) rotate(-1deg)}
+.act svg{width:100%;max-width:92px;height:auto;display:block;margin:0 auto 4px}.act b{font-family:var(--font-play);font-size:1.05rem}
+.a-art{background:#FDE9E5;border-color:#EBB9B4}.a-sport{background:#FFF3CC;border-color:#EBCF8C}.a-sci{background:#E1E4F3;border-color:#C3C9E8}.a-music{background:#EEE0F0;border-color:#D9C3DC}.a-lib{background:#DFEEDC;border-color:#BCD8B8}.a-yoga{background:#DCECEC;border-color:#B8D6D6}
+.ph{position:relative;padding:10px 14px;border-radius:14px;background:linear-gradient(100deg,var(--accent-wash),transparent 75%);border:1px dashed color-mix(in srgb,var(--accent) 40%,transparent)}
+.rb{order:3;width:100%;max-height:64px;opacity:.9}
+@media(min-width:700px){.rb{position:absolute;right:130px;bottom:4px;opacity:.75;pointer-events:none;width:150px;max-height:none;height:auto;order:0}}
+[data-saver=on] .rb,[data-saver=on] .act svg,[data-saver=on] .board .list>li::before,[data-saver=on] .pin{display:none}
+[data-saver=on] .nb{background-image:none;padding-left:16px}[data-saver=on] .nb::before{display:none}
+[data-saver=on] .act{padding:18px 8px}
+@media(prefers-reduced-motion:reduce){.act{transition:none}.act:hover{transform:none}}
+@media(max-width:420px){.nb{padding-left:50px}.chalk-q{font-size:1.35rem}.bells{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* v1.2 batch 1: calendar + timetable */
+.mt0{margin-top:6px}
+.mcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.mcal .h{font-size:.72rem;text-align:center;color:var(--ink-2);padding:2px 0}
+.mcal .mc{min-height:54px;border:1px solid var(--rule);border-radius:8px;background:var(--surface);padding:3px;display:flex;flex-direction:column;gap:2px;font-size:.78rem;overflow:hidden}
+.mcal .mc.blank{border:0;background:transparent}
+.mcal .mc.off{background:var(--paper-2)}
+.mcal .mc.today{outline:2px solid var(--accent);outline-offset:-2px}
+.mcal .mc b{font-size:.82rem}
+.mcal .mk{display:inline-flex;width:18px;height:18px;align-items:center;justify-content:center;border-radius:5px;background:var(--accent-wash);color:var(--ink)}
+.mcal .mk.holiday,.mcal .mk.vacation{background:var(--kumkum-wash);color:#8E1F24}
+.mcal .mk.exam{background:var(--haldi-wash);color:var(--haldi-ink)}
+.mcal .mk svg{width:12px;height:12px}
+table.ttg td,table.ttg th{padding:4px 6px}
+.ttc{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;min-width:92px;min-height:44px;padding:4px 8px;border:1px solid var(--rule-strong);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:.78rem;cursor:pointer;text-align:left}
+.ttc b{font-size:.82rem}.ttc span{color:var(--ink-2);font-size:.74rem}
+.ttc.empty{border-style:dashed;align-items:center;justify-content:center}
+.ttl2{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ttl2 li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:center}
+.ttl2 .pn{font-weight:700;text-align:center}
+.ttg-narrow{display:none}
+@media (max-width:640px){.ttg-wide{display:none}.ttg-narrow{display:block}}
+.pdoc{position:relative;padding:12px}
+/* ===== v0.13 app design layer (header rules are website-only: the Android overlay styles its own header): the website shares the Bhulku app's look (forest · ivory · marigold, illustrated campus, icon-island nav, sheets) ===== */
+body{background-color:var(--paper);background-image:none}
+body::before{display:none}
+html:not([data-android-portal]) .hdr{background:var(--forest);color:var(--ivory);border-bottom:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+html:not([data-android-portal]) .toran{height:3px;background:var(--marigold)}html:not([data-android-portal]) .toran::before,html:not([data-android-portal]) .toran::after{display:none}
+html:not([data-android-portal]) .brand{color:var(--ivory)}html:not([data-android-portal]) .brand b{font-weight:750;letter-spacing:-.01em}html:not([data-android-portal]) .brand small{color:#D8E6DC}
+html:not([data-android-portal]) .brand>svg{border-radius:50%;background:#FDF2DD}
+html:not([data-android-portal]) .hdr .ibtn{color:var(--ivory);width:48px;height:48px;border-radius:14px}
+html:not([data-android-portal]) .hdr .ibtn:hover{background:#1E6A4D;border-color:#5A9677}
+html:not([data-android-portal]) .hdr :focus-visible{outline-color:var(--ivory)}
+html:not([data-android-portal]) .hdr .rolechip{background:#FFF1D6;color:#19462F;min-height:44px;border-color:transparent;font-weight:650}
+html:not([data-android-portal]) .hdr .rolechip em{color:#3F4B3C}
+html:not([data-android-portal]) .hdr .subbar{color:#D8E6DC;border-top:1px solid rgba(255,249,237,.18);padding-top:4px}
+html:not([data-android-portal]) .hdr .subbar b{color:var(--ivory)}html:not([data-android-portal]) .hdr .subbar .linkbtn{color:var(--ivory);min-height:44px}
+html:not([data-android-portal]) .hdr .demo-chip{background:rgba(255,249,237,.14);color:#FFF1D6}html:not([data-android-portal]) .hdr .demo-chip::before{background:var(--marigold)}
+html:not([data-android-portal]) .hdr .seg-mini{background:transparent;border-color:#5A9677}
+html:not([data-android-portal]) .hdr .seg-mini button{color:var(--ivory);min-height:44px;min-width:44px}
+html:not([data-android-portal]) .hdr .seg-mini button[aria-pressed="true"]{background:var(--marigold);color:#2A2019}
+html:not([data-android-portal]) .hdr .pubnav a{color:#E6EFE7;min-height:44px;display:inline-flex;align-items:center}
+html:not([data-android-portal]) .hdr .pubnav a:hover{background:#1E6A4D;color:var(--ivory)}
+html:not([data-android-portal]) .hdr .pubnav a[aria-current="page"]{background:var(--ivory);color:var(--forest-ink);font-weight:700}
+html:not([data-android-portal]) .hdr .pubnav a[style]{color:var(--marigold)!important}
+.ibtn{width:48px;height:48px;border-radius:14px}
+.btn{min-height:48px;border-radius:13px}.btn.sm{min-height:44px}.btn.pri{font-weight:700}
+.seg-mini button{min-height:44px;min-width:44px}
+h1,h2,h3,.display{font-weight:750}
+.card,.kpi{background:var(--surface);border-color:var(--rule);border-radius:18px;box-shadow:0 2px 5px rgba(38,52,38,.045)}
+.kpi .v{font-variant-numeric:tabular-nums;font-weight:750}
+.kpi::after{top:10px;bottom:10px;width:3px;border-radius:0 4px 4px 0}
+.ph{border-radius:20px;border:1px solid color-mix(in srgb,var(--accent) 20%,var(--rule));background:color-mix(in srgb,var(--accent-wash) 68%,var(--surface))}
+.ph h1::after,.card-h h2::after{display:none}
+.board{background:var(--surface);border:1px solid var(--rule);padding-top:16px}.board .list>li{transform:none!important;box-shadow:none;border-radius:12px}.board .card-h h2{background:none;padding:0}
+.nb{background-image:none;padding-left:16px}
+.chalk{background:var(--forest);border:1px solid var(--forest-2);border-radius:18px;box-shadow:none}
+.facts{background:var(--forest);border:1px solid var(--forest-2);border-radius:16px;box-shadow:none}
+.rule-d{height:1px;margin:20px 0;background:var(--rule)}
+.act{border-radius:18px;border-width:1px}.act:hover{transform:none}
+.empty{border:1px solid var(--rule);border-radius:18px;background:var(--leaf-wash);color:var(--forest-ink)}
+dialog{background:var(--surface);border:1px solid var(--rule);border-radius:24px}
+.dlg-h,.dlg-f{background:var(--surface)}
+/* icon-island bottom navigation (phones) and icon rows (side rail, menu sheet) */
+.bnav{background:var(--ivory);border-top:1px solid var(--rule);border-radius:20px 20px 0 0;box-shadow:0 -3px 16px rgba(26,52,38,.08)}
+.bnav a,.bnav button{justify-content:flex-start;min-height:62px;gap:3px;padding:4px 2px;border-radius:14px;font-size:.76rem;font-weight:550;overflow-wrap:anywhere;color:var(--ink-2)}
+.bnav .ni{display:grid;place-items:center;width:min(52px,100%);height:30px;border-radius:18px;flex:none}
+.bnav .nl{min-width:0;max-width:100%}
+.bnav [aria-current="page"]{color:var(--ink);font-weight:750}
+.bnav [aria-current="page"] .ni{background:var(--forest);color:var(--ivory)}
+.bnav [aria-current="page"] svg{color:var(--ivory)}
+.bnav [aria-current="page"]::after{display:none}
+.bnav a:focus-visible,.bnav button:focus-visible{outline-offset:-3px}
+.navlink{min-height:48px;border:1px solid transparent;border-radius:14px;gap:12px}
+.navlink .mi{display:grid;place-items:center;width:36px;height:36px;flex:0 0 36px;border-radius:12px;background:var(--paper-2);color:var(--accent-text)}
+.navlink[aria-current="page"]{border-color:color-mix(in srgb,var(--accent) 35%,var(--rule));background:var(--accent-wash)}
+.navlink[aria-current="page"]::before{display:none}
+.navlink[aria-current="page"] .mi{background:var(--ivory)}
+.side h4{color:var(--forest-ink)}
+/* illustrated campus: local WebP atlases (3×2 tiles: student parent teacher / principal trustee clerk) */
+.cp,.cs{display:block;aspect-ratio:1/1;flex:none;min-width:0;border-radius:14px;background-repeat:no-repeat;background-size:300% 200%;background-position:0 0}
+.cp{width:54px;background-image:url("art/campus-roles.webp")}
+.cs{width:100%;background-image:url("art/campus-scenes.webp");border-radius:16px}
+:is(.cp,.cs)[data-cr="student"]{background-position:0 0}:is(.cp,.cs)[data-cr="parent"]{background-position:50% 0}:is(.cp,.cs)[data-cr="teacher"]{background-position:100% 0}
+:is(.cp,.cs)[data-cr="principal"]{background-position:0 100%}:is(.cp,.cs)[data-cr="trustee"]{background-position:50% 100%}:is(.cp,.cs)[data-cr="clerk"]{background-position:100% 100%}
+[data-saver=on] :is(.cp,.cs,.welcome-art){display:none}
+/* welcome hero + role tiles */
+.hero.welcome{display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding:0;border:1px solid var(--rule);border-radius:22px;overflow:hidden;background:var(--surface);box-shadow:0 2px 6px rgba(99,66,24,.08)}
+.welcome-art{display:block;width:100%;height:clamp(140px,43vw,236px);object-fit:cover;object-position:50% 48%}
+.welcome-copy{padding:14px 16px 18px;min-width:0}
+.welcome h1{color:var(--forest-ink);font-size:clamp(1.65rem,6vw,2.4rem);line-height:1.25}
+.welcome .lead{max-width:none}
+.hero .eyebrow{background:#E2EDD5;color:#1D4E32}
+@media (min-width:900px){.hero.welcome{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);padding:0}.welcome-copy{padding:28px 30px}.welcome-art{order:2;height:100%;min-height:340px}}
+.rolecards{gap:10px}
+@media (min-width:560px){.rolecards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:760px){.rolecards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.rcard{display:grid;grid-template-columns:54px minmax(0,1fr);align-items:center;gap:10px;min-height:104px;padding:10px;border-radius:17px;background:var(--surface);border-color:var(--rule);box-shadow:0 2px 4px rgba(99,66,24,.09);text-align:start}
+.rcard::after{display:none}.rcard:hover{transform:none;background:var(--leaf-wash)}
+.rcard .rg{width:54px;height:54px;border-radius:12px}
+.rcard .rt{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+.rcard .rt b{color:var(--forest-ink);font-size:1rem;font-weight:750;line-height:1.25}
+.rcard .rt span{font-size:var(--fs-xs);color:var(--ink-2);line-height:1.4}
+.rcard[aria-current="true"]{outline-color:var(--forest)}
+@media (max-width:339px){.rolecards{grid-template-columns:minmax(0,1fr)}.rcard{min-height:80px}}
+/* role home: portrait greeting + scene */
+.ph-campus{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center}
+.ph-campus .cp{width:72px}.ph-campus .cs{display:none}
+.ph-copy{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;min-width:0;overflow-wrap:anywhere}
+@media (min-width:700px){.ph-campus{grid-template-columns:84px minmax(0,1fr) 130px}.ph-campus .cp{width:84px}.ph-campus .cs{display:block}}
+/* menu + settings bottom sheets */
+.menu-role{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:12px;border-radius:16px;background:var(--accent-wash);margin-bottom:14px}
+.menu-role .cp,.menu-role .mri{width:48px;height:48px;flex:none}
+.menu-role .mri{display:grid;place-items:center;border-radius:14px;background:var(--ivory);color:var(--accent-text)}
+.menu-role-copy{display:grid;gap:2px;min-width:0;flex:1 1 120px;overflow-wrap:anywhere}.menu-role-copy small{color:var(--ink-2)}
+.moresheet{gap:5px}
+@media (max-width:599px){dialog.sheet{width:100%;max-width:100%;max-height:85vh;max-height:85dvh;margin:auto auto 0;border-radius:24px 24px 0 0;border-bottom:0}
+  dialog.sheet .dlg-b{padding-bottom:calc(20px + env(safe-area-inset-bottom))}}
+@media (prefers-reduced-motion:reduce){dialog[open],.toast{animation:none}.rcard{transition:none}}
+.ph-campus h1{font-size:clamp(1.35rem,5.6vw,2rem)}
+html:not([data-android-portal]) .hdr .brand b{white-space:normal;overflow-wrap:anywhere}html:not([data-android-portal]) .hdr .brand small{overflow:hidden;text-overflow:ellipsis}
 </style>
 <style>
 /* ======================================================================
@@ -1106,6 +1266,35 @@ main.ds-main{padding:0 0 40px;min-width:0}
       <div class="ds-dd dont"><div class="lab"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg> Don't</div><div class="st"><span style="display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px dashed var(--ink-3);border-radius:999px;color:var(--ink-2)"><s>Dark mode</s> <s>Theme toggle</s></span></div><p>A theme toggle or automatic dark mode (decision D2).</p></div>
     </div>
   </div>
+</section>
+
+<section id="app-design" class="ds-sec" aria-labelledby="appd-h">
+  <h2 id="appd-h">One product: the website and the Bhulku app share a look</h2>
+  <p class="muted">Since v0.13 the website uses the app's design language. Forest green is the brand and the active state, ivory is the surface, marigold is the single accent line. There is still no dark mode and no mixed-language labels.</p>
+  <div class="row" role="list" aria-label="App palette">
+    <span role="listitem" class="chip" style="background:#12553B;color:#FFF9ED;border-color:#12553B">Forest #12553B</span>
+    <span role="listitem" class="chip" style="background:#FFF9ED;border-color:#E4D4B8">Ivory #FFF9ED</span>
+    <span role="listitem" class="chip" style="background:#FBF2E0;border-color:#E4D4B8">Canvas #FBF2E0</span>
+    <span role="listitem" class="chip" style="background:#F0AC54;color:#2A2019;border-color:#F0AC54">Marigold #F0AC54</span>
+    <span role="listitem" class="chip" style="background:#D7EEF3;border-color:#C0DFE3">Sky wash</span>
+    <span role="listitem" class="chip" style="background:#E2EDD3;border-color:#CDDDBB">Leaf wash</span>
+    <span role="listitem" class="chip" style="background:#FBEAC8;border-color:#E9D5A2">Gold wash</span>
+  </div>
+  <div class="g2 mt">
+    <div class="card"><h3>Icon-island bottom navigation</h3><p class="small muted">Phones only (&lt; 900 px). The active destination gets a forest island behind its icon; every target is at least 48 px tall.</p>
+      <nav class="bnav" style="position:static;display:grid;grid-template-columns:repeat(4,1fr);box-shadow:none;border:1px solid var(--rule);border-radius:20px" aria-label="Specimen">
+        <a href="#app-design" aria-current="page"><span class="ni"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span><span class="nl">Today</span></a>
+        <a href="#app-design"><span class="ni"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d=""/></svg></span><span class="nl">Attendance</span></a>
+        <a href="#app-design"><span class="ni"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h11M7 8h11M7 4c6 0 7 8 0 8h-1l8 8"/></svg></span><span class="nl">Fees</span></a>
+        <a href="#app-design"><span class="ni"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></span><span class="nl">More</span></a></nav>
+      <p class="small muted mt">Wide screens use the same icon rows in a side rail (<code>.navlink .mi</code>) and a top bar instead.</p></div>
+    <div class="card"><h3>Role tiles with campus portraits</h3><p class="small muted">Local WebP atlases in <code>art/</code> (3×2 tiles). Hidden when data saver is on.</p>
+      <div class="rolecards" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+        <button class="rcard" type="button"><span class="cp" data-cr="parent" aria-hidden="true"></span><span class="rt"><b>Parent</b><span>Gitaben Patel</span></span></button>
+        <button class="rcard" type="button"><span class="cp" data-cr="teacher" aria-hidden="true"></span><span class="rt"><b>Teacher</b><span>Nayanaben Vyas</span></span></button></div></div>
+  </div>
+  <div class="card mt"><h3>Welcome hero</h3><p class="small muted">The school artwork sits above the copy on phones and beside it on desktop (<code>.hero.welcome</code>). Role homes show a portrait greeting and a scene (<code>.ph-campus</code>).</p>
+    <div class="hero welcome" style="margin-top:8px"><img class="welcome-art" src="art/school-welcome.webp" alt="" width="768" height="512" loading="lazy"><div class="welcome-copy"><h1>Anandvan Primary School</h1><p class="lead">A fictional school used for this demo.</p></div></div></div>
 </section>
 </main>
 </div>
