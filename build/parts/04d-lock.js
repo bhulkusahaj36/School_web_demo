@@ -47,12 +47,12 @@ FORMS.unlock = (form, d) => {
   toast('ફરી ખોલ્યું', 'ok');
 };
 ACT.resumeYes = () => { RESUME = false; touchActive(); render(); };
-ACT.logout = () => { if (UI.att?.base) UI.att = null; RESUME = false; LOCK.locked = false; SES.role = 'visitor'; saveSession(); closeDlg(); clearPrint(); go(''); toast('બહાર નીકળ્યા — ફોન બીજાને આપી શકો', 'ok'); };
+ACT.logout = () => { UI.att = null; RESUME = false; LOCK.locked = false; SES.role = 'visitor'; saveSession(); closeDlg(); clearPrint(); go(''); toast('બહાર નીકળ્યા — ફોન બીજાને આપી શકો', 'ok'); };
 /* render guard: locked or resume → no portal data in the DOM */
 const renderRaw = render;
 render = function () {
   if ((LOCK.locked && isStaff()) || RESUME) {
-    if (UI.att?.base) UI.att = null;
+    UI.att = null;
     if (typeof clearTimers === 'function') clearTimers();
     document.body.dataset.role = SES.role; renderHeader(); renderNav('', null); $('#main').innerHTML = lockScreen(RESUME && !LOCK.locked);
     const i = $('#lk-pin') || $('#main [data-act=resumeYes]'); if (i) setTimeout(() => i.focus(), 0); return;
