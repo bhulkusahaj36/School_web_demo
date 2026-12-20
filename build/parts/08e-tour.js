@@ -34,7 +34,7 @@ const TOUR = [
       if (lv) { if (fast) ACT.leaveDecide({ dataset: { id: lv.id, v: 'approved' } }); else { const b = $(`[data-act=leaveDecide][data-id="${lv.id}"][data-v=approved]`); if (b) await tourTap(`[data-act=leaveDecide][data-id="${lv.id}"][data-v=approved]`); else ACT.leaveDecide({ dataset: { id: lv.id, v: 'approved' } }); } }
       if (this.done()) return;
       attDraft(); const all = allRoster('5A'); const absent = all.filter(s => [9, 18].includes(s.roll)).map(s => all.indexOf(s));
-      if (fast) { absent.forEach(i => { if (UI.att.marks[i] === 'P') UI.att.marks[i] = 'A'; }); ACT.attSubmit(); return; }
+      if (fast) { absent.forEach(i => { if (UI.att.marks[i] === 'P') UI.att.marks[i] = 'A'; }); ACT.attSubmit(true); return; }
       UI.attQuick = true; rerender(); await tourWait(500);
       for (const i of absent) await tourTap(`.rollgrid [data-i="${i}"]`);
       tourPulse('[data-tour=act-bar]'); await tourWait(700); await tourTap('[data-act=attReview]'); await tourWait(900); await tourTap('[data-act=attSubmit]');
@@ -110,6 +110,7 @@ async function tourEnter(i, opts) {
   await tourNav(st.route); tourRail(true);
 }
 async function tourStart() {
+  if (attHasDraft()) { toast(L('પ્રવાસ પહેલાં હાજરી ડ્રાફ્ટ પૂરો કરો અથવા કાઢો.','Finish or discard the attendance draft before the tour.'),'bad'); return; }
   const pres = $('#tr-pres'); setPresent(pres ? pres.checked : true);
   seedBusyDay(today()); S.demo.tourEvents = [{ at: nowISO(), k: 'start' }]; kpiPrime(true); save();
   try { localStorage.setItem(TOUR_SNAP, JSON.stringify(S)); } catch (e) { /* snapshot unavailable: re-run still works from current data */ }
@@ -118,9 +119,10 @@ async function tourStart() {
 }
 function tourRestore() {
   let snap = null; try { snap = localStorage.getItem(TOUR_SNAP); } catch (e) { }
-  if (!snap) return false; S = JSON.parse(snap); migrateAttendance(S); save(); UI.att = null; UI.certDraft = null; presentInvalidate(); kpiPrime(true); return true;
+  if (!snap) return false; S = JSON.parse(snap); delete S.attendanceDraft; migrateAttendance(S); save(); UI.att = null; UI.attDraftSaved=true; UI.certDraft = null; presentInvalidate(); kpiPrime(true); return true;
 }
 async function tourRedo() {
+  if (attHasDraft()) { toast(L('પહેલાં હાજરી ડ્રાફ્ટ પૂરો કરો અથવા કાઢો.','Finish or discard the attendance draft first.'),'bad'); return; }
   if (TOUR_BUSY) return; TOUR_BUSY = true; const n = SES.tour.step;
   try { if (tourRestore()) { for (let k = 0; k < n; k++) { SES.role = TOUR[k].role; await TOUR[k].act.call(TOUR[k], true); } save(); kpiPrime(true); } await tourEnter(n); toast('પગલું શરૂઆતથી — ડેટા એ જ જગ્યાએ', 'ok'); }
   finally { TOUR_BUSY = false; tourRail(); }
@@ -139,9 +141,9 @@ ACT.tourDo = () => tourDo();
 ACT.tourRedo = () => tourRedo();
 ACT.tourClose = () => tourClose();
 ACT.tourResume = () => tourEnter(SES.tour.step || 0);
-ACT.tourRestore = () => { if (tourRestore()) { SES.tour = { active: false, step: 0, startedAt: null }; saveSession(); rerender(); toast('પ્રવાસની શરૂઆતની સ્થિતિ પાછી આવી', 'ok'); } };
+ACT.tourRestore = () => { if(attHasDraft()){toast(L('પહેલાં હાજરી ડ્રાફ્ટ પૂરો કરો અથવા કાઢો.','Finish or discard the attendance draft first.'),'bad');return;} if (tourRestore()) { SES.tour = { active: false, step: 0, startedAt: null }; saveSession(); rerender(); toast('પ્રવાસની શરૂઆતની સ્થિતિ પાછી આવી', 'ok'); } };
 ACT.tourFresh = () => confirmDlg('બધું શરૂઆતથી?', 'ડેમો ડેટા, શાળાનું નામ (પૂર્વદર્શન) અને પ્રવાસ — બધું મૂળ સ્થિતિમાં.', 'હા, શરૂઆતથી', () => {
-  S = seed(); save(); try { localStorage.removeItem(TOUR_SNAP); } catch (e) { } saveBrand(null); UI.brand = null; UI.att = null; setPresent(false);
+  S = seed(); save(); try { localStorage.removeItem(TOUR_SNAP); } catch (e) { } saveBrand(null); UI.brand = null; UI.att = null; UI.attDraftSaved=true; setPresent(false);
   SES.tour = { active: false, step: 0, startedAt: null }; SES.forecastWhatIf = fcWhatIf(true); kpiPrime(true); go('tour'); toast('બધું શરૂઆતથી', 'ok');
 });
 

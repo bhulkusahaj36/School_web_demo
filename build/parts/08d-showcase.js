@@ -41,7 +41,7 @@ function seedBusyDay(T) {
   log('demo.busyDay', 'ડેમો: વ્યસ્ત દિવસ શરૂ', T, 'system', at('09:30'));
   presentInvalidate(); return true;
 }
-ACT.busyDay = () => { const done = seedBusyDay(today()); save(); closeDlg(); rerender(); toast(done ? 'વ્યસ્ત દિવસ તૈયાર — ૧૩ વર્ગની હાજરી, ૮ પાવતી, ૧૧ ડેમો SMS' : 'આજનો વ્યસ્ત દિવસ પહેલેથી તૈયાર છે', 'ok'); };
+ACT.busyDay = () => { if(attHasDraft()){toast(L('પહેલાં હાજરી ડ્રાફ્ટ પૂરો કરો અથવા કાઢો.','Finish or discard the attendance draft first.'),'bad');return;} const done = seedBusyDay(today()); save(); closeDlg(); rerender(); toast(done ? 'વ્યસ્ત દિવસ તૈયાર — ૧૩ વર્ગની હાજરી, ૮ પાવતી, ૧૧ ડેમો SMS' : 'આજનો વ્યસ્ત દિવસ પહેલેથી તૈયાર છે', 'ok'); };
 const demoDayChip = () => S && S.demo && S.demo.openDay === today() ? `<span class="chip warn demoday" title="આજે ખરેખર રજા છે; ડેમો માટે શાળા ચાલુ ગણી">${icon('clock')} ડેમો દિવસ</span>` : '';
 
 /* ---------- presentation mode ---------- */

@@ -14,7 +14,7 @@ vm.runInContext(core + teacher, Object.assign(context, {
   L:(gu,en)=>en, gu:String, nowISO:()=> '2026-12-14T10:00:00',
   fmtDate:String, fmtDT:String, esc:s=>String(s ?? '').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])),
   audit:(...args)=>context.S.audits.push(args), commit:fn=>{fn();context.save();}, notify:(...args)=>context.S.notifications.push(args), log:(...args)=>context.S.logs.push(args), toast:(...args)=>context.toasts.push(args),
-  rerender:()=>{}, '$':()=>null, sendSms:(...args)=>context.S.sms.push(args), save:()=>{if(context.failSave)return false;context.disk=JSON.stringify(context.S);return true;}, failSave:false, disk:null, toasts:[]
+  rerender:()=>{}, '$':()=>null, '$$':()=>[], confirmDlg:(title,msg,ok,fn)=>fn(), sendSms:(...args)=>context.S.sms.push(args), save:()=>{context.writes++;if(context.failSave)return false;context.disk=JSON.stringify(context.S);return true;}, writes:0, failSave:false, disk:null, toasts:[]
 }));
 vm.runInContext(`
 const day = today(), prior = '2026-12-12';
@@ -44,38 +44,74 @@ for (const mutate of [
   S.students=seed().students; migrateAttendance(S); assert.equal(records()[prior].ids,null);
 }
 S=seed(); S.students.push(added(prior)); records()[prior].marks+='A'; migrateAttendance(S); assert.equal(markOf('S4871',prior),'A');
+const official = () => JSON.stringify({...S,attendanceDraft:undefined});
+const mark = (i,v) => ACT.attSet({dataset:{i:String(i),v},closest:()=>({dataset:{}})});
+const quick = i => ACT.attQuickSet({dataset:{i:String(i)},setAttribute:()=>{}});
+const begin = () => {UI.att=null;UI.attDraftSaved=true;attDraft();};
+const submit = () => {ACT.attReview();ACT.attSubmit();};
+const correct = (fn,reason) => {ACT.attEdit();fn();UI.att.reason=reason;submit();};
+const reopen = () => {S=JSON.parse(disk);UI.att=null;UI.attDraftSaved=true;};
 // A new record keeps marks and SMS associated with immutable IDs; stale indexes cannot submit.
-S=seed(); migrateAttendance(S); UI.att=null; attDraft(); UI.att.marks[0]='A'; ACT.attSubmit();
+S=seed(); migrateAttendance(S); begin(); mark(0,'A'); submit();
 assert.equal(markOf('S501',day),'A'); assert.deepEqual(records()[day].sms,['S501']);
-assert.equal(S.sms.length,1); S.students[0].roll=24; S.students[23].roll=1;
-UI.att.marks[0]='P'; ACT.attSubmit(); assert.equal(markOf('S501',day),'A'); assert.equal(S.sms.length,1);
-attDraft(); assert.equal(UI.att.marks[23],'A'); S.students[0].leftOn=day; S.students.push(added(day)); ACT.attEdit(); UI.att.reason='Added today'; ACT.attReview(); ACT.attSubmit();
-assert.equal(markOf('S501',day),'A'); assert.equal(markOf('S4871',day),'P'); assert.equal(S.sms.length,1);
-S.students=S.students.filter(s=>s.id!=='S501'); ACT.attEdit(); UI.att.reason='No change'; ACT.attReview(); ACT.attSubmit(); assert.equal(markOf('S501',day),'A');
+assert.equal(S.sms.length,1); attDraft(); S.students[0].roll=24; S.students[23].roll=1;
+ACT.attSubmit(); assert.equal(markOf('S501',day),'A'); assert.equal(S.sms.length,1);
+attDraft(); assert.equal(UI.att.marks[23],'A'); S.students[0].leftOn=day; S.students.push(added(day));
+correct(()=>{},'Added today'); assert.equal(markOf('S501',day),'A'); assert.equal(markOf('S4871',day),'P'); assert.equal(S.sms.length,1);
+S.students=S.students.filter(s=>s.id!=='S501'); correct(()=>{},'No change'); assert.equal(markOf('S501',day),'A');
 // Approve a leave by historical ID after reorder; leave for a not-yet-enrolled child cannot extend history.
 S.leaves.push({id:'one',studentId:'S503',from:day,to:day,status:'pending'},{id:'two',studentId:'S4871',from:prior,to:prior,status:'pending'});
 ACT.leaveDecide({dataset:{id:'one',v:'approved'}}); ACT.leaveDecide({dataset:{id:'two',v:'approved'}});
 assert.equal(markOf('S503',day),'L'); assert.equal(markOf('S4871',prior),null); assert.equal(markOf('S501',day),'A');
-// Same-day correction validation, durable history, stable IDs and retry.
-S=seed(); migrateAttendance(S); UI.att=null; attDraft(); ACT.attSubmit(); const priorRaw=JSON.stringify(records()[prior]); const original=JSON.stringify(S);
-ACT.attEdit(); UI.att.marks[0]='A'; UI.att.marks[1]='L'; ACT.attReview(); ACT.attSubmit(); assert.equal(JSON.stringify(S),original);
-UI.att.reason='   '; ACT.attSubmit(); assert.equal(JSON.stringify(S),original);
-UI.att.reason='x'.repeat(161); ACT.attSubmit(); assert.equal(JSON.stringify(S),original);
+// Initial draft: one write per real action; neither render nor duplicate mark writes.
+S=seed(); migrateAttendance(S); begin(); const originalInitial=official(), n=writes; mark(0,'A');
+assert.equal(writes,n+1); assert.equal(official(),originalInitial); assert.equal(S.attendanceDraft.marks[0],'A'); assert.equal(S.attendanceDraft.mode,'initial');
+mark(0,'A'); attDraft(); assert.equal(writes,n+1); assert.ok(JSON.stringify(S.attendanceDraft).length<4096);
+quick(1); assert.equal(writes,n+2); assert.equal(S.attendanceDraft.marks.slice(0,2),'AA');
+ACT.attAllP(); assert.equal(writes,n+3); ACT.attAllP(); assert.equal(writes,n+3); mark(0,'A');
+ACT.attReview(); assert.equal(S.attendanceDraft.phase,'review'); const durable=disk; assert.equal(official(),originalInitial);
+// Reload requires explicit resume, and direct submit while unopened changes nothing.
+reopen(); ACT.attSubmit(); assert.equal(disk,durable); assert.equal(UI.att,null); ACT.attResume();
+assert.equal(UI.att.step,'review'); assert.equal(UI.att.marks[0],'A'); ACT.attUndo(); assert.equal(S.attendanceDraft.phase,'mark');
+const beforeDenied=disk; failSave=true; mark(1,'A'); assert.equal(disk,beforeDenied); assert.equal(UI.attDraftSaved,false); assert.equal(UI.att.marks[1],'A');
+failSave=false; ACT.attRetry(); assert.equal(UI.attDraftSaved,true); assert.equal(JSON.parse(disk).attendanceDraft.marks[1],'A');
+const savedDraft=disk; failSave=true; mark(2,'A'); assert.equal(JSON.parse(savedDraft).attendanceDraft.marks[2],'P'); reopen(); ACT.attResume(); assert.equal(UI.att.marks[2],'P'); failSave=false;
+ACT.attReview(); const pending=JSON.stringify(S), pendingDisk=disk;
+failSave=true; ACT.attSubmit(); assert.equal(JSON.stringify(S),pending); assert.equal(disk,pendingDisk); assert.equal(official(),originalInitial); assert.equal(UI.att.step,'review');
+failSave=false; ACT.attSubmit(); assert.equal(markOf('S501',day),'A'); assert.equal(markOf('S502',day),'A'); assert.equal(S.sms.length,2); assert.equal(S.attendanceDraft,undefined); assert.equal(JSON.parse(disk).attendanceDraft,undefined);
+const afterSubmit=official(); ACT.attSubmit(); assert.equal(official(),afterSubmit);
+// Correction validation, reason never durable before submit, stable deltas and retry.
+S=seed(); migrateAttendance(S); begin(); submit(); const priorRaw=JSON.stringify(records()[prior]); const original=official();
+ACT.attEdit(); mark(0,'A'); mark(1,'L'); ACT.attReview(); ACT.attSubmit(); assert.equal(official(),original);
+UI.att.reason='   '; ACT.attSubmit(); assert.equal(official(),original);
+UI.att.reason='x'.repeat(161); ACT.attSubmit(); assert.equal(official(),original);
 UI.att.reason='   <b>synthetic</b>   '; ACT.attUndo(); ACT.attReview(); assert.equal(UI.att.reason,'   <b>synthetic</b>   ');
-failSave=true; ACT.attSubmit(); assert.equal(JSON.stringify(S),original); assert.equal(disk,original); assert.equal(UI.att.step,'review'); assert.equal(UI.att.reason,'<b>synthetic</b>');
-failSave=false; ACT.attSubmit(); assert.equal(markOf('S501',day),'A'); assert.equal(markOf('S502',day),'L'); assert.equal(S.sms.length,1); assert.equal(S.audits.length,2);
+assert.ok(!disk.includes('<b>synthetic</b>')); assert.ok(!('reason' in S.attendanceDraft));
+reopen(); ACT.attResume(); assert.equal(UI.att.reason,''); assert.equal(UI.att.step,'review'); assert.equal(UI.att.marks[0],'A');
+ACT.attSubmit(); assert.equal(official(),original); UI.att.reason='   <b>synthetic</b>   ';
+const beforeCorrection=disk; failSave=true; ACT.attSubmit(); assert.equal(official(),original); assert.equal(disk,beforeCorrection); assert.equal(UI.att.step,'review'); assert.equal(UI.att.reason,'<b>synthetic</b>');
+failSave=false; ACT.attSubmit(); assert.equal(markOf('S501',day),'A'); assert.equal(markOf('S502',day),'L'); assert.equal(S.sms.length,1); assert.equal(S.audits.length,2); assert.equal(S.attendanceDraft,undefined);
 const correction=records()[day].corrections[0]; assert.equal(correction.by,'T05'); assert.equal(correction.reason,'<b>synthetic</b>'); assert.deepEqual(correction.changes,[['S501','P','A'],['S502','P','L']]); assert.ok(attHistory(records()[day]).includes('&lt;b&gt;synthetic&lt;/b&gt;')); assert.equal(JSON.stringify(records()[prior]),priorRaw);
-const corrected=JSON.stringify(S); ACT.attSubmit(); assert.equal(JSON.stringify(S),corrected);
-ACT.attEdit(); UI.att.reason='No change'; ACT.attReview(); ACT.attSubmit(); assert.equal(JSON.stringify(S),corrected);
-ACT.attEdit(); UI.att.marks[0]='P'; UI.att.reason='Present now'; ACT.attReview(); ACT.attSubmit();
-ACT.attEdit(); UI.att.marks[0]='A'; UI.att.reason='Absent again'; ACT.attReview(); ACT.attSubmit(); assert.equal(S.sms.length,1); assert.equal(records()[day].corrections.length,3);
-const saved=JSON.stringify(S); S=JSON.parse(disk); assert.equal(JSON.stringify(S),saved);
-// Only current-day, review-context, role- and record-bound corrections can commit.
-ACT.attEdit(); UI.att.marks[3]='A'; UI.att.reason='Stale'; ACT.attReview(); SES.role='parent'; ACT.attSubmit(); assert.equal(JSON.stringify(S),saved); SES.role='teacher';
-currentDay='2026-12-15'; ACT.attSubmit(); assert.equal(JSON.stringify(S),saved); currentDay=day;
-ACT.attEdit(); UI.att.marks[3]='A'; UI.att.reason='Stale'; ACT.attReview(); LOCK.locked=true; ACT.attSubmit(); assert.equal(JSON.stringify(S),saved); LOCK.locked=false;
-ACT.attEdit(); UI.att.marks[3]='A'; UI.att.reason='Stale'; ACT.attReview(); records()[day].sms.push('S504'); const concurrent=JSON.stringify(S); ACT.attSubmit(); assert.equal(JSON.stringify(S),concurrent);
-S.leaves.push({id:'lock',studentId:'S505',status:'approved',from:day,to:day}); ACT.attEdit(); UI.att.marks[4]='A'; UI.att.reason='Lock will apply'; ACT.attReview(); ACT.attSubmit(); assert.equal(markOf('S505',day),'L');
+const corrected=official(); ACT.attSubmit(); assert.equal(official(),corrected);
+correct(()=>{},'No change'); assert.equal(official(),corrected); assert.equal(S.attendanceDraft,undefined);
+correct(()=>mark(0,'P'),'Present now'); correct(()=>mark(0,'A'),'Absent again'); assert.equal(S.sms.length,1); assert.equal(records()[day].corrections.length,3);
+const saved=official(); reopen(); assert.equal(official(),saved);
+// Locked/wrong role, stale date/roster/leave/baseline/schema never resume or submit.
+ACT.attEdit(); mark(3,'A'); UI.att.reason='Stale'; ACT.attReview(); SES.role='parent'; ACT.attSubmit(); ACT.attResume(); assert.equal(official(),saved); SES.role='teacher';
+LOCK.locked=true; ACT.attSubmit(); ACT.attResume(); assert.equal(official(),saved); LOCK.locked=false;
+const savedCorrection=S.attendanceDraft;
+currentDay='2026-12-15'; ACT.attSubmit(); assert.ok(attDraftIssue(S.attendanceDraft)); ACT.attResume(); assert.equal(UI.att,null); assert.equal(official(),saved); currentDay=day;
+const roll0=S.students[0].roll,roll1=S.students[1].roll; S.students[0].roll=roll1; S.students[1].roll=roll0; assert.ok(attDraftIssue(S.attendanceDraft)); ACT.attResume(); assert.equal(UI.att,null); S.students[0].roll=roll0; S.students[1].roll=roll1;
+S.leaves.push({id:'lock',studentId:'S505',status:'approved',from:day,to:day}); assert.ok(attDraftIssue(S.attendanceDraft)); ACT.attResume(); assert.equal(UI.att,null); S.leaves.pop();
+records()[day].sms.push('S504'); const concurrent=official(); assert.ok(attDraftIssue(S.attendanceDraft)); ACT.attResume(); ACT.attSubmit(); assert.equal(official(),concurrent);
+assert.ok(attDraftIssue({...savedCorrection,marks:'X'})); assert.ok(attDraftIssue({...savedCorrection,by:'T06'}));
+const staleDisk=disk; failSave=true; ACT.attCancel(); assert.equal(S.attendanceDraft,savedCorrection); assert.equal(disk,staleDisk);
+failSave=false; ACT.attCancel(); assert.equal(S.attendanceDraft,undefined); assert.equal(official(),concurrent);
+S.leaves.push({id:'lock',studentId:'S505',status:'approved',from:day,to:day}); ACT.attEdit(); mark(4,'A'); assert.equal(UI.att.marks[4],'L'); UI.att.reason='Lock will apply'; submit(); assert.equal(markOf('S505',day),'L');
+// A fresh independent store cannot resume another campus' draft; scope is the store key.
+ACT.attEdit(); mark(6,'A'); const draftSchool=S; S=seed(); UI.att=null; assert.equal(attHasDraft(),false); ACT.attResume(); assert.equal(UI.att,null); S=draftSchool; ACT.attResume(); assert.equal(UI.att.marks[6],'A'); ACT.attCancel();
+// Tour's explicit fast first submit remains compatible, but cannot bypass drafts.
+S=seed(); migrateAttendance(S); begin(); SES.tour={active:true}; currentRoute='principal'; UI.att.marks[0]='A'; ACT.attSubmit(true); assert.equal(markOf('S501',day),'A'); currentRoute='teacher'; SES.tour={active:false};
 // Isolated stores with matching student IDs but distinct marks; roundtrip cannot share mapping.
 const first=S; S=seed(); records()[prior].marks='P'.repeat(24); migrateAttendance(S); assert.equal(markOf('S501',prior),'P');
 S=first; assert.equal(markOf('S501',prior),'A');

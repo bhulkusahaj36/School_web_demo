@@ -102,7 +102,7 @@
     let stamp = '';
     try { stamp = JSON.parse(localStorage.getItem(backupKey))?.at || ''; } catch (_) {}
     openDlg(L('સ્થાનિક ડેમો બેકઅપ', 'Local demo backup'),
-      `<p>${L('આ ઉપકરણ અને શાળા માટે એક જ બેકઅપ. એપ ડેટા કાઢવાથી બેકઅપ પણ જશે.', 'One snapshot for this school on this device. Clearing app data removes it too.')}</p><p class="small">${esc(stamp || L('બેકઅપ નથી', 'No snapshot'))}</p><div class="row"><button class="btn pri" data-act="appBackupChange" data-op="save">${L('બેકઅપ સાચવો', 'Save snapshot')}</button><button class="btn ghost" data-act="appBackupChange" data-op="restore" ${stamp?'':'disabled'}>${L('પુનઃસ્થાપિત કરો', 'Restore')}</button><button class="btn ghost" data-act="appBackupChange" data-op="delete" ${stamp?'':'disabled'}>${L('કાઢો', 'Delete')}</button></div>`);
+      `<p>${L('આ ઉપકરણ અને શાળા માટે એક જ બેકઅપ, અધૂરી હાજરી વગર. એપ ડેટા કાઢવાથી બેકઅપ પણ જશે.', 'One snapshot for this school on this device, excluding unfinished attendance drafts. Clearing app data removes it too.')}</p><p class="small">${esc(stamp || L('બેકઅપ નથી', 'No snapshot'))}</p><div class="row"><button class="btn pri" data-act="appBackupChange" data-op="save">${L('બેકઅપ સાચવો', 'Save snapshot')}</button><button class="btn ghost" data-act="appBackupChange" data-op="restore" ${stamp?'':'disabled'}>${L('પુનઃસ્થાપિત કરો', 'Restore')}</button><button class="btn ghost" data-act="appBackupChange" data-op="delete" ${stamp?'':'disabled'}>${L('કાઢો', 'Delete')}</button></div>`);
   };
   ACT.appBackupChange = el => {
     const op = el?.dataset?.op;
@@ -112,7 +112,7 @@
       if (!atChooser()) return;
       try {
         if (op === 'save') {
-          const data = JSON.stringify(S);
+          const {attendanceDraft: omittedDraft,...records}=S; const data = JSON.stringify(records);
           const raw = JSON.stringify({v:1, school:school.active.id, at:nowISO(), data, check:fnv1a32(data)});
           localStorage.setItem(backupKey, raw);
           if (localStorage.getItem(backupKey) !== raw) throw Error();
@@ -124,8 +124,9 @@
           if (b?.v !== 1 || b.school !== school.active.id || typeof b.data !== 'string' || fnv1a32(b.data) !== b.check) throw Error();
           const d = JSON.parse(b.data);
           if (d?.v !== STORE_V || !d.meta || !Array.isArray(d.students) || !d.students.length || !d.feeLedger) throw Error();
-          localStorage.setItem(KEY, b.data);
-          if (localStorage.getItem(KEY) !== b.data) throw Error();
+          delete d.attendanceDraft; const raw=JSON.stringify(d);
+          localStorage.setItem(KEY, raw);
+          if (localStorage.getItem(KEY) !== raw) throw Error();
           location.reload(); return;
         }
         toast(L('થઈ ગયું.', 'Done.'), 'ok');
@@ -347,7 +348,7 @@
   }
 
   function showChooser() {
-    if (UI.att?.base) UI.att = null;
+    UI.att = null;
     const entering = document.body.dataset.role !== 'chooser' || !$('#android-welcome');
     // Do not leave previous role content, print previews or messages behind.
     if (typeof clearTimers === 'function') clearTimers();

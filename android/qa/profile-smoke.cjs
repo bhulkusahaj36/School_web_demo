@@ -465,6 +465,11 @@ async function verifyCampusActions(page, role, lang) {
     await page.waitForFunction(index => UI.att.marks[+index] === 'A', index);
     const after = await summary();
     assert.ok(after.every(count => count.ui === count.display) && after[0].ui === before[0].ui - 1 && after[1].ui === before[1].ui + 1, 'teacher attendance count was not updated by real control');
+    // Cold reload must show a resume prompt; unfinished marks are never official attendance.
+    assert.equal(await page.evaluate(() => !!S.attendanceDraft && !S.attendance['5A'][today()]),true);
+    await page.reload(); await select(page,'teacher');
+    await page.locator('[data-att-draft-prompt] [data-act="attResume"]').click();
+    await page.waitForFunction(index => UI.att.marks[+index] === 'A', index);
     const restore = page.locator('#main .rollgrid button[data-i="' + index + '"]:visible');
     const original = page.locator('#main .roll button[data-act="attSet"][data-i="' + index + '"][data-v="P"]:visible');
     if (await original.count()) await original.click();
@@ -475,6 +480,10 @@ async function verifyCampusActions(page, role, lang) {
     // Real first submit and same-day correction, both Gujarati and English.
     await page.locator('[data-act="attReview"]').click();
     assert.equal(await page.locator('#att-correction-reason').count(), 0);
+    assert.equal(await page.evaluate(() => S.attendanceDraft.phase),'review');
+    await page.reload(); await select(page,'teacher');
+    await page.locator('[data-att-draft-prompt] [data-act="attResume"]').click();
+    assert.equal(await page.evaluate(() => UI.att.step),'review');
     await page.locator('[data-act="attSubmit"]').click();
     await page.locator('[data-act="attEdit"]').waitFor();
     const state = () => page.evaluate(() => JSON.stringify({rec:S.attendance['5A'][today()],audit:S.audit,sms:S.sms,notices:S.notifications,log:S.log}));
@@ -496,6 +505,11 @@ async function verifyCampusActions(page, role, lang) {
     await page.locator('[data-act="attUndo"]').click();
     await page.locator('[data-act="attReview"]').click();
     assert.equal(await reason.inputValue(),'  <b>QA synthetic</b>  ');
+    assert.equal(await page.evaluate(() => !JSON.stringify(S.attendanceDraft).includes('QA synthetic')),true);
+    await page.reload(); await select(page,'teacher');
+    await page.locator('[data-att-draft-prompt] [data-act="attResume"]').click();
+    assert.equal(await reason.inputValue(),'');
+    await reason.fill('  <b>QA synthetic</b>  ');
     await page.locator('[data-act="attSubmit"]').click();
     const history = page.locator('[data-att-history]');
     await history.locator('summary').click();
@@ -513,6 +527,18 @@ async function verifyCampusActions(page, role, lang) {
     await page.locator('[data-act="attSubmit"]').click();
     await page.locator('[data-act="attEdit"]').waitFor();
     assert.equal(await state(),corrected,'no-op correction changed record/audit/SMS');
+    assert.equal(await page.evaluate(() => S.attendanceDraft===undefined),true);
+    await page.locator('[data-act="attEdit"]').click();
+    await page.locator('[data-act="attReview"]').click();
+    await page.locator('#att-draft-discard').click();
+    await page.locator('#dlg[open] .dlg-f [data-act="closeDlg"]').click();
+    assert.equal(await page.evaluate(() => !!S.attendanceDraft),true);
+    await page.locator('#att-draft-discard').click();
+    await page.locator('#dlg[open] [data-act="confirmOk"]').click();
+    await page.locator('[data-act="attEdit"]').waitFor();
+    assert.equal(await state(),corrected,'discard changed official data');
+    assert.equal(await page.evaluate(() => S.attendanceDraft===undefined),true);
+
 
   }
   const other = roles[(roles.indexOf(role) + 1) % roles.length];

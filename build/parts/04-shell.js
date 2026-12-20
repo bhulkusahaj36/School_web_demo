@@ -180,7 +180,7 @@ let lastPath = null;
 function render() {
   if (typeof clearTimers === 'function') clearTimers();
   const { path, q, anchor } = route();
-  if (UI.att?.base && (path !== 'teacher' || SES.role !== 'teacher')) UI.att = null;
+  if (UI.att && (path !== 'teacher' || SES.role !== 'teacher')) UI.att = null;
   if (printCtx && printCtx !== SES.role + '|' + path) clearPrint();
   document.body.dataset.role = SES.role;
   document.documentElement.dataset.scale = SES.textScale;
@@ -402,7 +402,7 @@ ACT.closeDlg = () => closeDlg();
 ACT.confirmOk = () => { const f = confirmFn; confirmFn = null; closeDlg(); if (f) f(); };
 ACT.rolePicker = () => rolePicker();
 ACT.setRole = el => {
-  const r = el.dataset.role; if (UI.att?.base) UI.att = null; SES.role = r; saveSession(); closeDlg(); clearPrint();
+  const r = el.dataset.role; UI.att = null; SES.role = r; saveSession(); closeDlg(); clearPrint();
   const unread = bellUnread(r);
   toast(`હવે આપ ${ROLES[r].gu} (${ROLES[r].who}) તરીકે છો${unread ? ' · ' + gu(unread) + ' નવા સંદેશ' : ''}`, 'ok');
   if (el.dataset.stay) rerender(); else go(ROLES[r].home);
@@ -452,7 +452,7 @@ function wireEvents() {
   $('#dlg').addEventListener('close', () => { const f = dlgOnClose; dlgOnClose = null; if (f) f(); });
   $('#dlg').addEventListener('click', e => { if (e.target === $('#dlg')) closeDlg(); });
   window.addEventListener('hashchange', () => { closeDlg(); render(); });
-  window.addEventListener('storage', e => { if (e.key === KEY) { try { const o = JSON.parse(e.newValue); if (!o || o.v !== STORE_V) return; migrateAttendance(o); S = o; UI.att = null; rerender(); toast('બીજી ટૅબમાં ફેરફાર થયો — પાનું તાજું કર્યું'); } catch (err) { /* ignore */ } } });
+  window.addEventListener('storage', e => { if (e.key === KEY) { try { const o = JSON.parse(e.newValue); if (!o || o.v !== STORE_V) return; migrateAttendance(o); S = o; UI.att = null; UI.attDraftSaved=true; rerender(); toast('બીજી ટૅબમાં ફેરફાર થયો — પાનું તાજું કર્યું'); } catch (err) { /* ignore */ } } });
 }
 function formData(f) { const o = {}; new FormData(f).forEach((v, k) => { if (k in o) { o[k] = [].concat(o[k], v); } else o[k] = v; }); return o; }
 function fieldErr(form, name, msg) {

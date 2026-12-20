@@ -313,7 +313,7 @@ function load() {
   simulateOthersToday();
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch (e) { if (storageOK) { storageOK = false; if (typeof renderStorageWarn === 'function' && document.getElementById('swarn')) renderStorageWarn(); } return false; } }
-function resetData() { UI.att = null; S = seed(); simulateOthersToday(); save(); }
+function resetData() { UI.att = null; UI.attDraftSaved=true; S = seed(); simulateOthersToday(); save(); }
 
 /* Other sections' attendance today is simulated (two are deliberately "not yet marked"). */
 function simulateOthersToday() {
