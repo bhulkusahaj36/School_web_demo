@@ -38,6 +38,8 @@ import static org.junit.Assert.assertTrue;
 public class PortalSmokeTest {
     private static final String APP_URL =
             "https://appassets.androidplatform.net/assets/index.html";
+    private static final String PROFILE_CSS_URL =
+            "https://appassets.androidplatform.net/assets/profile.css";
     private static final String ART_DIRECTORY =
             "https://appassets.androidplatform.net/assets/art/";
     private static final String[] ART_FILENAMES = {
@@ -55,6 +57,12 @@ public class PortalSmokeTest {
     public void chooseRoleRejectVisitorAndReturnWithBack() throws Exception {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
             awaitTrue(scenario, CHOOSER);
+            // Verify the required local sheet is present, parsed and applied,
+            // not merely a successful request or an unstyled chooser.
+            awaitTrue(scenario, "Array.from(document.styleSheets).some(s=>"
+                    + "s.href==='" + PROFILE_CSS_URL + "' && s.cssRules.length>0)"
+                    + " && getComputedStyle(document.documentElement)"
+                    + ".getPropertyValue('--font-ui').includes('Anandvan Gujarati')");
             // Ensures WebViewAssetLoader worked in the actual WebView, including
             // the bundled HTTPS font request with network loads blocked.
             awaitTrue(scenario, "Array.from(document.fonts).some(x=>"
@@ -174,6 +182,28 @@ public class PortalSmokeTest {
                 assertApproved(client.shouldInterceptRequest(webView, new Request(
                         "https://appassets.androidplatform.net/assets/fonts/NotoSansGujarati.woff2",
                         "GET", false)), "font/woff2");
+                WebResourceResponse stylesheet = client.shouldInterceptRequest(webView,
+                        new Request(PROFILE_CSS_URL, "GET", false));
+                assertNotNull(stylesheet);
+                assertEquals("UTF-8", stylesheet.getEncoding());
+                assertApproved(stylesheet, "text/css");
+                WebResourceRequest cssNavigation = new Request(PROFILE_CSS_URL, "GET", true);
+                assertTrue(client.shouldOverrideUrlLoading(webView, cssNavigation));
+                assertDenied(client, webView, cssNavigation);
+                assertDenied(client, webView, new Request(PROFILE_CSS_URL, "POST", false));
+                for (String url : new String[]{
+                        PROFILE_CSS_URL + "?unexpected=1",
+                        "https://appassets.androidplatform.net/assets/unknown.css",
+                        "https://appassets.androidplatform.net/assets/profile%2ecss",
+                        "https://appassets.androidplatform.net/assets/../assets/profile.css",
+                        "https://appassets.androidplatform.net/assets/%2e%2e/assets/profile.css",
+                        "https://example.invalid/assets/profile.css",
+                        PROFILE_CSS_URL.replace("androidplatform.net", "androidplatform.net:443"),
+                        PROFILE_CSS_URL.replace("androidplatform.net", "androidplatform.net.example.invalid"),
+                        PROFILE_CSS_URL.replace("https:", "http:")
+                }) {
+                    assertDenied(client, webView, new Request(url, "GET", false));
+                }
                 for (String filename : ART_FILENAMES) {
                     String artUrl = ART_DIRECTORY + filename;
                     assertApproved(client.shouldInterceptRequest(webView,
@@ -213,23 +243,30 @@ public class PortalSmokeTest {
     public void nativeLocalAssetFailureCanRetryWithoutRestoringRole() throws Exception {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
             awaitTrue(scenario, CHOOSER);
-            selectParent(scenario);
-            scenario.onActivity(activity -> {
-                WebView view = requireWebView(activity);
-                WebResourceResponse missing = new WebResourceResponse(
-                        "text/plain", "UTF-8", 404, "Not Found", Collections.emptyMap(),
-                        new java.io.ByteArrayInputStream(new byte[0]));
-                view.getWebViewClient().onReceivedHttpError(
-                        view, new Request(APP_URL, "GET", true), missing);
-                View retry = activity.findViewById(R.id.portal_retry);
-                assertNotNull("Expected native retry button", retry);
-                assertEquals(View.GONE, view.getVisibility());
-                assertTrue("Retry must be visible", retry.isShown());
-                assertTrue("Retry must be actionable", retry.performClick());
-                closeResponse(missing);
-                assertTrue("Retry must use a new WebView", requireWebView(activity) != view);
-            });
-            awaitTrue(scenario, CHOOSER);
+            for (String requiredUrl : new String[]{ APP_URL, PROFILE_CSS_URL }) {
+                selectParent(scenario);
+                scenario.onActivity(activity -> {
+                    WebView view = requireWebView(activity);
+                    WebResourceResponse missing = new WebResourceResponse(
+                            "text/plain", "UTF-8", 404, "Not Found", Collections.emptyMap(),
+                            new java.io.ByteArrayInputStream(new byte[0]));
+                    // Only the exact required page and stylesheet cause portal
+                    // recovery. An unapproved query must not trigger that UI.
+                    view.getWebViewClient().onReceivedHttpError(
+                            view, new Request(PROFILE_CSS_URL + "?unexpected=1", "GET", false), missing);
+                    assertEquals(View.VISIBLE, view.getVisibility());
+                    view.getWebViewClient().onReceivedHttpError(
+                            view, new Request(requiredUrl, "GET", APP_URL.equals(requiredUrl)), missing);
+                    View retry = activity.findViewById(R.id.portal_retry);
+                    assertNotNull("Expected native retry button for " + requiredUrl, retry);
+                    assertEquals(View.GONE, view.getVisibility());
+                    assertTrue("Retry must be visible", retry.isShown());
+                    assertTrue("Retry must be actionable", retry.performClick());
+                    closeResponse(missing);
+                    assertTrue("Retry must use a new WebView", requireWebView(activity) != view);
+                });
+                awaitTrue(scenario, CHOOSER);
+            }
         }
     }
 

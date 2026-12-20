@@ -41,6 +41,7 @@ import java.util.Collections;
 public final class MainActivity extends ComponentActivity {
     private static final String ASSET_HOST = "appassets.androidplatform.net";
     private static final String INDEX_PATH = "/assets/index.html";
+    private static final String PROFILE_CSS_PATH = "/assets/profile.css";
     private static final String FONT_PATH = "/assets/fonts/NotoSansGujarati.woff2";
     private static final String WELCOME_ART_PATH = "/assets/art/school-welcome.webp";
     private static final String ROLES_ART_PATH = "/assets/art/campus-roles.webp";
@@ -188,10 +189,18 @@ public final class MainActivity extends ComponentActivity {
     private static boolean isApprovedAsset(Uri uri) {
         return isApprovedOrigin(uri)
                 && (INDEX_PATH.equals(uri.getEncodedPath())
+                        || PROFILE_CSS_PATH.equals(uri.getEncodedPath())
                         || FONT_PATH.equals(uri.getEncodedPath())
                         || WELCOME_ART_PATH.equals(uri.getEncodedPath())
                         || ROLES_ART_PATH.equals(uri.getEncodedPath())
                         || SCENES_ART_PATH.equals(uri.getEncodedPath()));
+    }
+
+    private static boolean isRequiredPortalResource(WebResourceRequest request) {
+        final Uri uri = request.getUrl();
+        return request.isForMainFrame() ? isApprovedPage(uri)
+                : "GET".equals(request.getMethod()) && isApprovedOrigin(uri)
+                        && PROFILE_CSS_PATH.equals(uri.getEncodedPath());
     }
 
     private static WebResourceResponse rejected(int status, String reason) {
@@ -221,11 +230,12 @@ public final class MainActivity extends ComponentActivity {
                 return rejected(404, "Not Found");
             }
             // The AndroidX handler derives MIME types from file extensions, which
-            // can vary on older devices. State the three approved types exactly.
+            // can vary on older devices. State every approved type exactly.
             final boolean page = INDEX_PATH.equals(uri.getEncodedPath());
-            response.setMimeType(page ? "text/html"
+            final boolean stylesheet = PROFILE_CSS_PATH.equals(uri.getEncodedPath());
+            response.setMimeType(page ? "text/html" : stylesheet ? "text/css"
                     : FONT_PATH.equals(uri.getEncodedPath()) ? "font/woff2" : "image/webp");
-            response.setEncoding(page ? "UTF-8" : null);
+            response.setEncoding(page || stylesheet ? "UTF-8" : null);
             response.setStatusCodeAndReasonPhrase(200, "OK");
             response.setResponseHeaders(Collections.singletonMap("Cache-Control", "no-store"));
             return response;
@@ -239,7 +249,7 @@ public final class MainActivity extends ComponentActivity {
         // Hash navigation is handled by the app's Android-only JS role guard.
         @Override
         public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
-            if (request.isForMainFrame() && isApprovedPage(request.getUrl())) {
+            if (isRequiredPortalResource(request)) {
                 showPortalFailure(view);
             }
         }
@@ -247,7 +257,7 @@ public final class MainActivity extends ComponentActivity {
         @Override
         public void onReceivedHttpError(WebView view, WebResourceRequest request,
                                         WebResourceResponse errorResponse) {
-            if (request.isForMainFrame() && isApprovedPage(request.getUrl())) {
+            if (isRequiredPortalResource(request)) {
                 showPortalFailure(view);
             }
         }

@@ -27,6 +27,7 @@ jobs:
           node-version: '22'
       - name: Generate Android-only assets
         run: |
+          python3 android/qa/prepare-portal-test.py
           python3 android/tools/prepare_portal.py --source index.html --out /tmp/android-portal
           node --check android/web/profile.js
           node --check android/qa/profile-smoke.cjs
@@ -107,6 +108,9 @@ jobs:
             exit 1
           fi
           unzip -p "$apk" assets/index.html | cmp - android/app/build/generated/portalAssets/index.html
+          unzip -p "$apk" assets/profile.css | cmp - android/app/build/generated/portalAssets/profile.css
+          test -s android/app/build/generated/portalAssets/profile.css
+          test "$(wc -c < android/app/build/generated/portalAssets/profile.css)" -le 50000
           unzip -p "$apk" assets/fonts/NotoSansGujarati.woff2 | cmp - android/web/fonts/NotoSansGujarati.woff2
           unzip -p "$apk" assets/fonts/OFL.txt | cmp - android/web/fonts/OFL.txt
           unzip -p "$apk" assets/art/school-welcome.webp | cmp - android/web/art/school-welcome.webp
@@ -119,7 +123,7 @@ jobs:
           # Exact package manifest: reject extra assets (including the TTF) and
           # missing or duplicate entries, rather than silently bundling them.
           unzip -Z1 "$apk" | LC_ALL=C sort | sed -n '/^assets\//p' > /tmp/portal-apk-assets.txt
-          printf '%s\n' assets/art/campus-roles.webp assets/art/campus-scenes.webp assets/art/school-welcome.webp assets/fonts/NotoSansGujarati.woff2 assets/fonts/OFL.txt assets/index.html | LC_ALL=C sort > /tmp/portal-expected-assets.txt
+          printf '%s\n' assets/art/campus-roles.webp assets/art/campus-scenes.webp assets/art/school-welcome.webp assets/fonts/NotoSansGujarati.woff2 assets/fonts/OFL.txt assets/index.html assets/profile.css | LC_ALL=C sort > /tmp/portal-expected-assets.txt
           diff -u /tmp/portal-expected-assets.txt /tmp/portal-apk-assets.txt
           test "$(wc -c < android/web/fonts/NotoSansGujarati.woff2)" -le 300000
           test "$(wc -c < android/app/build/generated/portalAssets/index.html)" -le 1000000
