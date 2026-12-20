@@ -415,7 +415,7 @@ async function verifyCampusHome(page, role, lang) {
   assert.ok(await main.locator(legacy[role]).count(), 'existing ' + role + ' home feature was lost');
   if (role === 'teacher') {
     assert.equal(await main.locator('.app-campus-hero [aria-live]').count(), 0, 'teacher hero must not duplicate live attendance announcements');
-    assert.equal(await main.locator('.app-campus-hero [data-campus-count]').count(), 3, 'teacher attendance count summary missing');
+    assert.equal(await main.locator('.app-campus-hero [data-campus-count]').count(), 4, 'teacher attendance count summary missing');
   }
 }
 
@@ -438,7 +438,7 @@ async function verifyCampusActions(page, role, lang) {
   if (role === 'teacher') {
     const summary = () => page.evaluate(() => {
       const digits = value => Number(String(value).replace(/[૦-૯]/g, d => String('૦૧૨૩૪૫૬૭૮૯'.indexOf(d))).replace(/[^0-9]/g, ''));
-      return ['P', 'A', 'L'].map(status => ({ ui: UI.att.marks.filter(x => x === status).length, display: digits(document.querySelector('[data-campus-count="' + status + '"]').textContent) }));
+      return ['P', 'A', 'L', 'U'].map(status => ({ ui: UI.att.marks.filter(x => x === status).length, display: digits(document.querySelector('[data-campus-count="' + status + '"]').textContent) }));
     });
     const before = await summary();
     const filter = page.locator('#app-att-search');
@@ -456,15 +456,22 @@ async function verifyCampusActions(page, role, lang) {
       assert.deepEqual(await summary(), before, 'filter altered attendance marks');
     }
     assert.ok(before.every(count => count.ui === count.display), 'teacher summary does not match original attendance draft');
-    const present = page.locator('#main .roll li[data-status="P"] button[data-act="attSet"][data-v="A"]:enabled:visible').first();
-    const quick = page.locator('#main .rollgrid button[data-status="P"]:enabled:visible').first();
+    assert.equal(before[0].ui,0,'untouched attendance must not count as present');
+    assert.ok(before[3].ui>0,'fresh class should have unmarked learners');
+    await page.locator('[data-act="attReview"]').click();
+    assert.equal(await page.evaluate(() => UI.att.step),'mark');
+    assert.equal(await page.locator('[data-act="attSubmit"]').count(),0);
+    // Quick mode must mark only the tapped unmarked learner, not the rest.
+    await page.locator('[data-chg="attQuick"]').check();
+    const present = page.locator('#main .roll li[data-status="U"] button[data-act="attSet"][data-v="A"]:enabled:visible').first();
+    const quick = page.locator('#main .rollgrid button[data-status="U"]:enabled:visible').first();
     const target = await present.count() ? present : quick;
     assert.ok(await target.count(), 'no enabled attendance target for teacher integration check');
     const index = await target.getAttribute('data-i');
     await target.click();
     await page.waitForFunction(index => UI.att.marks[+index] === 'A', index);
     const after = await summary();
-    assert.ok(after.every(count => count.ui === count.display) && after[0].ui === before[0].ui - 1 && after[1].ui === before[1].ui + 1, 'teacher attendance count was not updated by real control');
+    assert.ok(after.every(count => count.ui === count.display) && after[0].ui === before[0].ui && after[1].ui === before[1].ui + 1 && after[3].ui === before[3].ui - 1, 'teacher attendance count was not updated by real control');
     // Cold reload must show a resume prompt; unfinished marks are never official attendance.
     assert.equal(await page.evaluate(() => !!S.attendanceDraft && !S.attendance['5A'][today()]),true);
     await page.reload(); await select(page,'teacher');
@@ -476,7 +483,16 @@ async function verifyCampusActions(page, role, lang) {
     else if (await restore.count()) await restore.click();
     else throw new Error('attendance restoration target missing');
     await page.waitForFunction(index => UI.att.marks[+index] === 'P', index);
-    assert.deepEqual(await summary(), before, 'attendance summary not restored');
+    const restored=await summary();
+    assert.equal(restored[0].ui,before[0].ui+1); assert.equal(restored[3].ui,before[3].ui-1); assert.equal(restored[1].ui,before[1].ui);
+    // Bulk present needs explicit confirmation; cancel preserves every mark.
+    await page.locator('[data-act="attAllP"]').click();
+    await page.locator('#dlg[open] .dlg-f [data-act="closeDlg"]').click();
+    assert.deepEqual(await summary(),restored);
+    await page.locator('[data-act="attAllP"]').click();
+    await page.locator('#dlg[open] [data-act="confirmOk"]').click();
+    const complete=await summary(); assert.equal(complete[3].ui,0); assert.equal(complete[1].ui,restored[1].ui); assert.equal(complete[2].ui,restored[2].ui);
+
     // Real first submit and same-day correction, both Gujarati and English.
     await page.locator('[data-act="attReview"]').click();
     assert.equal(await page.locator('#att-correction-reason').count(), 0);

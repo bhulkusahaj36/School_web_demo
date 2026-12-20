@@ -2,7 +2,8 @@
 /* =========================================================
    TEACHER (નયનાબેન વ્યાસ · 5-અ)
    ========================================================= */
-const ATT_LBL = { get P() { return L('હા', 'P'); }, get A() { return L('ગે', 'A'); }, get L() { return L('ર', 'L'); } };
+const ATT_LBL = { get P() { return L('હા', 'P'); }, get A() { return L('ગે', 'A'); }, get L() { return L('ર', 'L'); }, get U() { return L('બાકી','U'); } };
+const attLabel = c => c==='P'?L('હાજર','Present'):c==='A'?L('ગેરહાજર','Absent'):c==='L'?L('રજા','Leave'):L('બાકી','Unmarked');
 function attLineup(all) { return UI.att?.day === today() && UI.att.ids?.length === all.length && all.every((s,i) => UI.att.ids[i] === s.id); }
 function attRole() { return SES.role === 'teacher' && !LOCK.locked && !RESUME && isSchoolDay(today()); }
 // Local draft state belongs to this school's existing store; no reason text is persisted.
@@ -12,13 +13,14 @@ const attRec = () => S.attendance['5A']?.[today()];
 const attBase = r => r ? JSON.stringify([r.at,r.ids,r.marks,r.sms,!!r.edited,r.corrections?.length || 0]) : '';
 const attFlags = all => all.map(s => s.leftOn ? '-' : approvedLeave(s.id,today()) ? 'L' : '*').join('');
 function attDraftIssue(d, all = allRoster('5A'), rec = attRec()) {
-  if (!d || d.v !== 1 || d.by !== ME.teacher || d.sec !== '5A' || !['mark','review'].includes(d.phase) || !['initial','correction'].includes(d.mode) ||
-      !Array.isArray(d.ids) || !d.ids.every(id=>typeof id==='string' && /^S[0-9]+$/.test(id)) || typeof d.updatedAt !== 'string' || typeof d.marks !== 'string' || d.ids.length !== d.marks.length || !/^[PAL-]*$/.test(d.marks) || new Set(d.ids).size !== d.ids.length)
+  if (d?.v===1) return L('જૂના ડ્રાફ્ટમાં હાજર આપમેળે હતું. ફરીથી હાજરી નોંધો.','Old drafts had default present marks. Discard and mark attendance again.');
+  if (!d || d.v !== 2 || d.by !== ME.teacher || d.sec !== '5A' || !['mark','review'].includes(d.phase) || !['initial','correction'].includes(d.mode) ||
+      !Array.isArray(d.ids) || !d.ids.every(id=>typeof id==='string' && /^S[0-9]+$/.test(id)) || typeof d.updatedAt !== 'string' || typeof d.marks !== 'string' || d.ids.length !== d.marks.length || !/^[PALU-]*$/.test(d.marks) || (d.phase==='review' && d.marks.includes('U')) || new Set(d.ids).size !== d.ids.length)
     return L('ડ્રાફ્ટ માન્ય નથી.','Draft is invalid.');
   if (d.day !== today() || !isSchoolDay(today())) return L('ડ્રાફ્ટ આજના શાળા દિવસનો નથી.','Draft is not for today’s school day.');
   if (d.ids.length !== all.length || !all.every((s,i) => s.id === d.ids[i])) return L('વિદ્યાર્થી યાદી બદલાઈ છે.','The learner roster changed.');
   const flags = attFlags(all);
-  if (d.flags !== flags || !all.every((s,i) => flags[i] === '*' ? 'PAL'.includes(d.marks[i]) : flags[i] === d.marks[i])) return L('રજા અથવા નોંધણી બદલાઈ છે.','Leave or enrolment changed.');
+  if (d.flags !== flags || !all.every((s,i) => flags[i] === '*' ? ['P','A','L','U'].includes(d.marks[i]) : flags[i] === d.marks[i])) return L('રજા અથવા નોંધણી બદલાઈ છે.','Leave or enrolment changed.');
   if ((rec ? d.mode !== 'correction' || !attIds(rec) : d.mode !== 'initial') || d.base !== attBase(rec))
     return L('સબમિટ કરેલી હાજરી બદલાઈ છે.','Submitted attendance changed.');
   return '';
@@ -34,12 +36,12 @@ function attCurrent(fast = false) {
 function attDraft() {
   const T = today(); const rs = roster('5A'); const all = allRoster('5A'); const rec = attRec();
   if (!attLineup(all)) {
-    UI.att = { day:T, ids:all.map(s=>s.id), flags:attFlags(all), step:rec ? 'done' : 'mark', marks:all.map(s=>s.leftOn ? '-' : approvedLeave(s.id,T) ? 'L' : recordMark(rec,s.id)?.replace('-','P') || 'P') };
+    UI.att = { day:T, ids:all.map(s=>s.id), flags:attFlags(all), step:rec ? 'done' : 'mark', marks:all.map(s=>s.leftOn ? '-' : approvedLeave(s.id,T) ? 'L' : recordMark(rec,s.id)?.replace('-','U') || 'U') };
   }
   return { rs, all, rec };
 }
 function attDraftData() {
-  return {v:1,by:ME.teacher,sec:'5A',day:today(),mode:UI.att.base?'correction':'initial',ids:[...UI.att.ids],
+  return {v:2,by:ME.teacher,sec:'5A',day:today(),mode:UI.att.base?'correction':'initial',ids:[...UI.att.ids],
     marks:UI.att.marks.join(''),phase:UI.att.step,flags:UI.att.flags,base:attBase(attRec()),updatedAt:nowISO()};
 }
 function attStatusText() {
@@ -110,15 +112,15 @@ VIEWS.teacher = {
   title: 'હાજરી', en: 'Attendance',
   render() {
     const T = today(); const k = dayKind(T);
-    const head = pageHead('ધો. ૫-અ · ' + fmtLong(T), 'હાજરી પૂરો', 'બધા "હાજર" થી શરૂ થાય છે — માત્ર ગેરહાજર પર ટૅપ કરો.');
+    const head = pageHead('ધો. ૫-અ · ' + fmtLong(T), 'હાજરી પૂરો', L('દરેક વિદ્યાર્થીની હાજરી નોંધો અથવા બાકી વિદ્યાર્થીઓને હાજર તરીકે ખાતરી કરો.','Mark every learner or confirm the remaining unmarked learners are present.'));
     if (attHasDraft()) {
       const issue = attDraftIssue(S.attendanceDraft);
       if (issue || UI.att?.draft !== S.attendanceDraft) { UI.att=null; return head + attDraftPrompt(issue); }
     }
     if (k.k === 'sun' || k.k === 'hol') return head + `<div class="card empty">${kolamEmpty()}<p><b>આજે રજા છે.</b> ${esc(k.t)}</p><button class="btn" disabled>હાજરી બંધ</button></div>`;
-    const { all, rec } = attDraft(); const m = UI.att.marks; const cnt = c => m.filter((x, i) => x === c && !all[i].leftOn).length;
+    const { all, rec } = attDraft(); const m = UI.att.marks;
     if (rec && !attIds(rec)) return head + '<div class="card">' + L('જૂની હાજરી સાથે વિદ્યાર્થીઓને સુરક્ષિત રીતે જોડી શકાતા નથી.', 'Legacy attendance cannot be linked safely.') + '</div>';
-    const summary = `<div class="row" role="status" aria-live="polite"><span class="chip ok">હાજર ${gu(cnt('P'))}</span><span class="chip bad">ગેરહાજર ${gu(cnt('A'))}</span><span class="chip warn">રજા ${gu(cnt('L'))}</span></div>`;
+    const summary = `<div class="row" role="status" aria-live="polite">${attSummary()}</div>`;
     if (UI.att.step === 'done' && rec) {
       const abs = all.filter(s => recordMark(rec,s.id) === 'A');
       return head + leaveBanner() + `<section class="card"><div class="card-h"><h2 id="att-done-title" tabindex="-1">${icon('check')} આજની હાજરી પૂરી ${rec.edited ? '<span class="chip warn">સુધારેલ</span>' : ''}</h2><button class="btn sm" data-act="attEdit">${icon('pen')} સુધારો (આજે જ)</button></div>
@@ -133,23 +135,40 @@ VIEWS.teacher = {
       ${rec ? attReasonField() : ''}<div class="row mt"><button class="btn ghost" data-act="attUndo">← પાછા જાઓ</button><button class="btn pri" data-act="attSubmit">${icon('check')} ${rec ? L('સુધારો સાચવો','Save correction') : 'હાજરી સાચવો'}${toSend.length ? ` · ${gu(toSend.length)} SMS` : ''}</button></div></section>`;
     }
     const quick = !!UI.attQuick;
-    return head + leaveBanner() + `<section class="card"><div class="card-h"><label class="check" style="min-height:44px"><input type="checkbox" data-chg="attQuick" ${quick ? 'checked' : ''}> ફક્ત ગેરહાજર પસંદ કરો</label><button class="btn sm ghost" data-act="attAllP">બધા હાજર</button></div>${attDraftStatus()}
-    ${quick ? `<p class="small muted">ગેરહાજર બાળકના રોલ નંબર પર ટૅપ કરો. રજા મંજૂર હોય તે લૉક છે.</p><div class="rollgrid" role="group" aria-label="ગેરહાજર રોલ નંબર">${all.map((s, i) => s.leftOn ? '' : `<button type="button" data-act="attQuickSet" data-i="${i}" data-status="${m[i]}" aria-pressed="${m[i] === 'A'}" ${m[i] === 'L' ? 'disabled' : ''} aria-label="રોલ ${gu(s.roll)} ${esc(shortName(s))}${m[i] === 'L' ? ' — રજા' : ''}">${gu(s.roll)}${m[i] === 'L' ? '<small>ર</small>' : ''}</button>`).join('')}</div>` : ''}
-    <ul class="roll"${quick ? ' hidden' : ''}>${all.map((s, i) => { if (s.leftOn) return ''; const lv = approvedLeave(s.id, T); const v = m[i]; return `<li data-sid="${s.id}" data-status="${v}"><span class="rn">${gu(s.roll)}</span><span class="nm">${esc(fullName(s))}${healthChip(s) ? '<br>' + healthChip(s) : ''}${lv ? `<br><span class="xs muted">રજા અરજી મંજૂર (${esc(lv.type)}) — લૉક</span>` : ''}</span><span class="seg" role="group" aria-label="${esc(shortName(s))} હાજરી">${['P', 'A', 'L'].map(c => `<button data-act="attSet" data-i="${i}" data-v="${c}" aria-pressed="${v === c}" ${lv ? 'disabled' : ''} title="${c === 'P' ? 'હાજર' : c === 'A' ? 'ગેરહાજર' : 'રજા'}">${ATT_LBL[c]}</button>`).join('')}</span></li>`; }).join('')}</ul>
+    return head + leaveBanner() + `<section class="card"><div class="card-h"><label class="check" style="min-height:44px"><input type="checkbox" data-chg="attQuick" ${quick ? 'checked' : ''}> ફક્ત ગેરહાજર પસંદ કરો</label><button class="btn sm ghost" data-act="attAllP">${L('બાકી બધાને હાજર નોંધો','Mark unmarked present')}</button></div>${attDraftStatus()}
+    ${quick ? `<p class="small muted">${L('બાકી રોલ પર ટૅપ કરવાથી ગેરહાજર; ફરી ટૅપ કરવાથી હાજર. બાકી હાજર માટે ખાતરી કરો.','Tap unmarked rolls to mark absent; tap again for present. Confirm remaining learners present.')}</p><div class="rollgrid" role="group" aria-label="ગેરહાજર રોલ નંબર">${all.map((s, i) => s.leftOn ? '' : `<button type="button" data-act="attQuickSet" data-i="${i}" data-status="${m[i]}" aria-pressed="${m[i] === 'A'}" ${m[i] === 'L' ? 'disabled' : ''} aria-label="${esc(shortName(s)+' · '+attLabel(m[i]))}">${gu(s.roll)}<small>${ATT_LBL[m[i]]}</small></button>`).join('')}</div>` : ''}
+    <ul class="roll"${quick ? ' hidden' : ''}>${all.map((s, i) => { if (s.leftOn) return ''; const lv = approvedLeave(s.id, T); const v = m[i]; return `<li data-sid="${s.id}" data-status="${v}"><span class="rn">${gu(s.roll)}</span><span class="nm">${esc(fullName(s))}<br><span class="xs muted" data-att-status>${attLabel(v)}</span>${healthChip(s) ? '<br>' + healthChip(s) : ''}${lv ? `<br><span class="xs muted">રજા અરજી મંજૂર (${esc(lv.type)}) — લૉક</span>` : ''}</span><span class="seg" role="group" aria-label="${esc(shortName(s))} હાજરી">${['P', 'A', 'L'].map(c => `<button data-act="attSet" data-i="${i}" data-v="${c}" aria-pressed="${v === c}" ${lv ? 'disabled' : ''} title="${attLabel(c)}" aria-label="${attLabel(c)}">${ATT_LBL[c]}</button>`).join('')}</span></li>`; }).join('')}</ul>
     <div class="act-bar" data-tour="act-bar">${summary}<button class="btn pri" data-act="attReview">આગળ — સમીક્ષા</button></div></section>`;
   }
 };
-function attCounts() { const m = UI.att.marks; const st = $('#main [role=status]'); if (st) st.innerHTML = `<span class="chip ok">હાજર ${gu(m.filter(x => x === 'P').length)}</span><span class="chip bad">ગેરહાજર ${gu(m.filter(x => x === 'A').length)}</span><span class="chip warn">રજા ${gu(m.filter(x => x === 'L').length)}</span>`; }
-ACT.attSet = el => { if (!attCurrent() || UI.att.step !== 'mark') return; const i = +el.dataset.i, s = allRoster('5A')[i]; if (!s || s.leftOn || approvedLeave(s.id,today()) || !['P','A','L'].includes(el.dataset.v) || UI.att.marks[i]===el.dataset.v) return; UI.att.marks[i] = el.dataset.v; const li = el.closest('li'); li.dataset.status = el.dataset.v; $$('button', li).forEach(b => b.setAttribute('aria-pressed', b === el)); attCounts(); attPersist(); };
-ACT.attQuickSet = el => { if (!attCurrent() || UI.att.step !== 'mark') return; const i = +el.dataset.i; const m = UI.att.marks, s = allRoster('5A')[i]; if (!s || s.leftOn || approvedLeave(s.id,today()) || m[i] === '-' || m[i] === 'L') return; m[i] = m[i] === 'A' ? 'P' : 'A'; el.setAttribute('aria-pressed', m[i] === 'A'); el.dataset.status = m[i]; attCounts(); attPersist(); };
+function attSummary() { return ['P','A','L','U'].map((c,i)=>`<span class="chip ${['ok','bad','warn',''][i]}">${attLabel(c)} ${gu(UI.att.marks.filter(x=>x===c).length)}</span>`).join(''); }
+function attCounts() { const st=$('#main [role=status]'); if(st) st.innerHTML=attSummary(); }
+function attReady() {
+  const all=allRoster('5A'), m=UI.att?.marks;
+  return Array.isArray(m) && m.length===all.length && all.every((s,i)=>UI.att.flags[i]==='*'?['P','A','L'].includes(m[i]):m[i]===UI.att.flags[i]);
+}
+function attIncomplete() {
+  const n=UI.att.marks.filter(m=>m==='U').length;
+  toast(L('હજી '+gu(n)+' વિદ્યાર્થીની હાજરી બાકી છે.','Unmarked learners: '+n+'. Complete attendance first.'),'bad');
+  ($('#main .rollgrid [data-status="U"]') || $('#main .roll li[data-status="U"] button'))?.focus();
+}
+ACT.attSet = el => { if (!attCurrent() || UI.att.step !== 'mark') return; const i = +el.dataset.i, s = allRoster('5A')[i]; if (!s || s.leftOn || approvedLeave(s.id,today()) || !['P','A','L'].includes(el.dataset.v) || UI.att.marks[i]===el.dataset.v) return; UI.att.marks[i] = el.dataset.v; const li = el.closest('li'); li.dataset.status = el.dataset.v; const label=li.querySelector('[data-att-status]'); if(label) label.textContent=attLabel(el.dataset.v); $$('button', li).forEach(b => b.setAttribute('aria-pressed', b === el)); attCounts(); attPersist(); };
+ACT.attQuickSet = el => { if (!attCurrent() || UI.att.step !== 'mark') return; const i = +el.dataset.i; const m = UI.att.marks, s = allRoster('5A')[i]; if (!s || s.leftOn || approvedLeave(s.id,today()) || m[i] === '-' || m[i] === 'L') return; m[i] = m[i] === 'A' ? 'P' : 'A'; el.setAttribute('aria-pressed', m[i] === 'A'); el.dataset.status = m[i]; el.setAttribute('aria-label',shortName(s)+' · '+attLabel(m[i])); const label=el.querySelector('small'); if(label) label.textContent=ATT_LBL[m[i]]; attCounts(); attPersist(); };
 CHG.attQuick = el => { UI.attQuick = el.checked; rerender(); };
 /* V11-03 pending-leave banner (teacher home + attendance) */
 function leaveBanner() {
   const pend = S.leaves.filter(l => l.status === 'pending' && can('teacher', 'leaveReason', l)); if (!pend.length) return '';
   return `<section class="lvbanner" data-tour="leave-banner" aria-label="બાકી રજા અરજીઓ">${pend.slice(0, 3).map(l => { const s = stu(l.studentId); return `<div class="row"><span class="grow">${icon('door')} <b>${esc(s.name)}ની રજા અરજી</b> <span class="small">· ${fmtDate(l.from)}${l.to !== l.from ? '–' + fmtDate(l.to) : ''} · ${esc(l.type)}</span></span><button class="btn sm ok" data-act="leaveDecide" data-id="${l.id}" data-v="approved">${icon('check')} મંજૂર</button><a class="btn sm ghost" href="#/teacher/leaves">${icon('x')} નામંજૂર</a></div>`; }).join('')}${pend.length > 3 ? `<a class="small" href="#/teacher/leaves">બધી ${gu(pend.length)} અરજીઓ જુઓ</a>` : ''}</section>`;
 }
-ACT.attAllP = () => { if (!attCurrent() || UI.att.step!=='mark') return; const T = today(), before=UI.att.marks.join(''); allRoster('5A').forEach((s, i) => { if (!s.leftOn && !approvedLeave(s.id, T)) UI.att.marks[i] = 'P'; }); if(before!==UI.att.marks.join('')) attPersist(); rerender(); };
-ACT.attReview = () => { if (!attCurrent() || UI.att.step !== 'mark') return; UI.att.step = 'review'; attPersist(); rerender(); $('#att-correction-reason')?.focus(); };
+function attFillUnmarked() { UI.att.marks=UI.att.marks.map((m,i)=>m==='U' && UI.att.flags[i]==='*'?'P':m); }
+ACT.attAllP = () => {
+  if (!attCurrent() || UI.att.step!=='mark') return;
+  const d=UI.att, before=d.marks.join(''), n=d.marks.filter(m=>m==='U').length; if(!n) return;
+  confirmDlg(L('બાકી વિદ્યાર્થીઓ હાજર છે?','Confirm remaining learners present?'),L(gu(n)+' બાકી વિદ્યાર્થીઓને હાજર નોંધો. પહેલાની નોંધ યથાવત્ રહેશે.','Mark '+n+' unmarked learners present. Existing marks stay unchanged.'),L('હાજર નોંધો','Confirm present'),()=>{
+    if(attCurrent() && UI.att===d && d.step==='mark' && d.marks.join('')===before) { attFillUnmarked(); attPersist(); rerender(); }
+  });
+};
+ACT.attReview = () => { if (!attCurrent() || UI.att.step !== 'mark') return; if(!attReady()){attIncomplete();return;} UI.att.step = 'review'; attPersist(); rerender(); $('#att-correction-reason')?.focus(); };
 ACT.attUndo = () => { if (!attCurrent() || UI.att.step !== 'review') return; UI.att.step = 'mark'; attPersist(); rerender(); };
 ACT.attEdit = () => {
   const rec = S.attendance['5A'][today()];
@@ -159,12 +178,14 @@ ACT.attEdit = () => {
 };
 ACT.attSubmit = fast => {
   const T = today(); const all = allRoster('5A'); const prev = S.attendance['5A'][T];
-  if (!attCurrent(fast===true) || (prev && !attIds(prev)) || (UI.att.step !== 'review' && fast!==true)) return;
+  const tourFast=fast===true && SES.tour?.active && !attHasDraft();
+  if (!attCurrent(tourFast) || (prev && !attIds(prev)) || (UI.att.step !== 'review' && !tourFast)) return;
   if (prev && (route().path !== 'teacher' || UI.att.step !== 'review' || UI.att.base !== prev || UI.att.before !== JSON.stringify(prev) || UI.att.policy !== attPolicy(all))) {
     UI.att=null; rerender(); toast(L('હાજરી બદલાઈ છે. ફરી ખોલો.','Attendance changed. Reopen correction.'),'bad'); return;
   }
   attDraft();
-  if (UI.att.marks.length !== all.length || !UI.att.marks.every((m,i) => UI.att.flags[i]==='*' ? ['P','A','L'].includes(m) : m===UI.att.flags[i]) || (attHasDraft() && (S.attendanceDraft.marks !== UI.att.marks.join('') || S.attendanceDraft.phase !== UI.att.step))) return;
+  if (!attReady()) { attIncomplete(); return; }
+  if (attHasDraft() && (S.attendanceDraft.marks !== UI.att.marks.join('') || S.attendanceDraft.phase !== UI.att.step)) return;
   const ids = prev ? [...prev.ids] : [], values = prev ? [...prev.marks] : [], changes = [];
   all.forEach((s,i) => {
     const j = ids.indexOf(s.id), m = UI.att.marks[i];

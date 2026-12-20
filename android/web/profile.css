@@ -681,13 +681,14 @@ html[data-android-portal] #main .app-campus-action .app-chevron { color: #315840
 html[data-android-portal] #main .app-campus-action:active { background: var(--app-leaf); border-color: var(--app-forest); }
 
 html[data-android-portal] #main .app-campus-att-stats {
-  display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px;
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px;
 }
 html[data-android-portal] #main .app-campus-att-stat {
   padding: 8px 6px; text-align: center; border-radius: 13px; border: 1px solid #CDDDBB;
   background: #F3F7DF; color: #174A2D; min-width: 0;
 }
 html[data-android-portal] #main .app-campus-att-stat.bad { background: #FAE5D8; border-color: #E6CAB8; color: #8B2D25; }
+html[data-android-portal] #main .app-campus-att-stat.pending { background: #F3F0E8; border-color: #D8D0C0; color: #514D45; }
 html[data-android-portal] #main .app-campus-att-stat.warn { background: #FFF0CD; border-color: #E9D5A2; color: #705118; }
 html[data-android-portal] #main .app-campus-att-stat span { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 3px; font-size: var(--fs-xs); line-height: 1.35; overflow-wrap: anywhere; }
 html[data-android-portal] #main .app-campus-att-stat strong { display: block; line-height: 1.2; font-size: 1.55rem; font-variant-numeric: tabular-nums; margin-top: 4px; }

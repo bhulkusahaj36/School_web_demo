@@ -27,16 +27,17 @@ const TOUR = [
       await tourTap('[data-tour=quick-leave] .qbtn'); await tourTap('.qpanel [data-t="તાવ"]'); await tourTap('[data-act=qLeaveSend]');
     } },
   { id: 'attendance', role: 'teacher', route: 'teacher', anchors: ['[data-tour=leave-banner]', '[data-tour=act-bar]'],
-    gu: () => `નયનાબેન ફક્ત ગેરહાજર બાળકો પસંદ કરે છે. ${hname()} 'ર' છે, એટલે તેનાં મમ્મીને SMS નહીં જાય.`, en: 'The teacher taps only the absent. Hetvi is on approved leave, so her mother gets no SMS.',
+    gu: () => `નયનાબેન ગેરહાજર બાળકો પસંદ કરે છે અને બાકીના હાજર હોવાની ખાતરી કરે છે. ${hname()} 'ર' છે, એટલે તેનાં મમ્મીને SMS નહીં જાય.`, en: 'The teacher marks absences and confirms the remaining learners present. Hetvi is on approved leave, so her mother gets no SMS.',
     done: () => !!(S.attendance['5A'] || {})[today()],
     async act(fast) {
       const lv = S.leaves.find(l => l.studentId === 'S507' && l.status === 'pending');
       if (lv) { if (fast) ACT.leaveDecide({ dataset: { id: lv.id, v: 'approved' } }); else { const b = $(`[data-act=leaveDecide][data-id="${lv.id}"][data-v=approved]`); if (b) await tourTap(`[data-act=leaveDecide][data-id="${lv.id}"][data-v=approved]`); else ACT.leaveDecide({ dataset: { id: lv.id, v: 'approved' } }); } }
       if (this.done()) return;
       attDraft(); const all = allRoster('5A'); const absent = all.filter(s => [9, 18].includes(s.roll)).map(s => all.indexOf(s));
-      if (fast) { absent.forEach(i => { if (UI.att.marks[i] === 'P') UI.att.marks[i] = 'A'; }); ACT.attSubmit(true); return; }
+      if (fast) { absent.forEach(i => { if (UI.att.marks[i] === 'U') UI.att.marks[i] = 'A'; }); attFillUnmarked(); ACT.attSubmit(true); return; }
       UI.attQuick = true; rerender(); await tourWait(500);
       for (const i of absent) await tourTap(`.rollgrid [data-i="${i}"]`);
+      await tourTap('[data-act=attAllP]'); await tourTap('#dlg [data-act=confirmOk]');
       tourPulse('[data-tour=act-bar]'); await tourWait(700); await tourTap('[data-act=attReview]'); await tourWait(900); await tourTap('[data-act=attSubmit]');
     } },
   { id: 'principal', role: 'principal', route: 'principal', anchors: ['[data-tour=att-5a]', '[data-tour=approvals-badge]'],
