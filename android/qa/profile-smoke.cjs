@@ -531,7 +531,7 @@ async function verifyCampusActions(page, role, lang) {
     await page.locator('[data-act="attEdit"]').click();
     await page.locator('[data-act="attReview"]').click();
     await page.locator('#att-draft-discard').click();
-    await page.locator('#dlg[open] [data-act="closeDlg"]').click();
+    await page.locator('#dlg[open] .dlg-f [data-act="closeDlg"]').click();
     assert.equal(await page.evaluate(() => !!S.attendanceDraft),true);
     await page.locator('#att-draft-discard').click();
     await page.locator('#dlg[open] [data-act="confirmOk"]').click();
