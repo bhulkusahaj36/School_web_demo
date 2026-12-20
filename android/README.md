@@ -19,8 +19,38 @@ Windows: use `gradlew.bat` and set `PYTHON=python` if needed.
 The APK is at `android/app/build/outputs/apk/debug/app-debug.apk`.
 
 The build generates an Android-only HTML profile from the checked-in website
-`index.html` into the app build directory; do not edit generated assets. Update
-the shared website source and rebuild its HTML separately before repackaging.
+`index.html` and a local `profile.css` from `android/web/profile.css` into the app
+build directory; do not edit or commit generated assets. The stylesheet is loaded
+after the shared styles, at the same asset root as the HTML so local art and font
+URLs stay unchanged. The app permits only this exact stylesheet request as a
+subresource (not navigation); a required asset failure offers native recovery.
+Update the shared website source and rebuild its HTML separately before repackaging.
+The Python-only generation remains independent of Node, npm and network access.
+
+### Android portal size headroom
+
+The approved profile stylesheet is now packaged separately, without redesign or a
+new dependency. Measurements using main `97d9a1f` as the baseline:
+
+| Generated portal text/assets | Before | After |
+| --- | ---: | ---: |
+| HTML bytes | 999,756 | 957,278 |
+| Separate profile CSS bytes | — | 42,583 |
+| Combined HTML/CSS raw bytes | 999,756 | 999,861 |
+| Combined HTML/CSS gzip-9 bytes (individual sums) | 272,076 | 271,524 |
+| Total uncompressed generated assets | 1,387,098 | 1,387,203 |
+| Remaining HTML budget | 244 | 42,722 |
+
+This is HTML headroom, not a smaller uncompressed bundle or measured startup
+improvement. All existing gates remain: generated HTML at most 1,000,000 bytes,
+WOFF2 at most 300,000 bytes, total artwork at most 250,000 bytes
+(individual 85,000/100,000/100,000), total generated assets at most 2 MiB and
+APK at most 5 MiB. The stylesheet has a new 50,000-byte limit and the combined
+HTML/CSS gzip-9 sum must remain within 300 KiB. The exact APK asset manifest
+includes only the required HTML, CSS, font and license, and three WebP images.
+Run `python3 android/qa/prepare-portal-test.py` to verify determinism, the local
+manifest, budget and stylesheet failure cases before Android browser and
+native-device checks.
 
 ## Scope and security
 

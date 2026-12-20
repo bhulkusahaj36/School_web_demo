@@ -19,6 +19,7 @@ ART_LIMITS = {
     "campus-scenes.webp": 100_000,
 }
 ART_TOTAL_LIMIT = 250_000
+PROFILE_CSS_LIMIT = 50_000
 
 
 def portal_assets():
@@ -145,7 +146,9 @@ def prepare(source: Path, out: Path):
     text = text[:start] + compact_profile_css(text[start:end]) + text[end:]
     enterprise_js = (WEB / "enterprise.js").read_text(encoding="utf-8")
     profile_js = (WEB / "profile.js").read_text(encoding="utf-8")
-    profile_css = compact_profile_css((WEB / "profile.css").read_text(encoding="utf-8"))
+    profile_css = compact_profile_css((WEB / "profile.css").read_text(encoding="utf-8")).encode("utf-8")
+    if not profile_css.strip() or len(profile_css) > PROFILE_CSS_LIMIT:
+        raise ValueError(f"Android CSS must be nonempty and at most {PROFILE_CSS_LIMIT:,} bytes")
 
     # Embed the profile at the end of the shared classic script, after the
     # existing render/lock hooks, but before the app's boot function executes.
@@ -192,7 +195,12 @@ def prepare(source: Path, out: Path):
 </script>""" + text[begin:]
     text = replace_once(text, "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;", "style-src 'self' 'unsafe-inline';")
     text = replace_once(text, "font-src https://fonts.gstatic.com;", "font-src 'self' data:;")
-    text = replace_once(text, "</head>", '<link rel="preload" href="fonts/NotoSansGujarati.woff2" as="font" type="font/woff2" crossorigin>\n<style>\n' + profile_css + "\n</style>\n</head>")
+    # Same stylesheet order and relative font/art URLs, no inline profile duplication.
+    # Retain the hidden-control safety rule even if the required sheet cannot load.
+    text = replace_once(text, "</head>",
+        '<link rel="preload" href="fonts/NotoSansGujarati.woff2" as="font" type="font/woff2" crossorigin>\n'
+        '<style>html[data-android-portal] [hidden] { display: none !important; }</style>\n'
+        '<link rel="stylesheet" href="profile.css">\n</head>')
     text = replace_once(text, '<html lang="gu">', '<html lang="gu" data-android-portal="true">')
     text = replace_once(text, '<body data-role="visitor">', '<body data-role="chooser">')
 
@@ -207,6 +215,7 @@ def prepare(source: Path, out: Path):
     if source.resolve() == (out / "index.html").resolve() or out.resolve() == WEB.resolve():
         raise ValueError("Output directory must not overwrite the source index.html")
     assets = portal_assets()
+    assets["profile.css"] = profile_css
     validate_output(out, assets)
     html_bytes = len(text.encode("utf-8"))
     if html_bytes > 1_000_000:
@@ -220,7 +229,7 @@ def prepare(source: Path, out: Path):
         (out / filename).write_bytes(data)
     with (out / "index.html").open("w", encoding="utf-8", newline="\n") as f:
         f.write(text)
-    print(f"Android portal assets: {out} ({html_bytes:,} HTML bytes)")
+    print(f"Android portal assets: {out} ({html_bytes:,} HTML bytes; {len(profile_css):,} CSS bytes)")
     print(f"Artwork: {sum(len(assets[f'art/{name}']) for name in ART_LIMITS):,} / {ART_TOTAL_LIMIT:,} bytes")
 
 

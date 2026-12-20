@@ -20,7 +20,8 @@ const assetPrefix = '/assets/';
 const appUrl = origin + assetPrefix + 'index.html';
 const roleAtlas = 'art/campus-roles.webp';
 const sceneAtlas = 'art/campus-scenes.webp';
-const allowedAssets = new Set(['index.html', 'fonts/NotoSansGujarati.woff2', 'art/school-welcome.webp', roleAtlas, sceneAtlas]);
+const profileStylesheet = 'profile.css';
+const allowedAssets = new Set(['index.html', profileStylesheet, 'fonts/NotoSansGujarati.woff2', 'art/school-welcome.webp', roleAtlas, sceneAtlas]);
 const roles = ['parent', 'student', 'teacher', 'principal', 'trustee', 'clerk'];
 const allowed = [...roles].sort();
 const schoolNames = {
@@ -59,6 +60,9 @@ let visited = 0, trusteeChecked = 0, negatives = 0, narrowChecked = 0, actionHom
 function verifyAssetBudget() {
   const htmlBytes = fs.statSync(html).size;
   const gzipBytes = zlib.gzipSync(fs.readFileSync(html), { level: 9 }).length;
+  const css = fs.readFileSync(path.join(assetRoot, profileStylesheet));
+  const cssBytes = css.length;
+  const cssGzipBytes = zlib.gzipSync(css, { level: 9 }).length;
   const fontBytes = fs.statSync(path.join(assetRoot, 'fonts', 'NotoSansGujarati.woff2')).size;
   const artBytes = fs.statSync(path.join(assetRoot, 'art', 'school-welcome.webp')).size;
   const roleArtBytes = fs.statSync(path.join(assetRoot, roleAtlas)).size;
@@ -71,12 +75,14 @@ function verifyAssetBudget() {
   })(assetRoot);
   assert.ok(htmlBytes <= 1000000, 'Android HTML exceeds 1,000,000-byte budget');
   assert.ok(gzipBytes <= 300 * 1024, 'Android HTML exceeds 300 KiB gzip-9 budget');
+  assert.ok(cssBytes > 0 && cssBytes <= 50000, 'Android profile CSS exceeds 50 KB budget or is empty');
+  assert.ok(gzipBytes + cssGzipBytes <= 300 * 1024, 'Combined HTML and profile CSS exceed 300 KiB gzip-9 budget');
   assert.ok(fontBytes <= 300000, 'Gujarati WOFF2 font exceeds 300,000-byte budget');
   assert.ok(artBytes > 0 && artBytes <= 85000, 'School welcome WebP exceeds 85 KB budget or is empty');
   assert.ok(roleArtBytes > 0 && roleArtBytes <= 100000 && sceneArtBytes > 0 && sceneArtBytes <= 100000, 'Campus sprite atlases must be present and each fit 100 KB');
   assert.ok(artBytes + roleArtBytes + sceneArtBytes <= 250000, 'Total bundled artwork exceeds 250 KB');
   assert.ok(bundledBytes <= 2 * 1024 * 1024, 'Bundle exceeds 2 MiB raw asset budget');
-  console.log('Android asset budget PASS: ' + htmlBytes + ' HTML bytes, ' + gzipBytes + ' compressed HTML bytes, ' + fontBytes + ' local font bytes, ' + (artBytes + roleArtBytes + sceneArtBytes) + ' local WebP bytes, ' + bundledBytes + ' total asset bytes');
+  console.log('Android asset budget PASS: ' + htmlBytes + ' HTML bytes, ' + cssBytes + ' CSS bytes, ' + (gzipBytes + cssGzipBytes) + ' combined gzip-9 text bytes, ' + fontBytes + ' local font bytes, ' + (artBytes + roleArtBytes + sceneArtBytes) + ' local WebP bytes, ' + bundledBytes + ' total asset bytes');
 }
 
 async function fresh(browser, width, seededSession = null) {
@@ -130,6 +136,16 @@ async function fresh(browser, width, seededSession = null) {
     page, context, unexpected, errors,
     async verifyClean(memberRendered = false) {
       assert.deepEqual(unexpected, [], 'profile requested unexpected network or missing assets');
+      assert.ok(localRequests.has(profileStylesheet), 'profile did not request the bundled stylesheet');
+      const sheetApplied = await page.evaluate(url => {
+        const link = document.querySelector('link[rel="stylesheet"][href="profile.css"]');
+        const shared = document.querySelector('head > style')?.sheet;
+        const sheets = [...document.styleSheets];
+        return !!link?.sheet && !!shared && link.sheet.href === url
+          && link.sheet.cssRules.length > 0 && sheets.indexOf(link.sheet) > sheets.indexOf(shared)
+          && getComputedStyle(document.documentElement).getPropertyValue('--font-ui').includes('Anandvan Gujarati');
+      }, origin + assetPrefix + profileStylesheet);
+      assert.ok(sheetApplied, 'bundled profile stylesheet must load after shared CSS and apply its overrides');
       assert.ok(localRequests.has('fonts/NotoSansGujarati.woff2'), 'profile did not request bundled Gujarati WOFF2 font');
       assert.ok(localRequests.has('art/school-welcome.webp'), 'profile did not request bundled welcome graphic');
       assert.ok(localRequests.has(roleAtlas), 'profile did not request bundled role atlas');
