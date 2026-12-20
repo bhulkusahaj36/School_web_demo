@@ -118,7 +118,7 @@ async function tourStart() {
 }
 function tourRestore() {
   let snap = null; try { snap = localStorage.getItem(TOUR_SNAP); } catch (e) { }
-  if (!snap) return false; S = JSON.parse(snap); save(); UI.att = null; UI.certDraft = null; presentInvalidate(); kpiPrime(true); return true;
+  if (!snap) return false; S = JSON.parse(snap); migrateAttendance(S); save(); UI.att = null; UI.certDraft = null; presentInvalidate(); kpiPrime(true); return true;
 }
 async function tourRedo() {
   if (TOUR_BUSY) return; TOUR_BUSY = true; const n = SES.tour.step;

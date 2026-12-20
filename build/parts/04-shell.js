@@ -15,16 +15,36 @@ const hetvi = () => stu('S507');
 const AYS = () => S.meta.academicYear;
 
 /* attendance */
-function markOf(sid, day) { const s = stu(sid); if (!s) return null; const rec = (S.attendance[s.sectionId] || {})[day]; if (!rec) return null; const idx = allRoster(s.sectionId).findIndex(x => x.id === sid); return rec.marks[idx] || null; }
+// v1 IDs label marks; null = ambiguous legacy.
+const attMarks = r => typeof r?.marks === 'string' && /^[PAL-]*$/.test(r.marks);
+function attIds(r) {
+  const ids = r?.ids;
+  return r?.attV === 1 && attMarks(r) && Array.isArray(ids) && ids.length === r.marks.length && ids.every(id => typeof id === 'string' && /^S[0-9]+$/.test(id)) && new Set(ids).size === ids.length ? ids : null;
+}
+function migrateAttendance(d) {
+  for (const [sec, days] of Object.entries(d.attendance || {})) {
+    const rs = d.students.filter(s => s.sectionId === sec).sort((a,b) => a.roll-b.roll);
+    // Legacy seed fixed rolls; admissions append, LC retains.
+    const known = sec === '5A' && rs.length >= 24 && new Set(rs.map(s => s.id)).size === rs.length && rs.every((s,i) => s.roll === i+1 && (i < 24 ? s.id === 'S5'+String(i+1).padStart(2,'0') && s.gr === 4506+i : s.gr >= 4871 && s.id === 'S'+s.gr && s.gr > rs[i-1].gr && /^\d{4}-\d{2}-\d{2}$/.test(s.admittedOn)));
+    for (const [day,r] of Object.entries(days || {})) {
+      if (!r || typeof r !== 'object' || r.attV !== undefined || r.ids !== undefined) continue;
+      const n = attMarks(r) ? r.marks.length : 0;
+      r.attV = 1;
+      r.ids = known && n >= 24 && n <= rs.length && rs.slice(24).every((s,i) => i+24 < n ? s.admittedOn <= day : s.admittedOn >= day) ? rs.slice(0,n).map(s => s.id) : null;
+    }
+  }
+}
+function recordMark(r,sid) { return r?.marks?.[attIds(r)?.indexOf(sid)] || null; }
+function markOf(sid, day) { return recordMark(S.attendance['5A']?.[day],sid); }
 function approvedLeave(sid, day) { return S.leaves.find(l => l.studentId === sid && l.status === 'approved' && day >= l.from && day <= l.to) || null; }
 function attStats(sid, from, to) {
-  const s = stu(sid); const recs = S.attendance[s.sectionId] || {}; const idx = allRoster(s.sectionId).findIndex(x => x.id === sid);
-  let P = 0, A = 0, Lv = 0; Object.keys(recs).forEach(d => { if ((from && d < from) || (to && d > to)) return; const c = recs[d].marks[idx]; if (c === 'P') P++; else if (c === 'A') A++; else if (c === 'L') Lv++; });
+  const recs = S.attendance['5A'] || {};
+  let P = 0, A = 0, Lv = 0; Object.keys(recs).forEach(d => { if ((from && d < from) || (to && d > to)) return; const c = recordMark(recs[d],sid); if (c === 'P') P++; else if (c === 'A') A++; else if (c === 'L') Lv++; });
   const n = P + A + Lv; return { P, A, L: Lv, n, pct: n ? Math.round(P * 1000 / n) / 10 : 0 };
 }
 function sectionToday(secId) {
   const T = today(); const sec = S.sections.find(s => s.id === secId);
-  if (sec.detailed) { const r = (S.attendance[secId] || {})[T]; if (!r) return null; const P = (r.marks.match(/P/g) || []).length; const n = (r.marks.match(/[PAL]/g) || []).length; return { pct: n ? P / n : 0, P, n, A: (r.marks.match(/A/g) || []).length, L: (r.marks.match(/L/g) || []).length }; }
+  if (sec.detailed) { const r = (S.attendance[secId] || {})[T]; if (!attMarks(r)) return null; const P = (r.marks.match(/P/g) || []).length; const n = (r.marks.match(/[PAL]/g) || []).length; return { pct: n ? P / n : 0, P, n, A: (r.marks.match(/A/g) || []).length, L: (r.marks.match(/L/g) || []).length }; }
   const v = (S.attendanceAgg[secId] || {})[T]; if (v == null) return null; const n = secCount(sec); return { pct: v, P: Math.round(v * n), n };
 }
 function schoolToday() { let P = 0, n = 0, marked = 0; S.sections.forEach(s => { const t = sectionToday(s.id); if (t) { P += t.P; n += t.n; marked++; } }); return { P, n, pct: n ? P / n : 0, marked, total: S.sections.length }; }
@@ -431,7 +451,7 @@ function wireEvents() {
   $('#dlg').addEventListener('close', () => { const f = dlgOnClose; dlgOnClose = null; if (f) f(); });
   $('#dlg').addEventListener('click', e => { if (e.target === $('#dlg')) closeDlg(); });
   window.addEventListener('hashchange', () => { closeDlg(); render(); });
-  window.addEventListener('storage', e => { if (e.key === KEY) { try { const o = JSON.parse(e.newValue); if (!o || o.v !== STORE_V) return; S = o; rerender(); toast('બીજી ટૅબમાં ફેરફાર થયો — પાનું તાજું કર્યું'); } catch (err) { /* ignore */ } } });
+  window.addEventListener('storage', e => { if (e.key === KEY) { try { const o = JSON.parse(e.newValue); if (!o || o.v !== STORE_V) return; migrateAttendance(o); S = o; UI.att = null; rerender(); toast('બીજી ટૅબમાં ફેરફાર થયો — પાનું તાજું કર્યું'); } catch (err) { /* ignore */ } } });
 }
 function formData(f) { const o = {}; new FormData(f).forEach((v, k) => { if (k in o) { o[k] = [].concat(o[k], v); } else o[k] = v; }); return o; }
 function fieldErr(form, name, msg) {
