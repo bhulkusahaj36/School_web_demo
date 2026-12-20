@@ -102,7 +102,7 @@ function seed() {
       if (s.roll === 7 && leaveDays.includes(day)) { m += 'L'; return; }
       const r = R(); m += r < p ? 'P' : (r < p + .015 ? 'L' : 'A');
     });
-    d.attendance['5A'][day] = { marks: m, by: 'T05', at: day + 'T11:0' + (di % 10), edited: false, sms: [] };
+    d.attendance['5A'][day] = { marks: m, attV: 1, ids: d.students.map(s => s.id), by: 'T05', at: day + 'T11:0' + (di % 10), edited: false, sms: [] };
   });
   d.sections.filter(s => !s.detailed).forEach(s => {
     d.attendanceAgg[s.id] = {};
@@ -308,6 +308,7 @@ function load() {
   if (valid(o) && o.v === STORE_V) { S = o; fresh = false; try { seedV2Extras(S); } catch (e) { /* keep */ } }
   else if (valid(o) && o.v === 1) { try { S = migrate1to2(o); fresh = false; } catch (e) { fresh = true; } }
   if (fresh) S = seed();
+  migrateAttendance(S);
   save();
   simulateOthersToday();
 }

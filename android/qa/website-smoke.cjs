@@ -1,4 +1,5 @@
 // Independent offline smoke gate, not a full privacy/accessibility/E2E audit.
+require('../../qa/ci/attendance-identity.js');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');

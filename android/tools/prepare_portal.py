@@ -82,7 +82,8 @@ def compact_profile_css(css):
     # Keep inline comments, all declaration values, and separating newlines.
     css = re.sub(r"^[ \t]*/\*(?:[^*]|\*(?!/))*\*/[ \t]*$", "", css,
                  flags=re.MULTILINE)
-    return re.sub(r"^[ \t]+", "", css, flags=re.MULTILINE)
+    css = re.sub(r"^[ \t]+", "", css, flags=re.MULTILINE)
+    return re.sub(r"\n{2,}", "\n", css)
 
 
 def scope_storage(text):
@@ -138,6 +139,10 @@ def scope_storage(text):
 
 def prepare(source: Path, out: Path):
     text = source.read_text(encoding="utf-8")
+    if text.count("<style>") != 1 or text.count("</style>") != 1:
+        raise ValueError("Expected one shared style block")
+    start, end = text.index("<style>")+7, text.index("</style>")
+    text = text[:start] + compact_profile_css(text[start:end]) + text[end:]
     enterprise_js = (WEB / "enterprise.js").read_text(encoding="utf-8")
     profile_js = (WEB / "profile.js").read_text(encoding="utf-8")
     profile_css = compact_profile_css((WEB / "profile.css").read_text(encoding="utf-8"))
