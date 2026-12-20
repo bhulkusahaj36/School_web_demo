@@ -472,6 +472,48 @@ async function verifyCampusActions(page, role, lang) {
     else throw new Error('attendance restoration target missing');
     await page.waitForFunction(index => UI.att.marks[+index] === 'P', index);
     assert.deepEqual(await summary(), before, 'attendance summary not restored');
+    // Real first submit and same-day correction, both Gujarati and English.
+    await page.locator('[data-act="attReview"]').click();
+    assert.equal(await page.locator('#att-correction-reason').count(), 0);
+    await page.locator('[data-act="attSubmit"]').click();
+    await page.locator('[data-act="attEdit"]').waitFor();
+    const state = () => page.evaluate(() => JSON.stringify({rec:S.attendance['5A'][today()],audit:S.audit,sms:S.sms,notices:S.notifications,log:S.log}));
+    const initial = await state();
+    await page.locator('[data-act="attEdit"]').click();
+    const sid = await page.evaluate(index => UI.att.ids[+index], index);
+    const mark = page.locator('#main .roll button[data-act="attSet"][data-i="' + index + '"][data-v="A"]:visible');
+    const quickMark = page.locator('#main .rollgrid button[data-i="' + index + '"]:visible');
+    if (await mark.count()) await mark.click(); else await quickMark.click();
+    await page.locator('[data-act="attReview"]').click();
+    const reason = page.locator('#att-correction-reason');
+    assert.equal(await reason.getAttribute('maxlength'),'160');
+    assert.ok((await page.locator('label[for="att-correction-reason"]').innerText()).includes(lang === 'en' ? 'Correction reason' : 'સુધારાનું કારણ'));
+    await reason.fill('   ');
+    await page.locator('[data-act="attSubmit"]').click();
+    assert.equal(await reason.getAttribute('aria-invalid'),'true');
+    assert.equal(await state(),initial,'invalid correction caused a mutation');
+    await reason.fill('  <b>QA synthetic</b>  ');
+    await page.locator('[data-act="attUndo"]').click();
+    await page.locator('[data-act="attReview"]').click();
+    assert.equal(await reason.inputValue(),'  <b>QA synthetic</b>  ');
+    await page.locator('[data-act="attSubmit"]').click();
+    const history = page.locator('[data-att-history]');
+    await history.locator('summary').click();
+    assert.ok((await history.innerText()).includes('<b>QA synthetic</b>'),'escaped reason missing from history');
+    assert.equal(await history.locator('p b').count(),0,'reason was rendered as markup');
+    const result = await page.evaluate(sid => {
+      const rec=S.attendance['5A'][today()], c=rec.corrections[0];
+      return {event:c, mark:recordMark(rec,sid), sms:rec.sms.filter(id=>id===sid).length, audit:S.audit.some(a=>a.entity==='attendance'&&a.recordId===sid&&a.note.includes('P→A'))};
+    },sid);
+    assert.equal(result.event.reason,'<b>QA synthetic</b>'); assert.equal(result.event.by,'T05');
+    assert.deepEqual(result.event.changes,[[sid,'P','A']]); assert.equal(result.mark,'A'); assert.equal(result.sms,1); assert.ok(result.audit);
+    const corrected = await state();
+    await page.locator('[data-act="attEdit"]').click();
+    await page.locator('[data-act="attReview"]').click();
+    await page.locator('[data-act="attSubmit"]').click();
+    await page.locator('[data-act="attEdit"]').waitFor();
+    assert.equal(await state(),corrected,'no-op correction changed record/audit/SMS');
+
   }
   const other = roles[(roles.indexOf(role) + 1) % roles.length];
   const foreign = other + '/' + actionRoutes[other][0];

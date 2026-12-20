@@ -21,7 +21,7 @@ function auSentence(a) {
     case 'export': t = `${AU_DOC[a.entity] || esc(a.entity)} ${a.recordId === 'copy' ? 'કૉપી' : 'ડાઉનલોડ'} કર્યું${a.fields && a.fields.length ? ` <span class="muted">· ${gu(a.fields.length)} કૉલમ</span>` : ''}`; break;
     case 'consent_change': t = `${sub}ની મંજૂરી બદલી${fl ? ': ' + fl : ''}${a.note ? ' — ' + esc(a.note) : ''}`; break;
     case 'data_request': t = `ગોપનીયતા વિનંતી ${gu(esc(a.recordId))}ની સ્થિતિ બદલી${a.purpose ? ': ' + esc(DPR_ST[a.purpose] || a.purpose) : a.note ? ': ' + esc(a.note.replace(/[a-z_]+/g, w => DPR_ST[w] || w)) : ''}`; return `${who} ${t}`;
-    case 'edit': t = `${sub || esc(a.entity) + ' ' + gu(esc(a.recordId))}માં ફેરફાર કર્યો${a.purpose ? ' → ' + esc(ENQ_LABEL[a.purpose] || DPR_ST[a.purpose] || a.purpose) : ''}`; return `${who} ${t}`;
+    case 'edit': if (a.entity === 'attendance' && a.note) return `${who} ${sub || esc(a.recordId)} · ${L('હાજરી સુધારો','Attendance correction')} · ${esc(a.note)}`; t = `${sub || esc(a.entity) + ' ' + gu(esc(a.recordId))}માં ફેરફાર કર્યો${a.purpose ? ' → ' + esc(ENQ_LABEL[a.purpose] || DPR_ST[a.purpose] || a.purpose) : ''}`; return `${who} ${t}`;
     case 'lock': t = 'સ્ક્રીન લૉક કરી'; break;
     case 'unlock': t = 'સ્ક્રીન ફરી ખોલી (PIN)'; break;
     case 'delete': t = `${sub || esc(a.recordId)}ની ${fl || 'માહિતી'} કાઢી નાખી`; break;
