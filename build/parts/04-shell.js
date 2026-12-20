@@ -180,6 +180,7 @@ let lastPath = null;
 function render() {
   if (typeof clearTimers === 'function') clearTimers();
   const { path, q, anchor } = route();
+  if (UI.att?.base && (path !== 'teacher' || SES.role !== 'teacher')) UI.att = null;
   if (printCtx && printCtx !== SES.role + '|' + path) clearPrint();
   document.body.dataset.role = SES.role;
   document.documentElement.dataset.scale = SES.textScale;
@@ -401,7 +402,7 @@ ACT.closeDlg = () => closeDlg();
 ACT.confirmOk = () => { const f = confirmFn; confirmFn = null; closeDlg(); if (f) f(); };
 ACT.rolePicker = () => rolePicker();
 ACT.setRole = el => {
-  const r = el.dataset.role; SES.role = r; saveSession(); closeDlg(); clearPrint();
+  const r = el.dataset.role; if (UI.att?.base) UI.att = null; SES.role = r; saveSession(); closeDlg(); clearPrint();
   const unread = bellUnread(r);
   toast(`હવે આપ ${ROLES[r].gu} (${ROLES[r].who}) તરીકે છો${unread ? ' · ' + gu(unread) + ' નવા સંદેશ' : ''}`, 'ok');
   if (el.dataset.stay) rerender(); else go(ROLES[r].home);

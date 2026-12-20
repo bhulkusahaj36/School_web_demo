@@ -347,6 +347,7 @@
   }
 
   function showChooser() {
+    if (UI.att?.base) UI.att = null;
     const entering = document.body.dataset.role !== 'chooser' || !$('#android-welcome');
     // Do not leave previous role content, print previews or messages behind.
     if (typeof clearTimers === 'function') clearTimers();
