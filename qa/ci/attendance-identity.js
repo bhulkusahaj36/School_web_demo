@@ -9,12 +9,12 @@ const core = part('04-shell.js').split('/* fees */')[0];
 const teacher = part('07-staff.js').split("VIEWS['teacher/homework']")[0];
 const context = vm.createContext({ assert, console });
 vm.runInContext(core + teacher, Object.assign(context, {
-  VIEWS:{}, ACT:{}, CHG:{}, INP:{}, UI:{}, S:null, SES:{role:'teacher'}, ME:{teacher:'T05'}, LOCK:{locked:false}, RESUME:false,
+  VIEWS:{}, ACT:{}, CHG:{}, INP:{}, UI:{}, S:null, SES:{role:'teacher'}, ME:{teacher:'T05'}, MY_SECTION:{teacher:'5A'}, can:()=>true, LOCK:{locked:false}, RESUME:false,
   today:()=>context.currentDay, currentDay:'2026-12-14', route:()=>({path:context.currentRoute}), currentRoute:'teacher', isSchoolDay:()=>true,
   L:(gu,en)=>en, gu:String, nowISO:()=> '2026-12-14T10:00:00',
   fmtDate:String, fmtDT:String, esc:s=>String(s ?? '').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])),
   audit:(...args)=>context.S.audits.push(args), commit:fn=>{fn();context.save();}, notify:(...args)=>context.S.notifications.push(args), log:(...args)=>context.S.logs.push(args), toast:(...args)=>context.toasts.push(args),
-  rerender:()=>{}, '$':()=>null, '$$':()=>[], confirmDlg:(title,msg,ok,fn)=>fn(), sendSms:(...args)=>context.S.sms.push(args), save:()=>{context.writes++;if(context.failSave)return false;context.disk=JSON.stringify(context.S);return true;}, writes:0, failSave:false, disk:null, toasts:[]
+  rerender:()=>{}, '$':sel=>sel.startsWith('#cm-') ? context.leaveInput : null, leaveInput:null, '$$':()=>[], confirmDlg:(title,msg,ok,fn)=>fn(), sendSms:(...args)=>context.S.sms.push(args), save:()=>{context.writes++;if(context.failSave)return false;context.disk=JSON.stringify(context.S);return true;}, writes:0, failSave:false, disk:null, toasts:[]
 }));
 vm.runInContext(`
 const day = today(), prior = '2026-12-12';
@@ -120,6 +120,34 @@ failSave=false; ACT.attCancel(); assert.equal(S.attendanceDraft,undefined); asse
 S.leaves.push({id:'lock',studentId:'S505',status:'approved',from:day,to:day}); ACT.attEdit(); mark(4,'A'); assert.equal(UI.att.marks[4],'L'); UI.att.reason='Lock will apply'; submit(); assert.equal(markOf('S505',day),'L');
 // A fresh independent store cannot resume another campus' draft; scope is the store key.
 ACT.attEdit(); mark(6,'A'); const draftSchool=S; S=seed(); UI.att=null; assert.equal(attHasDraft(),false); ACT.attResume(); assert.equal(UI.att,null); S=draftSchool; ACT.attResume(); assert.equal(UI.att.marks[6],'A'); ACT.attCancel();
+// Leave decisions rebase only valid affected drafts, preserve exact other marks and atomically roll back.
+const request = (id,sid='S503',from=day,to=day) => S.leaves.push({id,studentId:sid,from,to,status:'pending'});
+const decide = (id,v='approved') => ACT.leaveDecide({dataset:{id,v}});
+S=seed(); migrateAttendance(S); S.students[3].leftOn=day; begin(); mark(0,'A'); request('today');
+const pendingMarks=S.attendanceDraft.marks, pendingIds=[...S.attendanceDraft.ids]; const beforeLeave=JSON.stringify(S), diskLeave=disk;
+failSave=true; decide('today'); assert.equal(JSON.stringify(S),beforeLeave); assert.equal(disk,diskLeave); assert.equal(UI.att.draft,S.attendanceDraft); assert.equal(UI.att.marks.join(''),pendingMarks);
+failSave=false; decide('today'); assert.equal(S.leaves[0].status,'approved'); assert.equal(UI.att.marks.slice(0,4).join(''),'AUL-'); assert.deepEqual(S.attendanceDraft.ids,pendingIds); assert.equal(attDraftIssue(S.attendanceDraft),''); assert.equal(records()[day],undefined);
+assert.equal(S.sms.length,1); const once=JSON.stringify(S); decide('today'); assert.equal(JSON.stringify(S),once);
+reopen(); ACT.attResume(); assert.equal(UI.att.marks.slice(0,4).join(''),'AUL-'); ACT.attAllP(); ACT.attReview();
+request('next','S502'); const pendingReview=S.attendanceDraft; decide('next'); assert.equal(UI.att.step,'mark'); assert.equal(S.attendanceDraft.phase,'mark'); assert.equal(UI.att.marks.slice(0,4).join(''),'ALL-'); assert.equal(attDraftIssue(S.attendanceDraft),'');
+ACT.attReview(); const untouched=S.attendanceDraft; request('unrelated','S502',prior,prior); decide('unrelated'); assert.equal(S.attendanceDraft,untouched); assert.equal(UI.att.step,'review');
+request('duplicate','S503'); decide('duplicate'); assert.equal(S.attendanceDraft,untouched);
+request('withdrawn','S504'); decide('withdrawn'); assert.equal(S.attendanceDraft,untouched); assert.equal(UI.att.marks[3],'-');
+request('reject','S505'); currentRoute='teacher/leaves'; const beforeReject=JSON.stringify(S); decide('reject','rejected'); assert.equal(JSON.stringify(S),beforeReject);
+leaveInput={value:'x'.repeat(121),setAttribute:()=>{},focus:()=>{}}; decide('reject','rejected'); assert.equal(JSON.stringify(S),beforeReject);
+leaveInput.value='  Synthetic reason  '; decide('reject','rejected'); assert.equal(S.leaves.at(-1).comment,'Synthetic reason'); assert.equal(S.attendanceDraft,untouched); leaveInput=null;
+request('malformed','S505','2026-02-30',day); request('unknown','S999'); request('wrong','S506'); S.students[5].sectionId='6A';
+const denied=JSON.stringify(S); decide('malformed'); decide('unknown'); decide('wrong'); decide('wrong','invented'); assert.equal(JSON.stringify(S),denied); S.students[5].sectionId='5A';
+request('guard','S505'); const deniedGuard=JSON.stringify(S); SES.role='parent'; decide('guard'); SES.role='teacher'; LOCK.locked=true; decide('guard'); LOCK.locked=false; RESUME=true; decide('guard'); RESUME=false; currentRoute='teacher/homework'; decide('guard'); assert.equal(JSON.stringify(S),deniedGuard); currentRoute='teacher';
+ACT.attSubmit(); assert.equal(markOf('S501',day),'A'); assert.equal(markOf('S502',day),'L'); assert.equal(markOf('S503',day),'L'); assert.equal(markOf('S504',day),'-');
+const smsIds=JSON.stringify(records()[day].sms);
+correct(()=>mark(6,'A'),'Prior correction'); const history=JSON.stringify(records()[day].corrections);
+ACT.attEdit(); mark(4,'A'); ACT.attReview(); UI.att.reason='Unsubmitted reason'; request('correction','S508');
+const correctionBefore=JSON.stringify(S), correctionDisk=disk, correctionDraftSaved=UI.attDraftSaved;
+failSave=true; decide('correction'); assert.equal(JSON.stringify(S),correctionBefore); assert.equal(disk,correctionDisk); assert.equal(UI.att.reason,'Unsubmitted reason'); assert.equal(UI.att.step,'review'); assert.equal(UI.att.base,attRec()); assert.equal(UI.att.draft,S.attendanceDraft); assert.equal(UI.attDraftSaved,correctionDraftSaved);
+failSave=false; decide('correction'); assert.equal(markOf('S508',day),'L'); assert.equal(UI.att.marks[4],'A'); assert.equal(UI.att.marks[7],'L'); assert.equal(UI.att.step,'mark'); assert.equal(UI.att.reason,''); assert.equal(attDraftIssue(S.attendanceDraft),''); assert.equal(UI.att.before,JSON.stringify(attRec())); assert.equal(JSON.stringify(records()[day].corrections),history); assert.ok(JSON.parse(smsIds).every(id=>records()[day].sms.includes(id)));
+reopen(); ACT.attResume(); assert.equal(UI.att.step,'mark'); ACT.attReview(); UI.att.reason='Re-reviewed'; ACT.attSubmit(); assert.equal(markOf('S505',day),'A'); assert.equal(markOf('S508',day),'L'); assert.equal(records()[day].corrections.length,2);
+ACT.attEdit(); mark(8,'A'); request('stale','S509'); const stale=S.attendanceDraft; stale.v=1; decide('stale'); assert.equal(S.attendanceDraft,stale); assert.equal(UI.att,null); assert.ok(attDraftIssue(stale)); ACT.attCancel();
 // Tour's explicit fast first submit remains compatible, but cannot bypass drafts.
 S=seed(); migrateAttendance(S); begin(); SES.tour={active:true}; currentRoute='principal'; UI.att.marks[0]='A'; ACT.attSubmit(true); assert.equal(markOf('S501',day),null); assert.ok(!records()[day]); attFillUnmarked(); ACT.attSubmit(true); assert.equal(markOf('S501',day),'A'); currentRoute='teacher'; SES.tour={active:false};
 // Isolated stores with matching student IDs but distinct marks; roundtrip cannot share mapping.
