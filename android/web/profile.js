@@ -219,7 +219,7 @@
   function syncTeacherCampusCount() {
     const main = $('#main');
     if (!main || main.dataset.campusRole !== 'teacher' || !Array.isArray(UI.att?.marks)) return;
-    ['P', 'A', 'L'].forEach(status => {
+    ['P', 'A', 'L', 'U'].forEach(status => {
       const output = main.querySelector('[data-campus-count="' + status + '"]');
       const count = UI.att.marks.filter(mark => mark === status).length;
       if (output) output.textContent = L(gu(count), String(count));
@@ -308,7 +308,7 @@
       if (role === 'teacher') {
         addRosterSearch(main);
         if (main.querySelector('[role="status"]') && Array.isArray(UI.att?.marks)) {
-          head.insertAdjacentHTML('beforeend', `<div class="app-campus-att-stats">${[['P','હાજર','Present','ok','check'], ['A','ગેરહાજર','Absent','bad','alert'], ['L','રજા','Leave','warn','door']].map(([code, guText, enText, tone, ic]) => `<div class="app-campus-att-stat ${tone}"><span>${icon(ic)} ${L(guText, enText)}</span><strong data-campus-count="${code}"></strong></div>`).join('')}</div>`);
+          head.insertAdjacentHTML('beforeend', `<div class="app-campus-att-stats">${[['P','હાજર','Present','ok','check'], ['A','ગેરહાજર','Absent','bad','alert'], ['L','રજા','Leave','warn','door'], ['U','બાકી','Unmarked','pending','clock']].map(([code, guText, enText, tone, ic]) => `<div class="app-campus-att-stat ${tone}"><span>${icon(ic)} ${L(guText, enText)}</span><strong data-campus-count="${code}"></strong></div>`).join('')}</div>`);
           syncTeacherCampusCount();
         }
         const footer = main.querySelector(':scope > footer');
