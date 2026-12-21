@@ -1,0 +1,177 @@
+# Bhulku — stakeholder feature catalogue
+
+**Purpose:** A plain-language guide to what the Android app does today, who benefits and what is coming next.  
+**Last reviewed:** 21 December 2026  
+**Delivered APK:** v0.7.1 (debug demonstration build). The GitHub source has additional approved changes since that APK; see the update register below.  
+**Reviewed source:** [main at 67e353a](https://github.com/bhulkusahaj36/School_web_demo/commit/67e353ae6cae41845812836edeab8c1380d4e42a), plus [PR #24](https://github.com/bhulkusahaj36/School_web_demo/pull/24) as an unmerged candidate.
+
+## 1. What is Bhulku?
+
+Bhulku brings everyday school work into one Android app. A teacher records attendance, a family sees their child's day, the principal reviews school operations, the office maintains records and the trustees see financial summaries. It is designed to reduce repetitive paperwork and make information easier to find.
+
+**Important:** This is an offline demonstration using fictional school data, not an operational school management system. The six role choices illustrate different experiences; they are not secure account sign-ins. Examples of payments, messages, reports and tracking are simulations, not actual transactions or services. Do not enter real student, staff or family data.
+
+### What the status labels mean
+
+| Status | Meaning |
+|---|---|
+| Available | Present in the delivered v0.7.1 APK. |
+| Merged, next build | Approved in the source code after v0.7.1 delivery; not yet included in a newly delivered APK. |
+| Awaiting approval | Implemented in a separate pull request; not in the approved main source. |
+| Planned | Proposed work, not an existing app feature. |
+| Demo only | A feature can be tried with fictional records, but does not connect to real services. |
+
+## 2. What all six roles can use
+
+| Feature (available) | What it does | Why it matters |
+|---|---|---|
+| School and role selection | Choose Anandvan, Riverbend or Sunrise and one of six school-member roles. No visitor mode in the Android app. | Demonstrates one product for different types of school users. |
+| School identity and year | Displays the selected school and current demo academic year. School display name and preferences can be customized locally. | Keeps the working context visible; year selection/rollover is not yet supported. |
+| Gujarati and English | Switch interface language and adjust text size; some legacy sample content remains Gujarati or mentions Anandvan. | Helps users with different language and reading preferences. |
+| Illustrated mobile design | Role-specific home screens, large action buttons, bottom navigation and grouped menus. | Puts common tasks within easy reach. |
+| Offline access | Bundled content works without internet; device-local data can persist after relaunch. | Demonstrates operation in low-connectivity settings. |
+| Local school snapshot | Save, replace, restore or delete one record snapshot per school on the same device. Confirmation is required for changes. | Helps recover demo records after accidental changes; does not protect against device loss or app-data deletion. |
+| Notifications and calendar | Role-specific in-app notice inbox and relevant school events. | Makes school information easier to locate; messages are not remote push notifications. |
+| Privacy-oriented screens | Role-specific views, masked details where appropriate, staff screen lock and logged access to selected sensitive fields. | Demonstrates privacy principles; client-side controls are not production authorization. |
+
+## 3. Features by stakeholder
+
+All features in these six tables are **available** in the v0.7.1 demo unless a different status is shown. Benefits describe the intended value, not measured time or cost savings.
+
+### Parent — understand my child's school day
+
+| Feature | What a parent can do |
+|---|---|
+| Daily overview | See the linked child's attendance, homework, timetable and relevant reminders; view a daily summary. |
+| Attendance | Review attendance history and status for the linked child. |
+| Student leave | Submit a leave request, provide dates and reason, and see the decision. |
+| Homework and results | View assignments, completion information, marks and results available in the demo. |
+| Fees and receipts (demo only) | View due/paid fees and simulated payment and receipt information. No money is transferred. |
+| Notices and calendar | Read school announcements and see events or holidays. |
+| School van (demo only) | View an illustrative tracker, not a real vehicle location. |
+| Consent and personal information | Manage demo consent preferences and view/request changes to linked personal information. |
+
+### Student — know what to learn and what is due
+
+| Feature | What a student can do |
+|---|---|
+| My day and timetable | See today's classes and school schedule. |
+| Homework | See assignments, due dates and mark work complete in the demonstration. |
+| Results | Review marks and report information; current results handling has known assessment gaps (see section 6). |
+| Notices and calendar | Read school notices and see academic events. |
+| Learning games | Practise using simple alphabet and times-table games. |
+
+### Teacher — manage everyday class and staff work
+
+| Feature | What a teacher can do |
+|---|---|
+| Class attendance | Mark present, absent or leave using a list or quick marking; review before submission. |
+| Roster search | Find learners by name or roll number, including Gujarati/English digits in the list view. |
+| Attendance drafts | Save unfinished work locally, resume or discard it, and retry a failed save. Unsubmitted correction reasons are not saved. |
+| Attendance history and same-day correction | Preserve historic marks by learner identity; correct today's submitted attendance with a reason and review correction history. Earlier ambiguous legacy records are not guessed. |
+| Student leave | Review student requests, approve with optional comment or reject with required comment. Approved leave affects attendance and simulated family notices. |
+| Homework | Create, edit or delete assignments within current demo rules; see completion and parent-seen counts. |
+| Marks and class register | Enter marks, paste single-subject entries, view class register and results. Current marks entry is not a separate reviewed publishing workflow. |
+| Timetable and notices | See teaching periods, substitutions, notice inbox and calendar. |
+| Personal attendance and leave | Check in/out, see recent attendance and request staff leave; view substitution information. |
+| Class summary | Copy available daily class-summary text; no real SMS or WhatsApp delivery. |
+| Explicit unmarked attendance and bulk confirmation | **Merged, next build.** Start unmarked instead of assuming presence; confirm remaining present marks and block incomplete submission (PR #23). |
+| Preserve draft while approving leave | **Awaiting approval.** Keep other learners' marks, update affected learner, require review again and make failed decisions retryable (PR #24). |
+
+Current teacher workflows primarily demonstrate the seeded Class 5A assignment. They do not yet support arbitrary teacher/class/subject assignments, full historical correction requests or a complete teaching diary.
+
+### Principal — oversee school operations
+
+| Feature | What a principal can do |
+|---|---|
+| School overview | View attendance, admissions, fees and staff indicators from the fictional school records. |
+| Approvals and admissions | Review a consolidated queue and process applicable admission/office requests. |
+| Notices | Prepare school notices and see demo readership/acknowledgements. |
+| Academic calendar and timetable | Manage school events, prepare a clash-checked timetable and publish or restore demo schedules. |
+| Grades | Configure available grading bands. |
+| Staff management | Review staff information, attendance, leave and substitutions. |
+| Finance forecast | Review illustrative financial forecasts, not live bank or accounting data. |
+| SMS and audit logs | Review simulated message records and locally logged actions. |
+
+### Trustee — understand financial and governance performance
+
+| Feature | What a trustee can do |
+|---|---|
+| Finance overview | See school-level revenue, fees received and dues. |
+| Cash-flow forecast | Explore illustrative revenue and late-payment scenarios. |
+| Overdue fees | Review summarized overdue amounts; trustees are not given individual children's records. |
+| Enrolment and donations | View aggregate enrolment and donation information. |
+| RTE reimbursement | View summarized reimbursement information for the demo. RTE refers to Right to Education; it is not a compliance certification. |
+| Hiring approvals | Review hiring proposals at governance level. |
+| Notices and calendar | See relevant school notices and events. |
+
+### Clerk — maintain office and administrative records
+
+| Feature | What a clerk can do |
+|---|---|
+| Admissions | Track applications and maintain admission-stage information. |
+| Fee counter and day book (demo only) | Record simulated collections, review receipts and daily totals. |
+| Student register | Maintain fictional student records within the current workflow. |
+| Certificates | Prepare sample bonafide, leaving or related school documents; watermarked demo outputs, not official certificates. |
+| UDISE+ | Prepare illustrative education-data reporting/export. No government connection or certified submission. |
+| RTE and concessions | Maintain applicable reimbursement and fee-concession records under demo role rules. |
+| Hiring documents | Check available hiring documentation. |
+| Staff attendance | Review office-side employee attendance records. |
+| Privacy requests and calendar | Process supported demo data requests and review school events. |
+
+Native file sharing, printing and external export are not verified as complete Android workflows; the existence of a report or document screen does not imply that a real document can be issued or submitted.
+
+## 4. How information connects
+
+| Example in the demo | What happens |
+|---|---|
+| Parent requests leave | Teacher sees the pending request; approval updates the relevant attendance status and creates a simulated notice. |
+| Teacher submits attendance | Local attendance data feeds the linked parent's view and the principal's summary; a simulated absence message can be recorded. |
+| Teacher assigns homework | Student and parent can see it; the teacher can see completion and parent-seen counts. |
+| Principal publishes a timetable or notice | Relevant roles can see the updated schedule or notice in the same local school store. |
+| Clerk records a demo fee collection | Parent fee information and trustee aggregate totals reflect the local record. |
+
+All of these examples are on-device demonstrations, not communication between independently installed phones.
+
+## 5. Change register — latest first
+
+| Release / change | Stakeholder-visible update | Delivery status |
+|---|---|---|
+| [PR #24: leave-safe drafts](https://github.com/bhulkusahaj36/School_web_demo/pull/24) | Prevent loss of unrelated attendance work during leave approval; safer failed-save recovery. | Awaiting director approval; both CI workflows passed. |
+| [PR #23: explicit marking](https://github.com/bhulkusahaj36/School_web_demo/pull/23) | Teachers actively mark attendance or confirm bulk present; incomplete marks cannot become official attendance. | Merged, next build. |
+| [v0.7.1 / PR #22](https://github.com/bhulkusahaj36/School_web_demo/pull/22) | Recover interrupted attendance drafts and avoid false success on failed attendance submission. | Delivered debug APK. |
+| [PR #21](https://github.com/bhulkusahaj36/School_web_demo/pull/21) and [PR #19](https://github.com/bhulkusahaj36/School_web_demo/pull/19) | Same-day correction reason/history and reliable association of historical marks with learner IDs. | Included in v0.7.1. |
+| v0.7.0 | Attendance roster filter, one local snapshot per school and pilot setup checklist. | Included in v0.7.1. |
+| v0.6.0 | Three fictional school workspaces, school-specific preferences and new Bhulku launcher mark. | Included in v0.7.1. |
+| v0.5.0 | Bhulku branding and approved illustrated design across six roles. | Included in v0.7.1. |
+| v0.4.1 and earlier | Offline Android shell, no visitor mode, local assets, mobile navigation and startup crash fix. | Included in v0.7.1. |
+
+For detailed engineering and version information, see the [Android README](../README.md). A successful automated build is not the same as a newly delivered APK or acceptance on a physical device.
+
+## 6. Next priorities — not available yet
+
+| Priority | Proposed improvement | Intended benefit |
+|---|---|---|
+| Critical | Reliable saves across remaining teacher workflows; truthful success/error messages and retry. | Avoid lost work and inaccurate records. |
+| Critical | Validation of marks, missing/absent/excused/zero distinctions, reviewed assessment drafts and published results. | Families receive more trustworthy academic information. |
+| Critical | Realistic synthetic teacher/class/subject assignments and action-level access checks. | Demonstrate correct scope for more than one teacher/class. |
+| High | Homework recipient tracking, feedback, review and reusable drafts. | Reduce repetitive work and support individual learners. |
+| High | Teaching diary, lesson planner, timetable integration and student progress view. | Make the teacher's daily work clearer. |
+| High | Unified teacher tasks, parent follow-up and clearer simulated communication status. | Prioritize outstanding work without implying external delivery. |
+| Pilot | Physical-device testing, accessibility, performance and feedback. | Establish readiness for an offline fictional-data pilot. |
+| Future production phase | Secure school-issued accounts, server-enforced roles and school isolation, cloud synchronization, protected backups, real integrations, privacy/compliance review and release signing. | Required before use with real school data; separate approval. |
+
+See the [34-gap teacher roadmap](teacher-experience-roadmap.md), [enterprise roadmap](enterprise-roadmap.md) and [pilot checklist](pilot-checklist.md) for details. These plans are not commitments to a release date.
+
+## 7. How this living document stays current
+
+This catalogue is the stakeholder-facing source of truth in GitHub. The coordinator maintains it with the same pull-request workflow as the app.
+
+- For every app feature, behavior, role, privacy or release change, update the relevant feature table, status, change register and reviewed date **in the same pull request**. For a change with no stakeholder impact, record that explicitly in the PR checklist.
+- Describe the user's action and benefit in plain language. Identify demo-only or unavailable capabilities and any substantial limits. Do not list a proposal as available.
+- While a PR is not merged, describe it as awaiting approval in the relevant review copy or change entry. On approved merge, reconcile the main catalogue to “Merged, next build”; only label it “Available” after a specifically identified APK has been built, validated and delivered.
+- For each APK delivery, record the version, source commit or PR, validation status and what changed; reconcile older statuses. Note skipped or unverified tests and optional physical-device acceptance separately.
+- Link the relevant PR or release evidence. Keep the same document path; do not create a new catalogue for every sprint. Use Git history for earlier revisions.
+- The director approves changes before merge. The coordinator checks the feature catalogue in PR review and release handover.
+
+**Evidence and limits:** This inventory is based on the verified Android role navigation and demo views, the [Android README](../README.md), the [repository README](../../README.md), and the linked PR history. PR #24 passed both [School PR quality](https://github.com/bhulkusahaj36/School_web_demo/actions/runs/50730010937) and [Android demo CI](https://github.com/bhulkusahaj36/School_web_demo/actions/runs/50730010957). This is a feature inventory, not independent physical-device acceptance or a security/compliance certification.
