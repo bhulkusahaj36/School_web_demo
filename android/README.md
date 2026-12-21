@@ -4,6 +4,8 @@ This is an offline Android companion to the fictional Gujarati-first school port
 It has six demo roles: Parent, Student, Teacher, Principal, Trustee, and Clerk.
 Public visitor pages remain on the website, not in this app.
 
+**For school leaders, teachers, families and other stakeholders:** read the [Bhulku feature catalogue](docs/feature-catalogue.md) for plain-language capabilities, release status, limits and planned enhancements.
+
 ## Build (debug only)
 
 Prerequisites: JDK 17, Android SDK platform 36, SDK build tools, Python 3, and an
