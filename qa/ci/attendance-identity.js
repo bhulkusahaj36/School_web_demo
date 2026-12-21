@@ -169,7 +169,7 @@ SES.role='principal'; currentRoute='principal'; const p0=schoolToday(); assert.e
 S.attendanceEntered={'3B':{[day]:{v:1,by:'T00',sec:'3B',day,n:20,P:0,A:20,L:0}}}; assert.equal(schoolToday().marked,1); assert.equal(schoolToday().pct,0); assert.equal(schoolToday().n,20);
 S.attendanceEntered['3B'][day].P=21; assert.equal(sectionToday('3B'),null); delete S.attendanceEntered;
 currentRoute='principal/approvals'; save(); const prev=JSON.stringify(S), disk0=disk; const appr={dataset:{k:'adm',id:'E1'}};
-failSave=true; ACT.apprOk(appr); assert.equal(JSON.stringify(S),prev); assert.equal(disk,disk0);
+ACT.apprOk({dataset:{k:'__proto__',id:'E1'}}); assert.equal(JSON.stringify(S),prev); failSave=true; ACT.apprOk(appr); assert.equal(JSON.stringify(S),prev); assert.equal(disk,disk0);
 failSave=false; ACT.apprOk(appr); assert.equal(S.enquiries[0].status,'approved'); const u=UNDO, post=JSON.stringify(S); const postAudit=S.audit.length,postLog=S.log.length;
 ACT.apprUndo({dataset:{token:'wrong'}}); assert.equal(JSON.stringify(S),post);
 failSave=true; ACT.apprUndo({dataset:{token:String(u.token)}}); assert.equal(JSON.stringify(S),post); assert.equal(UNDO,u);

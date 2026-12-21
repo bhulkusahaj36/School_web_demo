@@ -48,7 +48,7 @@ ACT.apprUndo = el => {
   if(!principalWrite(()=>{const post=S; S=JSON.parse(u.before); S.audit=post.audit; S.log=post.log; S.meta.counters=post.meta.counters; audit('edit','approval',String(u.token),{purpose:'undo'});log('approval.undo',L('નિર્ણય પાછો લીધો','Decision undone'),String(u.token));})) { u.store=S; return; }
   UNDO=null; el.closest?.('.toast')?.remove(); rerender(); toast(L('નિર્ણય પાછો લીધો','Decision undone'),'ok');
 };
-const apprEligible=(k,id)=>typeof id==='string' && /^[A-Za-z0-9_-]{1,64}$/.test(id) && ({adm:S.enquiries,conc:S.concessions,job:S.applications,priv:S.dataRequests}[k]||[]).filter(x=>x.id===id).length===1 && (
+const apprEligible=(k,id)=>['adm','conc','job','priv'].includes(k) && typeof id==='string' && /^[A-Za-z0-9_-]{1,64}$/.test(id) && ({adm:S.enquiries,conc:S.concessions,job:S.applications,priv:S.dataRequests}[k]||[]).filter(x=>x.id===id).length===1 && (
   k==='adm'? S.enquiries.some(e=>e.id===id && e.status==='principal_review'):
   k==='conc'? S.concessions.some(c=>c.id===id && c.status==='pending' && stu(c.studentId) && Number.isFinite(c.amount) && c.amount>0):
   k==='job'? S.applications.some(a=>a.id===id && ['shortlist','interview'].includes(a.status)):
