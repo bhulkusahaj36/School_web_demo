@@ -53,7 +53,7 @@ const presentChip = () => SES.present ? `<button class="chip acc prchip" data-ac
 
 /* ---------- cross-role ripple: KPI values carry data-track; render compares with SES.kpiPrev ---------- */
 const TRACK = {
-  'pr.att.5A': () => { const t = sectionToday('5A'); return t ? Math.round(t.pct * 100) : null; },
+  'pr.att.5A': () => { const t = sectionToday('5A'); return t?.n ? Math.round(t.pct * 100) : null; },
   'pr.att.school': () => { const t = schoolToday(); return t.n ? Math.round(t.pct * 100) : null; },
   'pr.approvals': () => apprCount(),
   'tr.collected': () => feeTotals().collected,

@@ -155,3 +155,29 @@ const first=S; S=seed(); records()[prior].marks='P'.repeat(24); migrateAttendanc
 S=first; assert.equal(markOf('S501',prior),'A');
 console.log('Attendance stable identity regression PASS');
 `,context);
+
+// Principal transactions, exact reviewed batches, recorded-only section totals.
+vm.runInContext(part('07b-approvals.js'),Object.assign(context,{
+  FORMS:{}, DOCS:[['birth']], DAYS:[], daysBetween:()=>0, secLabel:String, fmtDate:String, icon:()=>'', money:String, sum:a=>a.reduce((x,y)=>x+y,0),
+  ROLES:{parent:{gu:'Parent'}}, ENQ_LABEL:{approved:'Approved'}, $:sel=>sel==='#dlg'?context.dialog:sel==='#toasts'?{appendChild:()=>{}}:context.fields[sel]||null,
+  fields:{}, dialog:{open:false}, openDlg:()=>{context.dialog.open=true;}, closeDlg:()=>{context.dialog.open=false;}, document:{createElement:()=>({remove(){}})},setTimeout:()=>0,
+  moveEnq:(e,to)=>{if(e.status!=='principal_review')return false;e.status=to;return true;}, applyConcession:()=>true
+}));
+vm.runInContext(`{
+audit=(...args)=>S.audit.push(args);log=(...args)=>S.log.push(args); S=seed(); S.meta={counters:{notice:4}}; S.audit=[]; S.log=[]; S.sections.push({id:'3B',detailed:false,strength:{boys:10,girls:10}}); S.attendanceAgg={'3B':{[day]:0.92}}; S.enquiries=[{id:'E1',status:'principal_review',docs:{birth:'received'},history:[{at:day}],childName:'Demo'}]; S.concessions=[]; S.applications=[]; S.dataRequests=[];
+SES.role='principal'; currentRoute='principal'; const p0=schoolToday(); assert.equal(p0.marked,0); assert.equal(p0.n,0); assert.equal(p0.pct,null);
+S.attendanceEntered={'3B':{[day]:{v:1,by:'T00',sec:'3B',day,n:20,P:0,A:20,L:0}}}; assert.equal(schoolToday().marked,1); assert.equal(schoolToday().pct,0); assert.equal(schoolToday().n,20);
+S.attendanceEntered['3B'][day].P=21; assert.equal(sectionToday('3B'),null); delete S.attendanceEntered;
+currentRoute='principal/approvals'; save(); const prev=JSON.stringify(S), disk0=disk; const appr={dataset:{k:'adm',id:'E1'}};
+failSave=true; ACT.apprOk(appr); assert.equal(JSON.stringify(S),prev); assert.equal(disk,disk0);
+failSave=false; ACT.apprOk(appr); assert.equal(S.enquiries[0].status,'approved'); const u=UNDO, post=JSON.stringify(S); const postAudit=S.audit.length,postLog=S.log.length;
+ACT.apprUndo({dataset:{token:'wrong'}}); assert.equal(JSON.stringify(S),post);
+failSave=true; ACT.apprUndo({dataset:{token:String(u.token)}}); assert.equal(JSON.stringify(S),post); assert.equal(UNDO,u);
+failSave=false; ACT.apprUndo({dataset:{token:String(u.token)}}); assert.equal(S.enquiries[0].status,'principal_review'); assert.equal(UNDO,null); assert.equal(S.audit.length,postAudit+1); assert.equal(S.log.length,postLog+1); assert.equal(S.meta.counters.notice,4);
+const once=JSON.stringify(S); ACT.apprUndo({dataset:{token:String(u.token)}}); assert.equal(JSON.stringify(S),once);
+ACT.apprOk(appr); const staleToken=String(UNDO.token); S.meta.counters.notice++; const stalePost=JSON.stringify(S); ACT.apprUndo({dataset:{token:staleToken}}); assert.equal(JSON.stringify(S),stalePost);
+S.enquiries[0].status='principal_review'; ACT.apprBatch(); const reviewed=apprBatchReview; S.enquiries.push({...S.enquiries[0],id:'E2'}); ACT.apprBatchGo(); assert.equal(S.enquiries[0].status,'approved'); assert.equal(S.enquiries[1].status,'principal_review');
+ACT.apprBatch(); S.enquiries[1].docs.birth='pending'; ACT.apprBatchGo(); assert.equal(S.enquiries[1].status,'principal_review');
+const noWrite=JSON.stringify(S); SES.role='teacher'; ACT.apprOk({dataset:{k:'adm',id:'E2'}}); SES.role='principal'; LOCK.locked=true; ACT.apprOk({dataset:{k:'adm',id:'E2'}}); LOCK.locked=false; currentRoute='principal'; ACT.apprOk({dataset:{k:'adm',id:'E2'}}); assert.equal(JSON.stringify(S),noWrite);
+console.log('Principal transaction and recorded attendance regression PASS');
+}`,context);

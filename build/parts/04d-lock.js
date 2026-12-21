@@ -26,6 +26,7 @@ function lockTick() {
 }
 ACT.lockStay = () => { LOCK.warnLeft = 0; LOCK.last = Date.now(); closeDlg(); };
 function doLock(how) {
+  principalInvalidate();
   LOCK.warnLeft = 0; LOCK.locked = true; LOCK.hash = location.hash || '#/'; LOCK.err = '';
   if ($('#dlg').open) closeDlg(); audit('lock', 'session', ME[SES.role], { note: how === 'manual' ? 'હાથે લૉક' : 'નિષ્ક્રિયતા' }); save(); render();
 }
@@ -47,7 +48,7 @@ FORMS.unlock = (form, d) => {
   toast('ફરી ખોલ્યું', 'ok');
 };
 ACT.resumeYes = () => { RESUME = false; touchActive(); render(); };
-ACT.logout = () => { UI.att = null; RESUME = false; LOCK.locked = false; SES.role = 'visitor'; saveSession(); closeDlg(); clearPrint(); go(''); toast('બહાર નીકળ્યા — ફોન બીજાને આપી શકો', 'ok'); };
+ACT.logout = () => { principalInvalidate(); UI.att = null; RESUME = false; LOCK.locked = false; SES.role = 'visitor'; saveSession(); closeDlg(); clearPrint(); go(''); toast('બહાર નીકળ્યા — ફોન બીજાને આપી શકો', 'ok'); };
 /* render guard: locked or resume → no portal data in the DOM */
 const renderRaw = render;
 render = function () {

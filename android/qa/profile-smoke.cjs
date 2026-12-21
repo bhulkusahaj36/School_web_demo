@@ -567,6 +567,26 @@ async function verifyCampusActions(page, role, lang) {
 
 
   }
+  if(role==='principal') {
+    const baseline=await page.evaluate(()=>schoolToday()), target=page.locator('[data-act="sectionEntry"]').first(), id=await target.getAttribute('data-id');
+    const n=await page.evaluate(id=>secCount(S.sections.find(s=>s.id===id)),id);
+    await target.click();
+    await page.locator('[data-act="sectionSave"]').click();
+    assert.ok(await page.locator('#agg-err').innerText());
+    await page.locator('#agg-P').fill('0'); await page.locator('#agg-A').fill(String(n)); await page.locator('#agg-L').fill('0');
+    await page.locator('[data-act="sectionSave"]').click();
+    await page.waitForFunction(id=>!!S.attendanceEntered?.[id]?.[today()],id);
+    const recorded=await page.evaluate(()=>schoolToday());
+    assert.equal(recorded.marked,baseline.marked+1); assert.equal(recorded.n,baseline.n+n); assert.equal(recorded.P,baseline.P);
+    await page.reload(); await select(page,'principal');
+    await page.locator('[data-act="sectionEntry"][data-id="'+id+'"]').click();
+    await page.locator('#agg-P').fill(String(n)); await page.locator('#agg-A').fill('0');
+    await page.locator('[data-act="sectionSave"]').click(); assert.ok(await page.locator('#agg-err').innerText());
+    await page.locator('#agg-why').fill('QA synthetic correction');
+    await page.locator('[data-act="sectionSave"]').click();
+    await page.waitForFunction(id=>S.attendanceEntered[id][today()].corrections?.length===1,id);
+    assert.equal(await page.evaluate(id=>sectionToday(id).P,id),n);
+  }
   const other = roles[(roles.indexOf(role) + 1) % roles.length];
   const foreign = other + '/' + actionRoutes[other][0];
   await page.evaluate(route => { location.hash = '#/' + route; }, foreign);
