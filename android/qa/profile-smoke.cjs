@@ -472,11 +472,21 @@ async function verifyCampusActions(page, role, lang) {
     await page.waitForFunction(index => UI.att.marks[+index] === 'A', index);
     const after = await summary();
     assert.ok(after.every(count => count.ui === count.display) && after[0].ui === before[0].ui && after[1].ui === before[1].ui + 1 && after[3].ui === before[3].ui - 1, 'teacher attendance count was not updated by real control');
+    // A real leave approval rebases the durable draft while retaining a different learner's absence.
+    const leaveIndex = await page.evaluate(() => {
+      const i = UI.att.marks.indexOf('U');
+      S.leaves.push({id:'QA-leave-rebase',studentId:UI.att.ids[i],from:today(),to:today(),type:'બીમારી',status:'pending',createdAt:nowISO()});
+      save(); rerender(); return i;
+    });
+    assert.ok(leaveIndex>=0);
+    await page.locator('[data-act="leaveDecide"][data-id="QA-leave-rebase"][data-v="approved"]').click();
+    await page.waitForFunction(({index,leaveIndex}) => UI.att.marks[+index]==='A' && UI.att.marks[leaveIndex]==='L', {index,leaveIndex});
+    assert.equal(await page.evaluate(() => S.attendanceDraft.phase==='mark' && !attDraftIssue(S.attendanceDraft)),true);
     // Cold reload must show a resume prompt; unfinished marks are never official attendance.
     assert.equal(await page.evaluate(() => !!S.attendanceDraft && !S.attendance['5A'][today()]),true);
     await page.reload(); await select(page,'teacher');
     await page.locator('[data-att-draft-prompt] [data-act="attResume"]').click();
-    await page.waitForFunction(index => UI.att.marks[+index] === 'A', index);
+    await page.waitForFunction(({index,leaveIndex}) => UI.att.marks[+index]==='A' && UI.att.marks[leaveIndex]==='L', {index,leaveIndex});
     const restore = page.locator('#main .rollgrid button[data-i="' + index + '"]:visible');
     const original = page.locator('#main .roll button[data-act="attSet"][data-i="' + index + '"][data-v="P"]:visible');
     if (await original.count()) await original.click();
@@ -484,7 +494,7 @@ async function verifyCampusActions(page, role, lang) {
     else throw new Error('attendance restoration target missing');
     await page.waitForFunction(index => UI.att.marks[+index] === 'P', index);
     const restored=await summary();
-    assert.equal(restored[0].ui,before[0].ui+1); assert.equal(restored[3].ui,before[3].ui-1); assert.equal(restored[1].ui,before[1].ui);
+    assert.equal(restored[0].ui,before[0].ui+1); assert.equal(restored[3].ui,before[3].ui-2); assert.equal(restored[1].ui,before[1].ui); assert.equal(restored[2].ui,before[2].ui+1);
     // Bulk present needs explicit confirmation; cancel preserves every mark.
     await page.locator('[data-act="attAllP"]').click();
     await page.locator('#dlg[open] .dlg-f [data-act="closeDlg"]').click();

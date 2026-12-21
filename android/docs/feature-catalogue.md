@@ -3,7 +3,7 @@
 **Purpose:** A plain-language guide to what the Android app does today, who benefits and what is coming next.  
 **Last reviewed:** 21 December 2026  
 **Delivered APK:** v0.7.1 (debug demonstration build). The GitHub source has additional approved changes since that APK; see the update register below.  
-**Reviewed source:** [main at 67e353a](https://github.com/bhulkusahaj36/School_web_demo/commit/67e353ae6cae41845812836edeab8c1380d4e42a), plus [PR #24](https://github.com/bhulkusahaj36/School_web_demo/pull/24) as an unmerged candidate.
+**Reviewed source:** [main at d5227ba](https://github.com/bhulkusahaj36/School_web_demo/commit/d5227bab49f7ddd8667c7b3d8638f9079832acb8) plus [PR #24](https://github.com/bhulkusahaj36/School_web_demo/pull/24). The PR review copy describes the approved source status after merge; the delivered APK remains v0.7.1.
 
 ## 1. What is Bhulku?
 
@@ -76,7 +76,7 @@ All features in these six tables are **available** in the v0.7.1 demo unless a d
 | Personal attendance and leave | Check in/out, see recent attendance and request staff leave; view substitution information. |
 | Class summary | Copy available daily class-summary text; no real SMS or WhatsApp delivery. |
 | Explicit unmarked attendance and bulk confirmation | **Merged, next build.** Start unmarked instead of assuming presence; confirm remaining present marks and block incomplete submission (PR #23). |
-| Preserve draft while approving leave | **Awaiting approval.** Keep other learners' marks, update affected learner, require review again and make failed decisions retryable (PR #24). |
+| Preserve draft while approving leave | **Merged, next build (after PR #24 merges).** Keep other learners' marks, update affected learner, require review again and make failed decisions retryable (PR #24). |
 
 Current teacher workflows primarily demonstrate the seeded Class 5A assignment. They do not yet support arbitrary teacher/class/subject assignments, full historical correction requests or a complete teaching diary.
 
@@ -137,7 +137,7 @@ All of these examples are on-device demonstrations, not communication between in
 
 | Release / change | Stakeholder-visible update | Delivery status |
 |---|---|---|
-| [PR #24: leave-safe drafts](https://github.com/bhulkusahaj36/School_web_demo/pull/24) | Prevent loss of unrelated attendance work during leave approval; safer failed-save recovery. | Awaiting director approval; both CI workflows passed. |
+| [PR #24: leave-safe drafts](https://github.com/bhulkusahaj36/School_web_demo/pull/24) | Prevent loss of unrelated attendance work during leave approval; safer failed-save recovery. | Director approved; merged, next build upon PR #24 merge. No new APK delivered. |
 | [PR #23: explicit marking](https://github.com/bhulkusahaj36/School_web_demo/pull/23) | Teachers actively mark attendance or confirm bulk present; incomplete marks cannot become official attendance. | Merged, next build. |
 | [v0.7.1 / PR #22](https://github.com/bhulkusahaj36/School_web_demo/pull/22) | Recover interrupted attendance drafts and avoid false success on failed attendance submission. | Delivered debug APK. |
 | [PR #21](https://github.com/bhulkusahaj36/School_web_demo/pull/21) and [PR #19](https://github.com/bhulkusahaj36/School_web_demo/pull/19) | Same-day correction reason/history and reliable association of historical marks with learner IDs. | Included in v0.7.1. |
@@ -174,4 +174,4 @@ This catalogue is the stakeholder-facing source of truth in GitHub. The coordina
 - Link the relevant PR or release evidence. Keep the same document path; do not create a new catalogue for every sprint. Use Git history for earlier revisions.
 - The director approves changes before merge. The coordinator checks the feature catalogue in PR review and release handover.
 
-**Evidence and limits:** This inventory is based on the verified Android role navigation and demo views, the [Android README](../README.md), the [repository README](../../README.md), and the linked PR history. PR #24 passed both [School PR quality](https://github.com/bhulkusahaj36/School_web_demo/actions/runs/50730010937) and [Android demo CI](https://github.com/bhulkusahaj36/School_web_demo/actions/runs/50730010957). This is a feature inventory, not independent physical-device acceptance or a security/compliance certification.
+**Evidence and limits:** This inventory is based on the verified Android role navigation and demo views, the [Android README](../README.md), the [repository README](../../README.md), and the linked PR history. The original PR #24 implementation passed both [School PR quality](https://github.com/bhulkusahaj36/School_web_demo/actions/runs/50730010937) and [Android demo CI](https://github.com/bhulkusahaj36/School_web_demo/actions/runs/50730010957). The synchronized revision must pass CI before merge. This is a feature inventory, not independent physical-device acceptance or a security/compliance certification.

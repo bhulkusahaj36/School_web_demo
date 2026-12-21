@@ -3629,18 +3629,64 @@ VIEWS['teacher/leaves'] = {
     <section class="card mt"><h2>નિર્ણય લીધેલી</h2>${done.length ? `<ul class="list">${done.map(l => `<li><div class="grow"><b>${esc(shortName(stu(l.studentId)))}</b> · ${fmtDate(l.from)}${l.to !== l.from ? '–' + fmtDate(l.to) : ''} <span class="chip ${l.status === 'approved' ? 'ok' : 'bad'}">${l.status === 'approved' ? icon('check') + ' મંજૂર' : icon('x') + ' નામંજૂર'}</span>${l.comment ? `<div class="small muted">"${esc(l.comment)}"</div>` : ''}</div></li>`).join('')}</ul>` : `<div class="empty">${kolamEmpty()}<p>હજી કોઈ નિર્ણય નથી.</p></div>`}</section>`;
   }
 };
-ACT.leaveDecide = el => {
-  const l = S.leaves.find(x => x.id === el.dataset.id); if (!l || l.status !== 'pending') return; const v = el.dataset.v; const inp = $('#cm-' + l.id); const c = (inp && inp.value.trim()) || '';
-  if (v === 'rejected' && !c) { inp.setAttribute('aria-invalid', 'true'); inp.focus(); toast('નામંજૂર માટે ટિપ્પણી જરૂરી છે', 'bad'); return; }
-  commit(() => {
-    l.status = v; l.comment = c.slice(0, 120); l.decidedBy = 'T05'; l.decidedAt = nowISO(); const s = stu(l.studentId);
-    if (v === 'approved') { Object.entries(S.attendance[s.sectionId] || {}).forEach(([d, r]) => { const idx = attIds(r)?.indexOf(s.id) ?? -1; if (idx >= 0 && d >= l.from && d <= l.to && /[PA]/.test(r.marks[idx])) { r.marks = r.marks.slice(0, idx) + 'L' + r.marks.slice(idx + 1); r.edited = true; } }); if (UI.att) UI.att = null; }
+const leaveDateOK = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(Date.parse(d)) && new Date(d).toISOString().slice(0,10) === d;
+ACT.leaveDecide = (el, fast) => {
+  const path = route().path, id = el?.dataset?.id, v = el?.dataset?.v;
+  if (SES.role !== 'teacher' || LOCK.locked || RESUME || (!['teacher','teacher/leaves'].includes(path) && !(fast===true && SES.tour?.active && !attHasDraft())) ||
+      typeof id !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(id) || !['approved','rejected'].includes(v)) return;
+  const l = S.leaves.find(x => x.id === id), s = l && stu(l.studentId);
+  if (!l || l.status !== 'pending' || !s || s.sectionId !== MY_SECTION.teacher || !can('teacher','leaveReason',l) ||
+      !leaveDateOK(l.from) || !leaveDateOK(l.to) || l.from > l.to) return;
+  const inp = $('#cm-' + id), c = (inp?.value || '').trim();
+  if ((v === 'rejected' && !c) || c.length > 120) {
+    inp?.setAttribute('aria-invalid','true'); inp?.focus();
+    toast(L('ટિપ્પણી જરૂરી છે (૧ થી ૧૨૦ અક્ષર).','Enter a comment (1–120 characters).'),'bad'); return;
+  }
+  const d = S.attendanceDraft, ui = UI.att, rec = attRec(), valid = !!d && !attDraftIssue(d);
+  const i = valid ? d.ids.indexOf(s.id) : -1;
+  const overlap = v === 'approved' && l.from <= today() && today() <= l.to;
+  const backup = JSON.stringify(S);
+  let next = d, saved = false;
+  try {
+    l.status = v; l.comment = c; l.decidedBy = ME.teacher; l.decidedAt = nowISO();
+    if (v === 'approved') {
+      Object.entries(S.attendance[s.sectionId] || {}).forEach(([day,r]) => {
+        const j = attIds(r)?.indexOf(s.id) ?? -1;
+        if (j >= 0 && day >= l.from && day <= l.to && ['P','A'].includes(r.marks[j])) {
+          r.marks = r.marks.slice(0,j)+'L'+r.marks.slice(j+1); r.edited = true;
+        }
+      });
+      if (overlap && i >= 0) {
+        const flags = attFlags(allRoster('5A')), base = attBase(attRec());
+        const marks = flags[i] === 'L' ? d.marks.slice(0,i)+'L'+d.marks.slice(i+1) : d.marks;
+        if (flags !== d.flags || marks !== d.marks || base !== d.base) {
+          next = {...d,flags,marks,base,phase:'mark',updatedAt:nowISO()};
+          if (attDraftIssue(next)) throw new Error('Invalid leave draft rebase');
+          S.attendanceDraft = next;
+        }
+      }
+    }
     const txt = `રજા અરજી (${fmtDate(l.from)}–${fmtDate(l.to)}) ${v === 'approved' ? 'મંજૂર' : 'નામંજૂર'}${c ? ': ' + c : ''}`;
-    if (s.id === 'S507') notify('parent', 'leave', l.id, txt, '#/parent/leave');
-    sendSms(s.parentPhone, `આનંદવન શાળા: ${s.name}ની ${txt}. – વર્ગશિક્ષક`, 'leave');
-    log('leave.' + (v === 'approved' ? 'approve' : 'reject'), `${shortName(s)} — ${txt}`, l.id);
-  });
-  toast(v === 'approved' ? 'રજા મંજૂર — વાલીને જાણ કરી' : 'રજા નામંજૂર — વાલીને જાણ કરી', 'ok');
+    if (s.id === 'S507') notify('parent','leave',l.id,txt,'#/parent/leave');
+    sendSms(s.parentPhone,`આનંદવન શાળા: ${s.name}ની ${txt}. – વર્ગશિક્ષક`,'leave');
+    log('leave.'+(v === 'approved'?'approve':'reject'),`${shortName(s)} — ${txt}`,l.id);
+    saved = save();
+  } catch (e) { /* Restore all effects together below. */ }
+  if (!saved) {
+    S = JSON.parse(backup);
+    if (ui?.draft === d && d) ui.draft = S.attendanceDraft;
+    if (ui?.base === rec && rec) ui.base = attRec();
+    rerender(); const input = $('#cm-'+id); if (input) input.value = c;
+    toast(L('રજાનો નિર્ણય સાચવાયો નથી. ફરી પ્રયાસ કરો.','Leave decision not saved. Try again.'),'bad'); return;
+  }
+  if (attHasDraft()) UI.attDraftSaved = true;
+  if (next !== d && ui?.draft === d) {
+    Object.assign(ui,{marks:[...next.marks],flags:next.flags,draft:next,step:'mark',reason:''});
+    if (rec) Object.assign(ui,{base:attRec(),before:JSON.stringify(attRec()),policy:attPolicy(allRoster('5A'))});
+  } else if (overlap && (!valid || attDraftIssue(next))) UI.att = null;
+  rerender();
+  toast(v === 'approved' ? L('રજા મંજૂર — વાલીને જાણ કરી','Leave approved — parent notified') : L('રજા નામંજૂર — વાલીને જાણ કરી','Leave rejected — parent notified'),'ok');
+  if (next !== d) toast(L('ડ્રાફ્ટમાં રજા નોંધાઈ. ફરી સમીક્ષા કરો.','Draft updated for leave. Review again.'),'ok');
 };
 
 VIEWS['teacher/homework'] = {
@@ -5328,7 +5374,7 @@ const TOUR = [
     done: () => !!(S.attendance['5A'] || {})[today()],
     async act(fast) {
       const lv = S.leaves.find(l => l.studentId === 'S507' && l.status === 'pending');
-      if (lv) { if (fast) ACT.leaveDecide({ dataset: { id: lv.id, v: 'approved' } }); else { const b = $(`[data-act=leaveDecide][data-id="${lv.id}"][data-v=approved]`); if (b) await tourTap(`[data-act=leaveDecide][data-id="${lv.id}"][data-v=approved]`); else ACT.leaveDecide({ dataset: { id: lv.id, v: 'approved' } }); } }
+      if (lv) { if (fast) ACT.leaveDecide({ dataset: { id: lv.id, v: 'approved' } }, true); else { const b = $(`[data-act=leaveDecide][data-id="${lv.id}"][data-v=approved]`); if (b) await tourTap(`[data-act=leaveDecide][data-id="${lv.id}"][data-v=approved]`); else ACT.leaveDecide({ dataset: { id: lv.id, v: 'approved' } }); } }
       if (this.done()) return;
       attDraft(); const all = allRoster('5A'); const absent = all.filter(s => [9, 18].includes(s.roll)).map(s => all.indexOf(s));
       if (fast) { absent.forEach(i => { if (UI.att.marks[i] === 'U') UI.att.marks[i] = 'A'; }); attFillUnmarked(); ACT.attSubmit(true); return; }
