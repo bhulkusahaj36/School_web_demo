@@ -3,7 +3,8 @@
    STORE + SEED
    ========================================================= */
 const KEY = 'anandvan.v1', SKEY = 'anandvan.session', VERSION = 3, STORE_V = 2; /* key name kept; v bumps per release (D7) */
-let S = null, storageOK = true;
+let S = null, storageOK = true, storeRaw = null;
+const readStoreRaw=()=>localStorage.getItem(KEY);
 
 function makeEvents(ay) {
   const n = ay + 1;
@@ -301,7 +302,7 @@ function saveSession() { try { localStorage.setItem(SKEY, JSON.stringify(Object.
 /* V11-01: v:2 is used as is; a valid v:1 store is migrated (never re-seeded); anything else re-seeds v:2. */
 function load() {
   let raw = null, o = null;
-  try { raw = localStorage.getItem(KEY); } catch (e) { storageOK = false; }
+  try { raw = readStoreRaw(); storeRaw=raw; } catch (e) { storageOK = false; }
   if (raw) { try { o = JSON.parse(raw); } catch (e) { o = null; } }
   const valid = x => x && typeof x === 'object' && x.meta && Array.isArray(x.students) && x.students.length && x.feeLedger;
   let fresh = true;
@@ -312,7 +313,7 @@ function load() {
   save();
   simulateOthersToday();
 }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch (e) { if (storageOK) { storageOK = false; if (typeof renderStorageWarn === 'function' && document.getElementById('swarn')) renderStorageWarn(); } return false; } }
+function save() { try { const raw=JSON.stringify(S); localStorage.setItem(KEY, raw); storeRaw=raw; return true; } catch (e) { if (storageOK) { storageOK = false; if (typeof renderStorageWarn === 'function' && document.getElementById('swarn')) renderStorageWarn(); } return false; } }
 function resetData() { UI.att = null; UI.attDraftSaved=true; S = seed(); simulateOthersToday(); save(); }
 
 /* Other sections' attendance today is simulated (two are deliberately "not yet marked"). */
