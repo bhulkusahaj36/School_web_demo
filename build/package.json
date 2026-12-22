@@ -1,0 +1,12 @@
+{
+  "name": "school-demo-build",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Build-only tooling for the self-contained school demo",
+  "dependencies": {
+    "acorn": "8.15.0"
+  },
+  "scripts": {
+    "test": "node compact-app.test.cjs"
+  }
+}

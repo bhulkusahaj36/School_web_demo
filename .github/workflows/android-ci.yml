@@ -5,7 +5,7 @@ on:
       - 'android/**'
       - '.github/workflows/android-ci.yml'
       - 'index.html'
-      - 'build/parts/**'
+      - 'build/**'
   workflow_dispatch:
 
 permissions:

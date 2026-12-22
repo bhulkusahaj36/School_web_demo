@@ -127,10 +127,13 @@ open index.html   # or double-click it; no server needed
 `build/parts/` is the source of truth; `index.html` is generated from it.
 
 ```bash
-sh build/parts/build.sh        # macOS / Linux, from any folder; runs node --check on the result
-powershell -File build\build.ps1   # Windows (no node needed)
+npm ci --prefix build --ignore-scripts # install the locked build-only parser once (Node 22+)
+sh build/parts/build.sh        # macOS / Linux; syntax and token-equivalence checks
+powershell -File build\build.ps1   # Windows; uses the same parser and compacted output
 python3 build/i18n-gen.py      # only after editing build/i18n-en.json (regenerates the English dictionary)
 ```
+
+Both builders preserve JavaScript tokens, syntax, translations and Android preparation markers while compacting only whitespace and developer comments in the generated application script. Source files remain readable. No browser dependency is added; the checked-in `index.html` and Python-only Android generation still run offline.
 
 ## Repository map
 
