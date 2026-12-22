@@ -18,17 +18,41 @@ function apprItems() {
   return out.sort((a, b) => a.at < b.at ? 1 : -1);
 }
 function apprCount() { return apprItems().length; }
-/* undo: whole-store snapshot for 5 s (restores state, log and audit rows) */
-let UNDO = null;
-function apprDo(label, fn) {
-  const snap = JSON.stringify(S); const t = Date.now();
-  if (fn() === false) return;
-  save(); UNDO = { snap, until: t + 5000 }; rerender();
-  const box = $('#toasts'); const el = document.createElement('div'); el.className = 'toast ok';
-  el.innerHTML = `<span class="grow">${esc(label)}</span><button class="btn sm" data-act="apprUndo">${icon('undo')} પાછું લો</button>`; box.appendChild(el);
-  setTimeout(() => { if (UNDO && UNDO.until <= Date.now() + 50) UNDO = null; el.remove(); }, 5000);
+// Principal-only local transactions. Do not report success until persistence succeeds.
+const principalScope = (...paths) => SES.role==='principal' && !LOCK.locked && !RESUME && paths.includes(route().path);
+function principalWrite(fn) {
+  const before=JSON.stringify(S), ui=UI.att, draft=S.attendanceDraft, rec=S.attendance?.['5A']?.[today()];
+  try { if (fn()!==false && save()) return true; } catch(e) {}
+  S=JSON.parse(before);
+  if(ui?.draft===draft && draft) ui.draft=S.attendanceDraft; if(ui?.base===rec && rec) ui.base=S.attendance['5A'][today()];
+  toast(L('ફેરફાર સાચવાયો નથી. ફરી પ્રયાસ કરો.','Change not saved. Try again.'),'bad'); return false;
 }
-ACT.apprUndo = el => { if (!UNDO || Date.now() > UNDO.until) return toast('સમય વીતી ગયો — પાછું લઈ શકાતું નથી', 'bad'); S = JSON.parse(UNDO.snap); UNDO = null; save(); const t = el.closest('.toast'); if (t) t.remove(); rerender(); toast('નિર્ણય પાછો લીધો', 'ok'); };
+let UNDO=null, apprToken=0, apprBatchReview=null, aggregateReview=null;
+function principalInvalidate(){ UNDO=null; apprBatchReview=null; aggregateReview=null; }
+function apprDo(label,fn) {
+  if(!principalScope('principal/approvals')) return false;
+  const before=JSON.stringify(S);
+  if(!principalWrite(fn)) return false;
+  const token=++apprToken, after=JSON.stringify(S);
+  UNDO={before,after,store:S,token,until:Date.now()+5000};
+  rerender();
+  const box=$('#toasts'), el=document.createElement('div'); el.className='toast ok';
+  el.innerHTML=`<span class="grow">${esc(label)}</span><button class="btn sm" data-act="apprUndo" data-token="${token}">${icon('undo')} પાછું લો</button>`; box.appendChild(el);
+  setTimeout(()=>{ if(UNDO?.token===token) UNDO=null; el.remove(); },5000);
+  return true;
+}
+ACT.apprUndo = el => {
+  const u=UNDO;
+  if(!principalScope('principal/approvals') || !u || String(u.token)!==el?.dataset?.token || Date.now()>u.until || u.store!==S || JSON.stringify(S)!==u.after)
+    return toast(L('નિર્ણય બદલાયો છે. પાછો લઈ શકાતો નથી.','Decision changed. Undo unavailable.'),'bad');
+  if(!principalWrite(()=>{const post=S; S=JSON.parse(u.before); S.audit=post.audit; S.log=post.log; S.meta.counters=post.meta.counters; audit('edit','approval',String(u.token),{purpose:'undo'});log('approval.undo',L('નિર્ણય પાછો લીધો','Decision undone'),String(u.token));})) { u.store=S; return; }
+  UNDO=null; el.closest?.('.toast')?.remove(); rerender(); toast(L('નિર્ણય પાછો લીધો','Decision undone'),'ok');
+};
+const apprEligible=(k,id)=>['adm','conc','job','priv'].includes(k) && typeof id==='string' && /^[A-Za-z0-9_-]{1,64}$/.test(id) && ({adm:S.enquiries,conc:S.concessions,job:S.applications,priv:S.dataRequests}[k]||[]).filter(x=>x.id===id).length===1 && (
+  k==='adm'? S.enquiries.some(e=>e.id===id && e.status==='principal_review'):
+  k==='conc'? S.concessions.some(c=>c.id===id && c.status==='pending' && stu(c.studentId) && Number.isFinite(c.amount) && c.amount>0):
+  k==='job'? S.applications.some(a=>a.id===id && ['shortlist','interview'].includes(a.status)):
+  k==='priv'? S.dataRequests?.some(r=>r.id===id && DPR_OPEN.includes(r.status)):false);
 function apprCard(it) {
   const rejId = 'rj-' + it.id; const open = UI.apprRej === it.id;
   const okBtn = it.k === 'job' ? (S.applications.find(a => a.id === it.id).status === 'shortlist' ? 'ડેમો લેસન ગોઠવો' : 'રૂબ્રિક ભરો') : 'મંજૂર';
@@ -50,10 +74,12 @@ VIEWS['principal/approvals'] = {
       ${k === 'conc' ? `<section class="card mt"><h2>ફી રાહત — નિર્ણય લીધેલી</h2>${doneC.length ? `<div class="tw"><table class="reg"><thead><tr><th>વિદ્યાર્થી</th><th>પ્રકાર</th><th class="num">રકમ</th><th>સ્થિતિ</th></tr></thead><tbody>${doneC.map(c => `<tr><td>${esc(pname(shortName(stu(c.studentId))))}</td><td>${esc((S.settings.concessionTypes.find(x => x.key === c.type) || {}).label || c.type)}</td><td class="num">${money(c.amount)}</td><td><span class="chip ${c.status === 'approved' ? 'ok' : 'bad'}">${c.status === 'approved' ? 'મંજૂર' : 'નામંજૂર'}</span></td></tr>`).join('')}</tbody></table></div>` : `<div class="empty">${kolamEmpty()}<p>હજી કોઈ નિર્ણય નથી.</p></div>`}<p class="xs muted mb0">રાહત માત્ર શિક્ષણ ફીમાં — બાકી હપ્તાઓમાં સમાયોજિત થાય છે.</p></section>` : ''}`;
   }
 };
-ACT.apprRejOpen = el => { UI.apprRej = el.dataset.id || null; rerender(); const i = UI.apprRej && $('#rj-' + UI.apprRej); if (i) i.focus(); };
+ACT.apprRejOpen = el => { if(!principalScope('principal/approvals')) return; UI.apprRej = el.dataset.id || null; rerender(); const i = UI.apprRej && $('#rj-' + UI.apprRej); if (i) i.focus(); };
 INP.apprReason = el => { const n = el.value.trim().length; const b = el.closest('li').querySelector('[data-act=apprReject]'); if (b) b.disabled = !n; const c = $('#' + el.id + '-c'); if (c) c.textContent = gu(el.value.length) + '/૧૪૦'; };
 function concDo(c, v, note) {
-  const s = stu(c.studentId); c.status = v; c.decidedAt = nowISO(); c.note = String(note || '').slice(0, 140);
+  const s=stu(c.studentId), led=ledger(c.studentId);
+  if(c.status!=='pending'||!s||!['approved','rejected'].includes(v))return false;
+  if(v==='approved'&&(!led||s.rte||s.leftOn||led.concession||S.concessions.some(x=>x!==c&&x.studentId===c.studentId&&x.status==='approved')||!Number.isSafeInteger(c.amount)||c.amount<1||c.amount>led.heads.tuition||!S.settings.concessionTypes.some(x=>x.key===c.type)))return false; c.status = v; c.decidedAt = nowISO(); c.note = String(note || '').slice(0, 140);
   if (v === 'approved' && !applyConcession(c.studentId, c)) toast('બધા હપ્તા ભરાઈ ગયા છે — રાહત આવતા વર્ષે ગણાશે');
   notify('clerk', 'concession', c.id, `ફી રાહત ${v === 'approved' ? 'મંજૂર' : 'નામંજૂર'}: ${shortName(s)}`, '#/clerk/concessions');
   if (c.studentId === 'S507') notify('parent', 'concession', c.id, 'ફી રાહત ' + (v === 'approved' ? 'મંજૂર' : 'નામંજૂર'), '#/parent/fees');
@@ -83,29 +109,38 @@ function dprApply(r) {
   if (r.type === 'erasure') { if (S.health && S.health[s.id]) delete S.health[s.id]; const c = S.consents && S.consents[s.id]; if (c) ['health', 'photoInternal', 'photoWebsite', 'photoMedia'].forEach(k => { if (c.items[k].granted) { c.items[k] = { granted: false, at: nowISO(), by: 'C01', method: 'erasure' }; c.history.unshift({ at: nowISO(), key: k, granted: false, by: 'C01', note: r.id }); } }); s.aadhaar = ''; }
 }
 ACT.apprOk = el => {
-  const id = el.dataset.id, k = el.dataset.k;
+  const id = el?.dataset?.id, k = el?.dataset?.k; if(!principalScope('principal/approvals') || !apprEligible(k,id)) return;
   if (k === 'job') { const a = S.applications.find(x => x.id === id); if (a.status === 'shortlist') { return apprDo(`${a.name}: ડેમો લેસન ${fmtDate(nextSchoolDay(today(), 2))} ૧૨:૩૦ — ડેમો SMS`, () => { if (!moveJob(a, 'interview', '', 'principal')) return false; a.slot = nextSchoolDay(today(), 2) + 'T12:30'; sendSms(a.mobile, `આનંદવન શાળા: ડેમો લેસન ${fmtDate(a.slot.slice(0, 10))} ૧૨:૩૦ વાગ્યે. અરજી ${gu(a.id)}.`, 'job'); log('job.interview', `${a.name} — ડેમો લેસન ${a.slot}`, a.id); audit('edit', 'application', a.id, { fields: ['status'], purpose: 'interview' }); }); } return ACT.jobOpen({ dataset: { id } }); }
   if (k === 'conc') { const c = S.concessions.find(x => x.id === id); return apprDo(`ફી રાહત મંજૂર — ${shortName(stu(c.studentId))}`, () => concDo(c, 'approved', '')); }
   if (k === 'adm') { const e = S.enquiries.find(x => x.id === id); return apprDo(`${e.childName}: પ્રવેશ મંજૂર`, () => enqDo(e, 'approved', '')); }
   if (k === 'priv') { const r = S.dataRequests.find(x => x.id === id); return apprDo(`${r.id}: મંજૂર — કારકુન અમલ કરશે`, () => { dprStatus(r, 'approved', '', 'principal'); notify('clerk', 'privacy', r.id, `ગોપનીયતા વિનંતી ${gu(r.id)} મંજૂર — અમલ કરો`, '#/clerk/privacy'); }); }
 };
 ACT.apprReject = el => {
-  const id = el.dataset.id, k = el.dataset.k; const inp = $('#rj-' + id); const why = inp ? inp.value.trim().slice(0, 140) : '';
-  if (!why) { if (inp) { inp.setAttribute('aria-invalid', 'true'); inp.focus(); } return; }
-  UI.apprRej = null;
+  const id = el?.dataset?.id, k = el?.dataset?.k; if(!principalScope('principal/approvals') || !apprEligible(k,id)) return; const inp = $('#rj-' + id); const why = inp ? inp.value.trim() : '';
+  if (!why || why.length>140) { if (inp) { inp.setAttribute('aria-invalid', 'true'); inp.focus(); } return; }
   if (k === 'conc') { const c = S.concessions.find(x => x.id === id); return apprDo('ફી રાહત નામંજૂર', () => concDo(c, 'rejected', why)); }
   if (k === 'adm') { const e = S.enquiries.find(x => x.id === id); return apprDo(`${e.childName}: નામંજૂર`, () => enqDo(e, 'rejected', why)); }
   if (k === 'job') { const a = S.applications.find(x => x.id === id); return apprDo(`${a.name}: અરજી નામંજૂર`, () => { if (!moveJob(a, 'rejected', why, 'principal')) return false; a.decisionNote = why; log('job.reject', `${a.name} — અસ્વીકાર · કારણ: ${why}`, a.id); audit('edit', 'application', a.id, { fields: ['status'], purpose: 'rejected' }); }); }
   if (k === 'priv') { const r = S.dataRequests.find(x => x.id === id); return apprDo(`${r.id}: અસ્વીકાર`, () => dprStatus(r, 'declined', why, 'principal')); }
 };
 ACT.apprBatch = () => {
+  if(!principalScope('principal/approvals')) return;
   const list = apprItems().filter(x => x.k === 'adm' && x.full); if (!list.length) return;
+  apprBatchReview={store:S,records:list.map(x=>[x.id,JSON.stringify(S.enquiries.find(e=>e.id===x.id))])};
   openDlg('દસ્તાવેજ પૂરા — પ્રવેશ મંજૂર કરો?', `<p>આ ${gu(list.length)} અરજીઓના બધા જરૂરી દસ્તાવેજ જમા છે:</p><ul class="list">${list.map(x => `<li>${icon('form')}<span class="grow">${esc(x.title)}</span>${x.ev.slice(0, 1).map(([c, t]) => `<span class="chip ${c}">${t}</span>`).join('')}</li>`).join('')}</ul><p class="small muted">દસ્તાવેજ બાકી હોય તેવી અરજીઓ આ યાદીમાં નથી — તે અલગથી જુઓ.</p>`,
-    `<button class="btn ghost" data-act="closeDlg">રદ કરો</button><button class="btn pri" data-act="apprBatchGo">${icon('check')} ${gu(list.length)} મંજૂર કરો</button>`);
+    `<button class="btn ghost" data-act="closeDlg">રદ કરો</button><button class="btn pri" data-act="apprBatchGo">${icon('check')} ${gu(list.length)} મંજૂર કરો</button>`,{onClose:()=>{apprBatchReview=null;}});
 };
-ACT.apprBatchGo = () => { const ids = apprItems().filter(x => x.k === 'adm' && x.full).map(x => x.id); closeDlg(); apprDo(`${gu(ids.length)} પ્રવેશ મંજૂર`, () => { ids.forEach(id => enqDo(S.enquiries.find(e => e.id === id), 'approved', '')); }); };
+ACT.apprBatchGo = () => {
+  const review=apprBatchReview;
+  if(!principalScope('principal/approvals') || !review || review.store!==S || !$('#dlg').open) return;
+  const rows=review.records.map(([id,raw])=>S.enquiries.find(e=>e.id===id && e.status==='principal_review' && JSON.stringify(e)===raw));
+  if(rows.some(e=>!e || enqDocs(e).n!==enqDocs(e).got)) { apprBatchReview=null; closeDlg(); toast(L('યાદી બદલાઈ છે. ફરી સમીક્ષા કરો.','Batch changed. Review again.'),'bad'); return; }
+  if(apprDo(`${gu(rows.length)} પ્રવેશ મંજૂર`,()=>rows.every(e=>enqDo(e,'approved','')!==false))) { apprBatchReview=null; closeDlg(); }
+  else review.store=S;
+};
 /* notice composer audience presets (bundled fix) */
 ACT.audPreset = el => {
+  if(!principalScope('principal/notices')) return;
   const f = el.closest('form'); const v = el.dataset.v; const set = { parents: ['parent'], std: ['parent'], staff: ['teacher', 'clerk', 'trustee'], public: ['public', 'parent'] }[v] || [];
   $$('input[name=audience]', f).forEach(i => { i.checked = set.includes(i.value); }); if (v !== 'std') $$('input[name=stds]', f).forEach(i => { i.checked = false; });
   $$('[data-act=audPreset]', f).forEach(b => b.setAttribute('aria-pressed', b === el)); if (v === 'std') { const s = $('input[name=stds]', f); if (s) s.focus(); }

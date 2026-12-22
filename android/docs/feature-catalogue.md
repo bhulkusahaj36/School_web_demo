@@ -3,7 +3,7 @@
 **Purpose:** A plain-language guide to what the Android app does today, who benefits and what is coming next.  
 **Last reviewed:** 21 December 2026  
 **Delivered APK:** v0.7.1 (debug demonstration build). The GitHub source has additional approved changes since that APK; see the update register below.  
-**Reviewed source:** [main at d5227ba](https://github.com/bhulkusahaj36/School_web_demo/commit/d5227bab49f7ddd8667c7b3d8638f9079832acb8) plus [PR #24](https://github.com/bhulkusahaj36/School_web_demo/pull/24). The [P08 workload and coverage review](https://github.com/bhulkusahaj36/School_web_demo/issues/28) awaits director approval and follows the [critical sprint](https://github.com/bhulkusahaj36/School_web_demo/pull/27) in delivery; the delivered APK remains v0.7.1.
+**Reviewed source:** [main at 2f529b6](https://github.com/bhulkusahaj36/School_web_demo/commit/2f529b697fb8b6284fbc3b1b29e5f7cba28895cf), including director-approved [PR #27](https://github.com/bhulkusahaj36/School_web_demo/pull/27). The [P08 workload and coverage review (PR #29)](https://github.com/bhulkusahaj36/School_web_demo/pull/29) awaits director approval; the delivered APK remains v0.7.1.
 
 ## 1. What is Bhulku?
 
@@ -84,8 +84,8 @@ Current teacher workflows primarily demonstrate the seeded Class 5A assignment. 
 
 | Feature | What a principal can do |
 |---|---|
-| School overview | View attendance, admissions, fees and staff indicators from the fictional school records. |
-| Approvals and admissions | Review a consolidated queue and process applicable admission/office requests. |
+| School overview | View attendance, admissions, fees and staff indicators from fictional school records. Approved source (next build): enter non-detailed class attendance totals with correction reasons; dashboard rates use only recorded counts, not illustrative estimates. |
+| Approvals and admissions | Review a consolidated queue and process applicable admission/office requests. Approved source (next build): guarded reviewed batches, undo only if the exact committed state is unchanged, and retry on failed local save. |
 | Notices | Prepare school notices and see demo readership/acknowledgements. |
 | Academic calendar and timetable | Manage school events, prepare a clash-checked timetable and publish or restore demo schedules. Awaiting approval (P08): published weekly template load, this week’s valid assigned and reported-taken substitutions, uncovered periods and unknown attendance. Alternative plans remain separate; not worked hours or a payroll record. |
 | Grades | Configure available grading bands. |
@@ -137,7 +137,8 @@ All of these examples are on-device demonstrations, not communication between in
 
 | Release / change | Stakeholder-visible update | Delivery status |
 |---|---|---|
-| [Issue #28: P08 workload and coverage](https://github.com/bhulkusahaj36/School_web_demo/issues/28) | Read-only workload overview in the Published timetable tab. Dated counts use the current published version and school days; invalid, conflicting and stale substitution records do not count as valid coverage. Unknown attendance is not inferred as absence; periods before the current effective date are excluded. | Awaiting approval; no new APK. Delivery follows critical sprint PR #27. Other high-priority Principal gaps remain open. |
+| [PR #29: P08 workload and coverage](https://github.com/bhulkusahaj36/School_web_demo/pull/29) ([issue #28](https://github.com/bhulkusahaj36/School_web_demo/issues/28)) | Read-only workload overview in the Published timetable tab. Dated counts use the current published version and school days; invalid, conflicting and stale substitution records do not count as valid coverage. Unknown attendance is not inferred as absence; periods before the current effective date are excluded. | Awaiting approval; no new APK. Other high-priority Principal gaps remain open. |
+| [PR #27: principal critical sprint](https://github.com/bhulkusahaj36/School_web_demo/pull/27) ([issue #26](https://github.com/bhulkusahaj36/School_web_demo/issues/26)) | Explicit section totals, truthful attendance coverage, safer principal approval batches, conditional undo, and guarded local saves for approvals, admissions, notices, grades and selected recruitment actions. | Director approved and merged; next build, no new APK. Partial critical scope: timetable, staff attendance/leave, other clerk/trustee write paths and wider transaction integrity still require review. |
 | [PR #24: leave-safe drafts](https://github.com/bhulkusahaj36/School_web_demo/pull/24) | Prevent loss of unrelated attendance work during leave approval; safer failed-save recovery. | Director approved; merged, next build upon PR #24 merge. No new APK delivered. |
 | [PR #23: explicit marking](https://github.com/bhulkusahaj36/School_web_demo/pull/23) | Teachers actively mark attendance or confirm bulk present; incomplete marks cannot become official attendance. | Merged, next build. |
 | [v0.7.1 / PR #22](https://github.com/bhulkusahaj36/School_web_demo/pull/22) | Recover interrupted attendance drafts and avoid false success on failed attendance submission. | Delivered debug APK. |
@@ -153,6 +154,7 @@ For detailed engineering and version information, see the [Android README](../RE
 
 | Priority | Proposed improvement | Intended benefit |
 |---|---|---|
+| Critical | Complete principal calendar/timetable, staff leave/attendance, remaining clerk/trustee transaction guards. | No unsupported assurance of all-action durability or production permissions. |
 | Critical | Reliable saves across remaining teacher workflows; truthful success/error messages and retry. | Avoid lost work and inaccurate records. |
 | Critical | Validation of marks, missing/absent/excused/zero distinctions, reviewed assessment drafts and published results. | Families receive more trustworthy academic information. |
 | Critical | Realistic synthetic teacher/class/subject assignments and action-level access checks. | Demonstrate correct scope for more than one teacher/class. |

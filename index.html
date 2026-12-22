@@ -1550,12 +1550,20 @@ function attStats(sid, from, to) {
   let P = 0, A = 0, Lv = 0; Object.keys(recs).forEach(d => { if ((from && d < from) || (to && d > to)) return; const c = recordMark(recs[d],sid); if (c === 'P') P++; else if (c === 'A') A++; else if (c === 'L') Lv++; });
   const n = P + A + Lv; return { P, A, L: Lv, n, pct: n ? Math.round(P * 1000 / n) / 10 : 0 };
 }
+const aggregateToday = id => S.attendanceEntered?.[id]?.[today()];
 function sectionToday(secId) {
-  const T = today(); const sec = S.sections.find(s => s.id === secId);
-  if (sec.detailed) { const r = (S.attendance[secId] || {})[T]; if (!attMarks(r)) return null; const P = (r.marks.match(/P/g) || []).length; const n = (r.marks.match(/[PAL]/g) || []).length; return { pct: n ? P / n : 0, P, n, A: (r.marks.match(/A/g) || []).length, L: (r.marks.match(/L/g) || []).length }; }
-  const v = (S.attendanceAgg[secId] || {})[T]; if (v == null) return null; const n = secCount(sec); return { pct: v, P: Math.round(v * n), n };
+  const sec=S.sections.find(s=>s.id===secId); if(!sec || !isSchoolDay(today())) return null;
+  if(sec.detailed) {
+    const r=S.attendance[secId]?.[today()]; if(!attIds(r)) return null;
+    const P=(r.marks.match(/P/g)||[]).length,A=(r.marks.match(/A/g)||[]).length,L=(r.marks.match(/L/g)||[]).length,n=P+A+L;
+    return {P,A,L,n,pct:n?P/n:null};
+  }
+  const r=aggregateToday(secId);
+  if(!r || r.v!==1 || r.by!=='T00' || r.day!==today() || r.sec!==secId || ![r.P,r.A,r.L,r.n].every(x=>Number.isSafeInteger(x)&&x>=0) || r.P+r.A+r.L!==r.n) return null;
+  return {...r,pct:r.n?r.P/r.n:null};
 }
-function schoolToday() { let P = 0, n = 0, marked = 0; S.sections.forEach(s => { const t = sectionToday(s.id); if (t) { P += t.P; n += t.n; marked++; } }); return { P, n, pct: n ? P / n : 0, marked, total: S.sections.length }; }
+function schoolToday() { let P=0,n=0,marked=0; S.sections.forEach(s=>{const t=sectionToday(s.id);if(t){P+=t.P;n+=t.n;marked++;}});return {P,n,pct:n?P/n:null,marked,total:S.sections.length}; }
+
 
 /* fees */
 const ledger = sid => S.feeLedger[sid];
@@ -1910,7 +1918,7 @@ ACT.closeDlg = () => closeDlg();
 ACT.confirmOk = () => { const f = confirmFn; confirmFn = null; closeDlg(); if (f) f(); };
 ACT.rolePicker = () => rolePicker();
 ACT.setRole = el => {
-  const r = el.dataset.role; UI.att = null; SES.role = r; saveSession(); closeDlg(); clearPrint();
+  const r = el.dataset.role; principalInvalidate(); UI.att = null; SES.role = r; saveSession(); closeDlg(); clearPrint();
   const unread = bellUnread(r);
   toast(`હવે આપ ${ROLES[r].gu} (${ROLES[r].who}) તરીકે છો${unread ? ' · ' + gu(unread) + ' નવા સંદેશ' : ''}`, 'ok');
   if (el.dataset.stay) rerender(); else go(ROLES[r].home);
@@ -1959,8 +1967,8 @@ function wireEvents() {
   });
   $('#dlg').addEventListener('close', () => { const f = dlgOnClose; dlgOnClose = null; if (f) f(); });
   $('#dlg').addEventListener('click', e => { if (e.target === $('#dlg')) closeDlg(); });
-  window.addEventListener('hashchange', () => { closeDlg(); render(); });
-  window.addEventListener('storage', e => { if (e.key === KEY) { try { const o = JSON.parse(e.newValue); if (!o || o.v !== STORE_V) return; migrateAttendance(o); S = o; UI.att = null; UI.attDraftSaved=true; rerender(); toast('બીજી ટૅબમાં ફેરફાર થયો — પાનું તાજું કર્યું'); } catch (err) { /* ignore */ } } });
+  window.addEventListener('hashchange', () => { principalInvalidate(); closeDlg(); render(); });
+  window.addEventListener('storage', e => { if (e.key === KEY) { try { const o = JSON.parse(e.newValue); if (!o || o.v !== STORE_V) return; migrateAttendance(o); principalInvalidate(); S = o; UI.att = null; UI.attDraftSaved=true; rerender(); toast('બીજી ટૅબમાં ફેરફાર થયો — પાનું તાજું કર્યું'); } catch (err) { /* ignore */ } } });
 }
 function formData(f) { const o = {}; new FormData(f).forEach((v, k) => { if (k in o) { o[k] = [].concat(o[k], v); } else o[k] = v; }); return o; }
 function fieldErr(form, name, msg) {
@@ -2175,6 +2183,7 @@ function lockTick() {
 }
 ACT.lockStay = () => { LOCK.warnLeft = 0; LOCK.last = Date.now(); closeDlg(); };
 function doLock(how) {
+  principalInvalidate();
   LOCK.warnLeft = 0; LOCK.locked = true; LOCK.hash = location.hash || '#/'; LOCK.err = '';
   if ($('#dlg').open) closeDlg(); audit('lock', 'session', ME[SES.role], { note: how === 'manual' ? 'હાથે લૉક' : 'નિષ્ક્રિયતા' }); save(); render();
 }
@@ -2196,7 +2205,7 @@ FORMS.unlock = (form, d) => {
   toast('ફરી ખોલ્યું', 'ok');
 };
 ACT.resumeYes = () => { RESUME = false; touchActive(); render(); };
-ACT.logout = () => { UI.att = null; RESUME = false; LOCK.locked = false; SES.role = 'visitor'; saveSession(); closeDlg(); clearPrint(); go(''); toast('બહાર નીકળ્યા — ફોન બીજાને આપી શકો', 'ok'); };
+ACT.logout = () => { principalInvalidate(); UI.att = null; RESUME = false; LOCK.locked = false; SES.role = 'visitor'; saveSession(); closeDlg(); clearPrint(); go(''); toast('બહાર નીકળ્યા — ફોન બીજાને આપી શકો', 'ok'); };
 /* render guard: locked or resume → no portal data in the DOM */
 const renderRaw = render;
 render = function () {
@@ -3767,6 +3776,38 @@ VIEWS['teacher/notices'] = { title: 'સૂચનાઓ', en: 'Notices', render(
    PRINCIPAL
    ========================================================= */
 function lastAckNotice() { return sortNotices(S.notices.filter(n => n.ackRequired)).sort((a, b) => a.publishedAt < b.publishedAt ? 1 : -1)[0]; }
+// Principal enters section totals only; no fabricated learner records.
+const aggregateSec=id=>S.sections.find(s=>s.id===id&&!s.detailed);
+ACT.sectionEntry = el=>{
+  if(!principalScope('principal') || !isSchoolDay(today())) return;
+  const sec=aggregateSec(el?.dataset?.id); if(!sec) return;
+  const rec=sectionToday(sec.id), n=secCount(sec), old=aggregateToday(sec.id);
+  aggregateReview={store:S,id:sec.id,day:today(),n,base:JSON.stringify(old)};
+  openDlg(L('વર્ગની હાજરી','Section attendance'),`<p>${secLabel(sec.id)} · ${fmtDate(today())} · ${L('નોંધાયેલા વિદ્યાર્થીઓ','Enrolment')}: ${gu(n)}</p><p class="small muted">${L('ફક્ત વર્ગની કુલ સંખ્યા. વ્યક્તિગત હાજરી નહીં.','Section totals only, not individual attendance.')}</p>
+    ${['P','A','L'].map((c,i)=>`<div class="f"><label for="agg-${c}">${attLabel(c)}</label><input id="agg-${c}" inputmode="numeric" value="${rec?gu(rec[c]):''}" required></div>`).join('')}
+    ${old?`<div class="f"><label for="agg-why">${L('સુધારાનું કારણ (જરૂરી)','Correction reason (required)')}</label><input id="agg-why" maxlength="160" required></div>`:''}<p id="agg-err" role="alert" class="err"></p>`,`<button class="btn ghost" data-act="closeDlg">${L('રદ','Cancel')}</button><button class="btn pri" data-act="sectionSave">${L('સાચવો','Save')}</button>`,{onClose:()=>{aggregateReview=null;}});
+};
+ACT.sectionSave = ()=>{
+  const q=aggregateReview, sec=q&&aggregateSec(q.id), old=q&&aggregateToday(q.id);
+  if(!q || !sec || q.store!==S || !principalScope('principal') || !$('#dlg').open || today()!==q.day || !isSchoolDay(q.day) || secCount(sec)!==q.n || JSON.stringify(old)!==q.base)
+    return toast(L('વર્ગની માહિતી બદલાઈ છે. ફરી ખોલો.','Section changed. Reopen attendance.'),'bad');
+  const vals=['P','A','L'].map(c=>toAscii($('#agg-'+c)?.value||'').trim()), [P,A,Lv]=vals.map(Number), reason=($('#agg-why')?.value||'').trim();
+  if(vals.some(x=>!/^\d+$/.test(x)) || ![P,A,Lv].every(Number.isSafeInteger) || P+A+Lv!==q.n || (old&&(!reason||reason.length>160))) {
+    $('#agg-err').textContent=L('કુલ સંખ્યા મળવી જોઈએ અને સુધારાનું કારણ જરૂરી છે.','Counts must match enrolment; corrections require a reason.'); return;
+  }
+  if(old&&old.P===P&&old.A===A&&old.L===Lv&&old.n===q.n){closeDlg();return;}
+  if(!principalWrite(()=>{
+    S.attendanceEntered ||= {}; S.attendanceEntered[q.id] ||= {};
+    S.attendanceEntered[q.id][q.day]={v:1,sec:q.id,day:q.day,by:'T00',at:nowISO(),P,A,L:Lv,n:q.n,...(old?{corrections:[...(old.corrections||[]),{at:nowISO(),by:'T00',reason,before:[old.P,old.A,old.L,old.n]}]}:{})};
+    audit('edit','sectionAttendance',q.id,{fields:['counts'],note:q.day}); log('attendance.aggregate',q.id+' · '+q.day,q.id);
+  })){q.store=S;return;}
+  aggregateReview=null;closeDlg();rerender();toast(L('વર્ગની હાજરી સાચવી','Section attendance saved'),'ok');
+};
+function principalSectionRow(s,late,open) {
+  const t=sectionToday(s.id), illustration=typeof S.attendanceAgg[s.id]?.[today()]==='number';
+  const state=!open?L('આજે રજા','Closed'):t?(t.n?gu(Math.round(t.pct*100))+'% · '+gu(t.P)+'/'+gu(t.n):L('ખાલી વર્ગ','Empty class')):illustration?L('માત્ર ડેમો · નોંધ બાકી','Illustrative · not recorded'):L('નોંધ બાકી','Not recorded');
+  return `<div class="row mt"><div class="grow"><b>${secLabel(s.id)}</b><div class="small ${t&&t.n&&t.pct<.88?'err':'muted'}" ${s.id==='5A'?'data-track="pr.att.5A" data-tour="att-5a"':''}>${state}</div>${t&&t.n!==secCount(s)?`<div class="xs muted">${L('જૂની નોંધની વિદ્યાર્થી સંખ્યા','Recorded enrolment')}: ${gu(t.n)}</div>`:''}</div>${!s.detailed&&open?`<button class="btn" data-act="sectionEntry" data-id="${esc(s.id)}">${t?L('સુધારો','Correct'):L('હાજરી નોંધો','Record')}</button>`:''}</div>`;
+}
 VIEWS.principal = {
   title: 'આજની ઝલક', en: 'Today at a glance',
   render() {
@@ -3777,12 +3818,12 @@ VIEWS.principal = {
     const ln = lastAckNotice(); const ak = ln ? ackStats(ln) : null; const akR = ak ? sum(Object.values(ak).map(x => x.read)) : 0, akT = ak ? sum(Object.values(ak).map(x => x.total)) : 0;
     const smsToday = S.sms.filter(m => m.at.slice(0, 10) === T).length;
     const [a] = monthRange(0); const lowKids = roster('5A').map(s => ({ s, st: attStats(s.id, a) })).filter(x => x.st.n && x.st.pct < 75);
-    const lowSecs = S.sections.map(s => ({ s, t: sectionToday(s.id) })).filter(x => x.t && x.t.pct < .88);
+    const lowSecs = S.sections.map(s => ({ s, t: sectionToday(s.id) })).filter(x => x.t && x.t.n>0 && x.t.pct < .88);
     const concP = S.concessions.filter(c => c.status === 'pending'); const jobsP = S.applications.filter(x => ['shortlist', 'interview', 'offer'].includes(x.status));
     return pageHead(fmtLong(T), 'આજની ઝલક', 'શાળા એક નજરે — દરેક ટાઇલ પર ટૅપ કરી વિગત જુઓ.', `<button class="btn ghost" data-act="regCsv">${icon('download')} રજિસ્ટર CSV</button>`) + `
     <div class="kpis">
-      <a class="kpi ok" href="#/principal"><div class="k">આજની હાજરી <span class="demo-chip">અન્ય વર્ગો ડેમો</span></div><div class="v" data-track="pr.att.school">${open && sc.n ? gu(Math.round(sc.pct * 100)) + '%' : '—'}</div>${bdots(sc.pct * 100, 'ok')}<div class="s">${gu(sc.P)} / ${gu(sc.n)} · ${gu(sc.marked)}/${gu(sc.total)} વર્ગ</div></a>
-      <a class="kpi ${notMarked.length && late ? 'bad' : 'warn'}" href="#/principal"><div class="k">હાજરી બાકી વર્ગો</div><div class="v">${gu(open ? notMarked.length : 0)}</div><div class="s">${open ? (notMarked.map(s => secLabel(s.id)).join(', ') || icon('check') + ' બધા ભરાયા') + (late && notMarked.length ? ' · ' + L('૧૧ વાગી ગયા', 'past 11:00') : '') : 'આજે રજા'}</div></a>
+      <a class="kpi ok" href="#/principal#section-attendance"><div class="k">${L('નોંધાયેલી હાજરી','Recorded attendance')}</div><div class="v" data-track="pr.att.school">${open && sc.n ? gu(Math.round(sc.pct * 100)) + '%' : '—'}</div>${sc.n?bdots(sc.pct*100,'ok'):''}<div class="s">${gu(sc.P)} / ${gu(sc.n)} · ${gu(sc.marked)}/${gu(sc.total)} વર્ગ</div></a>
+      <a class="kpi ${notMarked.length && late ? 'bad' : 'warn'}" href="#/principal#section-attendance"><div class="k">હાજરી બાકી વર્ગો</div><div class="v">${gu(open ? notMarked.length : 0)}</div><div class="s">${open ? (notMarked.map(s => secLabel(s.id)).join(', ') || icon('check') + ' બધા ભરાયા') + (late && notMarked.length ? ' · ' + L('૧૧ વાગી ગયા', 'past 11:00') : '') : 'આજે રજા'}</div></a>
       <a class="kpi acc" href="#/principal/approvals"><div class="k">મંજૂરી બાકી</div><div class="v" data-track="pr.approvals" data-tour="approvals-badge">${gu(apprCount())}</div><div class="s">પ્રવેશ · ફી રાહત · ભરતી · ગોપનીયતા</div></a>
       <a class="kpi" href="#/principal/admissions"><div class="k">પ્રવેશ મંજૂરી બાકી</div><div class="v">${gu(pendAdm.length)}</div><div class="s">આચાર્ય પાસે</div></a>
       <a class="kpi" href="#/principal"><div class="k">રજા અરજી બાકી</div><div class="v">${gu(pendLv.length)}</div><div class="s">વર્ગશિક્ષક પાસે</div></a>
@@ -3792,14 +3833,15 @@ VIEWS.principal = {
       ${savedTile()}<a class="kpi" href="#/principal/staff"><div class="k">ભરતી — મારી કાર્યવાહી</div><div class="v">${gu(jobsP.length)}</div><div class="s">શોર્ટલિસ્ટ / ઇન્ટરવ્યૂ / ઓફર</div></a>
     </div>
     <div class="g2 mt" style="align-items:start">
-      <section class="card"><div class="card-h"><h2>વર્ગ પ્રમાણે હાજરી</h2><span class="demo-chip">૫-અ સિવાય ડેમો</span></div><div class="hbars">${S.sections.map(s => { const t = sectionToday(s.id); return `<div class="hbar ${!t ? 'pend' : t.pct < .88 ? 'low' : ''}"><span>${secLabel(s.id)}</span><span class="tr">${t ? `<i style="width:${t.pct * 100}%"></i>` : ''}</span><span class="v" ${s.id === '5A' ? 'data-track="pr.att.5A" data-tour="att-5a"' : ''}>${t ? gu(Math.round(t.pct * 100)) + '%' : `<span class="chip ${late ? 'bad' : 'warn'}" style="font-size:.7rem">હજી નથી</span>`}</span></div>`; }).join('')}</div><p class="xs muted mt mb0">લાલ = ૮૮%થી ઓછી. "હજી નથી" = હાજરી ભરાઈ નથી.</p></section>
+      <section class="card" id="section-attendance"><h2>વર્ગ પ્રમાણે હાજરી</h2><p class="xs muted">${L('૫-અ શિક્ષકની નોંધ; અન્ય વર્ગો આચાર્યની કુલ નોંધ. ડેમો અંદાજ ગણતરીમાં નથી.','5A teacher record; other sections use entered totals. Illustrative estimates excluded.')}</p>${S.sections.map(s=>principalSectionRow(s,late,open)).join('')}</section>
       <div class="stack">
       <section class="card"><h2>ધ્યાન આપો</h2>${lowKids.length || lowSecs.length ? `<ul class="list">${lowKids.map(x => `<li><span class="chip bad">!</span><div class="grow"><b>${esc(shortName(x.s))}</b> (૫-અ) — આ મહિને ${gu(x.st.pct)}% હાજરી</div></li>`).join('')}${lowSecs.map(x => `<li><span class="chip warn">!</span><div class="grow">ધો. ${secLabel(x.s.id)} — આજે ${gu(Math.round(x.t.pct * 100))}%</div></li>`).join('')}</ul>` : `<div class="empty">${kolamEmpty()}<p>કોઈ ચેતવણી નથી.</p></div>`}</section>
       <section class="card"><h2>મંજૂરીઓ</h2><ul class="list">
         ${pendAdm.map(e => `<li>${icon('form')}<div class="grow"><a href="#/principal/admissions">${esc(e.childName)}</a> — ધો. ${gu(e.stdSought)} પ્રવેશ</div></li>`).join('')}
         ${concP.map(c => `<li>${icon('rupee')}<div class="grow"><a href="#/principal/approvals?k=conc">ફી રાહત: ${esc(shortName(stu(c.studentId)))}</a> — ${money(c.amount)}</div></li>`).join('')}
         ${jobsP.map(j => `<li>${icon('brief')}<div class="grow"><a href="#/principal/staff">${esc(j.name)}</a> — ${JOB_LABEL[j.status]}</div></li>`).join('')}
-        ${!pendAdm.length && !concP.length && !jobsP.length ? `<li class="empty" style="display:block">${kolamEmpty()}${icon('check')} બધું પૂર્ણ</li>` : ''}</ul></section>
+        ${(S.dataRequests||[]).some(r=>DPR_OPEN.includes(r.status))?`<li><a href="#/principal/approvals?k=priv">${L('ગોપનીયતા વિનંતીઓ','Privacy requests')}: ${gu(S.dataRequests.filter(r=>DPR_OPEN.includes(r.status)).length)}</a></li>`:''}
+        ${!apprCount() && !jobsP.length ? `<li class="empty" style="display:block">${kolamEmpty()}${icon('check')} બધું પૂર્ણ</li>` : ''}</ul></section>
       <section class="card" style="background:var(--paper-2)"><h2>બાળ સુરક્ષા ${demo()}</h2><p class="small mb0">સમિતિ: આચાર્ય, ${esc(staffBy('T08').name)}, ${esc(staffBy('T14').name)}, વાલી પ્રતિનિધિ (કાલ્પનિક). POCSO કલમ ૧૯: બાળ શોષણની જાણ થાય તો તરત પોલીસને જણાવવું ફરજિયાત. સ્ટાફ પોલીસ વેરિફિકેશન: ${gu(S.staff.length)}/${gu(S.staff.length)} (ડેમો). ચાઇલ્ડલાઇન ૧૦૯૮.</p></section>
       </div></div>`;
   }
@@ -3822,15 +3864,17 @@ VIEWS['principal/admissions'] = {
   }
 };
 ACT.enqDecide = el => {
-  const e = S.enquiries.find(x => x.id === el.dataset.id); const v = el.dataset.v; const inp = $('#dn-' + e.id); const note = inp ? inp.value.trim().slice(0, 150) : '';
-  if (v !== 'approved' && !note) { inp.setAttribute('aria-invalid', 'true'); inp.focus(); toast('કારણ લખવું જરૂરી છે', 'bad'); return; }
-  commit(() => {
-    if (!moveEnq(e, v, note, 'principal')) return; if (v !== 'approved') e.decisionNote = note;
+  if(!principalScope('principal/admissions')) return;
+  const e = S.enquiries.find(x => x.id === el?.dataset?.id), v=el?.dataset?.v; if(!e || !['principal_review','waitlisted'].includes(e.status) || !ENQ_NEXT[e.status].includes(v)) return;
+  const inp=$('#dn-'+e.id), note=inp?.value.trim()||'';
+  if ((v !== 'approved' && !note) || note.length>150) { inp?.setAttribute('aria-invalid', 'true'); inp?.focus(); toast('કારણ લખવું જરૂરી છે', 'bad'); return; }
+  if(!principalWrite(() => {
+    if (!moveEnq(e, v, note, 'principal')) return false; if (v !== 'approved') e.decisionNote = note;
     const sms = v === 'approved' ? 'પ્રવેશ મંજૂર. ફી ભરી પ્રવેશ નિશ્ચિત કરો.' : v === 'waitlisted' ? 'અરજી રાહ યાદીમાં છે. કારણ: ' + note : 'પ્રવેશ શક્ય નથી. કારણ: ' + note;
     sendSms(e.mobile, `આનંદવન શાળા (${gu(e.id)}): ${sms}`, 'enquiry');
     notify('clerk', 'admission', e.id, `આચાર્ય: ${e.childName} — ${ENQ_LABEL[v]}`, '#/clerk');
-    log('admission.' + v, `${e.childName} — ${ENQ_LABEL[v]}`, e.id);
-  });
+    log('admission.' + v, `${e.childName} — ${ENQ_LABEL[v]}`, e.id); audit('edit','enquiry',e.id,{fields:['status'],purpose:v});
+  }))return; rerender();
   toast(`${e.childName}: ${ENQ_LABEL[v]}`, 'ok');
 };
 
@@ -3858,26 +3902,26 @@ function waText(n) { return `*${brandName()}*\n${n.title}\n\n${n.body}\n\n— �
 function ntPreview() { const t = $('#nt-t'), b = $('#nt-b'), p = $('#ntprev'); if (!p) return; p.textContent = (t.value || b.value) ? waText({ title: t.value, body: b.value, publishedAt: nowISO() }) : '—'; }
 INP.ntPrev = ntPreview;
 FORMS.notice = (form, d) => {
-  clearErrs(form); const aud = [].concat(d.audience || []); let bad = null;
+  if(!principalScope('principal/notices')) return;
+  clearErrs(form); const aud = [...new Set([].concat(d.audience || []))]; let bad = null;
   if (!String(d.title || '').trim()) { fieldErr(form, 'title', 'શીર્ષક લખો.'); bad = bad || 'title'; }
   if (!String(d.body || '').trim()) { fieldErr(form, 'body', 'વિગત લખો.'); bad = bad || 'body'; }
-  if (!aud.length) { toast('ઓછામાં ઓછું એક જૂથ પસંદ કરો', 'bad'); bad = bad || 'audience'; }
+  if (!aud.length || aud.some(a=>!Object.hasOwn(AUD,a)) || !Object.hasOwn(NOTICE_CAT,d.category) || [].concat(d.stds||[]).some(n=>!['1','2','3','4','5','6','7','8'].includes(String(n)))) { toast('ઓછામાં ઓછું એક જૂથ પસંદ કરો', 'bad'); bad = bad || 'audience'; }
   if (bad) { const el = form.querySelector(`[name="${bad}"]`); el && el.focus(); return; }
-  const id = 'NT-' + pad(++S.meta.counters.notice, 4);
-  commit(() => {
+  if(!principalWrite(() => {
+    const id = 'NT-' + pad(++S.meta.counters.notice, 4);
     const n = { id, title: d.title.trim().slice(0, 100), body: d.body.trim().slice(0, 1000), category: d.category, audience: aud, stds: [].concat(d.stds || []).map(Number), sections: [], pinned: !!d.pinned, ackRequired: !!d.ack, by: 'T00', publishedAt: nowISO(), acks: [], seededAckPct: {} };
     S.notices.push(n);
     aud.filter(a => a !== 'public').forEach(r => { const probe = r === 'parent' || r === 'student' ? canSee(n, r) : true; if (probe) notify(r, 'notice', id, 'નવી સૂચના: ' + n.title, '#/' + r + '/notices'); });
     if (aud.includes('parent')) { const secs = scopeStudents(n); const det = secs.some(s => s.id === '5A') ? roster('5A') : []; det.forEach(s => sendSms(s.parentPhone, `આનંદવન શાળા: ${n.title}`, 'notice')); const rest = sum(secs.map(secCount)) - det.length; if (rest > 0) sendSms(`+${gu(rest)} અન્ય વાલીઓ (સારાંશ)`, `આનંદવન શાળા: ${n.title}`, 'notice'); }
     log('notice.publish', 'સૂચના પ્રકાશિત: ' + n.title, id);
-  });
+  }))return; rerender();
   toast('સૂચના પ્રકાશિત થઈ', 'ok');
 };
 ACT.remind = el => {
-  const n = S.notices.find(x => x.id === el.dataset.id); const st = ackStats(n);
+  if(!principalScope('principal/notices')) return; const n=S.notices.find(x=>x.id===el?.dataset?.id); if(!n)return; const st=ackStats(n);
   if (n.lastRemindAt && Date.now() - new Date(n.lastRemindAt).getTime() < 864e5) { toast('આજે યાદ મોકલાઈ ગઈ છે (' + fmtDT(n.lastRemindAt) + '). ૨૪ કલાક પછી ફરી મોકલી શકાશે.', 'bad'); return; }
-  n.lastRemindAt = nowISO();
-  commit(() => { let c = 0; if (st.parent && st.parent.unread) st.parent.unread.forEach(s => { sendSms(s.parentPhone, `આનંદવન શાળા — યાદી: "${n.title}" વાંચીને પોર્ટલમાં "વાંચ્યું" દબાવો.`, 'reminder'); c++; }); const other = st.parent ? st.parent.total - st.parent.read - (st.parent.unread || []).length : 0; if (other > 0) sendSms(`+${gu(other)} અન્ય વાલીઓ (સારાંશ)`, `યાદી: ${n.title}`, 'reminder'); log('notice.remind', `યાદી મોકલી: ${n.title} (${c} + ${other})`, n.id); });
+  if(!principalWrite(() => { n.lastRemindAt=nowISO(); let c = 0; if (st.parent && st.parent.unread) st.parent.unread.forEach(s => { sendSms(s.parentPhone, `આનંદવન શાળા — યાદી: "${n.title}" વાંચીને પોર્ટલમાં "વાંચ્યું" દબાવો.`, 'reminder'); c++; }); const other = st.parent ? st.parent.total - st.parent.read - (st.parent.unread || []).length : 0; if (other > 0) sendSms(`+${gu(other)} અન્ય વાલીઓ (સારાંશ)`, `યાદી: ${n.title}`, 'reminder'); log('notice.remind', `યાદી મોકલી: ${n.title} (${c} + ${other})`, n.id); }))return; rerender();
   toast('ન વાંચનાર વાલીઓને યાદ-સંદેશ મોકલ્યો (ડેમો SMS)', 'ok');
 };
 
@@ -3896,11 +3940,11 @@ function jobKanban(role) {
   const cols = JOB_STEPS.map(([k, t]) => [k, t, S.applications.filter(a => a.status === k)]); const rej = S.applications.filter(a => a.status === 'rejected');
   return `<div class="kanban" role="list">${cols.map(([k, t, list]) => `<div class="kcol" role="listitem"><h3><span>${esc(t)}</span><span>${gu(list.length)}</span></h3>${list.map(a => `<button class="kitem" data-act="jobOpen" data-id="${a.id}"><b>${esc(a.name)}</b><span class="xs muted">${esc((vacBy(a.vacancyId) || {}).title || '')}</span><span class="meta"><span class="chip">${esc(a.tet)}</span><span class="chip">${gu(a.exp)} વર્ષ</span>${a.slot && k === 'interview' ? `<span class="chip info">${fmtDM(a.slot)} ${gu(a.slot.slice(11, 16))}</span>` : ''}</span></button>`).join('') || '<p class="xs muted" style="text-align:center">ખાલી</p>'}</div>`).join('')}</div>${rej.length ? `<p class="xs muted">અસ્વીકાર: ${gu(rej.length)}</p>` : ''}`;
 }
-ACT.vacToggle = el => { const v = vacBy(el.dataset.id); commit(() => { v.status = v.status === 'open' ? 'closed' : 'open'; log('vacancy.' + v.status, `જગ્યા ${v.status === 'open' ? 'ખોલી' : 'બંધ કરી'}: ${v.title}`, v.id); }); toast(v.status === 'open' ? 'જગ્યા ખુલ્લી — કારકિર્દી પાના પર દેખાશે' : 'જગ્યા બંધ', 'ok'); };
+ACT.vacToggle = el => { if(!principalScope('principal/staff'))return; const v=vacBy(el?.dataset?.id); if(!v||!['open','closed'].includes(v.status))return; if(!principalWrite(() => { v.status = v.status === 'open' ? 'closed' : 'open'; log('vacancy.' + v.status, `જગ્યા ${v.status === 'open' ? 'ખોલી' : 'બંધ કરી'}: ${v.title}`, v.id); }))return; rerender(); toast(v.status === 'open' ? 'જગ્યા ખુલ્લી — કારકિર્દી પાના પર દેખાશે' : 'જગ્યા બંધ', 'ok'); };
 FORMS.vacancy = (form, d) => {
+  if(!principalScope('principal/staff')||!['૧–૫','૬–૮','૧–૮'].includes(d.stds)|| (d.lastDate&&(!leaveDateOK(d.lastDate)||d.lastDate<today())))return;
   clearErrs(form); if (!String(d.title || '').trim()) { fieldErr(form, 'title', 'હોદ્દો લખો.'); form.title.focus(); return; } if (!String(d.eligibility || '').trim()) { fieldErr(form, 'eligibility', 'પાત્રતા લખો.'); return; }
-  const id = 'VAC-' + pad(++S.meta.counters.vac, 3);
-  commit(() => { S.vacancies.unshift({ id, title: d.title.trim().slice(0, 60), subject: String(d.subject || '').trim().slice(0, 40) || '—', stds: d.stds, posts: 1, eligibility: d.eligibility.trim().slice(0, 100), salary: String(d.salary || '').slice(0, 40), status: 'open', postedAt: today(), lastDate: d.lastDate || addDays(today(), 21) }); log('vacancy.post', 'નવી જગ્યા: ' + d.title, id); });
+  if(!principalWrite(() => { const id='VAC-'+pad(++S.meta.counters.vac,3); S.vacancies.unshift({ id, title: d.title.trim().slice(0, 60), subject: String(d.subject || '').trim().slice(0, 40) || '—', stds: d.stds, posts: 1, eligibility: d.eligibility.trim().slice(0, 100), salary: String(d.salary || '').slice(0, 40), status: 'open', postedAt: today(), lastDate: d.lastDate || addDays(today(), 21) }); log('vacancy.post', 'નવી જગ્યા: ' + d.title, id); }))return; rerender();
   toast('જગ્યા જાહેર — કારકિર્દી પાના પર દેખાય છે', 'ok');
 };
 function jobDetail(a) {
@@ -3919,34 +3963,56 @@ function jobDetail(a) {
   <p class="xs muted mt mb0">${esc(HIRE_NOTE)}</p>`;
 }
 ACT.jobOpen = el => { const a = S.applications.find(x => x.id === el.dataset.id); if (!a || !canMe('applicant', a)) return; openDlg(esc(a.name), jobDetail(a), '', { wide: true }); };
-function jobRefresh(a) { save(); if ($('#dlg').open) openDlg(esc(a.name), jobDetail(a), '', { wide: true, onClose: () => rerender() }); else rerender(); }
-CHG.jobDoc = el => { const a = S.applications.find(x => x.id === el.dataset.id); a.docs[el.dataset.k] = el.checked ? 'received' : 'pending'; save(); };
+const jobScope=(role,...paths)=>SES.role===role && !LOCK.locked && !RESUME && paths.includes(route().path);
+CHG.jobDoc=el=>{const a=S.applications.find(x=>x.id===el?.dataset?.id),k=el?.dataset?.k;if(!jobScope('clerk','clerk/hiring')||!a||!['new','verify'].includes(a.status)||!['degree','tet','exp','id'].includes(k))return;if(!principalWrite(()=>{a.docs[k]=el.checked?'received':'pending';}))el.checked=!el.checked;};
 CHG.pvOk = el => { $('#joinBtn').disabled = !el.checked; };
 ACT.jobMove = el => {
-  const a = S.applications.find(x => x.id === el.dataset.id); const to = el.dataset.to;
+  const a = S.applications.find(x => x.id === el?.dataset?.id), to=el?.dataset?.to;
+  if(!jobScope('clerk','clerk/hiring')||!a||!((a.status==='new'&&to==='verify')||(a.status==='verify'&&to==='shortlist')))return;
   if (to === 'shortlist' && Object.values(a.docs).some(x => x !== 'received')) { toast('બધા દસ્તાવેજ ટિક કરો', 'bad'); return; }
-  if (!moveJob(a, to, '', SES.role)) return;
+  if(!principalWrite(()=>{if (!moveJob(a, to, '', SES.role)) return false;
   if (to === 'shortlist') notify('principal', 'job', a.id, `ભરતી: ${a.name} — દસ્તાવેજ ચકાસ્યા, શોર્ટલિસ્ટ માટે`, '#/principal/staff');
-  log('job.' + to, `${a.name} → ${JOB_LABEL[to]}`, a.id); toast(`${a.name}: ${JOB_LABEL[to]}`, 'ok'); jobRefresh(a);
+  log('job.' + to, `${a.name} → ${JOB_LABEL[to]}`, a.id);}))return; toast(`${a.name}: ${JOB_LABEL[to]}`, 'ok'); jobSaved(a);
 };
-ACT.jobSlot = el => { const a = S.applications.find(x => x.id === el.dataset.id); const d = $('#sl-d').value, t = $('#sl-t').value; if (!d || !t) return toast('તારીખ અને સમય પસંદ કરો', 'bad'); if (!moveJob(a, 'interview', '', 'principal')) return; a.slot = d + 'T' + t; sendSms(a.mobile, `આનંદવન શાળા: ડેમો લેસન ${fmtDate(d)} ${gu(t)} વાગ્યે. અરજી ${gu(a.id)}.`, 'job'); log('job.interview', `${a.name} — ડેમો લેસન ${d} ${t}`, a.id); toast('સમય નક્કી — ઉમેદવારને ડેમો SMS', 'ok'); jobRefresh(a); };
-ACT.jobToTrustee = el => { const a = S.applications.find(x => x.id === el.dataset.id); const sal = +toAscii($('#rb-sal').value).replace(/\D/g, ''); if (!sal || sal < 5000 || sal > 200000) return toast('યોગ્ય પગાર લખો', 'bad'); a.rubric = {}; RUBRIC.forEach(([k]) => a.rubric[k] = +$('#rb-' + k).value); a.salary = sal; if (!moveJob(a, 'trustee', '', 'principal')) return; notify('trustee', 'job', a.id, `ભરતી મંજૂરી: ${a.name} (પગાર ${money(sal)})`, '#/trustee/hiring'); log('job.trustee', `${a.name} — ટ્રસ્ટી મંજૂરી માટે`, a.id); toast('ટ્રસ્ટીને મંજૂરી માટે મોકલ્યું', 'ok'); jobRefresh(a); };
-ACT.jobTrustee = el => { const a = S.applications.find(x => x.id === el.dataset.id); const v = el.dataset.v; const note = ($('#tr-n') && $('#tr-n').value.trim()) || ''; if (!moveJob(a, v, note, 'trustee')) return; notify('principal', 'job', a.id, `ટ્રસ્ટી: ${a.name} — ${v === 'offer' ? 'પગાર અને જગ્યા મંજૂર, નિમણૂક પત્ર આપો' : 'પાછું મોકલ્યું'}`, '#/principal/staff'); log('job.' + v, `${a.name} — ${JOB_LABEL[v]}`, a.id); toast(v === 'offer' ? 'મંજૂર — આચાર્ય નિમણૂક પત્ર આપશે' : 'આચાર્યને પાછું મોકલ્યું', 'ok'); jobRefresh(a); };
-ACT.jobReject = el => { const a = S.applications.find(x => x.id === el.dataset.id); const r = $('#rj-n').value.trim(); if (!r) { $('#rj-n').setAttribute('aria-invalid', 'true'); return toast('કારણ જરૂરી છે', 'bad'); } if (!moveJob(a, 'rejected', r, SES.role)) return; a.decisionNote = r; log('job.reject', `${a.name} — અસ્વીકાર`, a.id); toast('અરજી નામંજૂર કરી', 'ok'); jobRefresh(a); };
+const principalJob=el=>principalScope('principal/staff','principal/approvals') && S.applications.find(a=>a.id===el?.dataset?.id);
+const jobSaved=a=>{if($('#dlg').open)openDlg(esc(a.name),jobDetail(a),'',{wide:true,onClose:()=>rerender()});else rerender();};
+ACT.jobSlot = el=>{
+  const a=principalJob(el),d=$('#sl-d')?.value,t=$('#sl-t')?.value;
+  if(!a||a.status!=='shortlist'||!leaveDateOK(d)||d<today()||!/^([01]\d|2[0-3]):[0-5]\d$/.test(t||''))return;
+  if(!principalWrite(()=>{if(!moveJob(a,'interview','','principal'))return false;a.slot=d+'T'+t;sendSms(a.mobile,`આનંદવન શાળા: ડેમો લેસન ${fmtDate(d)} ${gu(t)} વાગ્યે. અરજી ${gu(a.id)}.`,'job');log('job.interview',a.name+' — '+a.slot,a.id);}))return;
+  toast('સમય નક્કી — ઉમેદવારને ડેમો SMS','ok');jobSaved(a);
+};
+ACT.jobToTrustee = el=>{
+  const a=principalJob(el), raw=toAscii($('#rb-sal')?.value||'').trim(),sal=Number(raw),rubric=Object.fromEntries(RUBRIC.map(([k])=>[k,+($('#rb-'+k)?.value)]));
+  if(!a||a.status!=='interview'||!/^\d+$/.test(raw)||sal<5000||sal>200000||Object.values(rubric).some(n=>!Number.isInteger(n)||n<1||n>5))return toast(L('યોગ્ય મૂલ્યાંકન અને પગાર લખો','Enter valid scores and salary'),'bad');
+  if(!principalWrite(()=>{if(!moveJob(a,'trustee','','principal'))return false;a.rubric=rubric;a.salary=sal;notify('trustee','job',a.id,`ભરતી મંજૂરી: ${a.name} (પગાર ${money(sal)})`,'#/trustee/hiring');log('job.trustee',a.name,a.id);}))return;
+  toast('ટ્રસ્ટીને મંજૂરી માટે મોકલ્યું','ok');jobSaved(a);
+};
+ACT.jobTrustee=el=>{const a=S.applications.find(x=>x.id===el?.dataset?.id),v=el?.dataset?.v,note=$('#tr-n')?.value.trim()||'';
+  if(!jobScope('trustee','trustee/hiring')||a?.status!=='trustee'||!['offer','interview'].includes(v)||note.length>120)return;
+  if(!principalWrite(()=>{if(!moveJob(a,v,note,'trustee'))return false;notify('principal','job',a.id,`ટ્રસ્ટી: ${a.name} — ${JOB_LABEL[v]}`,'#/principal/staff');log('job.'+v,a.name,a.id);}))return;
+  toast(v==='offer'?'મંજૂર — આચાર્ય નિમણૂક પત્ર આપશે':'આચાર્યને પાછું મોકલ્યું','ok');jobSaved(a);
+};
+ACT.jobReject=el=>{const a=S.applications.find(x=>x.id===el?.dataset?.id),inp=$('#rj-n'),r=inp?.value.trim()||'';
+  if(!a||!(principalJob(el)&&['new','verify','shortlist','interview','trustee'].includes(a.status) || jobScope('trustee','trustee/hiring')&&a.status==='trustee'))return;
+  if(!r||r.length>120){inp?.setAttribute('aria-invalid','true');return toast('કારણ જરૂરી છે','bad');}
+  if(!principalWrite(()=>{if(!moveJob(a,'rejected',r,SES.role))return false;a.decisionNote=r;log('job.reject',a.name,a.id);}))return;
+  toast('અરજી નામંજૂર કરી','ok');jobSaved(a);
+};
 function offerDoc(a) { const v = vacBy(a.vacancyId) || {}; return `<div class="doc cert sealed">${wm()}<div class="dh"><b>આનંદવન કેળવણી મંડળ સંચાલિત<br>${esc(brandName())}</b><div class="small">${esc(S.school.address)}</div></div><p style="text-align:right">તા. ${fmtDate(today())}</p><p>પ્રતિ,<br><b>${esc(a.name)}</b></p><p><b>વિષય: નિમણૂક ઓફર — ${esc(v.title || '')}</b></p><p>આપની અરજી (${gu(esc(a.id))}), દસ્તાવેજ ચકાસણી અને ડેમો લેસન પછી ટ્રસ્ટ મંડળે આપને <b>${esc(v.title || '')}</b> તરીકે માસિક <b>${money(a.salary)}</b> (${esc(rupeeWords(a.salary))}) પગારે નિમણૂક આપવાનું મંજૂર કર્યું છે.</p><p>જોડાતાં પહેલાં પોલીસ વેરિફિકેશન અને શાળાની આચારસંહિતા પર સહી જરૂરી છે. પ્રથમ વર્ષ અજમાયશી સમયગાળો રહેશે.</p><div class="sig"><div>મંત્રી, ટ્રસ્ટ મંડળ</div><div>આચાર્ય</div></div><p class="fine">${esc(HIRE_NOTE)} નમૂનો / ડેમો — માન્ય નથી.</p>${sealSvg({ stampKey: 'offer' + a.id })}</div>`; }
-ACT.offerLetter = el => { const a = S.applications.find(x => x.id === el.dataset.id); openDlg('ઓફર લેટર', `<div class="preview">${offerDoc(a)}</div>`, `<button class="btn ghost" data-act="jobOpenBack" data-id="${a.id}">← પાછા</button><button class="btn pri" data-act="printOffer" data-id="${a.id}">${icon('print')} છાપો</button>`, { wide: true }); };
+ACT.offerLetter = el => { const a=principalJob(el);if(!a||!['offer','joined'].includes(a.status))return;openDlg('ઓફર લેટર', `<div class="preview">${offerDoc(a)}</div>`, `<button class="btn ghost" data-act="jobOpenBack" data-id="${a.id}">← પાછા</button><button class="btn pri" data-act="printOffer" data-id="${a.id}">${icon('print')} છાપો</button>`, { wide: true }); };
 ACT.jobOpenBack = el => ACT.jobOpen(el);
-ACT.printOffer = el => { const a = S.applications.find(x => x.id === el.dataset.id); printDoc(offerDoc(a)); audit('print', 'offerLetter', a.id); save(); };
+ACT.printOffer = el => { const a=principalJob(el);if(!a||!['offer','joined'].includes(a.status))return;printDoc(offerDoc(a)); audit('print', 'offerLetter', a.id); save(); };
 ACT.jobJoin = el => {
-  const a = S.applications.find(x => x.id === el.dataset.id); if (!$('#pv-ok') || !$('#pv-ok').checked) return toast('પોલીસ વેરિફિકેશન અને આચારસંહિતા પહેલાં', 'bad');
-  if (!moveJob(a, 'joined', '', 'principal')) return; const v = vacBy(a.vacancyId) || {};
+  const a=principalJob(el); if(!a||a.status!=='offer'||!vacBy(a.vacancyId))return; if (!$('#pv-ok') || !$('#pv-ok').checked) return toast('પોલીસ વેરિફિકેશન અને આચારસંહિતા પહેલાં', 'bad');
+  if(!principalWrite(()=>{ if (!moveJob(a, 'joined', '', 'principal')) return false; const v = vacBy(a.vacancyId) || {};
   const id = 'T' + pad(++S.meta.counters.staff, 2);
   const isUpper = /૬|6/.test(v.stds || '');
   S.staff.push({ id, name: a.name.split(' ').length > 2 ? a.name.split(' ')[0] + ' ' + a.name.split(' ').slice(-1)[0] : a.name, gender: a.gender, designation: 'શિક્ષક — ' + (v.title || a.subject), qualification: a.qualification, tet: a.tet, subjects: a.subject.split(/[\/,]/).map(x => x.trim()).filter(Boolean), classes: isUpper ? ['૬', '૭', '૮'] : ['૧', '૨', '૩', '૪', '૫'], exp: a.exp, joined: new Date().getFullYear(), languages: ['ગુજરાતી', 'હિન્દી'], strengths: a.note ? a.note.slice(0, 60) : 'નવા જોડાયેલ', bio: 'આનંદવન પરિવારમાં નવા જોડાયેલ શિક્ષક. ' + (a.note || ''), achievement: 'નવા જોડાયેલ — સ્વાગત!', sectionId: null, role: 'teacher', phone: a.mobile, isNew: true, conduct: true });
   a.staffId = id; a.conduct = true;
   v.status = 'closed';
   notify('clerk', 'job', a.id, `નવા શિક્ષક જોડાયા: ${a.name} — સ્ટાફ ફાઇલ બનાવો`, '#/principal/staff');
-  log('job.joined', `${a.name} સ્ટાફમાં જોડાયા`, a.id); toast(`${a.name} સ્ટાફમાં જોડાયા — "અમારા શિક્ષકો" પાના પર દેખાય છે`, 'ok'); jobRefresh(a);
+  log('job.joined', `${a.name} સ્ટાફમાં જોડાયા`, a.id); }))return; toast(`${a.name} સ્ટાફમાં જોડાયા — "અમારા શિક્ષકો" પાના પર દેખાય છે`, 'ok'); jobSaved(a);
 };
 
 function applyConcession(sid, c) {
@@ -3955,7 +4021,7 @@ function applyConcession(sid, c) {
   l.concession = { type: c.type, amount: c.amount, reason: c.reason, status: 'approved', id: c.id, at: nowISO() }; return true;
 }
 
-CHG.lockMin = el => { S.privacySettings.lockMinutes = +el.value; save(); LOCK.last = Date.now(); toast('લૉક સમય: ' + gu(el.value) + ' મિનિટ', 'ok'); };
+CHG.lockMin = el => { if(!principalScope('principal/grades') || ![1,2,5,10].includes(+el.value))return; if(!principalWrite(()=>{S.privacySettings.lockMinutes=+el.value;})){el.value=String(lockMins());return;} LOCK.last = Date.now(); toast('લૉક સમય: ' + gu(el.value) + ' મિનિટ', 'ok'); };
 VIEWS['principal/grades'] = {
   title: 'ગ્રેડ પદ્ધતિ', en: 'Grade bands',
   render() {
@@ -3965,14 +4031,15 @@ VIEWS['principal/grades'] = {
   }
 };
 FORMS.bands = (form, d) => {
+  if(!principalScope('principal/grades'))return;
   const nb = S.settings.gradeBands.map((x, i) => ({ grade: x.grade, min: +toAscii(d['min' + i]).trim(), max: +toAscii(d['max' + i]).trim() }));
-  let err = ''; if (nb.some(x => isNaN(x.min) || isNaN(x.max) || x.min > x.max || x.min < 0 || x.max > 100)) err = 'દરેક પંક્તિમાં ૦–૧૦૦ વચ્ચે, "થી" ≤ "સુધી" હોવું જોઈએ.';
+  let err = ''; if (nb.some(x => !Number.isInteger(x.min) || !Number.isInteger(x.max) || x.min > x.max || x.min < 0 || x.max > 100)) err = 'દરેક પંક્તિમાં ૦–૧૦૦ વચ્ચે, "થી" ≤ "સુધી" હોવું જોઈએ.';
   else if (nb[0].max !== 100 || nb[nb.length - 1].min !== 0) err = 'ગ્રેડ ૦ થી ૧૦૦ પૂરા આવરવા જોઈએ (A1 ૧૦૦ સુધી, E ૦ થી).';
   else for (let i = 1; i < nb.length; i++) if (nb[i].max !== nb[i - 1].min - 1) { err = `${nb[i - 1].grade} અને ${nb[i].grade} વચ્ચે ગાબડું કે ઓવરલેપ છે.`; break; }
   if (err) { $('#banderr').textContent = err; return; }
-  commit(() => { S.settings.gradeBands = nb; log('settings.grades', 'ગ્રેડ પદ્ધતિ બદલી', ''); }); toast('ગ્રેડ પદ્ધતિ સચવાઈ — પરિણામ ફરી ગણાયાં', 'ok');
+  if(!principalWrite(() => { S.settings.gradeBands = nb; log('settings.grades', 'ગ્રેડ પદ્ધતિ બદલી', ''); }))return; rerender(); toast('ગ્રેડ પદ્ધતિ સચવાઈ — પરિણામ ફરી ગણાયાં', 'ok');
 };
-ACT.bandsDefault = () => commit(() => { S.settings.gradeBands = DEFAULT_BANDS.map(b => ({ ...b })); log('settings.grades', 'ગ્રેડ પદ્ધતિ મૂળ સેટિંગ પર', ''); });
+ACT.bandsDefault=()=>{if(principalScope('principal/grades')&&principalWrite(()=>{S.settings.gradeBands=DEFAULT_BANDS.map(b=>({...b}));log('settings.grades','ગ્રેડ પદ્ધતિ મૂળ સેટિંગ પર','');}))rerender();};
 
 VIEWS['principal/sms'] = {
   title: 'SMS અને લોગ', en: 'SMS & log',
@@ -4003,17 +4070,41 @@ function apprItems() {
   return out.sort((a, b) => a.at < b.at ? 1 : -1);
 }
 function apprCount() { return apprItems().length; }
-/* undo: whole-store snapshot for 5 s (restores state, log and audit rows) */
-let UNDO = null;
-function apprDo(label, fn) {
-  const snap = JSON.stringify(S); const t = Date.now();
-  if (fn() === false) return;
-  save(); UNDO = { snap, until: t + 5000 }; rerender();
-  const box = $('#toasts'); const el = document.createElement('div'); el.className = 'toast ok';
-  el.innerHTML = `<span class="grow">${esc(label)}</span><button class="btn sm" data-act="apprUndo">${icon('undo')} પાછું લો</button>`; box.appendChild(el);
-  setTimeout(() => { if (UNDO && UNDO.until <= Date.now() + 50) UNDO = null; el.remove(); }, 5000);
+// Principal-only local transactions. Do not report success until persistence succeeds.
+const principalScope = (...paths) => SES.role==='principal' && !LOCK.locked && !RESUME && paths.includes(route().path);
+function principalWrite(fn) {
+  const before=JSON.stringify(S), ui=UI.att, draft=S.attendanceDraft, rec=S.attendance?.['5A']?.[today()];
+  try { if (fn()!==false && save()) return true; } catch(e) {}
+  S=JSON.parse(before);
+  if(ui?.draft===draft && draft) ui.draft=S.attendanceDraft; if(ui?.base===rec && rec) ui.base=S.attendance['5A'][today()];
+  toast(L('ફેરફાર સાચવાયો નથી. ફરી પ્રયાસ કરો.','Change not saved. Try again.'),'bad'); return false;
 }
-ACT.apprUndo = el => { if (!UNDO || Date.now() > UNDO.until) return toast('સમય વીતી ગયો — પાછું લઈ શકાતું નથી', 'bad'); S = JSON.parse(UNDO.snap); UNDO = null; save(); const t = el.closest('.toast'); if (t) t.remove(); rerender(); toast('નિર્ણય પાછો લીધો', 'ok'); };
+let UNDO=null, apprToken=0, apprBatchReview=null, aggregateReview=null;
+function principalInvalidate(){ UNDO=null; apprBatchReview=null; aggregateReview=null; }
+function apprDo(label,fn) {
+  if(!principalScope('principal/approvals')) return false;
+  const before=JSON.stringify(S);
+  if(!principalWrite(fn)) return false;
+  const token=++apprToken, after=JSON.stringify(S);
+  UNDO={before,after,store:S,token,until:Date.now()+5000};
+  rerender();
+  const box=$('#toasts'), el=document.createElement('div'); el.className='toast ok';
+  el.innerHTML=`<span class="grow">${esc(label)}</span><button class="btn sm" data-act="apprUndo" data-token="${token}">${icon('undo')} પાછું લો</button>`; box.appendChild(el);
+  setTimeout(()=>{ if(UNDO?.token===token) UNDO=null; el.remove(); },5000);
+  return true;
+}
+ACT.apprUndo = el => {
+  const u=UNDO;
+  if(!principalScope('principal/approvals') || !u || String(u.token)!==el?.dataset?.token || Date.now()>u.until || u.store!==S || JSON.stringify(S)!==u.after)
+    return toast(L('નિર્ણય બદલાયો છે. પાછો લઈ શકાતો નથી.','Decision changed. Undo unavailable.'),'bad');
+  if(!principalWrite(()=>{const post=S; S=JSON.parse(u.before); S.audit=post.audit; S.log=post.log; S.meta.counters=post.meta.counters; audit('edit','approval',String(u.token),{purpose:'undo'});log('approval.undo',L('નિર્ણય પાછો લીધો','Decision undone'),String(u.token));})) { u.store=S; return; }
+  UNDO=null; el.closest?.('.toast')?.remove(); rerender(); toast(L('નિર્ણય પાછો લીધો','Decision undone'),'ok');
+};
+const apprEligible=(k,id)=>['adm','conc','job','priv'].includes(k) && typeof id==='string' && /^[A-Za-z0-9_-]{1,64}$/.test(id) && ({adm:S.enquiries,conc:S.concessions,job:S.applications,priv:S.dataRequests}[k]||[]).filter(x=>x.id===id).length===1 && (
+  k==='adm'? S.enquiries.some(e=>e.id===id && e.status==='principal_review'):
+  k==='conc'? S.concessions.some(c=>c.id===id && c.status==='pending' && stu(c.studentId) && Number.isFinite(c.amount) && c.amount>0):
+  k==='job'? S.applications.some(a=>a.id===id && ['shortlist','interview'].includes(a.status)):
+  k==='priv'? S.dataRequests?.some(r=>r.id===id && DPR_OPEN.includes(r.status)):false);
 function apprCard(it) {
   const rejId = 'rj-' + it.id; const open = UI.apprRej === it.id;
   const okBtn = it.k === 'job' ? (S.applications.find(a => a.id === it.id).status === 'shortlist' ? 'ડેમો લેસન ગોઠવો' : 'રૂબ્રિક ભરો') : 'મંજૂર';
@@ -4035,10 +4126,12 @@ VIEWS['principal/approvals'] = {
       ${k === 'conc' ? `<section class="card mt"><h2>ફી રાહત — નિર્ણય લીધેલી</h2>${doneC.length ? `<div class="tw"><table class="reg"><thead><tr><th>વિદ્યાર્થી</th><th>પ્રકાર</th><th class="num">રકમ</th><th>સ્થિતિ</th></tr></thead><tbody>${doneC.map(c => `<tr><td>${esc(pname(shortName(stu(c.studentId))))}</td><td>${esc((S.settings.concessionTypes.find(x => x.key === c.type) || {}).label || c.type)}</td><td class="num">${money(c.amount)}</td><td><span class="chip ${c.status === 'approved' ? 'ok' : 'bad'}">${c.status === 'approved' ? 'મંજૂર' : 'નામંજૂર'}</span></td></tr>`).join('')}</tbody></table></div>` : `<div class="empty">${kolamEmpty()}<p>હજી કોઈ નિર્ણય નથી.</p></div>`}<p class="xs muted mb0">રાહત માત્ર શિક્ષણ ફીમાં — બાકી હપ્તાઓમાં સમાયોજિત થાય છે.</p></section>` : ''}`;
   }
 };
-ACT.apprRejOpen = el => { UI.apprRej = el.dataset.id || null; rerender(); const i = UI.apprRej && $('#rj-' + UI.apprRej); if (i) i.focus(); };
+ACT.apprRejOpen = el => { if(!principalScope('principal/approvals')) return; UI.apprRej = el.dataset.id || null; rerender(); const i = UI.apprRej && $('#rj-' + UI.apprRej); if (i) i.focus(); };
 INP.apprReason = el => { const n = el.value.trim().length; const b = el.closest('li').querySelector('[data-act=apprReject]'); if (b) b.disabled = !n; const c = $('#' + el.id + '-c'); if (c) c.textContent = gu(el.value.length) + '/૧૪૦'; };
 function concDo(c, v, note) {
-  const s = stu(c.studentId); c.status = v; c.decidedAt = nowISO(); c.note = String(note || '').slice(0, 140);
+  const s=stu(c.studentId), led=ledger(c.studentId);
+  if(c.status!=='pending'||!s||!['approved','rejected'].includes(v))return false;
+  if(v==='approved'&&(!led||s.rte||s.leftOn||led.concession||S.concessions.some(x=>x!==c&&x.studentId===c.studentId&&x.status==='approved')||!Number.isSafeInteger(c.amount)||c.amount<1||c.amount>led.heads.tuition||!S.settings.concessionTypes.some(x=>x.key===c.type)))return false; c.status = v; c.decidedAt = nowISO(); c.note = String(note || '').slice(0, 140);
   if (v === 'approved' && !applyConcession(c.studentId, c)) toast('બધા હપ્તા ભરાઈ ગયા છે — રાહત આવતા વર્ષે ગણાશે');
   notify('clerk', 'concession', c.id, `ફી રાહત ${v === 'approved' ? 'મંજૂર' : 'નામંજૂર'}: ${shortName(s)}`, '#/clerk/concessions');
   if (c.studentId === 'S507') notify('parent', 'concession', c.id, 'ફી રાહત ' + (v === 'approved' ? 'મંજૂર' : 'નામંજૂર'), '#/parent/fees');
@@ -4068,29 +4161,38 @@ function dprApply(r) {
   if (r.type === 'erasure') { if (S.health && S.health[s.id]) delete S.health[s.id]; const c = S.consents && S.consents[s.id]; if (c) ['health', 'photoInternal', 'photoWebsite', 'photoMedia'].forEach(k => { if (c.items[k].granted) { c.items[k] = { granted: false, at: nowISO(), by: 'C01', method: 'erasure' }; c.history.unshift({ at: nowISO(), key: k, granted: false, by: 'C01', note: r.id }); } }); s.aadhaar = ''; }
 }
 ACT.apprOk = el => {
-  const id = el.dataset.id, k = el.dataset.k;
+  const id = el?.dataset?.id, k = el?.dataset?.k; if(!principalScope('principal/approvals') || !apprEligible(k,id)) return;
   if (k === 'job') { const a = S.applications.find(x => x.id === id); if (a.status === 'shortlist') { return apprDo(`${a.name}: ડેમો લેસન ${fmtDate(nextSchoolDay(today(), 2))} ૧૨:૩૦ — ડેમો SMS`, () => { if (!moveJob(a, 'interview', '', 'principal')) return false; a.slot = nextSchoolDay(today(), 2) + 'T12:30'; sendSms(a.mobile, `આનંદવન શાળા: ડેમો લેસન ${fmtDate(a.slot.slice(0, 10))} ૧૨:૩૦ વાગ્યે. અરજી ${gu(a.id)}.`, 'job'); log('job.interview', `${a.name} — ડેમો લેસન ${a.slot}`, a.id); audit('edit', 'application', a.id, { fields: ['status'], purpose: 'interview' }); }); } return ACT.jobOpen({ dataset: { id } }); }
   if (k === 'conc') { const c = S.concessions.find(x => x.id === id); return apprDo(`ફી રાહત મંજૂર — ${shortName(stu(c.studentId))}`, () => concDo(c, 'approved', '')); }
   if (k === 'adm') { const e = S.enquiries.find(x => x.id === id); return apprDo(`${e.childName}: પ્રવેશ મંજૂર`, () => enqDo(e, 'approved', '')); }
   if (k === 'priv') { const r = S.dataRequests.find(x => x.id === id); return apprDo(`${r.id}: મંજૂર — કારકુન અમલ કરશે`, () => { dprStatus(r, 'approved', '', 'principal'); notify('clerk', 'privacy', r.id, `ગોપનીયતા વિનંતી ${gu(r.id)} મંજૂર — અમલ કરો`, '#/clerk/privacy'); }); }
 };
 ACT.apprReject = el => {
-  const id = el.dataset.id, k = el.dataset.k; const inp = $('#rj-' + id); const why = inp ? inp.value.trim().slice(0, 140) : '';
-  if (!why) { if (inp) { inp.setAttribute('aria-invalid', 'true'); inp.focus(); } return; }
-  UI.apprRej = null;
+  const id = el?.dataset?.id, k = el?.dataset?.k; if(!principalScope('principal/approvals') || !apprEligible(k,id)) return; const inp = $('#rj-' + id); const why = inp ? inp.value.trim() : '';
+  if (!why || why.length>140) { if (inp) { inp.setAttribute('aria-invalid', 'true'); inp.focus(); } return; }
   if (k === 'conc') { const c = S.concessions.find(x => x.id === id); return apprDo('ફી રાહત નામંજૂર', () => concDo(c, 'rejected', why)); }
   if (k === 'adm') { const e = S.enquiries.find(x => x.id === id); return apprDo(`${e.childName}: નામંજૂર`, () => enqDo(e, 'rejected', why)); }
   if (k === 'job') { const a = S.applications.find(x => x.id === id); return apprDo(`${a.name}: અરજી નામંજૂર`, () => { if (!moveJob(a, 'rejected', why, 'principal')) return false; a.decisionNote = why; log('job.reject', `${a.name} — અસ્વીકાર · કારણ: ${why}`, a.id); audit('edit', 'application', a.id, { fields: ['status'], purpose: 'rejected' }); }); }
   if (k === 'priv') { const r = S.dataRequests.find(x => x.id === id); return apprDo(`${r.id}: અસ્વીકાર`, () => dprStatus(r, 'declined', why, 'principal')); }
 };
 ACT.apprBatch = () => {
+  if(!principalScope('principal/approvals')) return;
   const list = apprItems().filter(x => x.k === 'adm' && x.full); if (!list.length) return;
+  apprBatchReview={store:S,records:list.map(x=>[x.id,JSON.stringify(S.enquiries.find(e=>e.id===x.id))])};
   openDlg('દસ્તાવેજ પૂરા — પ્રવેશ મંજૂર કરો?', `<p>આ ${gu(list.length)} અરજીઓના બધા જરૂરી દસ્તાવેજ જમા છે:</p><ul class="list">${list.map(x => `<li>${icon('form')}<span class="grow">${esc(x.title)}</span>${x.ev.slice(0, 1).map(([c, t]) => `<span class="chip ${c}">${t}</span>`).join('')}</li>`).join('')}</ul><p class="small muted">દસ્તાવેજ બાકી હોય તેવી અરજીઓ આ યાદીમાં નથી — તે અલગથી જુઓ.</p>`,
-    `<button class="btn ghost" data-act="closeDlg">રદ કરો</button><button class="btn pri" data-act="apprBatchGo">${icon('check')} ${gu(list.length)} મંજૂર કરો</button>`);
+    `<button class="btn ghost" data-act="closeDlg">રદ કરો</button><button class="btn pri" data-act="apprBatchGo">${icon('check')} ${gu(list.length)} મંજૂર કરો</button>`,{onClose:()=>{apprBatchReview=null;}});
 };
-ACT.apprBatchGo = () => { const ids = apprItems().filter(x => x.k === 'adm' && x.full).map(x => x.id); closeDlg(); apprDo(`${gu(ids.length)} પ્રવેશ મંજૂર`, () => { ids.forEach(id => enqDo(S.enquiries.find(e => e.id === id), 'approved', '')); }); };
+ACT.apprBatchGo = () => {
+  const review=apprBatchReview;
+  if(!principalScope('principal/approvals') || !review || review.store!==S || !$('#dlg').open) return;
+  const rows=review.records.map(([id,raw])=>S.enquiries.find(e=>e.id===id && e.status==='principal_review' && JSON.stringify(e)===raw));
+  if(rows.some(e=>!e || enqDocs(e).n!==enqDocs(e).got)) { apprBatchReview=null; closeDlg(); toast(L('યાદી બદલાઈ છે. ફરી સમીક્ષા કરો.','Batch changed. Review again.'),'bad'); return; }
+  if(apprDo(`${gu(rows.length)} પ્રવેશ મંજૂર`,()=>rows.every(e=>enqDo(e,'approved','')!==false))) { apprBatchReview=null; closeDlg(); }
+  else review.store=S;
+};
 /* notice composer audience presets (bundled fix) */
 ACT.audPreset = el => {
+  if(!principalScope('principal/notices')) return;
   const f = el.closest('form'); const v = el.dataset.v; const set = { parents: ['parent'], std: ['parent'], staff: ['teacher', 'clerk', 'trustee'], public: ['public', 'parent'] }[v] || [];
   $$('input[name=audience]', f).forEach(i => { i.checked = set.includes(i.value); }); if (v !== 'std') $$('input[name=stds]', f).forEach(i => { i.checked = false; });
   $$('[data-act=audPreset]', f).forEach(b => b.setAttribute('aria-pressed', b === el)); if (v === 'std') { const s = $('input[name=stds]', f); if (s) s.focus(); }
@@ -5326,7 +5428,7 @@ const presentChip = () => SES.present ? `<button class="chip acc prchip" data-ac
 
 /* ---------- cross-role ripple: KPI values carry data-track; render compares with SES.kpiPrev ---------- */
 const TRACK = {
-  'pr.att.5A': () => { const t = sectionToday('5A'); return t ? Math.round(t.pct * 100) : null; },
+  'pr.att.5A': () => { const t = sectionToday('5A'); return t?.n ? Math.round(t.pct * 100) : null; },
   'pr.att.school': () => { const t = schoolToday(); return t.n ? Math.round(t.pct * 100) : null; },
   'pr.approvals': () => apprCount(),
   'tr.collected': () => feeTotals().collected,
