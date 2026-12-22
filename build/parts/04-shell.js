@@ -42,12 +42,20 @@ function attStats(sid, from, to) {
   let P = 0, A = 0, Lv = 0; Object.keys(recs).forEach(d => { if ((from && d < from) || (to && d > to)) return; const c = recordMark(recs[d],sid); if (c === 'P') P++; else if (c === 'A') A++; else if (c === 'L') Lv++; });
   const n = P + A + Lv; return { P, A, L: Lv, n, pct: n ? Math.round(P * 1000 / n) / 10 : 0 };
 }
+const aggregateToday = id => S.attendanceEntered?.[id]?.[today()];
 function sectionToday(secId) {
-  const T = today(); const sec = S.sections.find(s => s.id === secId);
-  if (sec.detailed) { const r = (S.attendance[secId] || {})[T]; if (!attMarks(r)) return null; const P = (r.marks.match(/P/g) || []).length; const n = (r.marks.match(/[PAL]/g) || []).length; return { pct: n ? P / n : 0, P, n, A: (r.marks.match(/A/g) || []).length, L: (r.marks.match(/L/g) || []).length }; }
-  const v = (S.attendanceAgg[secId] || {})[T]; if (v == null) return null; const n = secCount(sec); return { pct: v, P: Math.round(v * n), n };
+  const sec=S.sections.find(s=>s.id===secId); if(!sec || !isSchoolDay(today())) return null;
+  if(sec.detailed) {
+    const r=S.attendance[secId]?.[today()]; if(!attIds(r)) return null;
+    const P=(r.marks.match(/P/g)||[]).length,A=(r.marks.match(/A/g)||[]).length,L=(r.marks.match(/L/g)||[]).length,n=P+A+L;
+    return {P,A,L,n,pct:n?P/n:null};
+  }
+  const r=aggregateToday(secId);
+  if(!r || r.v!==1 || r.by!=='T00' || r.day!==today() || r.sec!==secId || ![r.P,r.A,r.L,r.n].every(x=>Number.isSafeInteger(x)&&x>=0) || r.P+r.A+r.L!==r.n) return null;
+  return {...r,pct:r.n?r.P/r.n:null};
 }
-function schoolToday() { let P = 0, n = 0, marked = 0; S.sections.forEach(s => { const t = sectionToday(s.id); if (t) { P += t.P; n += t.n; marked++; } }); return { P, n, pct: n ? P / n : 0, marked, total: S.sections.length }; }
+function schoolToday() { let P=0,n=0,marked=0; S.sections.forEach(s=>{const t=sectionToday(s.id);if(t){P+=t.P;n+=t.n;marked++;}});return {P,n,pct:n?P/n:null,marked,total:S.sections.length}; }
+
 
 /* fees */
 const ledger = sid => S.feeLedger[sid];
@@ -402,7 +410,7 @@ ACT.closeDlg = () => closeDlg();
 ACT.confirmOk = () => { const f = confirmFn; confirmFn = null; closeDlg(); if (f) f(); };
 ACT.rolePicker = () => rolePicker();
 ACT.setRole = el => {
-  const r = el.dataset.role; UI.att = null; SES.role = r; saveSession(); closeDlg(); clearPrint();
+  const r = el.dataset.role; principalInvalidate(); UI.att = null; SES.role = r; saveSession(); closeDlg(); clearPrint();
   const unread = bellUnread(r);
   toast(`હવે આપ ${ROLES[r].gu} (${ROLES[r].who}) તરીકે છો${unread ? ' · ' + gu(unread) + ' નવા સંદેશ' : ''}`, 'ok');
   if (el.dataset.stay) rerender(); else go(ROLES[r].home);
@@ -451,8 +459,8 @@ function wireEvents() {
   });
   $('#dlg').addEventListener('close', () => { const f = dlgOnClose; dlgOnClose = null; if (f) f(); });
   $('#dlg').addEventListener('click', e => { if (e.target === $('#dlg')) closeDlg(); });
-  window.addEventListener('hashchange', () => { closeDlg(); render(); });
-  window.addEventListener('storage', e => { if (e.key === KEY) { try { const o = JSON.parse(e.newValue); if (!o || o.v !== STORE_V) return; migrateAttendance(o); S = o; UI.att = null; UI.attDraftSaved=true; rerender(); toast('બીજી ટૅબમાં ફેરફાર થયો — પાનું તાજું કર્યું'); } catch (err) { /* ignore */ } } });
+  window.addEventListener('hashchange', () => { principalInvalidate(); closeDlg(); render(); });
+  window.addEventListener('storage', e => { if (e.key === KEY) { try { const o = JSON.parse(e.newValue); if (!o || o.v !== STORE_V) return; migrateAttendance(o); principalInvalidate(); S = o; UI.att = null; UI.attDraftSaved=true; rerender(); toast('બીજી ટૅબમાં ફેરફાર થયો — પાનું તાજું કર્યું'); } catch (err) { /* ignore */ } } });
 }
 function formData(f) { const o = {}; new FormData(f).forEach((v, k) => { if (k in o) { o[k] = [].concat(o[k], v); } else o[k] = v; }); return o; }
 function fieldErr(form, name, msg) {
