@@ -4451,10 +4451,40 @@ function ttChkTab() {
   const row = x => `<li><div class="grow"><span class="chip ${x.sev === 'hard' ? 'bad' : 'warn'}">${x.code}</span> ${esc(L(x.gu, x.en))}</div>${x.sec && x.day ? `<button class="btn sm" data-act="ttJump" data-sec="${x.sec}" data-day="${x.day}" data-p="${x.p}">${L('ત્યાં જાઓ', 'Go to cell')}</button>` : ''}</li>`;
   return `<section class="card mt"><h2>${icon('alert')} ${L('ગંભીર અથડામણ', 'Hard clashes')} <span class="chip ${hard.length ? 'bad' : 'ok'}">${gu(hard.length)}</span></h2>${hard.length ? `<ul class="list">${hard.map(row).join('')}</ul>` : `<p class="mb0">${L('કોઈ નથી — પ્રકાશિત કરી શકાય.', 'None — ready to publish.')}</p>`}</section><section class="card mt"><h2>${L('ચેતવણીઓ', 'Warnings')} <span class="chip warn">${gu(soft.length)}</span></h2>${soft.length ? `<ul class="list">${soft.slice(0, 40).map(row).join('')}</ul>` : `<p class="mb0">${L('કોઈ નથી', 'None')}</p>`}</section>`;
 }
+// Coverage is an observed planning record, not timesheet evidence.
+function workloadWeek(D=S,T=today()) {
+  const [from,to]=weekRange(T), g=D.timetable.grid, subs=D.substitutions.filter(s=>s.date>=from&&s.date<=to);
+  const rows=D.staff.filter(t=>['teacher','principal'].includes(t.role)).map(t=>({t,b:weekLoad(g,t.id),a:0,d:0,u:0}));
+  const by=new Map(rows.map(r=>[r.t.id,r])); let unknown=0,gaps=0,other=0;
+  const leave=(id,date)=>D.staffLeaves.find(l=>l.staffId===id&&l.status==='approved'&&l.from<=date&&date<=l.to);
+  const att=(id,date)=>attOf(date,id,D);
+  const away=(id,date,p)=>{const l=leave(id,date);return l?(!l.halfDay||l.from!==l.to||p<=(dayKeyOf(date)==='sat'?2:3)):['A','L','OD'].includes(att(id,date)?.status);};
+  for(const date of schoolDayList(from,to)) {
+    if(date<D.timetable.effectiveFrom)continue;
+    const day=dayKeyOf(date);
+    for(const sec of D.sections) for(let p=1;p<=(day==='sat'?4:6);p++){
+      const c=g[sec.id]?.[day]?.[p-1], r=by.get(c?.teacherId);
+      if(!r||ttCellsOf(g,r.t.id,day).filter(c=>c.p===p).length!==1){gaps++;if(r)r.u++;continue;}
+      if(!away(r.t.id,date,p)){if(date<=T&&(att(r.t.id,date)?.status!=='P'||!att(r.t.id,date)?.in))unknown++;continue;}
+      const list=subs.filter(s=>s.date===date&&s.period===p&&s.sectionId===sec.id), s=list[0];
+      if(list.length===1&&s.absentId===r.t.id&&s.subject===c.subject&&(!s.leaveId||leave(r.t.id,date)?.id===s.leaveId)&&['assigned','done'].includes(s.status)&&!(s.status==='done'&&date>T)){
+        const sub=by.get(s.subId);
+        if(s.mode==='teacher'&&sub?.t.role==='teacher'&&!away(s.subId,date,p)&&!busyAt(g,day,p)[s.subId]&&subs.filter(x=>x.date===date&&x.period===p&&x.subId===s.subId).length===1){
+          sub[s.status==='done'?'d':'a']++;continue;
+        }
+        if(!s.subId&&['merge','principal','activity'].includes(s.mode)){other++;continue;}
+      }
+      gaps++;r.u++;
+    }
+  }
+  return {from,to,rows,gaps,unknown,other};
+}
 function ttPubTab() {
-  const T = S.timetable; const load = S.staff.filter(x => x.role === 'teacher').map(x => ({ x, n: weekLoad(T.grid, x.id) }));
+  const T=S.timetable, w=workloadWeek();
   return `<section class="card mt"><div class="card-h"><h2>${L('પ્રકાશિત સમયપત્રક', 'Published timetable')} <span class="chip info">v${gu(T.version)}</span></h2></div><p class="small">${L('અમલ તારીખ', 'Effective from')}: ${fmtDate(T.effectiveFrom)} · ${L('પ્રકાશક', 'By')}: ${esc(tnm(T.publishedBy))}</p><div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn pri" data-act="ttPublish">${icon('send')} ${L('ડ્રાફ્ટ પ્રકાશિત કરો', 'Publish draft')}</button><button class="btn" data-act="ttRestore" ${T.previous ? '' : 'disabled'}>${icon('undo')} ${L('પાછું લાવો', 'Restore previous')}</button><button class="btn ghost" data-act="ttDiscard">${L('ડ્રાફ્ટ રદ કરો', 'Reset draft')}</button></div></section>
-  <section class="card mt"><h2>${L('શિક્ષક દીઠ સાપ્તાહિક ભાર', 'Weekly load per teacher')}</h2><div class="tw"><table class="reg"><thead><tr><th>${L('શિક્ષક', 'Teacher')}</th><th>${L('તાસ/અઠવાડિયું', 'Periods/week')}</th></tr></thead><tbody>${load.map(({ x, n }) => `<tr><td>${esc(x.name)}</td><td>${gu(n)} ${n > 30 ? '<span class="chip warn">&gt; ૩૦</span>' : ''}</td></tr>`).join('')}</tbody></table></div></section>`;
+  <section class="card mt" data-testid="workload"><h2>${L('સાપ્તાહિક ભાર','Weekly workload')}</h2><p class="small">${fmtDate(w.from)} – ${fmtDate(w.to)} · ${L('બાકી','Uncovered')}: <b>${gu(w.gaps)}</b> · ${L('હાજરી અસ્પષ્ટ','Attendance unknown')}: ${gu(w.unknown)} · ${L('અન્ય યોજના','Alternative plans')}: ${gu(w.other)}</p>
+  <div class="tw"><table class="reg"><thead><tr>${[['શિક્ષક','Teacher'],['તાસ/અઠવાડિયું','Template periods/week'],['ગોઠવ્યું','Assigned'],['લીધો','Reported taken'],['બાકી','Uncovered']].map(x=>`<th scope="col">${L(...x)}</th>`).join('')}</tr></thead><tbody>${w.rows.map(r=>`<tr><th scope="row">${esc(r.t.name)}</th>${['b','a','d','u'].map(k=>`<td>${gu(r[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <p class="xs muted">${L('અવેજી: શાળા દિવસો, હાલનું સંસ્કરણ. કામના કલાકો નહીં.','Coverage: school days, current version. Not hours worked.')}</p><a href="#/principal/leaveq">${L('અવેજી પત્રક','Substitution sheet')}</a></section>`;
 }
 /* ---------- prints (watermarked via printDoc + wm(); each one is audited) ---------- */
 function ttPrintGrid(cellFn) {
