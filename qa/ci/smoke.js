@@ -4,6 +4,7 @@ const path = require('node:path');
 const fs = require('node:fs');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
+const { verifyPrincipalActions } = require('./principal-action-centre.js');
 const url = pathToFileURL(path.resolve(__dirname, '../../index.html')).href;
 const roles = ['visitor', 'parent', 'student', 'teacher', 'principal', 'trustee', 'clerk'];
 
@@ -75,6 +76,7 @@ async function run() {
           record(label + ' horizontal overflow', state.scrollWidth <= state.viewport + 1,
             state.scrollWidth + ' > ' + state.viewport + ' ' + JSON.stringify(state.offenders));
           record(label + ' CSP violation', !state.csp);
+          if (role === 'principal') await verifyPrincipalActions(page);
           if (role === 'trustee') {
             const details = await page.evaluate(() => {
               const tables = [...document.querySelectorAll('#main table.reg.trustee-summary')];

@@ -85,6 +85,7 @@ Current teacher workflows primarily demonstrate the seeded Class 5A assignment. 
 | Feature | What a principal can do |
 |---|---|
 | School overview | View attendance, admissions, fees and staff indicators from fictional school records. Awaiting approval: enter non-detailed class attendance totals with correction reasons; dashboard rates use only recorded counts, not illustrative estimates. |
+| Action centre (P10) | Awaiting approval: one read-only queue of pending admissions, relief, recruitment, privacy, staff leave and unrecorded non-detailed class attendance; open existing workflows to act. Privacy deadlines use stored dates. Student leave and detailed class attendance are monitored separately because teachers decide them. No new permissions or decisions; no new APK. |
 | Approvals and admissions | Review a consolidated queue and process applicable admission/office requests. Awaiting approval: guarded reviewed batches, undo only if the exact committed state is unchanged, and retry on failed local save. |
 | Notices | Prepare school notices and see demo readership/acknowledgements. |
 | Academic calendar and timetable | Manage school events, prepare a clash-checked timetable and publish or restore demo schedules. |
@@ -137,6 +138,7 @@ All of these examples are on-device demonstrations, not communication between in
 
 | Release / change | Stakeholder-visible update | Delivery status |
 |---|---|---|
+| P10 — principal action centre | Consolidated principal task counts, valid due-date status and links to existing action pages; teacher-owned pending work displayed separately. | Awaiting approval and CI; no new APK. Scope excludes new assessment approvals, individual notification, and production workflows. |
 | [Issue #26: principal critical sprint](https://github.com/bhulkusahaj36/School_web_demo/issues/26) | Explicit section totals, truthful attendance coverage, safer principal approval batches, conditional undo, and guarded local saves for approvals, admissions, notices, grades and selected recruitment actions. | Awaiting approval; no new APK. Partial critical scope: timetable, staff attendance/leave, other clerk/trustee write paths and wider transaction integrity still require review. |
 | [PR #24: leave-safe drafts](https://github.com/bhulkusahaj36/School_web_demo/pull/24) | Prevent loss of unrelated attendance work during leave approval; safer failed-save recovery. | Director approved; merged, next build upon PR #24 merge. No new APK delivered. |
 | [PR #23: explicit marking](https://github.com/bhulkusahaj36/School_web_demo/pull/23) | Teachers actively mark attendance or confirm bulk present; incomplete marks cannot become official attendance. | Merged, next build. |
