@@ -23,17 +23,41 @@ jobs:
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: '24'
+      - name: Install locked build parser
+        run: npm ci --prefix build --ignore-scripts --no-audit --no-fund
       - name: Check generated dictionary and HTML
         run: |
           python3 build/i18n-gen.py
           sh build/parts/build.sh
+          npm test --prefix build
           git diff --exit-code -- build/parts/i18n-en.dict.js index.html
       - name: Verify contrast
         run: node qa/v12/contrast.js
-      - name: Verify principal workload and coverage
-        run: node qa/ci/principal-workload.js
       - name: Enforce size budget
         run: node qa/ci/size-budget.js
+      - name: Verify principal workload and coverage
+        run: node qa/ci/principal-workload.js
+
+  windows-build:
+    name: Windows generated HTML parity
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '24'
+      - name: Verify PowerShell build matches committed artifact
+        shell: pwsh
+        run: |
+          npm ci --prefix build --ignore-scripts --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { throw 'Build parser installation failed' }
+          & ./build/build.ps1
+          $actual = git hash-object --no-filters index.html
+          $expected = git rev-parse HEAD:index.html
+          if ($actual -ne $expected) { throw 'PowerShell generated HTML differs from committed artifact' }
 
   smoke:
     name: Offline browser smoke

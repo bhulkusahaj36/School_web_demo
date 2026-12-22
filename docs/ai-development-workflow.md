@@ -46,7 +46,9 @@ The proposed GitHub Actions workflow runs on PRs targeting main and manual dispa
 
 ```sh
 python3 build/i18n-gen.py
+npm ci --prefix build --ignore-scripts --no-audit --no-fund
 sh build/parts/build.sh
+npm test --prefix build
 git diff --exit-code -- build/parts/i18n-en.dict.js index.html
 node qa/v12/contrast.js
 node qa/ci/size-budget.js

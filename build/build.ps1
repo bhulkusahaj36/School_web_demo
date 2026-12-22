@@ -1,5 +1,5 @@
 # Windows equivalent of build/parts/build.sh. Usage: powershell -File build\build.ps1 [-Out path]
-# Joins the parts into <repo>\index.html, inlining the EN dictionary. No node syntax check (run `node --check` yourself if wanted).
+# Joins the parts into <repo>\index.html and applies the shared compactor. Requires Node and npm ci --prefix build.
 param([string]$Out)
 $ErrorActionPreference = 'Stop'
 $P = Join-Path $PSScriptRoot 'parts'
@@ -18,6 +18,18 @@ $files = Get-ChildItem $P -Filter '*.js' | Where-Object { $_.Name -match '^[0-9]
 $files = [string[]]$files; [Array]::Sort($files, [StringComparer]::Ordinal)
 foreach ($f in $files) { [void]$sb.Append([IO.File]::ReadAllText((Join-Path $P $f), $enc)) }
 [void]$sb.Append("</script>`n</body>`n</html>`n")
-[IO.File]::WriteAllText($Out, $sb.ToString(), $enc)
+# Keep the existing output untouched if compaction or syntax validation fails.
+$Out = [IO.Path]::GetFullPath($Out)
+$tmp = Join-Path (Split-Path $Out -Parent) ('.school-build-' + [IO.Path]::GetRandomFileName())
+try {
+    [IO.File]::WriteAllText($tmp, $sb.ToString(), $enc)
+    & node (Join-Path $PSScriptRoot 'compact-app.cjs') $tmp
+    if ($LASTEXITCODE -ne 0) { throw 'Application compaction failed' }
+    # Same-directory replacement, only after successful parser validation.
+    if ([IO.File]::Exists($Out)) { [IO.File]::Replace($tmp, $Out, [NullString]::Value) }
+    else { [IO.File]::Move($tmp, $Out) }
+} finally {
+    if ([IO.File]::Exists($tmp)) { [IO.File]::Delete($tmp) }
+}
 Write-Host ("parts: " + ($files -join ' '))
 Write-Host ("{0} bytes -> {1}" -f (Get-Item $Out).Length, $Out)

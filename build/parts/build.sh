@@ -30,6 +30,8 @@ with output.open('w', encoding='utf-8', newline='\n') as out:
     out.write('</script>\n</body>\n</html>\n')
 print('parts:', ' '.join(p.name for p in scripts))
 PY
+# Shared parser-backed compaction; this operates only on the temporary artifact.
+node "$P/../compact-app.cjs" "$TMP"
 # Check all inline scripts, including the dictionary and early boot code.
 python3 - "$TMP" <<'PY'
 from html.parser import HTMLParser
