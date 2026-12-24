@@ -219,7 +219,7 @@ const X = n => `<img src=x onerror="window.__xss=(window.__xss||[]).concat('${n}
     const T = await page.evaluate(() => addDays(today(), 2));
     await page.fill('#lv-f', T); await page.fill('#lv-t', T);
     await page.locator('form[data-form="leave"] [type="submit"]').dblclick(); await page.waitForTimeout(200);
-    const lvN = (await st(page)).leaves.filter(l => l.from === T).length;
+    const lvN = (await st(page)).leaves.filter(l => l.from === T && l.studentId === 'S507').length;
     check(A, 'Double submit: leave form double-click creates one leave', lvN === 1, lvN + ' leaves created');
     if (lvN > 1) await L.shot(page, 'e-m-leave-double');
     await L.nav(page, 'teacher', 'teacher/homework'); await page.fill('#hw-t', 'ડબલ ગૃહકાર્ય');

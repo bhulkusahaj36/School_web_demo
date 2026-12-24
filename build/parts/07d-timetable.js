@@ -91,7 +91,7 @@ function seedV12(d) {
         d.timetable = { version: 1, effectiveFrom: '2026-06-08', publishedBy: 'T00', publishedAt: '2026-06-01T11:00:00', grid: g, previous: null };
         const dr = ttClone(g); /* deliberate H1 clash for the badge demo: the 6B teacher also placed in 7A, Tue period 3 */
         if (dr['6B'] && dr['7A']) dr['7A'].tue[2] = { subject: dr['6B'].tue[2].subject, teacherId: dr['6B'].tue[2].teacherId };
-        d.ttDraft = { version: 1, grid: dr, editedAt: nowISO() };
+        d.ttDraft = { version: 1, grid: dr, editedAt: d.timetable.publishedAt };
       }
     }
     if (!d.payrollSettings) d.payrollSettings = { attendance: { lateAfter: { wk: '10:40', sat: '07:40' }, earlyBefore: { wk: '16:45', sat: '11:15' }, cutoff: { wk: '10:45', sat: '07:45' } } };
