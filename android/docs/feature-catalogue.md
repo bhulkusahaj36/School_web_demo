@@ -2,7 +2,7 @@
 
 **Purpose:** A plain-language guide to what the Android app does today, who benefits and what is coming next.  
 **Last reviewed:** 24 December 2026  
-**Delivered APK:** v0.7.2 (debug demonstration build), built from main at 2a84a9d plus this version change.  
+**Delivered APK:** v0.7.3 (debug demonstration build).  
 **Reviewed source:** [main at 2a84a9d](https://github.com/bhulkusahaj36/School_web_demo/commit/2a84a9dd78a706426e57587bbd7163f6cfafd785), including PRs #23, #24, #27, #29 and #32 to #35.
 
 ## 1. What is Bhulku?
@@ -15,8 +15,8 @@ Bhulku brings everyday school work into one Android app. A teacher records atten
 
 | Status | Meaning |
 |---|---|
-| Available | Present in the delivered v0.7.2 APK. |
-| Merged, next build | Approved in the source code after v0.7.2 delivery; not yet included in a newly delivered APK. |
+| Available | Present in the delivered v0.7.3 APK. |
+| Merged, next build | Approved in the source code after v0.7.3 delivery; not yet included in a newly delivered APK. |
 | Awaiting approval | Implemented in a separate pull request; not in the approved main source. |
 | Planned | Proposed work, not an existing app feature. |
 | Demo only | A feature can be tried with fictional records, but does not connect to real services. |
@@ -36,7 +36,7 @@ Bhulku brings everyday school work into one Android app. A teacher records atten
 
 ## 3. Features by stakeholder
 
-All features in these six tables are **available** in the v0.7.2 demo unless a different status is shown. Benefits describe the intended value, not measured time or cost savings.
+All features in these six tables are **available** in the v0.7.3 demo unless a different status is shown. Benefits describe the intended value, not measured time or cost savings.
 
 ### Parent — understand my child's school day
 
@@ -138,6 +138,7 @@ All of these examples are on-device demonstrations, not communication between in
 
 | Release / change | Stakeholder-visible update | Delivery status |
 |---|---|---|
+| v0.7.3 (24 December 2026) | Opens on phones whose Android System WebView is version 80 or newer. Before this, 0.7.2 could not open below version 85, and marks, results and publishing a notice failed below version 93. Older versions now show a message asking for a WebView update instead of a blank page. | Debug demonstration APK. Tested in Chromium 74, 80, 83 and 91; not yet accepted on a physical phone. |
 | v0.7.2 (24 December 2026) | Delivers everything listed below down to PR #23: marks and results review, principal workload and coverage, explicit attendance marking, and the QA fixes. | Debug demonstration APK. Not yet accepted on a physical phone. |
 | [PR #34: QA high-priority fixes](https://github.com/bhulkusahaj36/School_web_demo/pull/34) (24 December 2026) | A failed save is undone and reported instead of showing success (consent, fees, admissions, leave, homework, timetable, certificates). Health notes leave the register export once consent is withdrawn. Restoring a snapshot or the tour keeps the latest consent, erasure, privacy requests and audit entries. The staff lock survives reload, role changes, sign-out and the tour. Approving staff leave warns about, and keeps, an existing check-in. | Director approved and merged; included in v0.7.2. The lock and roles remain demo features, not security. |
 | [PR #33: assessment foundation](https://github.com/bhulkusahaj36/School_web_demo/pull/33) ([issue #28](https://github.com/bhulkusahaj36/School_web_demo/issues/28)) | 5A teacher draft, stable-ID marks including zero/absent/excused/missing, principal return/review/publish and family views that distinguish published results from older demo marks. | Director approved and merged; included in v0.7.2. Class 5A only. |

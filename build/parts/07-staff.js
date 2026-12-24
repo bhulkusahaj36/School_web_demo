@@ -370,7 +370,7 @@ ACT.sectionSave = ()=>{
   }
   if(old&&old.P===P&&old.A===A&&old.L===Lv&&old.n===q.n){closeDlg();return;}
   if(!principalWrite(()=>{
-    S.attendanceEntered ||= {}; S.attendanceEntered[q.id] ||= {};
+    S.attendanceEntered = S.attendanceEntered || {}; S.attendanceEntered[q.id] = S.attendanceEntered[q.id] || {};
     S.attendanceEntered[q.id][q.day]={v:1,sec:q.id,day:q.day,by:'T00',at:nowISO(),P,A,L:Lv,n:q.n,...(old?{corrections:[...(old.corrections||[]),{at:nowISO(),by:'T00',reason,before:[old.P,old.A,old.L,old.n]}]}:{})};
     audit('edit','sectionAttendance',q.id,{fields:['counts'],note:q.day}); log('attendance.aggregate',q.id+' · '+q.day,q.id);
   })){q.store=S;return;}
@@ -479,7 +479,7 @@ FORMS.notice = (form, d) => {
   clearErrs(form); const aud = [...new Set([].concat(d.audience || []))]; let bad = null;
   if (!String(d.title || '').trim()) { fieldErr(form, 'title', 'શીર્ષક લખો.'); bad = bad || 'title'; }
   if (!String(d.body || '').trim()) { fieldErr(form, 'body', 'વિગત લખો.'); bad = bad || 'body'; }
-  if (!aud.length || aud.some(a=>!Object.hasOwn(AUD,a)) || !Object.hasOwn(NOTICE_CAT,d.category) || [].concat(d.stds||[]).some(n=>!['1','2','3','4','5','6','7','8'].includes(String(n)))) { toast('ઓછામાં ઓછું એક જૂથ પસંદ કરો', 'bad'); bad = bad || 'audience'; }
+  if (!aud.length || aud.some(a=>!hasOwn(AUD,a)) || !hasOwn(NOTICE_CAT,d.category) || [].concat(d.stds||[]).some(n=>!['1','2','3','4','5','6','7','8'].includes(String(n)))) { toast('ઓછામાં ઓછું એક જૂથ પસંદ કરો', 'bad'); bad = bad || 'audience'; }
   if (bad) { const el = form.querySelector(`[name="${bad}"]`); el && el.focus(); return; }
   if(!principalWrite(() => {
     const id = 'NT-' + pad(++S.meta.counters.notice, 4);

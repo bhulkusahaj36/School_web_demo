@@ -17,9 +17,13 @@ const ANDROID_ANCHORS = [
   '(function boot() {',
 ];
 
-function parse(source) {
+// Newest syntax the app may use. 2020 runs on Android System WebView 80 and
+// newer; later syntax stops the whole app from opening on older phones.
+const ECMA_VERSION = 2020;
+
+function parse(source, ecmaVersion = ECMA_VERSION) {
   const tokens = [], comments = [];
-  const tree = acorn.parse(source, { ecmaVersion: 'latest', sourceType: 'script', onToken: tokens, onComment: comments });
+  const tree = acorn.parse(source, { ecmaVersion, sourceType: 'script', onToken: tokens, onComment: comments });
   return { tree, tokens, comments };
 }
 function syntaxTree(tree) {
@@ -108,23 +112,25 @@ function compactClassic(source, anchors = []) {
 
 function compactHtml(html) {
   // Known classic script layout in the generated one-file page:
-  // early data saver, dictionary, main application. Fail rather than compact
+  // early data saver, dictionary, old-browser notice, main application. Fail rather than compact
   // a guessed script if the build layout changes.
   const scripts = [...html.matchAll(/<script>/g)];
   const ends = [...html.matchAll(/<\/script>/g)];
-  if (scripts.length !== 3 || ends.length !== 3 ||
+  if (scripts.length !== 4 || ends.length !== 4 ||
       scripts.some((open, i) => open.index > ends[i].index ||
         (i > 0 && open.index < ends[i - 1].index)) ||
       !html.endsWith('</script>\n</body>\n</html>\n')) {
-    throw new Error('Expected three inline classic scripts and the generated app footer');
+    throw new Error('Expected four inline classic scripts and the generated app footer');
   }
-  const start = scripts[2].index + '<script>'.length, end = ends[2].index;
+  const start = scripts[3].index + '<script>'.length, end = ends[3].index;
   const body = html.indexOf('<body ');
-  if (body < 0 || body < ends[1].index || start < body || end !== html.lastIndexOf('</script>')) {
+  if (body < 0 || body < ends[1].index || scripts[2].index < body || end !== html.lastIndexOf('</script>')) {
     throw new Error('Expected the application script in the generated body');
   }
   // Validate, but never modify the early boot script or Gujarati dictionary.
   for (let i = 0; i < 2; i++) parse(html.slice(scripts[i].index + '<script>'.length, ends[i].index));
+  // The notice must run on browsers that cannot run the app itself.
+  parse(html.slice(scripts[2].index + '<script>'.length, ends[2].index), 5);
   return html.slice(0, start) + compactClassic(html.slice(start, end), ANDROID_ANCHORS) + html.slice(end);
 }
 

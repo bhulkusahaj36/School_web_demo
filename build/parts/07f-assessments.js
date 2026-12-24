@@ -1,6 +1,7 @@
 /* Local, versioned assessment workflow. Only detailed 5A is supported. Numeric 0 is scored; null, A and E are distinct. */
 const asExam=id=>['UT1','SEM1'].includes(id)&&S.exams.find(e=>e.id===id);
-const asRec=id=>asExam(id)&&Object.hasOwn(S.assessments||{},id)?S.assessments[id]:undefined;
+const hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k); // Object.hasOwn needs WebView 93
+const asRec=id=>asExam(id)&&hasOwn(S.assessments||{},id)?S.assessments[id]:undefined;
 const asScope=role=>SES.role===role&&!LOCK.locked&&!RESUME&&route().path===(role==='teacher'?'teacher/marks':'principal/grades')&&S.sections.some(s=>s.id==='5A'&&s.detailed&&s.classTeacherId===ME.teacher);
 const asIDs=()=>roster('5A').map(s=>s.id);
 const asMap=()=>S.assessments===undefined||S.assessments&&typeof S.assessments==='object'&&!Array.isArray(S.assessments);
@@ -14,11 +15,11 @@ function asBands(b) {
   return Array.isArray(b)&&b.length===DEFAULT_BANDS.length&&b.every((r,i)=>r?.grade===DEFAULT_BANDS[i].grade&&Number.isInteger(r.min)&&Number.isInteger(r.max)&&r.min>=0&&r.min<=r.max&&r.max===(i?b[i-1].min-1:100))&&b[b.length-1].min===0;
 }
 function asShape(d,complete=false) {
-  return !!d&&d.v===1&&d.sec==='5A'&&d.teacher===ME.teacher&&asMax(d.max)&&asBands(d.bands)&&asEqual(d.subjects,SUBJ5)&&Array.isArray(d.ids)&&d.ids.length>0&&d.ids.every(id=>typeof id==='string'&&/^S\d+$/.test(id))&&new Set(d.ids).size===d.ids.length&&d.cells&&typeof d.cells==='object'&&Object.keys(d.cells).length===d.ids.length&&d.ids.every(id=>Object.hasOwn(d.cells,id)&&Array.isArray(d.cells[id])&&d.cells[id].length===SUBJ5.length&&SUBJ5.every((_,i)=>Object.hasOwn(d.cells[id],i)&&asValue(d.cells[id][i],d.max)&&(!complete||d.cells[id][i]!==null)));
+  return !!d&&d.v===1&&d.sec==='5A'&&d.teacher===ME.teacher&&asMax(d.max)&&asBands(d.bands)&&asEqual(d.subjects,SUBJ5)&&Array.isArray(d.ids)&&d.ids.length>0&&d.ids.every(id=>typeof id==='string'&&/^S\d+$/.test(id))&&new Set(d.ids).size===d.ids.length&&d.cells&&typeof d.cells==='object'&&Object.keys(d.cells).length===d.ids.length&&d.ids.every(id=>hasOwn(d.cells,id)&&Array.isArray(d.cells[id])&&d.cells[id].length===SUBJ5.length&&SUBJ5.every((_,i)=>hasOwn(d.cells[id],i)&&asValue(d.cells[id][i],d.max)&&(!complete||d.cells[id][i]!==null)));
 }
 function asPublished(id) {
   const r=asRec(id);
-  if(!Object.hasOwn(r||{},'published'))return undefined;
+  if(!hasOwn(r||{},'published'))return undefined;
   const p=r.published;
   return asShape(p,true)&&p.exam===id&&p.ay===S.meta.ay&&Number.isSafeInteger(p.version)&&p.version>0&&p.by===ME.principal&&typeof p.at==='string'?p:null;
 }

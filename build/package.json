@@ -7,6 +7,6 @@
     "acorn": "8.15.0"
   },
   "scripts": {
-    "test": "node compact-app.test.cjs"
+    "test": "node compact-app.test.cjs && node engine-support.test.cjs"
   }
 }

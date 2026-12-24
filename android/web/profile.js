@@ -161,7 +161,7 @@
   function clearNavigation() {
     ['side', 'bnav', 'pubnav'].forEach(id => {
       const el = document.getElementById(id);
-      if (el) { el.replaceChildren(); el.hidden = true; }
+      if (el) { el.textContent = ''; el.hidden = true; }
     });
     $('#shell').classList.remove('portal');
   }
@@ -360,8 +360,8 @@
     closeDlg();
     confirmFn = null;
     clearPrint();
-    $('#dlg').replaceChildren();
-    $('#toasts').replaceChildren();
+    $('#dlg').textContent = '';
+    $('#toasts').textContent = '';
     if (SES.role !== 'visitor') {
       SES.role = 'visitor';
       saveSession();
