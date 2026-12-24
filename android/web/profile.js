@@ -32,6 +32,11 @@
 
   document.documentElement.dataset.androidPortal = 'true';
 
+  // The app shell has no print service and refuses downloads: say so instead of
+  // doing nothing or claiming that a file was saved.
+  const noFiles = () => toast(L('આ ઍપમાં છાપવાની કે ફાઇલ સાચવવાની સુવિધા હજી નથી. વેબસાઇટ પરથી કરો.', 'Printing and saving files are not available in this app yet. Use the website.'), 'bad');
+  printDoc = noFiles; download = noFiles; guardedExport = noFiles; ACT.print = noFiles;
+
   const school = window.BhulkuSchool;
   const schoolName = item => L(item.gu, item.en);
   const displaySchoolName = () => L(brandName(), brandNameEn());

@@ -180,7 +180,7 @@ function navGrouped(items, row) { let h = '', last = ''; items.forEach(it => { c
 const PUBLIC = NAV.visitor.map(x => x[0]).concat(['events']);
 const VIEWS = {}; // filled by view files: VIEWS[path] = {title, render, after}
 
-function route() { const h = decodeURIComponent((location.hash || '#/').replace(/^#\/?/, '')); const [p0, q] = h.split('?'); const [path, anchor] = p0.split('#'); return { path: path.replace(/\/$/, ''), q: new URLSearchParams(q || ''), anchor: anchor || '' }; }
+function route() { const raw = (location.hash || '#/').replace(/^#\/?/, ''); let h; try { h = decodeURIComponent(raw); } catch (e) { h = raw.replace(/%/g, ''); } const [p0, q] = h.split('?'); const [path, anchor] = p0.split('#'); return { path: path.replace(/\/$/, ''), q: new URLSearchParams(q || ''), anchor: anchor || '' }; }
 function go(path) { if (location.hash === '#/' + path) render(); else location.hash = '#/' + path; }
 function roleOfPath(p) { const r = p.split('/')[0]; return NAV[r] && r !== 'visitor' ? r : null; }
 
@@ -199,7 +199,7 @@ function render() {
   try {
     if (!v) html = view404();
     else if (prole && prole !== SES.role) html = viewGate(prole);
-    else html = v.render(q);
+    else html = route().path === 'brand' ? v.render(q) : localName(v.render(q), true);
   } catch (err) { console.warn(err); html = `<div class="card"><h1>ક્ષમા કરશો</h1><p>આ પાનું બતાવવામાં તકલીફ આવી.</p><a class="btn" href="#/">હોમ</a></div>`; }
   const main = $('#main'); main.innerHTML = html + footerHtml();
   document.title = (v ? L(v.title, v.en) + ' · ' : '') + L(brandName() + ' (ડેમો)', brandNameEn() + ' (demo)');
@@ -317,6 +317,7 @@ function toast(msg, kind = '') {
 /* dialog */
 let dlgOnClose = null;
 function openDlg(title, body, foot = '', opts = {}) {
+  body = localName(body, true);
   const d = $('#dlg'); d.className = ((opts.wide ? 'wide ' : '') + (opts.cls || '')).trim();
   d.innerHTML = (title ? `<div class="dlg-h"><h2 id="dlgt">${title}</h2><button class="ibtn" data-act="closeDlg" aria-label="બંધ કરો">${icon('x')}</button></div>` : '') + `<div class="dlg-b">${body}</div>` + (foot ? `<div class="dlg-f">${foot}</div>` : '');
   if (title) d.setAttribute('aria-labelledby', 'dlgt'); else d.removeAttribute('aria-labelledby');
@@ -340,7 +341,7 @@ function sealSvg(o) {
 function wm() { return '<div class="wm" aria-hidden="true">નમૂનો / ડેમો — માન્ય નથી</div>'; }
 let printCtx = null;
 function clearPrint() { const p = $('#print'); if (p) p.innerHTML = ''; document.body.classList.remove('printing'); printCtx = null; }
-function printDoc(html) { $('#print').innerHTML = html; document.body.classList.add('printing'); printCtx = SES.role + '|' + route().path; try { window.print(); } catch (e) { /* ignore */ } }
+function printDoc(html) { $('#print').innerHTML = localName(html, true); document.body.classList.add('printing'); printCtx = SES.role + '|' + route().path; try { window.print(); } catch (e) { /* ignore */ } }
 window.addEventListener('afterprint', () => { if (document.body.classList.contains('printing')) clearPrint(); });
 
 /* reveal + draw once */
@@ -479,8 +480,8 @@ function clearErrs(form) { $$('[aria-invalid]', form).forEach(e => e.removeAttri
 function copyText(t) { const done = () => toast('કૉપી થયું', 'ok'); try { if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(t).then(done, () => fallbackCopy(t, done)); } else fallbackCopy(t, done); } catch (e) { fallbackCopy(t, done); } }
 function fallbackCopy(t, done) { const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('કૉપી ન થયું — જાતે પસંદ કરો', 'bad'); } ta.remove(); }
 function download(name, text, type = 'text/csv;charset=utf-8') { const blob = new Blob(['﻿' + text], { type }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); toast(name + ' ડાઉનલોડ થઈ', 'ok'); }
-const csvCell = v => { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+const csvCell = v => { const txt = typeof v === 'string'; v = String(v == null ? '' : v); if (txt && /^[=+\-@\t\r]/.test(v)) v = "'" + v; /* never a live spreadsheet formula */ return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
 const waLink = text => 'https://wa.me/?text=' + encodeURIComponent(text);
 /* every WhatsApp button has a copy fallback next to it; never a phone number in the link */
-const waPair = (text, sm) => `<span class="row" style="gap:6px"><a class="btn ${sm ? 'sm ' : ''}ghost" href="${waLink(text)}" target="_blank" rel="noopener noreferrer">${icon('send')} WhatsApp પર મોકલો</a><button class="btn ${sm ? 'sm ' : ''}ghost" data-act="copy" data-v="${esc(text)}">${icon('copy')} સંદેશ કૉપી કરો</button></span>`;
+const waPair = (text, sm) => { text = localName(text); return `<span class="row" style="gap:6px"><a class="btn ${sm ? 'sm ' : ''}ghost" href="${waLink(text)}" target="_blank" rel="noopener noreferrer">${icon('send')} WhatsApp પર મોકલો</a><button class="btn ${sm ? 'sm ' : ''}ghost" data-act="copy" data-v="${esc(text)}">${icon('copy')} સંદેશ કૉપી કરો</button></span>`; };
 ACT.callSheet = () => openDlg('શાળાને ફોન કરો', `<p class="display" style="font-size:2rem;text-align:center;margin:.2em 0">${gu('90000 00178')}</p><div class="note">ડેમો નંબર — વાસ્તવિક શાળામાં અહીંથી સીધો ફોન થશે.</div><p class="small muted mt mb0">કચેરી સમય: સોમ–શનિ ૧૧:૦૦–૧:૦૦</p>`, `<button class="btn" data-act="copy" data-v="90000 00178">${icon('copy')} નંબર કૉપી કરો</button><button class="btn pri" data-act="closeDlg">બરાબર</button>`);

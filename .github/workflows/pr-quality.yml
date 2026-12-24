@@ -83,6 +83,8 @@ jobs:
         run: node qa/ci/smoke.js
       - name: Verify honest saves, consent, restore, staff lock and leave
         run: node qa/ci/data-integrity.js
+      - name: Verify input, duplicate and workflow rules
+        run: node qa/ci/form-rules.js
       - name: Upload trustee screenshots
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

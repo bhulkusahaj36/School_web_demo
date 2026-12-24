@@ -108,6 +108,9 @@ def scope_storage(text):
         ("localStorage", "setItem", "SKEY"): 1,
         ("localStorage", "getItem", "KEY"): 1,
         ("localStorage", "setItem", "KEY"): 1,
+        # copy of unreadable saved data; DAMAGED_KEY is derived from the school-scoped KEY
+        ("localStorage", "setItem", "DAMAGED_KEY"): 1,
+        ("localStorage", "removeItem", "DAMAGED_KEY"): 1,
         ("localStorage", "getItem", "BRAND_KEY"): 1,
         ("localStorage", "setItem", "BRAND_KEY"): 1,
         ("localStorage", "removeItem", "BRAND_KEY"): 1,

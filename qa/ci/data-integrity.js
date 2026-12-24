@@ -41,7 +41,7 @@ async function test(name, fn) {
     'homework signature': ['parent', 'parent/homework', () => ACT.hwSeen({ dataset: { id: S.homework.find(h => !h.parentSeen.S507).id } })],
     'notification choice': ['parent', 'parent', () => FORMS.notifPrefs(null, { mode: 'instant', at: '18:00' })],
     'counter fee receipt': ['clerk', 'clerk/fees', () => { const sid = Object.keys(S.feeLedger).find(k => dueSummary(k).remaining > 0 && stu(k)); const no = S.feeLedger[sid].installments.find(i => i.amount > i.paid).no; const f = document.createElement('form'); FORMS.counter(f, { sid, inst: String(no), amount: '100', mode: 'cash' }); }],
-    'privacy request': ['clerk', 'clerk/privacy', () => ACT.dprSet({ dataset: { id: S.dataRequests.find(r => r.status === 'submitted').id, v: 'completed' } })],
+    'privacy request': ['clerk', 'clerk/privacy', () => ACT.dprSet({ dataset: { id: S.dataRequests.find(r => r.status === 'submitted').id, v: 'in_review' } })],
     'RTE claim': ['clerk', 'clerk', () => ACT.rteClaim({ dataset: { i: '0' } })],
     'admission to principal': ['clerk', 'clerk', () => { const e = S.enquiries.find(x => ['submitted', 'doc_check'].includes(x.status)); openDlg('t', '<input id="cnote">'); e.status = 'doc_check'; save(); ACT.enqToPrincipal({ dataset: { id: e.id } }); }],
     'staff check-in': ['teacher', 'teacher/myatt', () => ACT.satIn()],

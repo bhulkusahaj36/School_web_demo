@@ -8,11 +8,11 @@ const I18N = (() => {
     const d = window.I18N_D || {}; const all = Object.keys(d).filter(k => k.length > 1).sort((a, b) => b.length - a.length);
     const ks = all.filter(k => k.indexOf('#') < 0), sh = ks.filter(k => k.length <= 4);
     /* short keys only as whole Gujarati words, so e.g. 'માર' never rewrites part of 'પરમાર' */
-    keyRe = ks.length ? new RegExp(ks.map(k => k.length <= 4 ? '(?<![\\u0A80-\\u0AFF])' + esc(k) + '(?![\\u0A80-\\u0AFF])' : esc(k)).join('|'), 'g') : /$^/g;
+    keyRe = ks.length ? new RegExp(ks.map(k => k.length <= 4 || k === 'વિદ્યાર્થી' ? '(?<![\\u0A80-\\u0AFF])' + esc(k) + '(?![\\u0A80-\\u0AFF])' : esc(k)).join('|'), 'g') : /$^/g;
     rules = all.filter(k => k.indexOf('#') >= 0).map(k => { const p = k.split('#'), v = d[k].split('#'); return { lit: p.slice().sort((a, b) => b.length - a.length)[0], re: new RegExp(p.map(esc).join('(\\d+(?:[.,]\\d+)*)'), 'g'), fn: (...a) => v.map((x, i) => x + (i < v.length - 1 ? (a[i + 1] == null ? '' : a[i + 1]) : '')).join('') }; });
   }
   function tr(s) {
-    if (cache.has(s)) return cache.get(s);
+    if (cache.has(s)) return localName(cache.get(s));
     const D = window.I18N_D || {}; if (!keyRe) build();
     const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(s); const core = digits(m[2]); let out;
     if (D[m[2]] != null) out = D[m[2]]; else if (D[core] != null) out = D[core];
@@ -21,7 +21,7 @@ const I18N = (() => {
       for (const r of rules) if (out.indexOf(r.lit) >= 0) out = out.replace(r.re, r.fn);
       out = out.replace(keyRe, k => { const v = D[k]; return v == null ? k : v; });
     }
-    const r = m[1] + out + m[3]; cache.set(s, r); return r;
+    const r = m[1] + out + m[3]; cache.set(s, r); return localName(r);
   }
   const skip = n => { const e = n.nodeType === 1 ? n : n.parentElement; return !e || !!e.closest('[lang=gu],[data-i18n=skip],script,style,textarea,.noi18n,.av,.kakko,.qbig'); };
   const need = v => GU.test(v);

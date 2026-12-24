@@ -9,6 +9,11 @@ const BRAND_ACCENTS = [['નીલ', '#2D3B7A'], ['કુમકુમ', '#A3242F
 const brandName = () => (BRAND && BRAND.name) || BRAND_DEFAULT.name;
 const brandNameEn = () => (BRAND && (BRAND.nameEn || BRAND.name)) || BRAND_DEFAULT.nameEn;
 const brandPlace = () => (BRAND && BRAND.place) || BRAND_DEFAULT.place;
+/* The demo copy names Anandvan. With another school's name set, swap it wherever text is shown; stored data stays as is. */
+const LOCAL_NAMES = [['આનંદવન પ્રાથમિક શાળા', n => n], ['આનંદવન કેળવણી મંડળ', n => n + ' ટ્રસ્ટ'], ['આનંદવન શાળા', n => n], ['આનંદવનમાં', n => n + 'માં'], ['આનંદવન પરિવાર', n => n + ' પરિવાર'], ['સ્ટેશન રોડ, વિસનગર, જિ. મહેસાણા, ગુજરાત', () => brandPlace() + ', ગુજરાત (ડેમો)'],
+  ['Anandvan Primary School', () => brandNameEn()], ['Anandvan Kelavani Mandal', () => brandNameEn() + ' Trust'], ['Anandvan School', () => brandNameEn()], ['Anandvan family', () => brandNameEn() + ' family']];
+function localName(t, html) { if (!BRAND || !t || !/આનંદવન|વિસનગર|Anandvan/.test(t)) return t; for (const [k, f] of LOCAL_NAMES) if (t.includes(k)) t = t.split(k).join(html ? esc(f(brandName())) : f(brandName())); return t; }
+const fileSlug = () => (BRAND && brandNameEn().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')) || 'anandvan';
 function applyBrandToken() { const r = document.documentElement; if (BRAND) r.style.setProperty('--brand', BRAND.accent); else r.style.removeProperty('--brand'); r.toggleAttribute('data-brand', !!BRAND); }
 
 /* Presentation mode: stable aliases by student id, the same across roles */

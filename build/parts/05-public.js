@@ -225,11 +225,13 @@ VIEWS.enquiry = {
     <section class="card"><h2>સાથે લાવવાના દસ્તાવેજ</h2><ul class="small">${DOCS.map(d => `<li>${esc(d[1])}${d[2] ? ` <span class="muted">— ${esc(d[2])}</span>` : ''}</li>`).join('')}</ul></section></aside></div>`;
   }
 };
+/* a pupil's date of birth: in the past, age 3 to 20 today */
+function childDobOK(dob) { const y = +today().slice(0, 4), md = today().slice(4); return /^\d{4}-\d{2}-\d{2}$/.test(dob) && dob <= (y - 3) + md && dob >= (y - 20) + md; }
 function enqStep1Errors(form) {
   const d = formData(form); let bad = null; const err = (n, m) => { fieldErr(form, n, m); bad = bad || n; };
   if (!String(d.childName || '').trim()) err('childName', 'બાળકનું નામ લખો.');
   if (!d.gender) err('gender', 'પસંદ કરો.');
-  if (!d.dob) err('dob', 'જન્મ તારીખ લખો.');
+  if (!d.dob) err('dob', 'જન્મ તારીખ લખો.'); else if (!childDobOK(d.dob)) err('dob', L('જન્મ તારીખ તપાસો (ઉંમર ૩ થી ૨૦ વર્ષ).', 'Check the date of birth (age 3 to 20).'));
   if (!d.stdSought) err('stdSought', 'ધોરણ પસંદ કરો.');
   if (+d.stdSought >= 2 && !String(d.prevSchool || '').trim()) err('prevSchool', 'ધોરણ ૨ કે ઉપર માટે અગાઉની શાળાનું નામ લખો.');
   return bad;
@@ -258,11 +260,13 @@ FORMS.enquiry = (form, d) => {
   if (!String(d.village || '').trim()) err('village', 'ગામ / વિસ્તાર લખો.');
   if (!d.consent) err('consent', 'આગળ વધવા સંમતિ જરૂરી છે.');
   if (bad) { const el = form.querySelector(`[name="${bad}"]`); el && el.focus(); return; }
-  const no = ++S.meta.counters.enquiry; const id = 'ANV-' + (S.meta.ay + 1) + '-' + pad(no, 4);
+  const twin = S.enquiries.find(x => x.childName === d.childName.trim().slice(0, 60) && x.dob === d.dob && normMobile(x.mobile) === normMobile(d.mobile) && x.status !== 'rejected');
+  if (twin) { fieldErr(form, 'mobile', L('આ બાળકની પૂછપરછ પહેલેથી મળી છે. "અરજી સ્થિતિ" પાને જુઓ.', 'An enquiry for this child is already received. See the application status page.')); form.querySelector('[name=mobile]').focus(); return; }
+  const no = S.meta.counters.enquiry + 1; const id = 'ANV-' + (S.meta.ay + 1) + '-' + pad(no, 4);
   const docs = {}; DOCS.forEach(([k]) => docs[k] = 'pending');
   const e = { id, childName: d.childName.trim().slice(0, 60), gender: d.gender, dob: d.dob, stdSought: +d.stdSought, parentName: d.parentName.trim().slice(0, 60), mobile: normMobile(d.mobile), village: d.village.trim().slice(0, 60), prevSchool: (d.prevSchool || '').trim().slice(0, 80), message: (d.message || '').trim().slice(0, 300), status: 'submitted', docs, clerkNote: '', decisionNote: '', gr: null, rte: false, createdAt: nowISO(), history: [{ status: 'submitted', at: nowISO(), by: 'visitor', note: '' }] };
   if (!localWrite(() => {
-  S.enquiries.push(e);
+  S.meta.counters.enquiry = no; S.enquiries.push(e);
   sendSms(e.mobile, `આનંદવન શાળા: આપની પ્રવેશ પૂછપરછ નં. ${gu(id)} મળી છે. દસ્તાવેજો સાથે કચેરીમાં આવો (સોમ–શનિ ૧૧–૧).`, 'enquiry');
   notify('clerk', 'enquiry', id, `નવી પ્રવેશ પૂછપરછ: ${e.childName} (ધો. ${gu(e.stdSought)})`, '#/clerk');
   log('enquiry.submit', `પ્રવેશ પૂછપરછ ${id}`, id, 'visitor');
@@ -328,7 +332,7 @@ VIEWS.contact = {
 VIEWS.careers = {
   title: 'કારકિર્દી / ભરતી', en: 'Careers',
   render(q) {
-    const open = S.vacancies.filter(v => v.status === 'open');
+    const open = S.vacancies.filter(v => v.status === 'open' && (!v.lastDate || v.lastDate >= today()));
     if (UI.jobDone) { const a = S.applications.find(x => x.id === UI.jobDone); if (a) return jobDone(a); }
     const sel = q.get('v') || UI.jobVac || (open[0] || {}).id || '';
     return pageHead('અમારી સાથે ભણાવો', 'કારકિર્દી / ભરતી', 'આનંદવન પરિવારમાં જોડાવા માટે ખુલ્લી જગ્યાઓ.') + `<div class="note">${esc(HIRE_NOTE)} ${demo()}</div>
@@ -359,10 +363,11 @@ FORMS.job = (form, d) => {
   const ex = toAscii(d.exp || '').trim(); if (!/^\d{1,2}$/.test(ex)) err('exp', 'અનુભવ વર્ષમાં લખો (૦ ચાલશે).');
   if (!validMobile(d.mobile || '')) err('mobile', 'સાચો ૧૦ અંકનો મોબાઇલ નંબર લખો.');
   if (bad) { form.querySelector(`[name="${bad}"]`).focus(); return; }
-  const id = 'ANV-JOB-' + pad(++S.meta.counters.job, 4);
+  if (S.applications.some(a => a.vacancyId === d.vacancyId && normMobile(a.mobile) === normMobile(d.mobile) && a.status !== 'rejected')) { fieldErr(form, 'mobile', L('આ જગ્યા માટે આ મોબાઇલથી અરજી મળી ગઈ છે.', 'An application for this post from this mobile is already received.')); form.querySelector('[name=mobile]').focus(); return; }
+  const jno = S.meta.counters.job + 1; const id = 'ANV-JOB-' + pad(jno, 4);
   const a = { id, vacancyId: d.vacancyId, name: d.name.trim().slice(0, 60), gender: d.gender, qualification: d.qualification.trim().slice(0, 60), tet: d.tet, exp: +ex, subject: d.subject.trim().slice(0, 40), note: (d.note || '').trim().slice(0, 300), resume: d.resume.trim().slice(0, 800), mobile: normMobile(d.mobile), status: 'new', createdAt: nowISO(), docs: { degree: 'pending', tet: 'pending', exp: 'pending', id: 'pending' }, slot: null, rubric: null, salary: null, decisionNote: '', history: [{ status: 'new', at: nowISO(), by: 'visitor', note: '' }], staffId: null, conduct: false };
   if (!localWrite(() => {
-  S.applications.push(a);
+  S.meta.counters.job = jno; S.applications.push(a);
   notify('clerk', 'job', id, `નવી ભરતી અરજી: ${a.name}`, '#/clerk/hiring');
   notify('principal', 'job', id, `નવી ભરતી અરજી: ${a.name} (${(vacBy(a.vacancyId) || {}).title || ''})`, '#/principal/staff');
   sendSms(a.mobile, `આનંદવન શાળા: આપની અરજી નં. ${gu(id)} મળી છે. આભાર.`, 'job');

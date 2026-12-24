@@ -144,7 +144,7 @@ main{padding:18px var(--gutter) 110px;min-width:0}
 
 /* ---------- page bits ---------- */
 .ph{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:4px 0 18px}
-.ph .kick{font-size:var(--fs-s);color:var(--accent-text);font-weight:600;display:flex;align-items:center;gap:8px;margin-bottom:2px}
+.ph .kick{font-size:var(--fs-s);color:color-mix(in srgb,var(--accent-text) 88%,#000);font-weight:600;display:flex;align-items:center;gap:8px;margin-bottom:2px}
 .ph h1{margin:0}
 .ph p{margin:.2em 0 0;color:var(--ink-2)}
 .card{background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius-l);padding:16px;box-shadow:var(--shadow-1);min-width:0}
@@ -710,6 +710,8 @@ html:not([data-android-portal]) .hdr .rolechip{background:#FFF1D6;color:#19462F;
 html:not([data-android-portal]) .hdr .rolechip em{color:#3F4B3C}
 html:not([data-android-portal]) .hdr .subbar{color:#D8E6DC;border-top:1px solid rgba(255,249,237,.18);padding-top:4px}
 html:not([data-android-portal]) .hdr .subbar b{color:var(--ivory)}html:not([data-android-portal]) .hdr .subbar .linkbtn{color:var(--ivory);min-height:44px}
+/* large text: long words, chips and mail addresses wrap instead of pushing the page sideways */
+.officer>*,.ph h1,.card h1,.contact-link,#main .card>table.reg:not(.tw table) td{min-width:0;overflow-wrap:anywhere}#main .card>table.reg{max-width:100%}.chip,.demo-chip{max-width:100%}@supports (width:max-content){#main .chip,#main .demo-chip{white-space:normal;width:max-content}#main td .chip{white-space:nowrap}}
 html:not([data-android-portal]) .hdr .demo-chip{background:rgba(255,249,237,.14);color:#FFF1D6}html:not([data-android-portal]) .hdr .demo-chip::before{background:var(--marigold)}
 html:not([data-android-portal]) .hdr .seg-mini{background:transparent;border-color:#5A9677}
 html:not([data-android-portal]) .hdr .seg-mini button{color:var(--ivory);min-height:44px;min-width:44px}

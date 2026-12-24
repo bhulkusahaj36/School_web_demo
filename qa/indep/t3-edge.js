@@ -69,8 +69,10 @@ const X = n => `<img src=x onerror="window.__xss=(window.__xss||[]).concat('${n}
     check(A, 'Homework: past due date rejected', await page.locator('#hw-due[aria-invalid="true"]').count() === 1);
     // marks: >max and letters
     await L.goto(page, 'teacher/marks');
-    const mi = page.locator('#mgrid input').first(); await mi.fill('999'); await mi.dispatchEvent('change'); await page.waitForTimeout(100);
-    check(A, 'Marks: value above max rejected (aria-invalid)', await mi.getAttribute('aria-invalid') === 'true');
+    await page.selectOption('#mx', 'UT1'); await page.click('#main [data-act=asStart]'); await page.waitForTimeout(150); await page.locator('#dlg [data-act=confirmOk]').click(); await page.waitForTimeout(200);
+    if (await page.locator('#m1s').count()) await page.selectOption('#m1s', { index: 1 }); await page.waitForTimeout(150);
+    const mi = page.locator('input[data-chg=mark]').filter({ visible: true }).first(); const m0 = await mi.inputValue(); await mi.fill('999'); await mi.dispatchEvent('change'); await page.waitForTimeout(100);
+    check(A, 'Marks: value above max rejected (previous value restored)', await mi.inputValue() === m0);
     await mi.fill('૧૨'); await mi.dispatchEvent('change'); await page.waitForTimeout(100);
     check(A, 'Marks: Gujarati digits accepted', (await mi.getAttribute('aria-invalid')) !== 'true' && (await mi.inputValue()) === '૧૨');
     // notice empty

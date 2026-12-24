@@ -52,17 +52,17 @@ const SEC = process.argv.includes('--only') ? process.argv[process.argv.indexOf(
     L.ok('03 counter search accepts last 4 of mobile', await page.evaluate(() => searchStudents(stu('S507').parentPhone.replace(/\D/g, '').slice(-4)).some(s => s.id === 'S507')));
     /* AC5 marks phone mode paste */
     await L.as(page, 'teacher', 'teacher/marks');
-    await page.click('#main [data-act=marksMode][data-v="1"]'); await page.waitForTimeout(100);
-    const cnt = await page.locator('#m1 input').count();
+    await page.selectOption('#mx', 'UT1'); await page.click('#main [data-act=asStart]'); await page.waitForTimeout(150); await page.locator('#dlg [data-act=confirmOk]').click(); await page.waitForTimeout(200); await page.selectOption('#m1s', { index: 1 }); await page.waitForTimeout(150);
+    const cnt = await page.locator('#m1 input[data-chg=mark]').count();
     const vals = Array.from({ length: cnt }, (_, i) => String(10 + (i % 20)));
-    await page.locator('#m1 input').first().focus();
+    await page.locator('#m1 input[data-chg=mark]').first().focus();
     await page.evaluate(t => { const dt = new DataTransfer(); dt.setData('text/plain', t); document.activeElement.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); }, vals.map(v => v.replace(/\d/g, d => '૦૧૨૩૪૫૬૭૮૯'[d])).join('\n'));
     await page.waitForTimeout(150);
-    const filled = await page.evaluate(() => [...document.querySelectorAll('#m1 input')].filter(i => i.value.trim()).length);
+    const filled = await page.evaluate(() => [...document.querySelectorAll('#m1 input[data-chg=mark]')].filter(i => i.value.trim()).length);
     const ov = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     L.ok(`03 AC5 marks phone mode: pasted column fills ${cnt} inputs`, cnt >= 24 && filled === cnt, filled + '/' + cnt);
     L.ok('03 AC5 marks phone mode: no horizontal scroll at 360', ov <= 0, ov);
-    L.ok('03 marks sticky bar shows "ભર્યા N/24"', /ભર્યા/.test(await page.locator('#main .act-bar').innerText()));
+    L.ok('03 marks progress line is shown', (await page.locator('#mfill').innerText()).trim().length > 0);
     await L.shot(page, 'v03-marks-one-360');
     L.ok('03 no console/page errors', !log.errors.length, log.errors.join(' | '));
     await ctx.close();
