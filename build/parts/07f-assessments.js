@@ -108,6 +108,8 @@ function asPaste(ev) {
   if(!id||!asCurrent(id,r)||i<0||start<0)return asError();
   const lines=raw.replace(/\r\n/g,'\n').split('\n');if(lines[lines.length-1]==='')lines.pop();
   const entries=lines.map((s,j)=>[d.ids[start+j],i,asParse(s,d.max)]);
+  // A blank line must not erase a recorded mark; clear a single cell by hand instead.
+  if(start+lines.length<=d.ids.length&&entries.some(([sid,k,v])=>v===null&&d.cells[sid][k]!==null))return toast(L('કોઈ ગુણ સાચવ્યા નથી. ખાલી લીટી નોંધાયેલા ગુણ ભૂંસી નાખત.','No marks saved. A blank line would erase a recorded mark.'),'bad');
   if(start+lines.length>d.ids.length||!asEdit(id,r,entries))return toast(L('કોઈ ગુણ સાચવ્યા નથી. કૉલમ તપાસો.','No marks saved. Check the pasted column.'),'bad');
   rerender();
 }
@@ -172,4 +174,3 @@ function asReviewPanel() {
     return '<section class="mt"><h3>'+esc(ex.label)+'</h3>'+(!ready?'<p class="err">'+L('ડ્રાફ્ટ બદલાયો છે — પ્રકાશિત ન કરો.','Draft is stale — publication blocked.')+'</p>':'')+asTable(id,r)+'<label for="as-return-'+esc(id)+'">'+L('પાછું મોકલવાનું કારણ','Return reason')+'</label><input id="as-return-'+esc(id)+'" maxlength="160" autocomplete="off"><div class="row mt"><button class="btn ghost" data-act="asReturn" '+data+'>'+L('સુધારવા પાછું મોકલો','Return for revision')+'</button><button class="btn pri" data-act="asPublish" '+data+' '+(ready?'':'disabled')+'>'+L('પ્રકાશિત કરો','Publish')+'</button></div></section>';
   }).join('')+'</section>';
 }
-

@@ -47,6 +47,10 @@ S.students.push({id:'S999',sectionId:'5A',roll:3});save();assert.equal(asCurrent
 ACT.asStart(tok());assert.equal(d().cells.S999[0],null);assert.equal(asCurrent(id),true);
 const oldDisk=disk;disk='external-change';assert.equal(edit('S501',0,8),false);assert.equal(disk,'external-change');disk=oldDisk;
 d().cells.S501[0]='bogus';assert.equal(asDraftValid(id),false);assert.equal(assessmentResult('S501',id).subs[0].v,0);
+setup();ACT.asStart(tok());
+const paste=t=>asPaste({target:{matches:()=>true,dataset:{...tok().dataset,sub:'G',s:'S501'}},clipboardData:{getData:()=>t},preventDefault(){}}),col=()=>JSON.stringify(asIDs().map(s=>d().cells[s][0]));
+for(const bad of ['\\n12','10\\n\\n','99\\n12','10\\nabc','1\\n2\\n3']){paste(bad);assert.equal(col(),'[15,20]',bad);}
+paste('0\\r\\nA\\r\\n');assert.equal(col(),'[0,"A"]');
 setup(); S.marks['5A'].UT1.G.byStudent.S501=null;assert.equal(assessmentResult('S501',id).g,'—');assert.equal(assessmentResult('S501',id).subs[0].status,null);
 for(const sub of SUBJ5)S.marks['5A'].UT1[sub].byStudent.S501=null;
 assert.equal(assessmentResult('S501',id).pct,null);assert.equal(assessmentResult('S501',id).g,'—');

@@ -4628,6 +4628,7 @@ const id=asToken(el,'teacher'),r=id&&asRec(id),d=r?.draft,i=SUBJ5.indexOf(el.dat
 if(!id||!asCurrent(id,r)||i<0||start<0)return asError();
 const lines=raw.replace(/\r\n/g,'\n').split('\n');if(lines[lines.length-1]==='')lines.pop();
 const entries=lines.map((s,j)=>[d.ids[start+j],i,asParse(s,d.max)]);
+if(start+lines.length<=d.ids.length&&entries.some(([sid,k,v])=>v===null&&d.cells[sid][k]!==null))return toast(L('કોઈ ગુણ સાચવ્યા નથી. ખાલી લીટી નોંધાયેલા ગુણ ભૂંસી નાખત.','No marks saved. A blank line would erase a recorded mark.'),'bad');
 if(start+lines.length>d.ids.length||!asEdit(id,r,entries))return toast(L('કોઈ ગુણ સાચવ્યા નથી. કૉલમ તપાસો.','No marks saved. Check the pasted column.'),'bad');
 rerender();
 }
