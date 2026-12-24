@@ -69,8 +69,10 @@ const X = n => `<img src=x onerror="window.__xss=(window.__xss||[]).concat('${n}
     check(A, 'Homework: past due date rejected', await page.locator('#hw-due[aria-invalid="true"]').count() === 1);
     // marks: >max and letters
     await L.goto(page, 'teacher/marks');
-    const mi = page.locator('#mgrid input').first(); await mi.fill('999'); await mi.dispatchEvent('change'); await page.waitForTimeout(100);
-    check(A, 'Marks: value above max rejected (aria-invalid)', await mi.getAttribute('aria-invalid') === 'true');
+    await page.selectOption('#mx', 'UT1'); await page.click('#main [data-act=asStart]'); await page.waitForTimeout(150); await page.locator('#dlg [data-act=confirmOk]').click(); await page.waitForTimeout(200);
+    if (await page.locator('#m1s').count()) await page.selectOption('#m1s', { index: 1 }); await page.waitForTimeout(150);
+    const mi = page.locator('input[data-chg=mark]').filter({ visible: true }).first(); const m0 = await mi.inputValue(); await mi.fill('999'); await mi.dispatchEvent('change'); await page.waitForTimeout(100);
+    check(A, 'Marks: value above max rejected (previous value restored)', await mi.inputValue() === m0);
     await mi.fill('૧૨'); await mi.dispatchEvent('change'); await page.waitForTimeout(100);
     check(A, 'Marks: Gujarati digits accepted', (await mi.getAttribute('aria-invalid')) !== 'true' && (await mi.inputValue()) === '૧૨');
     // notice empty
@@ -217,7 +219,7 @@ const X = n => `<img src=x onerror="window.__xss=(window.__xss||[]).concat('${n}
     const T = await page.evaluate(() => addDays(today(), 2));
     await page.fill('#lv-f', T); await page.fill('#lv-t', T);
     await page.locator('form[data-form="leave"] [type="submit"]').dblclick(); await page.waitForTimeout(200);
-    const lvN = (await st(page)).leaves.filter(l => l.from === T).length;
+    const lvN = (await st(page)).leaves.filter(l => l.from === T && l.studentId === 'S507').length;
     check(A, 'Double submit: leave form double-click creates one leave', lvN === 1, lvN + ' leaves created');
     if (lvN > 1) await L.shot(page, 'e-m-leave-double');
     await L.nav(page, 'teacher', 'teacher/homework'); await page.fill('#hw-t', 'ડબલ ગૃહકાર્ય');

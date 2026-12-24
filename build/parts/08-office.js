@@ -41,7 +41,7 @@ VIEWS['trustee/hiring'] = {
   render() {
     const pend = S.applications.filter(a => a.status === 'trustee'); const later = S.applications.filter(a => ['offer', 'joined'].includes(a.status));
     return pageHead('ટ્રસ્ટ મંડળ', 'ભરતી મંજૂરી', 'આચાર્યએ ભલામણ કરેલ ઉમેદવાર — પગાર અને જગ્યા મંજૂર કરો.') + `<div class="note">${esc(HIRE_NOTE)}</div>
-    <div class="g2 mt">${pend.map(a => { const tot = a.rubric ? sum(Object.values(a.rubric)) : 0; return `<section class="card"><div class="card-h"><h2>${esc(a.name)}</h2><span class="chip warn">મંજૂરી બાકી</span></div><p class="small muted">${esc((vacBy(a.vacancyId) || {}).title || '')}</p><table class="reg"><tbody><tr><td>લાયકાત</td><td>${esc(a.qualification)} · ${esc(a.tet)}</td></tr><tr><td>અનુભવ</td><td>${gu(a.exp)} વર્ષ</td></tr><tr><td>મૂલ્યાંકન</td><td>${gu(tot)} / ${gu(20)}</td></tr><tr><td>સૂચિત પગાર</td><td><b>${money(a.salary)}</b> / માસ</td></tr></tbody></table><button class="btn pri mt" data-act="jobOpen" data-id="${a.id}">નિર્ણય લો</button></section>`; }).join('') || `<div class="card empty">${kolamEmpty()}<p>કોઈ ભરતી મંજૂરી બાકી નથી.</p></div>`}</div>
+    <div class="g2 mt">${pend.map(a => { const tot = a.rubric ? sum(Object.values(a.rubric)) : 0; return `<section class="card"><div class="card-h"><h2>${esc(a.name)}</h2><span class="chip warn">મંજૂરી બાકી</span></div><p class="small muted">${esc((vacBy(a.vacancyId) || {}).title || '')}</p><table class="reg wrap"><tbody><tr><td>લાયકાત</td><td>${esc(a.qualification)} · ${esc(a.tet)}</td></tr><tr><td>અનુભવ</td><td>${gu(a.exp)} વર્ષ</td></tr><tr><td>મૂલ્યાંકન</td><td>${gu(tot)} / ${gu(20)}</td></tr><tr><td>સૂચિત પગાર</td><td><b>${money(a.salary)}</b> / માસ</td></tr></tbody></table><button class="btn pri mt" data-act="jobOpen" data-id="${a.id}">નિર્ણય લો</button></section>`; }).join('') || `<div class="card empty">${kolamEmpty()}<p>કોઈ ભરતી મંજૂરી બાકી નથી.</p></div>`}</div>
     <section class="card mt"><h2>મંજૂર થયેલ</h2>${later.length ? `<ul class="list">${later.map(a => `<li><div class="grow"><b>${esc(a.name)}</b> — ${esc((vacBy(a.vacancyId) || {}).title || '')} · ${money(a.salary)} <span class="chip ok">${JOB_LABEL[a.status]}</span></div></li>`).join('')}</ul>` : `<div class="empty">${kolamEmpty()}<p>હજી કોઈ નથી.</p></div>`}</section>`;
   }
 };
@@ -209,7 +209,7 @@ function regCsvRun(o) {
   const head = ['GR', 'નામ', 'ધોરણ', 'જાતિ', 'જન્મ તારીખ'].concat(has('mob') || has('full') ? ['વાલીનો મોબાઇલ'] : [], has('rte') ? ['RTE'] : [], has('cat') ? ['સામાજિક વર્ગ'] : [], has('rel') ? ['ધર્મ'] : [], has('health') ? ['આરોગ્ય'] : [], has('aadhaar') ? ['આધાર'] : [], has('fees') ? ['ફી બાકી'] : []);
   const rows = [head].concat(S.students.concat(S.newStudents).map(s => { const ph = toAscii(s.parentPhone || '').replace(/\D/g, ''); const h = healthOf(s.id);
     return [s.gr, fullName(s), s.sectionId === 'NEW' ? 'ધો. ' + s.std + ' (નવો)' : secLabel(s.sectionId), s.gender === 'F' ? 'છોકરી' : 'છોકરો', s.dob].concat(has('mob') || has('full') ? [has('full') ? ph : '×××××-×' + ph.slice(-4)] : [], has('rte') ? [s.rte ? 'હા' : ''] : [], has('cat') ? [CAT_GU[s.category] || ''] : [], has('rel') ? [s.religion || ''] : [], has('health') ? [h && h.allergy ? h.allergy : ''] : [], has('aadhaar') ? [s.aadhaar ? '××××' + toAscii(s.aadhaar).slice(-4) : ''] : [], has('fees') ? [ledger(s.id) ? dueSummary(s.id).remaining : ''] : []); }));
-  download(`anandvan-register-${today()}-DEMO.csv`, rows.map(r => r.map(csvCell).join(',')).join('\r\n'));
+  download(`${fileSlug()}-register-${today()}-DEMO.csv`, rows.map(r => r.map(csvCell).join(',')).join('\r\n'));
 }
 ACT.addStudent = () => openDlg('નવો વિદ્યાર્થી ઉમેરો', `<form data-form="addStudent" novalidate><div class="fgrid two">
   <div class="f"><label for="as-n">નામ *</label><input id="as-n" name="name" type="text" maxlength="30" required></div><div class="f"><label for="as-f">પિતાનું નામ *</label><input id="as-f" name="fatherName" type="text" maxlength="30" required></div>
@@ -221,7 +221,7 @@ ACT.addStudent = () => openDlg('નવો વિદ્યાર્થી ઉમ�
   <button class="btn pri block mt" type="submit">${icon('plus')} ઉમેરો અને GR આપો (આગામી: ${gu(S.meta.counters.gr + 1)})</button></form>`);
 FORMS.addStudent = (form, d) => {
   clearErrs(form); let bad = null; const err = (n, m) => { fieldErr(form, n, m); bad = bad || n; };
-  ['name', 'fatherName', 'surname'].forEach(k => { if (!String(d[k] || '').trim()) err(k, 'જરૂરી.'); }); if (!d.dob) err('dob', 'જરૂરી.'); if (!validMobile(d.parentPhone || '')) err('parentPhone', 'સાચો ૧૦ અંકનો નંબર.');
+  ['name', 'fatherName', 'surname'].forEach(k => { if (!String(d[k] || '').trim()) err(k, 'જરૂરી.'); }); if (!d.dob) err('dob', 'જરૂરી.'); else if (!childDobOK(d.dob)) err('dob', L('જન્મ તારીખ તપાસો (ઉંમર ૩ થી ૨૦ વર્ષ).', 'Check the date of birth (age 3 to 20).')); if (!validMobile(d.parentPhone || '')) err('parentPhone', 'સાચો ૧૦ અંકનો નંબર.');
   const ad = toAscii(d.aadhaar || '').replace(/\D/g, ''); if (ad && ad.length !== 12) err('aadhaar', '૧૨ અંક લખો (અથવા ખાલી રાખો).');
   if (bad) { form.querySelector(`[name="${bad}"]`).focus(); return; }
   const sec = S.sections.find(s => s.id === d.sectionId); const gr = S.meta.counters.gr + 1; const roll = Math.max(0, ...S.students.filter(s => s.sectionId === sec.id).map(s => s.roll)) + 1;
@@ -253,9 +253,11 @@ function certDoc(c) {
   return `<div class="doc cert sealed">${head}<h2>શાળા છોડ્યાનું પ્રમાણપત્ર</h2><p style="text-align:right">LC નં. ${gu(c.no)}</p><table><tbody>${R('GR નં.', gu(s.gr))}${R('વિદ્યાર્થીનું પૂરું નામ', '<b>' + esc(fullName(s)) + '</b>')}${R('માતાનું નામ', esc(s.motherName))}${R('રાષ્ટ્રીયતા', 'ભારતીય')}${R('ધર્મ / જાતિ', '')}${R('જન્મ તારીખ (અંકમાં)', fmtDate(s.dob))}${R('જન્મ તારીખ (શબ્દોમાં)', esc(dateWords(s.dob)))}${R('જન્મ સ્થળ', esc(s.birthPlace))}${R('અગાઉની શાળા', esc(s.prevSchool || '—'))}${R('પ્રવેશ તારીખ અને ધોરણ', fmtDate(s.admittedOn) + ' · ધોરણ ' + gu(s.admittedStd))}${R('અભ્યાસમાં પ્રગતિ', esc(f.progress))}${R('વર્તન', esc(f.conduct))}${R('શાળા છોડ્યાની તારીખ', fmtDate(f.leftOn))}${R('કયા ધોરણમાં અભ્યાસ કરતા હતા', 'ધોરણ ' + secLabel(s.sectionId) + ' (' + gu(AYS()) + ')')}${R('છોડવાનું કારણ', esc(f.reason))}${R('શેરો', esc(f.remarks || '—'))}${R('UDISE કોડ / PEN', gu(S.school.udise) + ' / ' + (s.pen ? maskId(s.pen) : '—'))}${R('પ્રમાણપત્ર આપ્યાની તારીખ', fmtDate(c.createdAt))}</tbody></table><div class="sig"><div>કારકુન</div><div>આચાર્ય</div></div><p class="fine">નમૂનો (ડેમો) — ફોર્મેટ જિલ્લા પ્રમાણે બદલાય છે. માન્ય નથી.</p>${c.no ? sealSvg({ stampKey: c.id, dup }) : ''}</div>`;
 }
 FORMS.cert = (form, d) => {
-  const s = stu(d.sid); if (!s) return; UI.certSid = d.sid;
+  const s = stu(d.sid); if (!s) return; UI.certSid = d.sid; clearErrs(form);
+  if (d.type === 'lc' && d.leftOn && (d.leftOn > today() || d.leftOn < s.admittedOn)) { fieldErr(form, 'leftOn', L('છોડ્યાની તારીખ પ્રવેશ અને આજની વચ્ચે હોવી જોઈએ.', 'The leaving date must be between admission and today.')); return; }
+  const dl = d.type === 'lc' && ledger(s.id); const due = dl ? sum(dl.installments.map(i => i.free ? 0 : i.amount - i.paid)) : 0;
   const c = { id: 'CT-' + pad(++S.meta.counters.cert, 4), type: d.type, studentId: s.id, fields: d.type === 'lc' ? { reason: d.reason, progress: d.progress, conduct: d.conduct, leftOn: d.leftOn || today(), remarks: String(d.remarks || '').slice(0, 80) } : { purpose: d.purpose }, status: 'draft', no: '', createdAt: nowISO(), printCount: 0 };
-  UI.certDraft = c; openDlg(d.type === 'lc' ? 'LC — પૂર્વાવલોકન' : 'બોનાફાઇડ — પૂર્વાવલોકન', `<div class="preview">${certDoc(c)}</div>${d.type === 'lc' ? '<div class="note bad mt">LC આપતાં વિદ્યાર્થી "છોડ્યા" તરીકે નોંધાશે અને સક્રિય સંખ્યામાંથી નીકળશે.</div>' : ''}`, `<button class="btn ghost" data-act="closeDlg">રદ કરો</button><button class="btn pri" data-act="certIssue">${icon('print')} નંબર આપો અને છાપો</button>`, { wide: true });
+  UI.certDraft = c; openDlg(d.type === 'lc' ? 'LC — પૂર્વાવલોકન' : 'બોનાફાઇડ — પૂર્વાવલોકન', `<div class="preview">${certDoc(c)}</div>${d.type === 'lc' ? `${due > 0 ? `<div class="note bad mt">${L('ફી બાકી છે: ', 'Fees due: ')}<b>${money(due)}</b></div>` : ''}<div class="note bad mt">LC આપતાં વિદ્યાર્થી "છોડ્યા" તરીકે નોંધાશે અને સક્રિય સંખ્યામાંથી નીકળશે.</div>` : ''}`, `<button class="btn ghost" data-act="closeDlg">રદ કરો</button><button class="btn pri" data-act="certIssue">${icon('print')} નંબર આપો અને છાપો</button>`, { wide: true });
 };
 ACT.certIssue = () => {
   const c = UI.certDraft; if (!c) return; UI.certDraft = null; const s = stu(c.studentId);
@@ -291,7 +293,7 @@ VIEWS['clerk/udise'] = {
 };
 function udiseTable() { const rows = udiseRows(); const h = ['Std'].concat(CATS.map(c => 'Boys ' + c), CATS.map(c => 'Girls ' + c), ['Boys', 'Girls', 'Total', 'RTE']); return [h].concat(rows.map(r => [r.std].concat(CATS.map(c => r.M[c]), CATS.map(c => r.F[c]), [r.tm, r.tf, r.t, r.rte]))); }
 ACT.udiseCopy = () => { copyText(udiseTable().map(r => r.join('\t')).join('\n')); audit('export', 'udise', 'copy'); save(); };
-ACT.udiseCsv = () => { download(`anandvan-udise-summary-${today()}-DEMO.csv`, udiseTable().map(r => r.join(',')).join('\r\n')); audit('export', 'udise', 'csv'); save(); };
+ACT.udiseCsv = () => { download(`${fileSlug()}-udise-summary-${today()}-DEMO.csv`, udiseTable().map(r => r.map(csvCell).join(',')).join('\r\n')); audit('export', 'udise', 'csv'); save(); };
 
 /* RTE register (clerk sees RTE — principal/clerk only) */
 VIEWS['clerk/rte'] = {
@@ -322,7 +324,7 @@ VIEWS['clerk/concessions'] = {
 };
 CHG.concType = el => { const t = S.settings.concessionTypes.find(x => x.key === el.value); const f = feeFor(5); $('#cc-a').value = gu(t.kind === 'pct' ? Math.round(f.tuition * t.value / 100) : 1000); };
 FORMS.conc = (form, d) => {
-  clearErrs(form); const amt = +toAscii(d.amount || '').replace(/\D/g, ''); if (!amt || amt > feeFor(5).tuition) { fieldErr(form, 'amount', 'યોગ્ય રકમ (શિક્ષણ ફી સુધી).'); return; } if (!String(d.reason || '').trim()) { fieldErr(form, 'reason', 'કારણ લખો.'); form.reason.focus(); return; }
+  clearErrs(form); const rawAmt = toAscii(d.amount || '').replace(/[\s,₹]/g, ''); const amt = /^\d+$/.test(rawAmt) ? +rawAmt : 0; if (!amt || amt > feeFor(5).tuition) { fieldErr(form, 'amount', 'યોગ્ય રકમ (શિક્ષણ ફી સુધી).'); return; } if (!String(d.reason || '').trim()) { fieldErr(form, 'reason', 'કારણ લખો.'); form.reason.focus(); return; }
   const id = 'CN-' + pad(S.meta.counters.conc + 1, 4); const s = stu(d.sid);
   if (commit(() => { S.meta.counters.conc++; S.concessions.push({ id, studentId: d.sid, type: d.type, amount: amt, reason: d.reason.trim().slice(0, 200), status: 'pending', by: 'C01', at: nowISO(), decidedAt: null, note: '' }); notify('principal', 'concession', id, `ફી રાહત મંજૂરી માટે: ${shortName(s)} ${money(amt)}`, '#/principal/approvals'); log('concession.apply', `ફી રાહત અરજી — ${shortName(s)} ${money(amt)}`, id); })) toast('આચાર્યને મંજૂરી માટે મોકલી', 'ok');
 };

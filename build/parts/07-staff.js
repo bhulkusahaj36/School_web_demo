@@ -205,6 +205,10 @@ ACT.attSubmit = fast => {
     }
     const absent = new Set(changes.filter(c => c[2] === 'A').map(c => c[0]));
     all.forEach(s => { if (absent.has(s.id) && !s.leftOn && !sent.has(s.id)) { sendSms(s.parentPhone, `આનંદવન શાળા: આપનું બાળક ${s.name} આજે (${fmtDate(T)}) શાળામાં ગેરહાજર છે. કારણ હોય તો વર્ગશિક્ષકને જણાવશો. – વર્ગશિક્ષક`, 'absence'); rec.sms.push(s.id); if (s.id === 'S507') notify('parent', 'absence', T, `હેતવી આજે ગેરહાજર તરીકે નોંધાઈ છે (${fmtDate(T)})`, '#/parent'); } });
+    /* the parent was told the child was absent: tell them when that is corrected */
+    const back = new Set(changes.filter(c => c[2] === 'P' && sent.has(c[0])).map(c => c[0]));
+    all.forEach(s => { if (back.has(s.id)) { sendSms(s.parentPhone, `આનંદવન શાળા: સુધારો — આપનું બાળક ${s.name} આજે (${fmtDate(T)}) શાળામાં હાજર છે. – વર્ગશિક્ષક`, 'absence'); if (s.id === 'S507') notify('parent', 'absence', T, 'સુધારો: હેતવી આજે શાળામાં હાજર છે.', '#/parent/attendance'); } });
+    rec.sms = rec.sms.filter(id => !back.has(id));
     S.attendance['5A'][T] = rec;
     notify('principal', 'attendance', '5A/' + T, `ધો. ૫-અની હાજરી ${prev ? 'સુધારી' : 'પૂરી'}: ${gu((marks.match(/P/g) || []).length)}/${gu((marks.match(/[PAL]/g) || []).length)}`, '#/principal');
     log(prev ? 'attendance.edit' : 'attendance.submit', `૫-અ હાજરી ${prev ? 'સુધારી' : 'પૂરી'}`, '5A/' + T);
@@ -259,6 +263,8 @@ ACT.leaveDecide = (el, fast) => {
       Object.entries(S.attendance[s.sectionId] || {}).forEach(([day,r]) => {
         const j = attIds(r)?.indexOf(s.id) ?? -1;
         if (j >= 0 && day >= l.from && day <= l.to && ['P','A'].includes(r.marks[j])) {
+          const was = r.marks[j]; r.corrections = [...(r.corrections || []), { at: nowISO(), by: ME.teacher, reason: 'રજા મંજૂર ' + l.id, changes: [[s.id, was, 'L']] }];
+          audit('edit', 'attendance', s.id, { fields: ['marks'], note: day + ' ' + l.id + ': ' + was + '→L' });
           r.marks = r.marks.slice(0,j)+'L'+r.marks.slice(j+1); r.edited = true;
         }
       });
@@ -305,21 +311,25 @@ VIEWS['teacher/homework'] = {
       ${editable ? `<div class="row mt"><button class="btn sm ghost" data-act="hwEdit" data-id="${h.id}">${icon('pen')} સુધારો</button><button class="btn sm danger" data-act="hwDel" data-id="${h.id}">કાઢી નાખો</button></div>` : ''}</div></li>`; }).join('')}</ul>` : `<div class="empty">${kolamEmpty()}<p>હજી ગૃહકાર્ય આપ્યું નથી.</p></div>`}</section></div>`;
   }
 };
+/* unsent homework text survives a screen change (this tab only) */
+document.addEventListener('input', e => { const f = e.target.closest && e.target.closest('form[data-form=hw]'); if (f && !f.elements.id) UI.hwDraft = { title: f.title.value, details: f.details.value }; });
 function hwForm(h) {
+  const dr = (!h && UI.hwDraft) || {};
   const T = today();
   return `<form class="card" data-form="hw" novalidate>${h ? `<input type="hidden" name="id" value="${h.id}">` : '<h2>નવું ગૃહકાર્ય</h2>'}<div class="fgrid two">
     <div class="f"><label for="hw-s">વિષય</label><select id="hw-s" name="subject">${SUBJ5.map(x => `<option ${h && h.subject === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
     <div class="f"><label for="hw-c">વર્ગ</label><select id="hw-c" name="sectionId"><option value="5A">૫-અ</option></select></div>
-    <div class="f span2"><label for="hw-t">શીર્ષક *</label><input id="hw-t" name="title" type="text" maxlength="80" required value="${h ? esc(h.title) : ''}"></div>
-    <div class="f span2"><label for="hw-d">વિગત (૫૦૦ અક્ષર સુધી)</label><textarea id="hw-d" name="details" maxlength="500">${h ? esc(h.details) : ''}</textarea></div>
+    <div class="f span2"><label for="hw-t">શીર્ષક *</label><input id="hw-t" name="title" type="text" maxlength="80" required value="${esc(h ? h.title : dr.title || '')}"></div>
+    <div class="f span2"><label for="hw-d">વિગત (૫૦૦ અક્ષર સુધી)</label><textarea id="hw-d" name="details" maxlength="500">${esc(h ? h.details : dr.details || '')}</textarea></div>
     <div class="f"><label for="hw-due">જમા તારીખ *</label><input id="hw-due" name="due" type="date" min="${T}" value="${h ? h.due : nextSchoolDay(T, 1)}" required></div></div>
     <button class="btn pri block mt" type="submit">${icon('send')} ${h ? 'સાચવો' : 'પ્રકાશિત કરો'}</button></form>`;
 }
 FORMS.hw = (form, d) => {
-  clearErrs(form); if (!String(d.title || '').trim()) { fieldErr(form, 'title', 'શીર્ષક લખો.'); form.title.focus(); return; } if (!d.due || d.due < today()) { fieldErr(form, 'due', 'આજની કે પછીની તારીખ.'); return; }
+  clearErrs(form); if (!String(d.title || '').trim()) { fieldErr(form, 'title', 'શીર્ષક લખો.'); form.title.focus(); return; } if (!d.due || d.due < today()) { fieldErr(form, 'due', 'આજની કે પછીની તારીખ.'); return; } if (!isSchoolDay(d.due)) { fieldErr(form, 'due', L('આ દિવસે શાળા બંધ છે. શાળા ચાલુ હોય તે દિવસ લો.', 'School is closed that day. Pick a school day.')); return; }
   if (d.id) { const h = S.homework.find(x => x.id === d.id); if (!commit(() => { Object.assign(h, { subject: d.subject, title: d.title.trim().slice(0, 80), details: String(d.details || '').slice(0, 500), due: d.due }); log('homework.edit', `ગૃહકાર્ય સુધાર્યું: ${h.title}`, h.id); })) return; closeDlg(); toast('સુધારો સચવાયો', 'ok'); return; }
   const id = 'HW-' + pad(S.meta.counters.hw + 1, 4);
   if (!commit(() => { S.meta.counters.hw++; const h = { id, sectionId: '5A', subject: d.subject, title: d.title.trim().slice(0, 80), details: String(d.details || '').slice(0, 500), assignedOn: today(), due: d.due, by: 'T05', done: {}, parentSeen: {} }; S.homework.push(h); notify('student', 'homework', id, `નવું ગૃહકાર્ય: ${h.subject} — ${h.title}`, '#/student/homework'); notify('parent', 'homework', id, `નવું ગૃહકાર્ય: ${h.subject} — ${h.title}`, '#/parent/homework'); log('homework.post', `ગૃહકાર્ય આપ્યું: ${h.title}`, id); })) return;
+  UI.hwDraft = null; rerender();
   toast('ગૃહકાર્ય ૫-અના વિદ્યાર્થીઓ અને વાલીઓને પહોંચ્યું', 'ok');
 };
 ACT.hwEdit = el => { const h = S.homework.find(x => x.id === el.dataset.id); openDlg('ગૃહકાર્ય સુધારો', hwForm(h).replace('class="card"', 'class=""')); };
@@ -505,8 +515,8 @@ function jobKanban(role) {
 }
 ACT.vacToggle = el => { if(!principalScope('principal/staff'))return; const v=vacBy(el?.dataset?.id); if(!v||!['open','closed'].includes(v.status))return; if(!principalWrite(() => { v.status = v.status === 'open' ? 'closed' : 'open'; log('vacancy.' + v.status, `જગ્યા ${v.status === 'open' ? 'ખોલી' : 'બંધ કરી'}: ${v.title}`, v.id); }))return; rerender(); toast(v.status === 'open' ? 'જગ્યા ખુલ્લી — કારકિર્દી પાના પર દેખાશે' : 'જગ્યા બંધ', 'ok'); };
 FORMS.vacancy = (form, d) => {
-  if(!principalScope('principal/staff')||!['૧–૫','૬–૮','૧–૮'].includes(d.stds)|| (d.lastDate&&(!leaveDateOK(d.lastDate)||d.lastDate<today())))return;
-  clearErrs(form); if (!String(d.title || '').trim()) { fieldErr(form, 'title', 'હોદ્દો લખો.'); form.title.focus(); return; } if (!String(d.eligibility || '').trim()) { fieldErr(form, 'eligibility', 'પાત્રતા લખો.'); return; }
+  if(!principalScope('principal/staff')||!['૧–૫','૬–૮','૧–૮'].includes(d.stds))return;
+  clearErrs(form); if (d.lastDate && (!leaveDateOK(d.lastDate) || d.lastDate < today())) { fieldErr(form, 'lastDate', 'આજની કે પછીની તારીખ.'); return; } if (!String(d.title || '').trim()) { fieldErr(form, 'title', 'હોદ્દો લખો.'); form.title.focus(); return; } if (!String(d.eligibility || '').trim()) { fieldErr(form, 'eligibility', 'પાત્રતા લખો.'); return; }
   if(!principalWrite(() => { const id='VAC-'+pad(++S.meta.counters.vac,3); S.vacancies.unshift({ id, title: d.title.trim().slice(0, 60), subject: String(d.subject || '').trim().slice(0, 40) || '—', stds: d.stds, posts: 1, eligibility: d.eligibility.trim().slice(0, 100), salary: String(d.salary || '').slice(0, 40), status: 'open', postedAt: today(), lastDate: d.lastDate || addDays(today(), 21) }); log('vacancy.post', 'નવી જગ્યા: ' + d.title, id); }))return; rerender();
   toast('જગ્યા જાહેર — કારકિર્દી પાના પર દેખાય છે', 'ok');
 };

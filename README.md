@@ -109,7 +109,7 @@ Future changes follow the [AI development workflow](docs/ai-development-workflow
 ## Privacy notes
 
 This is a demo, built the way a real school system should be:
-- **Nothing leaves your browser.** There is no server, analytics, tracking or real SMS. Your changes stay in your own `localStorage` and can be wiped with "ડેમો ડેટા રીસેટ".
+- **Your data never leaves your browser.** There is no server, analytics, tracking or real SMS. The website does load its fonts from Google Fonts unless data saver is on; the Android app makes no outside requests. Your changes stay in your own `localStorage` and can be wiped with "ડેમો ડેટા રીસેટ".
 - **Least privilege.** Each role sees only what it needs. Trustees see totals, never children. Teachers and other parents never see which children hold a free seat under the state quota.
 - **Masked by default.** Phone numbers are masked. Revealing one requires a purpose and is logged.
 - **No real numbers.** The only real phone numbers in the app are the national helplines 1098 (Childline) and 112.

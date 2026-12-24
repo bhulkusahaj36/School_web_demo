@@ -13,42 +13,16 @@ const planKey = std => std <= 2 ? '1-2' : std <= 5 ? '3-5' : '6-8';
 const TT_PRI = ['ગુજરાતી', 'ગણિત', 'પર્યાવરણ', 'અંગ્રેજી', 'હિન્દી', 'વાર્તા-ગીત', 'ચિત્ર', 'શારીરિક શિક્ષણ'];
 const TT_QUAL = { T00: ['ગણિત'], T06: ['ગુજરાતી', 'સંસ્કૃત', 'હિન્દી', 'સામાજિક વિજ્ઞાન'], T07: ['ગણિત', 'વિજ્ઞાન', 'ગુજરાતી'], T08: ['ગુજરાતી', 'સામાજિક વિજ્ઞાન', 'હિન્દી'], T09: ['અંગ્રેજી', 'ગુજરાતી', 'હિન્દી'], T10: ['ગણિત', 'વિજ્ઞાન'], T11: ['સામાજિક વિજ્ઞાન', 'ગુજરાતી', 'હિન્દી'], T12: ['હિન્દી', 'સંસ્કૃત', 'ગુજરાતી'], T13: ['કમ્પ્યુટર', 'ચિત્ર', 'વાર્તા-ગીત'], T14: ['શારીરિક શિક્ષણ'], T15: ['ચિત્ર', 'વાર્તા-ગીત', 'શારીરિક શિક્ષણ'] };
 ['T01', 'T02', 'T03', 'T04', 'T05', 'T16', 'T17', 'T18', 'T19'].forEach(t => TT_QUAL[t] = TT_PRI);
-const TT_SPEC = ['શારીરિક શિક્ષણ', 'ચિત્ર', 'વાર્તા-ગીત', 'કમ્પ્યુટર'];
 
-/* offline-style greedy generator (deterministic): split plan -> teachers, then slot-by-slot bipartite matching so no teacher is in two sections at once */
-function genTT(secs, seed) {
-  let s = seed; const R = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
-  const CAP = 30, load = {}, items = [], ct = {}; secs.forEach(x => ct[x.id] = x.ct); const ids = Object.keys(TT_QUAL);
-  const qual = (t, sj) => (TT_QUAL[t] || []).includes(sj);
-  secs.forEach(sc => Object.entries(TT_PLAN[planKey(sc.std)]).forEach(([sj, n]) => items.push({ sec: sc.id, std: sc.std, sj, n, t: null })));
-  const nq = it => ids.filter(t => qual(t, it.sj)).length;
-  const place = (it, pool) => { const c = pool.filter(t => qual(t, it.sj) && (load[t] || 0) + it.n <= CAP).sort((a, b) => ((a === ct[it.sec]) ? 0 : 1) - ((b === ct[it.sec]) ? 0 : 1) || (load[a] || 0) - (load[b] || 0)); if (!c.length) return false; it.t = c[0]; load[it.t] = (load[it.t] || 0) + it.n; return true; };
-  const order = items.slice().sort((a, b) => (b.std >= 6) - (a.std >= 6) || nq(a) - nq(b) || R() - .5);
-  for (const it of order.filter(i => TT_SPEC.includes(i.sj))) if (!place(it, ['T13', 'T14', 'T15'])) place(it, ids);
-  const rest = order.filter(i => !TT_SPEC.includes(i.sj));
-  for (let k = 0; k < rest.length; k++) {
-    const it = rest[k]; if (place(it, ids)) continue;
-    const c = ids.filter(t => qual(t, it.sj) && CAP - (load[t] || 0) > 0).sort((a, b) => (CAP - (load[b] || 0)) - (CAP - (load[a] || 0)))[0]; if (!c) return null;
-    const take = Math.min(it.n, CAP - (load[c] || 0)); const rem = { sec: it.sec, std: it.std, sj: it.sj, n: it.n - take, t: null }; it.n = take; it.t = c; load[c] = (load[c] || 0) + take; items.push(rem); rest.splice(k + 1, 0, rem);
-  }
-  const by = {}; items.forEach(i => (by[i.sec] = by[i.sec] || []).push(Object.assign(i, { left: i.n })));
-  const grid = {}; secs.forEach(x => { grid[x.id] = {}; TT_DAYS.forEach(d => grid[x.id][d] = Array(d === 'sat' ? 4 : 6).fill(null)); });
-  const slots = []; TT_DAYS.forEach(d => { for (let p = 0; p < (d === 'sat' ? 4 : 6); p++) slots.push([d, p]); });
-  const tleft = {}; items.forEach(i => tleft[i.t] = (tleft[i.t] || 0) + i.n);
-  for (let k = 0; k < slots.length; k++) {
-    const [d, p] = slots[k]; const rem = slots.length - k; const cand = {};
-    secs.forEach(x => { cand[x.id] = by[x.id].filter(i => i.left > 0 && grid[x.id][d].filter(c => c && c.subject === i.sj).length < 2 && !(p > 0 && grid[x.id][d][p - 1] && grid[x.id][d][p - 1].subject === i.sj && i.n < 6)).sort((a, b) => (tleft[b.t] / rem) - (tleft[a.t] / rem) || R() - .5); });
-    const match = {}; const sids = secs.map(x => x.id).sort((a, b) => cand[a].length - cand[b].length);
-    const tryS = (sid, seen) => { for (const it of cand[sid]) { if (seen.has(it.t)) continue; seen.add(it.t); if (!match[it.t] || tryS(match[it.t].sid, seen)) { match[it.t] = { sid, it }; return true; } } return false; };
-    for (const sid of sids) if (!tryS(sid, new Set())) return null;
-    Object.values(match).forEach(({ sid, it }) => { grid[sid][d][p] = { subject: it.sj, teacherId: it.t }; it.left--; tleft[it.t]--; });
-  }
-  return { grid, load };
-}
+/* The demo timetable, prepared once and stored: section id, then two characters (subject, teacher) per period, Mon to Sat.
+   It used to be searched for at every fresh start, which took about 2 s (9 s on a slow phone) and depended on the browser. */
+const TT_SEED_SUBJ = ['અંગ્રેજી', 'શારીરિક શિક્ષણ', 'ગણિત', 'ગુજરાતી', 'ચિત્ર', 'વાર્તા-ગીત', 'પર્યાવરણ', 'કમ્પ્યુટર', 'હિન્દી', 'સંસ્કૃત', 'વિજ્ઞાન', 'સામાજિક વિજ્ઞાન'];
+const TT_SEED_TCHR = ['T01', 'T14', 'T08', 'T15', 'T13', 'T16', 'T02', 'T11', 'T17', 'T03', 'T09', 'T18', 'T04', 'T12', 'T19', 'T06', 'T05', 'T00', 'T07', 'T10'];
+const TT_SEED = '1A00112032204332542011320020203243324320005411321132324320005420322032 1B35352554250505353505114335250525431125352535544311433525253525115435 2A36063726065411430626431106264337543626432637375437371126261137262636 2B53082838382844185338380828180818382828442808381844282838443838382853 3A69094311436909302930092929296974308909693030292930696911293089098911 3B113a113a6b6b3a0b6b2b6b0b2b0b3a2b0b8b2b2b436b116b0b3a3a2b8b2b3a438b74 4A2c0c2c3d6c0c2c3d6c743d44112c443d0c6c2c2c116c6c3d8c6c2c0c113d8c3d0c8c 4B2e3f0e132e6e2e8e6e6e8e3f742e2e8e6e3f433f2e2e0e3f436e6e0e133f0e3f130e 5A6g370g2g6g0g6g1144372g370g11372g376g748g2g442g6g6g2g0g370g2g8g37118g 5B7443662h2h3a430a118a0a3a3a0a1166118a8a662h3a662h2h66660a3a2h2h3a3a0a 6A9f003fai743f8fai8f3fbfai2e3f9fbf8f002e2e9fbf13002e3f00aibf2eai002eai 6Bb2743dajb28dajajb28d0c3d0c8d9d0c9d3d11b20c2h2haj3d9d3d2h2h0caj2h2haj 7A88aiaib73i118806883i2i063i2i062i3i74b79d2i9d2i3i062iai9daib706aiaib7 7Bb72b742b87b737b73713870g9f370gajajb70g87aj0gaj37aj2b2b9f37aj9f2b0g2b 8Aaib232251132ai9fai0925823282ai32092532ai09ai9f822525b209b209b274259f 8B0a2j0a308a3030b20ab2302jaj2j2j308aajaj2j8ab29d0a0a2jaj74aj139dajb29d';
 function ttBuild(d) {
-  const secs = d.sections.map(x => ({ id: x.id, std: x.std, ct: x.classTeacherId }));
-  for (let sd = 256; sd < 2300; sd++) { const r = genTT(secs, sd); if (r) return r.grid; }
-  return null;
+  const grid = {};
+  TT_SEED.split(' ').forEach(row => { const id = row.slice(0, 2); if (!d.sections.some(x => x.id === id)) return; let i = 2; grid[id] = {}; TT_DAYS.forEach(day => { grid[id][day] = Array.from({ length: day === 'sat' ? 4 : 6 }, () => { const c = { subject: TT_SEED_SUBJ[parseInt(row[i], 36)], teacherId: TT_SEED_TCHR[parseInt(row[i + 1], 36)] }; i += 2; return c; }); }); });
+  return grid;
 }
 const ttClone = g => JSON.parse(JSON.stringify(g));
 
@@ -117,7 +91,7 @@ function seedV12(d) {
         d.timetable = { version: 1, effectiveFrom: '2026-06-08', publishedBy: 'T00', publishedAt: '2026-06-01T11:00:00', grid: g, previous: null };
         const dr = ttClone(g); /* deliberate H1 clash for the badge demo: the 6B teacher also placed in 7A, Tue period 3 */
         if (dr['6B'] && dr['7A']) dr['7A'].tue[2] = { subject: dr['6B'].tue[2].subject, teacherId: dr['6B'].tue[2].teacherId };
-        d.ttDraft = { version: 1, grid: dr, editedAt: nowISO() };
+        d.ttDraft = { version: 1, grid: dr, editedAt: d.timetable.publishedAt };
       }
     }
     if (!d.payrollSettings) d.payrollSettings = { attendance: { lateAfter: { wk: '10:40', sat: '07:40' }, earlyBefore: { wk: '16:45', sat: '11:15' }, cutoff: { wk: '10:45', sat: '07:45' } } };
@@ -206,6 +180,7 @@ FORMS.calEvent = (form, d) => {
   clearErrs(form); const title = String(d.title || '').trim().slice(0, 80);
   if (!title) { fieldErr(form, 'title', L('શીર્ષક લખો.', 'Enter a title.')); return; }
   if (!d.date) { fieldErr(form, 'date', L('તારીખ પસંદ કરો.', 'Pick a date.')); return; }
+  if (d.endDate && d.endDate < d.date) { fieldErr(form, 'endDate', L('છેલ્લી તારીખ શરૂઆત પછીની હોવી જોઈએ.', 'The end date must be after the start.')); return; }
   const end = d.endDate && d.endDate > d.date ? d.endDate : null; const cat = CAL_CAT[d.cat] ? d.cat : 'event'; const e1 = end || d.date;
   const clash = [].concat(S.homework.filter(h => h.due >= d.date && h.due <= e1).map(h => L('ગૃહકાર્ય મુદત', 'Homework due') + ' ' + secLabel(h.sectionId)), calEvs().filter(x => ['exam', 'ptm'].includes(x.cat) && d.date <= (x.endDate || x.date) && e1 >= x.date).map(x => evTitle(x)));
   const doAdd = () => { if (commit(() => { const id = 'CE' + pad(calEvs().length + 1 + Math.floor(Math.random() * 90), 2) + String(Date.now()).slice(-3); S.calendar.events.push({ id, title, en: title, date: d.date, endDate: end, cat, audience: ['public'], stds: [], illustrative: false, lunar: false, affectsWorkingDay: cat === 'holiday' || cat === 'vacation', note: '' }); audit('edit', 'calendar', id); log('calendar.add', 'કેલેન્ડર નોંધ ઉમેરી: ' + title, id); })) toast(L('કેલેન્ડરમાં ઉમેર્યું', 'Added to the calendar'), 'ok'); };

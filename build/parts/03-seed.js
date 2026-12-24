@@ -50,7 +50,9 @@ function buildInstallments(std, van, rte, concAmt, ay) {
   return raw.map((b, i) => { Object.keys(b).forEach(k => { if (!b[k]) delete b[k]; }); return { no: i + 1, due: due[i], breakup: b, amount: sum(Object.values(b)), paid: 0 }; });
 }
 
-function seed() {
+/* Demo dates must respect the school calendar, which is only attached to the store at the end of seeding. */
+function seed() { CALCTX = calSeed(); try { return seedDemo(); } finally { CALCTX = null; } }
+function seedDemo() {
   const R = rng(20261209);
   const pick = a => a[Math.floor(R() * a.length)];
   const T = today(); const ay = ayStartOf(T); const AY = ayLabel(ay), NY = ayLabel(ay + 1);
@@ -295,6 +297,7 @@ function seed() {
 }
 
 /* ---------- persistence ---------- */
+let damagedStore = false; const DAMAGED_KEY = KEY + '.damaged';
 let memOnly = false; /* storage unavailable from the start: changes live only in this tab */
 function loadSession() {
   try { const r = localStorage.getItem(SKEY); if (r) { const o = JSON.parse(r); if (o && ROLES[o.role]) { const d = SES_DEFAULTS(); Object.keys(d).forEach(k => { if (o[k] !== undefined && o[k] !== null && typeof o[k] === typeof d[k]) d[k] = o[k]; else if (k === 'lastActiveAt' && o[k]) d[k] = o[k]; }); SES = d; } } } catch (e) { /* defaults */ }
@@ -309,13 +312,15 @@ function load() {
   let fresh = true;
   if (valid(o) && o.v === STORE_V) { S = o; fresh = false; try { seedV2Extras(S); } catch (e) { /* keep */ } }
   else if (valid(o) && o.v === 1) { try { S = migrate1to2(o); fresh = false; } catch (e) { fresh = true; } }
+  /* Unreadable saved data: keep a copy instead of silently replacing it, and say so. */
+  if (fresh && raw) { try { localStorage.setItem(DAMAGED_KEY, raw); } catch (e) { /* no room for a copy */ } damagedStore = true; }
   if (fresh) S = seed();
   migrateAttendance(S);
   memOnly = !save() && raw === null;
   simulateOthersToday();
 }
 function save() { try { const raw=JSON.stringify(S); localStorage.setItem(KEY, raw); storeRaw=raw; if (!storageOK) { storageOK = true; memOnly = false; if (typeof renderStorageWarn === 'function' && document.getElementById('swarn')) renderStorageWarn(); } return true; } catch (e) { if (storageOK) { storageOK = false; if (typeof renderStorageWarn === 'function' && document.getElementById('swarn')) renderStorageWarn(); } return false; } }
-function resetData() { const before = S; S = seed(); simulateOthersToday(); if (!save() && !memOnly) { S = before; return false; } UI.att = null; UI.attDraftSaved=true; tourSnapDrop(); return true; }
+function resetData() { const before = S; S = seed(); simulateOthersToday(); if (!save() && !memOnly) { S = before; return false; } UI.att = null; UI.attDraftSaved=true; tourSnapDrop(); try { localStorage.removeItem(DAMAGED_KEY); } catch (e) { /* ignore */ } return true; }
 
 /* Other sections' attendance today is simulated (two are deliberately "not yet marked"). */
 function simulateOthersToday() {

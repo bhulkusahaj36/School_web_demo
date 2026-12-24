@@ -234,7 +234,7 @@ VIEWS['parent/attendance'] = {
       cells.push(`<div class="c ${cls} ${day === today() ? 'T' : ''}" title="${fmtDate(day)}"><b>${gu(dd)}</b><span>${lab}</span></div>`);
     }
     return pageHead(esc(fullName(s)), 'હાજરી', '') + `<div class="g2" style="align-items:start"><section class="card"><div class="card-h"><button class="btn sm ghost" data-act="cal" data-d="-1" aria-label="પાછલો મહિનો" ${off <= -6 ? 'disabled' : ''}>←</button><h2 style="margin:0">${MONTHS[d0.getMonth()]} ${gu(d0.getFullYear())}</h2><button class="btn sm ghost" data-act="cal" data-d="1" aria-label="આગલો મહિનો" ${off >= 0 ? 'disabled' : ''}>→</button></div>
-    <div class="cal" role="grid" aria-label="હાજરી કેલેન્ડર">${DAY_S.slice(1).concat(DAY_S[0]).map(x => `<div class="h">${x}</div>`).join('')}${cells.join('')}</div>
+    <div class="cal" role="group" aria-label="હાજરી કેલેન્ડર">${DAY_S.slice(1).concat(DAY_S[0]).map(x => `<div class="h">${x}</div>`).join('')}${cells.join('')}</div>
     <div class="legend mt"><span><i style="background:var(--neem-wash)"></i>હા = હાજર</span><span><i style="background:var(--kumkum-wash)"></i>ગે = ગેરહાજર</span><span><i style="background:var(--haldi-wash)"></i>ર = રજા (અરજી મંજૂર)</span><span><i style="background:var(--paper-3)"></i>રવિ = રવિવાર · જા.ર. = જાહેર રજા</span></div></section>
     <section class="card"><h2>સારાંશ</h2><div class="row" style="justify-content:space-around">${ring(st.pct, 120, 'આ મહિનો')}${ring(yr.pct, 120, 'વર્ષ')}</div><table class="reg mt"><tbody><tr><td>હાજર</td><td class="num">${gu(st.P)}</td></tr><tr><td>ગેરહાજર</td><td class="num">${gu(st.A)}</td></tr><tr><td>રજા (મંજૂર)</td><td class="num">${gu(st.L)}</td></tr></tbody></table><p class="xs muted mt mb0">રજાના દિવસો હાજરી ટકામાં "હાજર" ગણાતા નથી, પણ અલગ બતાવ્યા છે.</p></section></div>`;
   }
@@ -262,6 +262,10 @@ FORMS.leave = (form, d) => {
   if (leaveRequest(d.from, d.to, d.type, d.note)) toast('અરજી વર્ગશિક્ષકને મોકલાઈ', 'ok');
 };
 function leaveRequest(from, to, type, note) {
+  const why = stu('S507').leftOn ? L('વિદ્યાર્થીએ શાળા છોડી છે, તેથી રજા અરજી થઈ શકશે નહીં.', 'The student has left the school, so leave cannot be requested.')
+    : !schoolDayList(from, to).length ? L('આ તારીખોમાં શાળા બંધ છે.', 'School is closed on these dates.')
+    : S.leaves.some(l => l.studentId === 'S507' && ['pending', 'approved'].includes(l.status) && l.from <= to && l.to >= from) ? L('આ તારીખો માટે રજા અરજી પહેલેથી છે.', 'There is already a leave request for these dates.') : '';
+  if (why) { toast(why, 'bad'); return false; }
   const d = { from, to, type, note };
   const id = 'LV-' + pad(S.meta.counters.leave + 1, 4);
   return commit(() => {

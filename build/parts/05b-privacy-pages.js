@@ -60,6 +60,7 @@ FORMS.dpr = (form, d) => {
     by = id; phone = rec.mobile; forName = rec.childName || rec.name;
   }
   if (d.type === 'correction' && !String(d.newValue || '').trim()) { fieldErr(form, 'newValue', 'સાચી માહિતી લખો.'); $('#dp-nv').focus(); return; }
+  if (d.type === 'correction' && d.field === 'parentPhone' && !validMobile(d.newValue)) { fieldErr(form, 'newValue', L('સાચો ૧૦ અંકનો મોબાઇલ નંબર લખો.', 'Enter a valid 10-digit mobile number.')); $('#dp-nv').focus(); return; }
   const at = nowISO(); const id = 'DPR-' + at.slice(0, 4) + '-' + pad(S.meta.counters.dpr = Math.max(S.meta.counters.dpr || 0, S.dataRequests.length) + 1, 4);
   const req = { id, at, by, role: r, forStudent: sid, forName, type: d.type, field: d.type === 'correction' ? d.field : '', newValue: String(d.newValue || '').trim().slice(0, 60), details: String(d.details || '').trim().slice(0, 500), contact: d.contact || 'sms', status: 'submitted', reason: '', due: addDays(at.slice(0, 10), 90), history: [{ at, status: 'submitted', by: r, note: '' }] };
   if (!commit(() => {
@@ -104,7 +105,7 @@ VIEWS['parent/mydata'] = {
   }
 };
 ACT.mydataPrint = () => guardedExport('મારી માહિતી', () => printDoc(mydataDoc('S507')), { action: 'print', entity: 'mydata', recordId: 'S507' });
-ACT.mydataJson = () => { const sid = 'S507'; const s = stu(sid); const o = { demo: true, generatedAt: nowISO(), student: { name: fullName(s), dob: s.dob, class: s.sectionId, gr: s.gr, parentPhone: maskPhone(s.parentPhone) }, health: healthOf(sid), consents: (S.consents || {})[sid] || null, payments: S.payments.filter(p => p.studentId === sid).map(p => ({ receiptNo: p.receiptNo, amount: p.amount, at: p.at })) }; download(`anandvan-mydata-${today()}-DEMO.json`, JSON.stringify(o, null, 1), 'application/json'); audit('export', 'mydata', sid); save(); };
+ACT.mydataJson = () => { const sid = 'S507'; const s = stu(sid); const o = { demo: true, generatedAt: nowISO(), student: { name: fullName(s), dob: s.dob, class: s.sectionId, gr: s.gr, parentPhone: maskPhone(s.parentPhone) }, health: healthOf(sid), consents: (S.consents || {})[sid] || null, payments: S.payments.filter(p => p.studentId === sid).map(p => ({ receiptNo: p.receiptNo, amount: p.amount, at: p.at })) }; download(`${fileSlug()}-mydata-${today()}-DEMO.json`, JSON.stringify(o, null, 1), 'application/json'); audit('export', 'mydata', sid); save(); };
 /* ---------- clerk queue (#/clerk/privacy) ---------- */
 VIEWS['clerk/privacy'] = {
   title: 'ગોપનીયતા વિનંતીઓ', en: 'Privacy requests',
@@ -114,12 +115,16 @@ VIEWS['clerk/privacy'] = {
       `<div class="row chips-f">${[['open', 'ખુલ્લી'], ['completed', 'પૂર્ણ'], ['declined', 'અસ્વીકાર'], ['all', 'બધી']].map(([k, t]) => `<a class="fchip" href="#/clerk/privacy?s=${k}" aria-current="${f === k}">${t}</a>`).join('')}</div>
       <section class="card mt">${list.length ? `<ul class="list">${list.map(r => { const s = r.forStudent && stu(r.forStudent); const open = !['completed', 'declined', 'partly_done'].includes(r.status); return `<li data-dpr="${r.id}"><div class="grow"><div class="row between"><b>${gu(r.id)} · ${esc(DPR_TYPE[r.type] || r.type)}</b><span class="chip ${open ? 'warn' : r.status === 'completed' ? 'ok' : 'bad'}">${esc(DPR_ST[r.status] || r.status)}</span></div>
         <div class="small">${s ? esc(shortName(s)) + ' (GR ' + gu(s.gr) + ')' : esc(r.forName || '—')} · મળી ${fmtDate(r.at)} · મુદત <b>${fmtDate(r.due)}</b></div>${r.field ? `<div class="small">ફેરફાર: ${esc((DPR_FIELDS.find(x => x[0] === r.field) || [0, r.field])[1])}${r.newValue ? ' → ' + (r.field === 'parentPhone' ? phoneHtml(r.newValue, 'dpr', r.id, 'parentPhone') : gu(esc(r.newValue))) : ''}</div>` : ''}${r.details ? `<div class="small muted">"${esc(r.details)}"</div>` : ''}${r.reason ? `<div class="small">કારણ/નોંધ: ${esc(r.reason)}</div>` : ''}
-        ${open ? `<div class="f mt"><label class="small" for="dr-${r.id}">કારણ / નોંધ (અસ્વીકાર કે અંશતઃ માટે જરૂરી)</label><input id="dr-${r.id}" type="text" maxlength="200"></div><div class="row mt">${r.status === 'submitted' ? `<button class="btn sm" data-act="dprSet" data-id="${r.id}" data-v="in_review">તપાસ શરૂ</button>` : ''}<button class="btn sm ok" data-act="dprSet" data-id="${r.id}" data-v="completed">${icon('check')} પૂર્ણ</button><button class="btn sm" data-act="dprSet" data-id="${r.id}" data-v="partly_done">અંશતઃ</button><button class="btn sm danger" data-act="dprSet" data-id="${r.id}" data-v="declined">${icon('x')} અસ્વીકાર</button></div>` : ''}</div></li>`; }).join('')}</ul>` : `<div class="empty">${kolamEmpty()}<p>આ યાદીમાં કોઈ વિનંતી નથી.</p></div>`}<p class="xs muted mb0">વિનંતી બંધ થયા પછી ૧ વર્ષ રાખવી (શાળા નીતિ). દરેક ફેરફાર ઓડિટ લોગમાં.</p></section>`;
+        ${open ? `<div class="f mt"><label class="small" for="dr-${r.id}">કારણ / નોંધ (અસ્વીકાર કે અંશતઃ માટે જરૂરી)</label><input id="dr-${r.id}" type="text" maxlength="200"></div><div class="row mt">${r.status === 'submitted' ? `<button class="btn sm" data-act="dprSet" data-id="${r.id}" data-v="in_review">તપાસ શરૂ</button>` : ''}${dprNeedsHead(r) ? `<span class="chip warn">${L('આચાર્યની મંજૂરી બાકી', 'Waiting for principal')}</span>` : `<button class="btn sm ok" data-act="dprSet" data-id="${r.id}" data-v="completed">${icon('check')} પૂર્ણ</button><button class="btn sm" data-act="dprSet" data-id="${r.id}" data-v="partly_done">અંશતઃ</button>`}<button class="btn sm danger" data-act="dprSet" data-id="${r.id}" data-v="declined">${icon('x')} અસ્વીકાર</button></div>` : ''}</div></li>`; }).join('')}</ul>` : `<div class="empty">${kolamEmpty()}<p>આ યાદીમાં કોઈ વિનંતી નથી.</p></div>`}<p class="xs muted mb0">વિનંતી બંધ થયા પછી ૧ વર્ષ રાખવી (શાળા નીતિ). દરેક ફેરફાર ઓડિટ લોગમાં.</p></section>`;
   }
 };
+/* changing or erasing a record needs the principal's approval before the clerk completes it */
+const dprNeedsHead = r => ['erasure', 'correction'].includes(r.type) && r.status !== 'approved';
 ACT.dprSet = el => {
   const r = S.dataRequests.find(x => x.id === el.dataset.id); const v = el.dataset.v; const inp = $('#dr-' + r.id); const why = inp ? inp.value.trim() : '';
   if (['declined', 'partly_done'].includes(v) && !why) { inp.setAttribute('aria-invalid', 'true'); inp.focus(); toast('કારણ લખવું જરૂરી છે', 'bad'); return; }
+  if (!['in_review', 'completed', 'partly_done', 'declined'].includes(v)) return;
+  if (dprNeedsHead(r) && ['completed', 'partly_done'].includes(v)) { toast(L('પહેલાં આચાર્યની મંજૂરી જરૂરી છે.', 'The principal must approve this first.'), 'bad'); return; }
   if (!commit(() => dprStatus(r, v, why, 'clerk'))) return;
-  toast(`${gu(r.id)}: ${DPR_ST[v]}${v === 'completed' && r.type === 'correction' ? ' — રેકોર્ડ સુધાર્યો' : ''}`, 'ok');
+  toast(`${gu(r.id)}: ${DPR_ST[v]}${v !== 'completed' || r.type !== 'correction' ? '' : r.field === 'parentPhone' ? ' — રેકોર્ડ સુધાર્યો' : L(' — રજિસ્ટરમાં હાથે સુધારો કરો', ' — correct the register by hand')}`, 'ok');
 };

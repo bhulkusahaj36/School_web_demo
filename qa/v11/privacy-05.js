@@ -43,6 +43,8 @@ module.exports = async (browser, L) => {
   await page.click(`#main [data-act=dprSet][data-id="${seed}"][data-v=declined]`); await page.waitForTimeout(100);
   L.ok('05 AC4 decline without reason is blocked', await page.evaluate(id => S.dataRequests.find(x => x.id === id).status === 'submitted', seed) && await page.locator(`#dr-${seed}[aria-invalid=true]`).count() === 1);
   await L.shot(page, 'v05-clerk-queue-360');
+  L.ok('05 clerk cannot complete a correction before the principal approves', await page.locator(`#main [data-act=dprSet][data-id="${seed}"][data-v=completed]`).count() === 0);
+  await L.as(page, 'principal', 'principal/approvals'); await page.evaluate(id => { dprStatus(S.dataRequests.find(x => x.id === id), 'approved', '', 'principal'); save(); }, seed); await L.as(page, 'clerk', 'clerk/privacy');
   await page.click(`#main [data-act=dprSet][data-id="${seed}"][data-v=completed]`); await page.waitForTimeout(100);
   await L.as(page, 'parent', 'parent/mydata'); const m1b = await page.locator('[data-mydata-phone]').innerText();
   L.ok('05 AC4 completed correction changes the parent masked mobile on #/parent/mydata', m0 !== m1b && /૦૫૭૭$/.test(m1b), m0 + ' → ' + m1b);
