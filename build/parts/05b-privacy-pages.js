@@ -76,7 +76,7 @@ FORMS.dpr = (form, d) => {
 const CONSENT_GU = { health: 'આરોગ્ય માહિતી (એલર્જી, દવા, તાત્કાલિક સંપર્ક)', photoInternal: 'શાળાની અંદર ફોટા (વર્ગ/શાળાનું બોર્ડ, વાલી પોર્ટલ)', photoWebsite: 'શાળાની વેબસાઇટ ગેલેરી', photoMedia: 'સમાચારપત્ર / સોશિયલ મીડિયા', achievementsPublic: 'જાહેર સિદ્ધિ યાદીમાં પ્રથમ નામ અને ધોરણ', vanLocation: 'સ્કૂલ વાનનું સ્થાન જોવું' };
 const consentOn = (sid, k) => !!(S.consents && S.consents[sid] && S.consents[sid].items[k] && S.consents[sid].items[k].granted);
 function mydataDoc(sid) {
-  const s = stu(sid); const [a] = monthRange(0); const st = attStats(s.id, a); const ds = dueSummary(s.id); const h = (S.health || {})[sid]; const ex = S.exams.filter(e => resultOf(sid, e.id).got > 0).slice(-1)[0]; const res = ex && resultOf(sid, ex.id);
+  const s = stu(sid); const [a] = monthRange(0); const st = attStats(s.id, a); const ds = dueSummary(s.id); const h = (S.health || {})[sid]; const ex = S.exams.filter(e => resultOf(sid, e.id).scored > 0).slice(-1)[0]; const res = ex && resultOf(sid, ex.id);
   const seen = (S.audit || []).filter(x => x.recordId === sid && ['view', 'reveal', 'print', 'export'].includes(x.action) && x.role !== 'parent').slice(0, 12);
   const R = (k, v) => `<tr><td style="width:42%">${k}</td><td>${v}</td></tr>`;
   const G = (t, rows) => `<h3>${t}</h3><table><tbody>${rows}</tbody></table>`;
