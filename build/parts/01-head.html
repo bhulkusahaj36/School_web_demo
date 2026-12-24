@@ -61,7 +61,7 @@ body{margin:0;font:400 var(--fs-m)/var(--lh-body) var(--font-ui);color:var(--ink
   background-color:var(--paper);
   background-image:radial-gradient(circle, rgba(201,183,150,.38) 1px, transparent 1.6px);
   background-size:22px 22px; min-height:100vh; overflow-x:hidden}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:200;opacity:.05;
+body::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;z-index:200;opacity:.05;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .22 0 0 0 0 .14 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 h1,h2,h3,.display{font-family:var(--font-display);font-weight:700;line-height:var(--lh-tight);margin:0 0 .4em;color:var(--ink)}
 h1{font-size:var(--fs-2xl)} h2{font-size:var(--fs-xl)} h3{font-size:var(--fs-l);font-weight:600}
@@ -239,7 +239,7 @@ main{padding:18px var(--gutter) 110px;min-width:0}
 .cprompt{border:2px solid var(--accent);background:var(--accent-wash);margin-bottom:14px}.cprompt h2{display:flex;gap:8px;align-items:center}
 .creminder{display:inline-flex;gap:6px;margin:0 0 12px;text-decoration:none;min-height:32px}
 [data-van-hidden]>svg{width:40px;height:40px;color:var(--ink-3)}
-.lockov{position:fixed;inset:0;z-index:90;background:var(--paper);display:grid;place-items:center;padding:16px;overflow:auto}
+.lockov{position:fixed;top:0;right:0;bottom:0;left:0;z-index:90;background:var(--paper);display:grid;place-items:center;padding:16px;overflow:auto}
 .lockcard{width:100%;max-width:400px;background:var(--surface);border:1px solid var(--rule-strong);border-radius:var(--radius-l);box-shadow:var(--shadow-3);padding:24px 20px;text-align:center}
 .lockcard h1{font-size:1.4rem;margin:10px 0 6px;display:flex;gap:8px;justify-content:center;align-items:center}.lockcard h1 svg{width:24px;height:24px}
 .lockcard form{text-align:left}.lockcard #lk-pin{font-size:1.4rem;letter-spacing:.3em;text-align:center}
@@ -461,7 +461,7 @@ kbd{font:600 .75rem var(--font-ui);border:1px solid var(--rule-strong);border-bo
 .hbars{display:grid;gap:7px}
 .hbar{display:grid;grid-template-columns:64px 1fr 58px;gap:8px;align-items:center;font-size:var(--fs-s)}
 .hbar .tr{height:14px;border-radius:7px;background:var(--paper-2);overflow:hidden;position:relative}
-.hbar .tr i{position:absolute;inset:0 auto 0 0;background:var(--neem);border-radius:7px;transition:width 700ms var(--ease-out)}
+.hbar .tr i{position:absolute;top:0;bottom:0;left:0;background:var(--neem);border-radius:7px;transition:width 700ms var(--ease-out)}
 .hbar.low .tr i{background:var(--kumkum)} .hbar.pend .tr i{background:transparent}
 .hbar .v{text-align:right;font-variant-numeric:tabular-nums}
 .chart svg{width:100%;height:auto;display:block;overflow:visible}
@@ -478,7 +478,7 @@ kbd{font:600 .75rem var(--font-ui);border:1px solid var(--rule-strong);border-bo
 .pcard:hover{transform:translateY(-2px);box-shadow:var(--shadow-2)}
 .pcard .grow b{font-family:var(--font-display);font-size:1.05rem;display:block}
 .av{flex:none;border-radius:50%;display:grid;place-items:center;font-family:var(--font-display);font-weight:700;position:relative}
-.av svg{position:absolute;inset:0;width:100%;height:100%}
+.av svg{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
 .av span{position:relative}
 
 /* games */
@@ -758,9 +758,17 @@ dialog{background:var(--surface);border:1px solid var(--rule);border-radius:24px
 .cp,.cs{display:block;aspect-ratio:1/1;flex:none;min-width:0;border-radius:14px;background-repeat:no-repeat;background-size:300% 200%;background-position:0 0}
 .cp{width:54px;background-image:url("art/campus-roles.webp")}
 .cs{width:100%;background-image:url("art/campus-scenes.webp");border-radius:16px}
-:is(.cp,.cs)[data-cr="student"]{background-position:0 0}:is(.cp,.cs)[data-cr="parent"]{background-position:50% 0}:is(.cp,.cs)[data-cr="teacher"]{background-position:100% 0}
-:is(.cp,.cs)[data-cr="principal"]{background-position:0 100%}:is(.cp,.cs)[data-cr="trustee"]{background-position:50% 100%}:is(.cp,.cs)[data-cr="clerk"]{background-position:100% 100%}
-[data-saver=on] :is(.cp,.cs,.welcome-art){display:none}
+.cp[data-cr="student"],
+.cs[data-cr="student"]{background-position:0 0}.cp[data-cr="parent"],
+.cs[data-cr="parent"]{background-position:50% 0}.cp[data-cr="teacher"],
+.cs[data-cr="teacher"]{background-position:100% 0}
+.cp[data-cr="principal"],
+.cs[data-cr="principal"]{background-position:0 100%}.cp[data-cr="trustee"],
+.cs[data-cr="trustee"]{background-position:50% 100%}.cp[data-cr="clerk"],
+.cs[data-cr="clerk"]{background-position:100% 100%}
+[data-saver=on] .cp,
+[data-saver=on] .cs,
+[data-saver=on] .welcome-art{display:none}
 /* welcome hero + role tiles */
 .hero.welcome{display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding:0;border:1px solid var(--rule);border-radius:22px;overflow:hidden;background:var(--surface);box-shadow:0 2px 6px rgba(99,66,24,.08)}
 .welcome-art{display:block;width:100%;height:clamp(140px,43vw,236px);object-fit:cover;object-position:50% 48%}
@@ -796,6 +804,10 @@ dialog{background:var(--surface);border:1px solid var(--rule);border-radius:24px
 @media (prefers-reduced-motion:reduce){dialog[open],.toast{animation:none}.rcard{transition:none}}
 .ph-campus h1{font-size:clamp(1.35rem,5.6vw,2rem)}
 html:not([data-android-portal]) .hdr .brand b{white-space:normal;overflow-wrap:anywhere}html:not([data-android-portal]) .hdr .brand small{overflow:hidden;text-overflow:ellipsis}
+/* older WebViews: plain colours, square pictures, visible selected option */
+@supports not (color:color-mix(in srgb,red,blue)){.rolechip,.chip.acc,.ph,.navlink[aria-current="page"]{border-color:var(--rule-strong)}.rolechip{border-width:1px;border-style:solid}.ph .kick{color:var(--accent-text)}.ph{border:1px solid var(--rule);background:var(--accent-wash)}}
+@supports not (aspect-ratio:1){.cp::before,.cs::before{content:"";display:block;padding-top:100%}}
+.dpt input:checked~span{font-weight:600;text-decoration:underline;text-underline-offset:3px}@supports selector(:has(a)){.dpt input:checked~span{font-weight:inherit;text-decoration:none}}
 </style>
 <script>try{if(JSON.parse(localStorage.getItem('anandvan.session')||'{}').lang==='en')document.write('<script src="i18n-en.js"><\/script>')}catch(e){}</script>
 </head>

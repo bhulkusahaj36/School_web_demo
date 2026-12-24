@@ -495,12 +495,18 @@ html[data-android-portal] .app-campus-scene {
   background-image: url("art/campus-scenes.webp");
   border-radius: 16px;
 }
-html[data-android-portal] :is(.app-campus-portrait,.app-campus-scene)[data-campus-role="student"] { background-position: 0% 0%; }
-html[data-android-portal] :is(.app-campus-portrait,.app-campus-scene)[data-campus-role="parent"] { background-position: 50% 0%; }
-html[data-android-portal] :is(.app-campus-portrait,.app-campus-scene)[data-campus-role="teacher"] { background-position: 100% 0%; }
-html[data-android-portal] :is(.app-campus-portrait,.app-campus-scene)[data-campus-role="principal"] { background-position: 0% 100%; }
-html[data-android-portal] :is(.app-campus-portrait,.app-campus-scene)[data-campus-role="trustee"] { background-position: 50% 100%; }
-html[data-android-portal] :is(.app-campus-portrait,.app-campus-scene)[data-campus-role="clerk"] { background-position: 100% 100%; }
+html[data-android-portal] .app-campus-portrait[data-campus-role="student"],
+html[data-android-portal] .app-campus-scene[data-campus-role="student"] { background-position: 0% 0%; }
+html[data-android-portal] .app-campus-portrait[data-campus-role="parent"],
+html[data-android-portal] .app-campus-scene[data-campus-role="parent"] { background-position: 50% 0%; }
+html[data-android-portal] .app-campus-portrait[data-campus-role="teacher"],
+html[data-android-portal] .app-campus-scene[data-campus-role="teacher"] { background-position: 100% 0%; }
+html[data-android-portal] .app-campus-portrait[data-campus-role="principal"],
+html[data-android-portal] .app-campus-scene[data-campus-role="principal"] { background-position: 0% 100%; }
+html[data-android-portal] .app-campus-portrait[data-campus-role="trustee"],
+html[data-android-portal] .app-campus-scene[data-campus-role="trustee"] { background-position: 50% 100%; }
+html[data-android-portal] .app-campus-portrait[data-campus-role="clerk"],
+html[data-android-portal] .app-campus-scene[data-campus-role="clerk"] { background-position: 100% 100%; }
 
 /* Bhulku is the app brand; Anandvan remains the demo school. */
 html[data-android-portal] #hdr .brand b { font-size: 1.28rem; letter-spacing: -.025em; }
@@ -514,13 +520,16 @@ html[data-android-portal] body:not([data-role="chooser"]) #hdr .toran { height: 
 html[data-android-portal] body:not([data-role="chooser"]) #hdr .brand b,
 html[data-android-portal] body:not([data-role="chooser"]) #hdr .brand small { color: #FFF9ED; }
 html[data-android-portal] body:not([data-role="chooser"]) #hdr .brand > svg { border-radius: 50%; background: #FDF2DD; }
-html[data-android-portal] body:not([data-role="chooser"]) #hdr :is(.ibtn,.subbar,.subbar .linkbtn) { color: #FFF9ED; }
+html[data-android-portal] body:not([data-role="chooser"]) #hdr .ibtn.ibtn,
+html[data-android-portal] body:not([data-role="chooser"]) #hdr .subbar.subbar,
+html[data-android-portal] body:not([data-role="chooser"]) #hdr .subbar .linkbtn { color: #FFF9ED; }
 html[data-android-portal] body:not([data-role="chooser"]) #hdr .app-member-bar .tools {
   border-top-color: rgba(255,249,237,.22);
 }
 html[data-android-portal] body:not([data-role="chooser"]) #hdr .app-member-bar .ibtn:active { background: #286A4E; border-color: #5A9677; }
 html[data-android-portal] body:not([data-role="chooser"]) #hdr .app-member-bar .rolechip { background: #FFF1D6; color: #19462F; }
-html[data-android-portal] body:not([data-role="chooser"]) #hdr :is(button,a):focus-visible { outline-color: #FFF9ED; }
+html[data-android-portal] body:not([data-role="chooser"]) #hdr button:focus-visible,
+html[data-android-portal] body:not([data-role="chooser"]) #hdr a:focus-visible { outline-color: #FFF9ED; }
 
 /* Welcome: a clear, full-width illustrated campus above the role grid. */
 #android-welcome .app-intro {
@@ -595,7 +604,7 @@ html[data-android-portal] body:not([data-role="chooser"]) #hdr :is(button,a):foc
 /* Role homes use a portrait greeting, illustrated data/task hero and
    compact links to existing pages. Original content remains underneath. */
 html[data-android-portal] #main[data-campus-role] { color: var(--ink); }
-html[data-android-portal] #main :is(.app-campus-greeting,.ph.app-campus-greeting) {
+html[data-android-portal] #main .app-campus-greeting.app-campus-greeting {
   display: grid;
   grid-template-columns: 72px minmax(0,1fr);
   gap: 12px;
@@ -623,7 +632,7 @@ html[data-android-portal] #main .app-campus-greeting-copy h1 {
 html[data-android-portal] #main .app-campus-greeting-copy p { color: var(--ink-2); font-size: var(--fs-s); margin: 0; }
 html[data-android-portal] #main .app-campus-greeting-copy .kick { color: var(--ink-2); font-size: var(--fs-xs); margin-bottom: 4px; }
 html[data-android-portal] #main .app-campus-greeting > .stars { grid-column: 2; font-size: 1rem !important; }
-html[data-android-portal] #main :is(.app-campus-hero,.ph.app-campus-hero) {
+html[data-android-portal] #main .app-campus-hero.app-campus-hero {
   display: grid;
   grid-template-columns: minmax(0,1fr) minmax(0,110px);
   gap: 12px;
@@ -714,8 +723,9 @@ html[data-android-portal] #main[data-campus-role="clerk"] .app-campus-action:nth
 
 @media (max-width: 339px) {
   html[data-android-portal] #main .app-campus-actions { grid-template-columns: minmax(0,1fr); }
-  html[data-android-portal] #main :is(.app-campus-hero,.ph.app-campus-hero) { grid-template-columns: minmax(0,1fr); }
-  html[data-android-portal] #main .app-campus-hero > :is(.app-campus-hero-copy,.app-campus-scene) { grid-column: 1/-1; grid-row: auto; }
+  html[data-android-portal] #main .app-campus-hero.app-campus-hero { grid-template-columns: minmax(0,1fr); }
+  html[data-android-portal] #main .app-campus-hero > .app-campus-hero-copy,
+  html[data-android-portal] #main .app-campus-hero > .app-campus-scene { grid-column: 1/-1; grid-row: auto; }
   html[data-android-portal] #main .app-campus-hero > .app-campus-scene { width: 98px; justify-self: end; order: 2; }
   html[data-android-portal] #main[data-campus-role="teacher"] .roll li {
     display: grid; grid-template-columns: 30px minmax(0,1fr); align-items: start;
@@ -724,16 +734,17 @@ html[data-android-portal] #main[data-campus-role="clerk"] .app-campus-action:nth
 }
 @media (max-width: 400px) {
   html[data-android-portal][data-scale="l"] #main .app-campus-actions { grid-template-columns: minmax(0,1fr); }
-  html[data-android-portal][data-scale="l"] #main :is(.app-campus-hero,.ph.app-campus-hero) { grid-template-columns: minmax(0,1fr); }
-  html[data-android-portal][data-scale="l"] #main .app-campus-hero > :is(.app-campus-hero-copy,.app-campus-scene) { grid-column: 1/-1; grid-row: auto; }
+  html[data-android-portal][data-scale="l"] #main .app-campus-hero.app-campus-hero { grid-template-columns: minmax(0,1fr); }
+  html[data-android-portal][data-scale="l"] #main .app-campus-hero > .app-campus-hero-copy,
+  html[data-android-portal][data-scale="l"] #main .app-campus-hero > .app-campus-scene { grid-column: 1/-1; grid-row: auto; }
   html[data-android-portal][data-scale="l"] #main .app-campus-hero > .app-campus-scene { width: 110px; justify-self: end; order: 2; }
   html[data-android-portal][data-scale="l"] #main[data-campus-role="teacher"] .roll li { display: grid; grid-template-columns: 30px minmax(0,1fr); align-items: start; }
   html[data-android-portal][data-scale="l"] #main[data-campus-role="teacher"] .roll li .seg { grid-column: 2; justify-self: start; }
 }
 @media (min-width: 700px) {
-  html[data-android-portal] #main :is(.app-campus-hero,.ph.app-campus-hero) { grid-template-columns: minmax(0,1fr) minmax(0,156px); }
+  html[data-android-portal] #main .app-campus-hero.app-campus-hero { grid-template-columns: minmax(0,1fr) minmax(0,156px); }
   html[data-android-portal] #main .app-campus-actions { grid-template-columns: repeat(4,minmax(0,1fr)); }
-  html[data-android-portal] #main :is(.app-campus-greeting,.ph.app-campus-greeting) { grid-template-columns: 84px minmax(0,1fr); }
+  html[data-android-portal] #main .app-campus-greeting.app-campus-greeting { grid-template-columns: 84px minmax(0,1fr); }
   html[data-android-portal] #main .app-campus-greeting > .app-campus-portrait { width: 84px; }
 }
 
@@ -872,3 +883,7 @@ html[data-android-portal] #dlg.app-campus-brand-sheet {
   flex: 1 1 auto; min-height: 48px; min-width: 0; max-width: 100%;
   overflow-wrap: anywhere; white-space: normal;
 }
+
+/* Older WebViews: plain colours and square pictures. */
+@supports not (color:color-mix(in srgb,red,blue)){html[data-android-portal] #main .ph { border: 1px solid var(--app-outline); background: var(--accent-wash); } html[data-android-portal] #dlg .app-menu-list [aria-current="page"] { border-color: var(--app-outline); }}
+@supports not (aspect-ratio:1){html[data-android-portal] .app-campus-portrait::before, html[data-android-portal] .app-campus-scene::before { content: ""; display: block; padding-top: 100%; }}

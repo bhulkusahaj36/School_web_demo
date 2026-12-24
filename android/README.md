@@ -9,7 +9,9 @@ Public visitor pages remain on the website, not in this app.
 ## Build (debug only)
 
 Prerequisites: JDK 17, Android SDK platform 36, SDK build tools, Python 3, and an
-up-to-date Android System WebView on devices (Android 8.0/API 26 or newer).
+Android System WebView 80 or newer on devices (Android 8.0/API 26 or newer).
+Older WebViews show a request to update. `npm test --prefix build` rejects
+syntax and functions that WebView 80 does not have.
 From the repository root:
 
 ```sh

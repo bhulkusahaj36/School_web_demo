@@ -45,7 +45,11 @@ assert.ok(compactClassic(anchored, [marker]).includes(marker));
 assert.throws(() => compactClassic(anchored, ['missing']), /exactly one app build marker/);
 assert.throws(() => compactClassic(anchored + '\n' + marker, [marker]), /exactly one app build marker/);
 assert.throws(() => compactClassic('const x ='), SyntaxError);
-assert.throws(() => compactHtml('<script>1</script>'), /three inline classic scripts/);
+// Syntax newer than WebView 80 must fail the build, not the phone.
+for (const newer of ['a ||= {};', 'a ??= 1;', 'class A { x = 1 }', 'class A { static {} }', 'x = 1_000;']) {
+  assert.throws(() => compactClassic(newer), SyntaxError, newer);
+}
+assert.throws(() => compactHtml('<script>1</script>'), /four inline classic scripts/);
 
 // Exercise the actual checked-in artifact. Compaction is deterministic and
 // must leave the complete dictionary, head/style and body shell byte-identical.
