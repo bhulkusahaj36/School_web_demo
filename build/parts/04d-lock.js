@@ -5,6 +5,9 @@ const STAFF_ROLES = ['teacher', 'principal', 'clerk', 'trustee'];
 const isStaff = r => STAFF_ROLES.includes(r || SES.role);
 const LOCK = { locked: false, hash: '', last: Date.now(), warnLeft: 0, pinOk: true, staffAt: 0, err: '' };
 let RESUME = false;
+/* the lock is stored with the session so a reload cannot clear it */
+function setLock(on) { LOCK.locked = on; SES.locked = on; saveSession(); }
+const staffLocked = () => (LOCK.locked && isStaff()) || RESUME;
 const lockMins = () => Math.max(1, +((S && S.privacySettings && S.privacySettings.lockMinutes) || 5));
 function touchActive() {
   LOCK.last = Date.now(); if (isStaff()) LOCK.staffAt = LOCK.last;
@@ -27,7 +30,7 @@ function lockTick() {
 ACT.lockStay = () => { LOCK.warnLeft = 0; LOCK.last = Date.now(); closeDlg(); };
 function doLock(how) {
   principalInvalidate();
-  LOCK.warnLeft = 0; LOCK.locked = true; LOCK.hash = location.hash || '#/'; LOCK.err = '';
+  LOCK.warnLeft = 0; setLock(true); LOCK.hash = location.hash || '#/'; LOCK.err = '';
   if ($('#dlg').open) closeDlg(); audit('lock', 'session', ME[SES.role], { note: how === 'manual' ? 'હાથે લૉક' : 'નિષ્ક્રિયતા' }); save(); render();
 }
 ACT.lockNow = () => doLock('manual');
@@ -42,17 +45,17 @@ function lockScreen(resume) {
 }
 FORMS.unlock = (form, d) => {
   if (toAscii(d.pin || '').replace(/\D/g, '') !== '1234') { LOCK.err = 'PIN ખોટો છે — ફરી પ્રયત્ન કરો.'; const e = $('#lk-err'); if (e) e.textContent = LOCK.err; const i = $('#lk-pin'); i.setAttribute('aria-invalid', 'true'); i.value = ''; i.focus(); return; }
-  const wasResume = RESUME; LOCK.err = ''; LOCK.locked = false; RESUME = false; LOCK.pinOk = true; touchActive(); LOCK.staffAt = Date.now();
+  const wasResume = RESUME; LOCK.err = ''; setLock(false); RESUME = false; LOCK.pinOk = true; touchActive(); LOCK.staffAt = Date.now();
   audit('unlock', 'session', ME[SES.role], { note: wasResume ? 'ફરી ખોલ્યું (resume)' : '' }); save();
   if (LOCK.hash && location.hash !== LOCK.hash && !wasResume) location.hash = LOCK.hash; else render();
   toast('ફરી ખોલ્યું', 'ok');
 };
 ACT.resumeYes = () => { RESUME = false; touchActive(); render(); };
-ACT.logout = () => { principalInvalidate(); UI.att = null; RESUME = false; LOCK.locked = false; SES.role = 'visitor'; saveSession(); closeDlg(); clearPrint(); go(''); toast('બહાર નીકળ્યા — ફોન બીજાને આપી શકો', 'ok'); };
+ACT.logout = () => { principalInvalidate(); UI.att = null; RESUME = false; SES.role = 'visitor'; saveSession(); closeDlg(); clearPrint(); go(''); toast('બહાર નીકળ્યા — ફોન બીજાને આપી શકો', 'ok'); };
 /* render guard: locked or resume → no portal data in the DOM */
 const renderRaw = render;
 render = function () {
-  if ((LOCK.locked && isStaff()) || RESUME) {
+  if (staffLocked()) {
     UI.att = null;
     if (typeof clearTimers === 'function') clearTimers();
     document.body.dataset.role = SES.role; renderHeader(); renderNav('', null); $('#main').innerHTML = lockScreen(RESUME && !LOCK.locked);
@@ -60,18 +63,21 @@ render = function () {
   }
   renderRaw();
 };
-/* switching into a staff role after the staff session went stale (lock or idle > lockMinutes) re-asks the PIN (PS-29) */
+/* search and alerts show pupil names, so they stay shut behind the lock */
+const openPaletteRaw = openPalette; openPalette = function () { if (!staffLocked()) openPaletteRaw(); };
+const openBellRaw = openBell; openBell = function () { if (!staffLocked()) openBellRaw(); };
+/* a locked staff screen stays locked for every staff role until the PIN is entered; switching into a staff role after the staff session went stale (lock or idle > lockMinutes) re-asks the PIN (PS-29) */
 const setRoleRaw = ACT.setRole;
 ACT.setRole = el => {
   const to = el.dataset.role; const from = SES.role; RESUME = false;
-  if (isStaff(to) && !isStaff(from) && (LOCK.locked || (LOCK.staffAt && Date.now() - LOCK.staffAt > lockMins() * 60000))) { LOCK.locked = true; LOCK.hash = '#/' + (el.dataset.stay ? route().path : ROLES[to].home); }
-  else if (isStaff(to)) LOCK.locked = false;
+  if (isStaff(to) && (LOCK.locked || (!isStaff(from) && LOCK.staffAt && Date.now() - LOCK.staffAt > lockMins() * 60000))) { setLock(true); LOCK.hash = '#/' + (el.dataset.stay ? route().path : ROLES[to].home); }
   if (isStaff(to)) LOCK.staffAt = Date.now(); setRoleRaw(el); touchActive();
 };
 function lockBoot() {
   let tab = null; try { tab = sessionStorage.getItem('av.tab'); sessionStorage.setItem('av.tab', '1'); } catch (e) { tab = '1'; }
   const stale = SES.lastActiveAt && Date.now() - new Date(SES.lastActiveAt).getTime() > 30 * 60000;
   if (SES.role !== 'visitor' && (stale || !tab)) { RESUME = true; if (isStaff()) LOCK.hash = location.hash; }
+  if (SES.locked) { LOCK.locked = true; LOCK.hash = location.hash; }
   ['pointerdown', 'keydown', 'touchstart', 'wheel', 'input'].forEach(ev => document.addEventListener(ev, () => { if (!LOCK.warnLeft) touchActive(); }, { passive: true, capture: true }));
   window.addEventListener('hashchange', () => { if (!LOCK.warnLeft) touchActive(); });
   setInterval(lockTick, 1000);

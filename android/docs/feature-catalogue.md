@@ -1,7 +1,7 @@
 # Bhulku — stakeholder feature catalogue
 
 **Purpose:** A plain-language guide to what the Android app does today, who benefits and what is coming next.  
-**Last reviewed:** 21 December 2026  
+**Last reviewed:** 24 December 2026  
 **Delivered APK:** v0.7.1 (debug demonstration build). The GitHub source has additional approved changes since that APK; see the update register below.  
 **Reviewed source:** [main at 52ca388](https://github.com/bhulkusahaj36/School_web_demo/commit/52ca3883d06ca3a04dcd35b04e23f3d373fe1fa0), including director-approved [PR #27](https://github.com/bhulkusahaj36/School_web_demo/pull/27) and [P08 workload and coverage (PR #29)](https://github.com/bhulkusahaj36/School_web_demo/pull/29). The internal bundle optimization below awaits approval; the delivered APK remains v0.7.1.
 
@@ -30,7 +30,7 @@ Bhulku brings everyday school work into one Android app. A teacher records atten
 | Gujarati and English | Switch interface language and adjust text size; some legacy sample content remains Gujarati or mentions Anandvan. | Helps users with different language and reading preferences. |
 | Illustrated mobile design | Role-specific home screens, large action buttons, bottom navigation and grouped menus. | Puts common tasks within easy reach. |
 | Offline access | Bundled content works without internet; device-local data can persist after relaunch. | Demonstrates operation in low-connectivity settings. |
-| Local school snapshot | Save, replace, restore or delete one record snapshot per school on the same device. Confirmation is required for changes. | Helps recover demo records after accidental changes; does not protect against device loss or app-data deletion. |
+| Local school snapshot | Save, replace, restore or delete one record snapshot per school on the same device. Confirmation is required for changes. Awaiting approval: restoring never undoes later consent or privacy decisions. | Helps recover demo records after accidental changes; does not protect against device loss or app-data deletion. |
 | Notifications and calendar | Role-specific in-app notice inbox and relevant school events. | Makes school information easier to locate; messages are not remote push notifications. |
 | Privacy-oriented screens | Role-specific views, masked details where appropriate, staff screen lock and logged access to selected sensitive fields. | Demonstrates privacy principles; client-side controls are not production authorization. |
 
@@ -137,6 +137,7 @@ All of these examples are on-device demonstrations, not communication between in
 
 | Release / change | Stakeholder-visible update | Delivery status |
 |---|---|---|
+| QA high-priority fixes (24 December 2026) | A failed save is undone and reported instead of showing success (consent, fees, admissions, leave, homework, timetable, certificates). Health notes leave the register export once consent is withdrawn. Restoring a snapshot or the tour keeps the latest consent, erasure, privacy requests and audit entries. The staff lock survives reload, role changes, sign-out and the tour. Approving staff leave warns about, and keeps, an existing check-in. | Awaiting director approval; no new APK. The lock and roles remain demo features, not security. |
 | Internal bundle headroom optimization | Smaller generated application code; no feature, design, translation, storage or Android permission changes. Creates capacity for the remaining Principal work without raising bundle limits. | Awaiting approval; engineering-only change, no new APK. |
 | [PR #29: P08 workload and coverage](https://github.com/bhulkusahaj36/School_web_demo/pull/29) ([issue #28](https://github.com/bhulkusahaj36/School_web_demo/issues/28)) | Read-only workload overview in the Published timetable tab. Dated counts use the current published version and school days; invalid, conflicting and stale substitution records do not count as valid coverage. Unknown attendance is not inferred as absence; periods before the current effective date are excluded. | Director approved and merged; next build, no new APK. Other high-priority Principal gaps remain open. |
 | [PR #27: principal critical sprint](https://github.com/bhulkusahaj36/School_web_demo/pull/27) ([issue #26](https://github.com/bhulkusahaj36/School_web_demo/issues/26)) | Explicit section totals, truthful attendance coverage, safer principal approval batches, conditional undo, and guarded local saves for approvals, admissions, notices, grades and selected recruitment actions. | Director approved and merged; next build, no new APK. Partial critical scope: timetable, staff attendance/leave, other clerk/trustee write paths and wider transaction integrity still require review. |

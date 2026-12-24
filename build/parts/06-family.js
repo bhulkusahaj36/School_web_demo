@@ -102,7 +102,7 @@ ACT.ack = el => {
   toast('આભાર — વાંચ્યાની નોંધ થઈ', 'ok');
 };
 ACT.hwDone = el => { const h = S.homework.find(x => x.id === el.dataset.id); if (!h) return; commit(() => { if (h.done.S507) delete h.done.S507; else { h.done.S507 = nowISO(); notify('parent', 'homework', h.id, `હેતવીએ "${h.title}" પૂર્ણ કર્યું`, '#/parent/homework'); log('homework.done', `હેતવીએ ${h.title} પૂર્ણ કર્યું`, h.id); } }); toast(h.done.S507 ? 'શાબાશ! એક સ્ટાર મળ્યો' : 'પૂર્ણ નિશાની હટાવી', h.done.S507 ? 'ok' : ''); };
-ACT.hwSeen = el => { const h = S.homework.find(x => x.id === el.dataset.id); if (!h || h.parentSeen.S507) return; commit(() => { h.parentSeen.S507 = nowISO(); log('homework.seen', `વાલીએ ${h.title} જોયું`, h.id); }); toast('વાલીની સહી નોંધાઈ', 'ok'); };
+ACT.hwSeen = el => { const h = S.homework.find(x => x.id === el.dataset.id); if (!h || h.parentSeen.S507) return; if (commit(() => { h.parentSeen.S507 = nowISO(); log('homework.seen', `વાલીએ ${h.title} જોયું`, h.id); })) toast('વાલીની સહી નોંધાઈ', 'ok'); };
 function hwCard(h, mode) {
   const sid = 'S507'; const done = !!h.done[sid]; const late = hwLate(h, sid); const seen = !!h.parentSeen[sid];
   return `<li class="rv"><div class="datebox ${late && mode !== 'student' ? 'hol' : ''}"><b>${gu(pd(h.due).getDate())}</b><span>${MON_S[pd(h.due).getMonth()]}</span></div><div class="grow"><div class="row" style="gap:6px"><span class="chip">${esc(h.subject)}</span>${done ? '<span class="chip ok">' + icon('check') + ' પૂર્ણ</span>' : late ? (mode === 'student' ? '<span class="chip soft">હજી બાકી</span>' : '<span class="chip bad">' + icon('alert') + ' મોડું</span>') : h.due === today() ? '<span class="chip warn">આજે</span>' : ''}${mode === 'parent' && seen ? '<span class="chip info">વાલીએ જોયું</span>' : ''}</div>
@@ -258,18 +258,17 @@ FORMS.leave = (form, d) => {
   if (!d.to || d.to < d.from) err('to', '"ક્યાં સુધી" તારીખ "ક્યારથી" પછીની હોવી જોઈએ.');
   else if (daysBetween(d.from, d.to) > 14) err('to', 'વધુમાં વધુ ૧૫ દિવસની રજા માગી શકાય.');
   if (bad) { form.querySelector(`[name="${bad}"]`).focus(); return; }
-  leaveRequest(d.from, d.to, d.type, d.note);
-  toast('અરજી વર્ગશિક્ષકને મોકલાઈ', 'ok');
+  if (leaveRequest(d.from, d.to, d.type, d.note)) toast('અરજી વર્ગશિક્ષકને મોકલાઈ', 'ok');
 };
 function leaveRequest(from, to, type, note) {
   const d = { from, to, type, note };
-  const id = 'LV-' + pad(++S.meta.counters.leave, 4);
-  commit(() => {
+  const id = 'LV-' + pad(S.meta.counters.leave + 1, 4);
+  return commit(() => {
+    S.meta.counters.leave++;
     S.leaves.push({ id, studentId: 'S507', from: d.from, to: d.to, type: d.type || 'અન્ય', note: String(d.note || '').trim().slice(0, 200), status: 'pending', decidedBy: null, decidedAt: null, comment: '', createdAt: nowISO() });
     notify('teacher', 'leave', id, `હેતવી પટેલ (૫-અ)ની રજા અરજી: ${fmtDate(d.from)} – ${fmtDate(d.to)}`, '#/teacher/leaves');
     log('leave.request', `રજા અરજી ${id} — હેતવી`, id);
-  });
-  return id;
+  }) && id;
 }
 /* V11-03 parent home quick row: leave in 3 taps, pay now, van */
 const QL_TYPES = [['તાવ', 'બીમારી'], ['લગ્ન', 'પ્રસંગ'], ['બહારગામ', 'બહારગામ']];
@@ -283,7 +282,7 @@ function quickRow(s, ds, l) {
 }
 ACT.qLeave = el => { UI.qLeave = el.dataset.v || null; rerender(); const b = $(UI.qLeave ? '.qpanel button' : '.quick .qbtn'); if (b) b.focus(); };
 ACT.qLeaveType = el => { UI.qLeave = el.dataset.t; rerender(); const b = $('[data-act=qLeaveSend]'); if (b) b.focus(); };
-ACT.qLeaveSend = () => { const g = UI.qLeave; const ty = (QL_TYPES.find(x => x[0] === g) || [g, 'અન્ય'])[1]; const [f, t] = qlDates(); UI.qLeave = null; leaveRequest(f, t, ty, g); toast('અરજી વર્ગશિક્ષકને મોકલાઈ', 'ok'); };
+ACT.qLeaveSend = () => { const g = UI.qLeave; const ty = (QL_TYPES.find(x => x[0] === g) || [g, 'અન્ય'])[1]; const [f, t] = qlDates(); UI.qLeave = null; if (leaveRequest(f, t, ty, g)) toast('અરજી વર્ગશિક્ષકને મોકલાઈ', 'ok'); else UI.qLeave = g; };
 VIEWS['parent/fees'] = {
   title: 'ફી', en: 'Fees',
   render() {
@@ -306,7 +305,7 @@ ACT.upiPaid = el => {
   const no = +el.dataset.no; const it = ledger('S507').installments.find(x => x.no === no); const amt = it.amount - it.paid; if (amt <= 0) return closeDlg();
   el.disabled = true; el.textContent = 'પ્રક્રિયા ચાલુ…';
   setTimeout(() => {
-    const p = recordPayment('S507', [no], amt, 'upi', 'UPI-DEMO-' + String(Date.now()).slice(-8), 'online'); save();
+    let p; if (!localWrite(() => { p = recordPayment('S507', [no], amt, 'upi', 'UPI-DEMO-' + String(Date.now()).slice(-8), 'online'); })) return closeDlg();
     openDlg(icon('check') + ' ચુકવણી સફળ', `<div class="note ok">${money(p.amount)} મળ્યા. પાવતી નં. ${gu(esc(p.receiptNo))}. ડેમો SMS મોકલાયો.</div><div class="preview mt">${receiptDoc(p)}</div>`, `<button class="btn ghost" data-act="closeDlg">બંધ કરો</button><button class="btn" data-act="verifyReceipt" data-no="${esc(p.receiptNo)}" data-tour="verify-btn">${icon('verify')} ચકાસો</button><button class="btn pri" data-act="printReceipt" data-no="${esc(p.receiptNo)}">${icon('print')} છાપો</button>`, { wide: true, onClose: () => rerender() });
   }, 900);
 };

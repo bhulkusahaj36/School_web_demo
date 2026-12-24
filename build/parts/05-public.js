@@ -261,11 +261,13 @@ FORMS.enquiry = (form, d) => {
   const no = ++S.meta.counters.enquiry; const id = 'ANV-' + (S.meta.ay + 1) + '-' + pad(no, 4);
   const docs = {}; DOCS.forEach(([k]) => docs[k] = 'pending');
   const e = { id, childName: d.childName.trim().slice(0, 60), gender: d.gender, dob: d.dob, stdSought: +d.stdSought, parentName: d.parentName.trim().slice(0, 60), mobile: normMobile(d.mobile), village: d.village.trim().slice(0, 60), prevSchool: (d.prevSchool || '').trim().slice(0, 80), message: (d.message || '').trim().slice(0, 300), status: 'submitted', docs, clerkNote: '', decisionNote: '', gr: null, rte: false, createdAt: nowISO(), history: [{ status: 'submitted', at: nowISO(), by: 'visitor', note: '' }] };
+  if (!localWrite(() => {
   S.enquiries.push(e);
   sendSms(e.mobile, `આનંદવન શાળા: આપની પ્રવેશ પૂછપરછ નં. ${gu(id)} મળી છે. દસ્તાવેજો સાથે કચેરીમાં આવો (સોમ–શનિ ૧૧–૧).`, 'enquiry');
   notify('clerk', 'enquiry', id, `નવી પ્રવેશ પૂછપરછ: ${e.childName} (ધો. ${gu(e.stdSought)})`, '#/clerk');
   log('enquiry.submit', `પ્રવેશ પૂછપરછ ${id}`, id, 'visitor');
-  save(); UI.enqDone = id; rerender(); toast('પૂછપરછ મળી ગઈ — નંબર સાચવી રાખો', 'ok');
+  })) return;
+  UI.enqDone = id; rerender(); toast('પૂછપરછ મળી ગઈ — નંબર સાચવી રાખો', 'ok');
 };
 function enquiryDone(e) {
   const msg = `આનંદવન શાળા — પ્રવેશ પૂછપરછ નં. ${e.id}. સ્થિતિ જોવા: અરજી સ્થિતિ પાનું, નંબર + મોબાઇલના છેલ્લા ૪ અંક.`;
@@ -359,12 +361,14 @@ FORMS.job = (form, d) => {
   if (bad) { form.querySelector(`[name="${bad}"]`).focus(); return; }
   const id = 'ANV-JOB-' + pad(++S.meta.counters.job, 4);
   const a = { id, vacancyId: d.vacancyId, name: d.name.trim().slice(0, 60), gender: d.gender, qualification: d.qualification.trim().slice(0, 60), tet: d.tet, exp: +ex, subject: d.subject.trim().slice(0, 40), note: (d.note || '').trim().slice(0, 300), resume: d.resume.trim().slice(0, 800), mobile: normMobile(d.mobile), status: 'new', createdAt: nowISO(), docs: { degree: 'pending', tet: 'pending', exp: 'pending', id: 'pending' }, slot: null, rubric: null, salary: null, decisionNote: '', history: [{ status: 'new', at: nowISO(), by: 'visitor', note: '' }], staffId: null, conduct: false };
+  if (!localWrite(() => {
   S.applications.push(a);
   notify('clerk', 'job', id, `નવી ભરતી અરજી: ${a.name}`, '#/clerk/hiring');
   notify('principal', 'job', id, `નવી ભરતી અરજી: ${a.name} (${(vacBy(a.vacancyId) || {}).title || ''})`, '#/principal/staff');
   sendSms(a.mobile, `આનંદવન શાળા: આપની અરજી નં. ${gu(id)} મળી છે. આભાર.`, 'job');
   log('job.apply', `ભરતી અરજી ${id}`, id, 'visitor');
-  save(); UI.jobDone = id; rerender(); toast('અરજી મળી ગઈ', 'ok');
+  })) return;
+  UI.jobDone = id; rerender(); toast('અરજી મળી ગઈ', 'ok');
 };
 function jobDone(a) { return pageHead('કારકિર્દી / ભરતી', 'આભાર! અરજી મળી ગઈ', '') + `<section class="card" style="text-align:center;max-width:620px"><p class="muted">આપનો અરજી નંબર</p><p class="display" style="font-size:clamp(1.6rem,6vw,2.4rem);color:var(--accent-text);margin:.2em 0">${gu(esc(a.id))}</p><div class="row" style="justify-content:center"><button class="btn" data-act="copy" data-v="${esc(a.id)}">${icon('copy')} કૉપી કરો</button><button class="btn pri" data-act="jobAgain">સ્થિતિ જુઓ / બીજી અરજી</button></div><p class="small muted mt mb0">${esc(HIRE_NOTE)}</p></section>`; }
 ACT.jobAgain = () => { UI.jtId = UI.jobDone; UI.jobDone = null; rerender(); const f = $('#jt-m'); if (f) f.focus(); };

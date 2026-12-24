@@ -872,7 +872,7 @@ const dateWords=s=>{const d=pd(s);return numToGujaratiWords(d.getDate())+' '+MON
 function rng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
 function ageOn(dob,onIso){const b=pd(dob),o=pd(onIso);let a=o.getFullYear()-b.getFullYear();if(o.getMonth()<b.getMonth()||(o.getMonth()===b.getMonth()&&o.getDate()<b.getDate()))a--;return a;}
 function stdForDob(dob,year){const a=ageOn(dob,year+'-06-01');const s=a-5;if(s<1)return{std:0,age:a,msg:'young'};if(s>8)return{std:9,age:a,msg:'old'};return{std:s,age:a,msg:'ok'};}
-const SES_DEFAULTS=()=>({role:'visitor',textScale:'m',lang:'gu',present:false,dataSaver:'auto',tour:{active:false,step:0,startedAt:null},forecastWhatIf:{tuitionPct:0,enrolPct:0,rteDelay:0,latePct:20},lastActiveAt:null,kpiPrev:{},consentPrompted:{},bytesSavedEst:0});
+const SES_DEFAULTS=()=>({role:'visitor',textScale:'m',lang:'gu',present:false,dataSaver:'auto',tour:{active:false,step:0,startedAt:null},forecastWhatIf:{tuitionPct:0,enrolPct:0,rteDelay:0,latePct:20},lastActiveAt:null,locked:false,kpiPrev:{},consentPrompted:{},bytesSavedEst:0});
 let SES=SES_DEFAULTS();
 const L=(g,e)=>(SES.lang==='en'&&e)?e:g;
 const IC={
@@ -1271,6 +1271,7 @@ seedV2Extras(d);
 S=null;
 return d;
 }
+let memOnly=false;
 function loadSession(){
   try { const r = localStorage.getItem(SKEY); if (r) { const o = JSON.parse(r); if (o && ROLES[o.role]) { const d = SES_DEFAULTS(); Object.keys(d).forEach(k => { if (o[k] !== undefined && o[k] !== null && typeof o[k] === typeof d[k]) d[k] = o[k]; else if (k === 'lastActiveAt' && o[k]) d[k] = o[k]; }); SES = d; } } } catch (e) { /* defaults */ }
 }
@@ -1286,11 +1287,11 @@ if(valid(o)&&o.v===STORE_V){S=o;fresh=false;try{seedV2Extras(S);}catch(e){}}
 else if(valid(o)&&o.v===1){try{S=migrate1to2(o);fresh=false;}catch(e){fresh=true;}}
 if(fresh)S=seed();
 migrateAttendance(S);
-save();
+memOnly=!save()&&raw===null;
 simulateOthersToday();
 }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch (e) { if (storageOK) { storageOK = false; if (typeof renderStorageWarn === 'function' && document.getElementById('swarn')) renderStorageWarn(); } return false; } }
-function resetData(){UI.att=null;UI.attDraftSaved=true;S=seed();simulateOthersToday();save();}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); if (!storageOK) { storageOK = true; memOnly = false; if (typeof renderStorageWarn === 'function' && document.getElementById('swarn')) renderStorageWarn(); } return true; } catch (e) { if (storageOK) { storageOK = false; if (typeof renderStorageWarn === 'function' && document.getElementById('swarn')) renderStorageWarn(); } return false; } }
+function resetData(){const before=S;S=seed();simulateOthersToday();if(!save()&&!memOnly){S=before;return false;}UI.att=null;UI.attDraftSaved=true;tourSnapDrop();return true;}
 function simulateOthersToday(){
 const T=today();if(!isSchoolDay(T))return;const R=rng(+T.replace(/-/g,''));
 S.sections.filter(s=>!s.detailed).forEach(s=>{const a=S.attendanceAgg[s.id]||(S.attendanceAgg[s.id]={});const v=.86+R()*.1;if(a[T]==null&&!['3B','7B'].includes(s.id))a[T]=Math.round(v*1000)/1000;});
@@ -1613,7 +1614,11 @@ reveal();tabScroll();
 }
 function tabScroll(){document.querySelectorAll('#main .tw').forEach(t=>{if(t.scrollWidth>t.clientWidth+1){t.tabIndex=0;t.setAttribute('role','region');if(!t.hasAttribute('aria-label')){const h=t.closest('section,.card');const hh=h&&h.querySelector('h2,h1');t.setAttribute('aria-label',(hh?hh.textContent.trim()+' — ':'')+'કોષ્ટક (બાજુમાં સરકાવો)');}}});}
 function rerender(){const y=window.scrollY;render();window.scrollTo(0,y);}
-function commit(fn){fn();save();rerender();}
+function localWrite(fn){
+if(memOnly){const r=fn();save();return r!==false;}
+return principalWrite(fn);
+}
+function commit(fn){const ok=localWrite(()=>{fn();});if(ok)rerender();return ok;}
 function emblem(size=40){
 return`<svg width="${size}" height="${size}" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22.5" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5"/><circle cx="24" cy="24" r="19" fill="none" stroke="var(--haldi)" stroke-width="1" stroke-dasharray="1.5 2.5"/><g fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 36V22M24 27l-5-4M24 25l5-4M21 36c0-3 1-4 1-6M27 36c0-3-1-4-1-6"/><path d="M14 22c-3-6 3-12 10-11 7-1 13 5 10 11-2 3-6 3-10 2-4 1-8 1-10-2z" fill="var(--neem-wash)"/><path d="M12 36h24"/></g></svg>`;
 }
@@ -1688,7 +1693,7 @@ return`<footer class="ft"><div class="in">
 }
 function view404(){return`<div class="card" style="text-align:center;padding:40px 16px"><p class="display" style="font-size:4rem;margin:0;color:var(--accent-text)">${gu(404)}</p><h1>આ પાનું મળ્યું નથી</h1><p class="muted">સરનામું ખોટું હોઈ શકે છે.</p><a class="btn pri" href="#/">હોમ</a></div>`;}
 function viewGate(prole){const r=ROLES[prole];return`<div class="card" style="max-width:520px;margin:20px auto;text-align:center"><div style="width:56px;height:56px;margin:0 auto 8px;color:var(--accent-text)">${icon(r.ic)}</div><h1>આ પાનું ${esc(r.gu)} માટે છે</h1><p class="muted">ડેમોમાં પાસવર્ડ નથી — ભૂમિકા બદલીને આગળ વધો.</p><button class="btn pri" data-act="setRole" data-role="${prole}" data-stay="1">${esc(r.gu)} તરીકે જુઓ (${esc(r.who)})</button></div>`;}
-function renderStorageWarn(){const el=$('#swarn');if(el)el.innerHTML=storageOK?'':'<div class="storage-warn" role="status">ડેટા સાચવી શકાતો નથી — આ ટૅબ બંધ થતાં ડેમો ફેરફારો જતા રહેશે.</div>';}
+function renderStorageWarn(){const el=$('#swarn');if(el)el.innerHTML=storageOK?'':`<div class="storage-warn" role="status">${memOnly?L('ડેટા સાચવી શકાતો નથી — આ ટૅબ બંધ થતાં ડેમો ફેરફારો જતા રહેશે.','Data cannot be saved — demo changes will be lost when this tab closes.'):L('ડેટા સાચવી શકાતો નથી — નવા ફેરફાર નોંધાશે નહીં.','Data cannot be saved — new changes will not be recorded.')}</div>`;}
 function toast(msg,kind=''){
 const d=$('#dlg');let box;
 if(d.open){box=d.querySelector('.dlg-toasts');if(!box){box=document.createElement('div');box.className='dlg-toasts';box.setAttribute('role','status');box.setAttribute('aria-live','polite');d.appendChild(box);}}
@@ -1789,7 +1794,7 @@ const unread=bellUnread(r);
 toast(`હવે આપ ${ROLES[r].gu} (${ROLES[r].who}) તરીકે છો${unread?' · '+gu(unread)+' નવા સંદેશ':''}`,'ok');
 if(el.dataset.stay)rerender();else go(ROLES[r].home);
 };
-ACT.reset=()=>confirmDlg('ડેમો ડેટા રીસેટ કરો?','બધા ફેરફારો ભૂંસાઈ જશે અને મૂળ ડેમો ડેટા ફરી આવશે. આપની ભૂમિકા યથાવત્ રહેશે.','હા, રીસેટ કરો',()=>{resetData();try{fcCashNow();kpiPrime(true);}catch(e){}UI.counterSid=null;UI.game=null;toast('ડેમો ડેટા ફરી શરૂ થયો','ok');rerender();},true);
+ACT.reset=()=>confirmDlg('ડેમો ડેટા રીસેટ કરો?','બધા ફેરફારો ભૂંસાઈ જશે અને મૂળ ડેમો ડેટા ફરી આવશે. આપની ભૂમિકા યથાવત્ રહેશે.','હા, રીસેટ કરો',()=>{if(!resetData())return toast(L('રીસેટ થયું નથી. ફરી પ્રયાસ કરો.','Not reset. Try again.'),'bad');try{fcCashNow();kpiPrime(true);}catch(e){}UI.counterSid=null;UI.game=null;toast('ડેમો ડેટા ફરી શરૂ થયો','ok');rerender();},true);
 ACT.scale=el=>{SES.textScale=el.dataset.v;saveSession();rerender();};
 ACT.lang=el=>{SES.lang=el.dataset.v;saveSession();document.documentElement.lang=SES.lang==='en'?'en':'gu';rerender();I18N.sync();};
 ACT.palette=()=>openPalette();
@@ -1921,6 +1926,33 @@ S.meta.counters.audit=(S.meta.counters.audit||0)+1;
 S.audit.unshift({id:auditId(S.meta.counters.audit),at:nowISO(),role:SES.role,userId:ME[SES.role]||SES.role,action,entity:entity||'',recordId:recordId||'',fields:x.fields||[],purpose:x.purpose||'',note:x.note||''});
 if(S.audit.length>AUDIT_CAP)S.audit.length=AUDIT_CAP;
 }
+function keepPrivacy(old,live){
+const ids=(a,b)=>[...new Set([...Object.keys(a||{}),...Object.keys(b||{})])];
+const was=old.consents||{},now=live.consents||{},out={},health={};
+ids(was,now).forEach(sid=>{
+const a=was[sid]||blankConsent(),b=now[sid]||blankConsent(),seen=new Set(),c=Object.assign({},a,b,{items:{},history:[]});
+CONSENT_KEYS.forEach(k=>{const x=a.items[k],y=b.items[k];c.items[k]=((x&&x.at)||'')>((y&&y.at)||'')?x:y||x;});
+c.history=b.history.concat(a.history).filter(h=>{const k=h.at+h.key+h.granted;return!seen.has(k)&&seen.add(k);}).sort((x,y)=>x.at<y.at?1:x.at>y.at?-1:0);
+if(a.verified||b.verified)c.verified=true;
+out[sid]=c;
+});
+const doneAt=r=>(r.history.filter(h=>h.status==='completed').pop()||{}).at||'';
+ids(old.health,live.health).forEach(sid=>{
+const a=(old.health||{})[sid],b=(live.health||{})[sid];
+const gone=[].concat((out[sid]?out[sid].history:[]).filter(h=>h.key==='health'&&!h.granted).map(h=>h.at),
+(live.dataRequests||[]).filter(r=>r.type==='erasure'&&r.forStudent===sid&&r.status==='completed').map(doneAt)).sort().pop()||'';
+const keep=a&&a.updatedAt>gone&&!(b&&b.updatedAt>=a.updatedAt)?a:b;if(keep)health[sid]=keep;
+});
+const reqs=(live.dataRequests||[]).slice(),aud=(live.audit||[]).slice(),n=old.meta.counters,m=live.meta.counters;
+['dpr','audit'].forEach(k=>{n[k]=Math.max(n[k]||0,m[k]||0);});
+(old.dataRequests||[]).forEach(r=>{const x=reqs.find(q=>q.id===r.id);if(!x)reqs.push(r);else if(x.at!==r.at)reqs.push(Object.assign({},r,{id:r.id.slice(0,-4)+pad(++n.dpr,4)}));else if(r.history.length>x.history.length)reqs[reqs.indexOf(x)]=r;});
+const rows=new Set(aud.map(r=>JSON.stringify(r))),used=new Set(aud.map(r=>r.id));
+(old.audit||[]).forEach(r=>{if(rows.has(JSON.stringify(r)))return;aud.push(used.has(r.id)?Object.assign({},r,{id:auditId(++n.audit)}):r);});
+const late=(x,y)=>x.at<y.at?1:x.at>y.at?-1:0;
+reqs.filter(r=>r.status==='completed'&&r.forStudent).forEach(r=>{const s=old.students.find(x=>x.id===r.forStudent),v=live.students.find(x=>x.id===r.forStudent);if(s&&v&&reqs.includes(r)&&(live.dataRequests||[]).includes(r)){if(r.type==='erasure')s.aadhaar=v.aadhaar;else if(r.field==='parentPhone')s.parentPhone=v.parentPhone;}});
+old.consents=out;old.health=health;old.dataRequests=reqs.sort(late);old.audit=aud.sort(late).slice(0,AUDIT_CAP);
+return old;
+}
 ACT.reveal=el=>{
 const l=level(SES.role,el.dataset.field);if(l!=='R')return;
 const ph=phoneOf(el.dataset.kind,el.dataset.id);const t=document.getElementById(el.dataset.target);if(!t||!ph)return;
@@ -2004,6 +2036,8 @@ const STAFF_ROLES=['teacher','principal','clerk','trustee'];
 const isStaff=r=>STAFF_ROLES.includes(r||SES.role);
 const LOCK={locked:false,hash:'',last:Date.now(),warnLeft:0,pinOk:true,staffAt:0,err:''};
 let RESUME=false;
+function setLock(on){LOCK.locked=on;SES.locked=on;saveSession();}
+const staffLocked=()=>(LOCK.locked&&isStaff())||RESUME;
 const lockMins=()=>Math.max(1,+((S&&S.privacySettings&&S.privacySettings.lockMinutes)||5));
 function touchActive(){
 LOCK.last=Date.now();if(isStaff())LOCK.staffAt=LOCK.last;
@@ -2026,7 +2060,7 @@ if(LOCK.warnLeft<=0)doLock('auto');
 ACT.lockStay=()=>{LOCK.warnLeft=0;LOCK.last=Date.now();closeDlg();};
 function doLock(how){
 principalInvalidate();
-LOCK.warnLeft=0;LOCK.locked=true;LOCK.hash=location.hash||'#/';LOCK.err='';
+LOCK.warnLeft=0;setLock(true);LOCK.hash=location.hash||'#/';LOCK.err='';
 if($('#dlg').open)closeDlg();audit('lock','session',ME[SES.role],{note:how==='manual'?'હાથે લૉક':'નિષ્ક્રિયતા'});save();render();
 }
 ACT.lockNow=()=>doLock('manual');
@@ -2041,16 +2075,16 @@ return`<div class="lockov" role="dialog" aria-modal="true" aria-labelledby="lk-h
 }
 FORMS.unlock=(form,d)=>{
 if(toAscii(d.pin||'').replace(/\D/g,'')!=='1234'){LOCK.err='PIN ખોટો છે — ફરી પ્રયત્ન કરો.';const e=$('#lk-err');if(e)e.textContent=LOCK.err;const i=$('#lk-pin');i.setAttribute('aria-invalid','true');i.value='';i.focus();return;}
-const wasResume=RESUME;LOCK.err='';LOCK.locked=false;RESUME=false;LOCK.pinOk=true;touchActive();LOCK.staffAt=Date.now();
+const wasResume=RESUME;LOCK.err='';setLock(false);RESUME=false;LOCK.pinOk=true;touchActive();LOCK.staffAt=Date.now();
 audit('unlock','session',ME[SES.role],{note:wasResume?'ફરી ખોલ્યું (resume)':''});save();
 if(LOCK.hash&&location.hash!==LOCK.hash&&!wasResume)location.hash=LOCK.hash;else render();
 toast('ફરી ખોલ્યું','ok');
 };
 ACT.resumeYes=()=>{RESUME=false;touchActive();render();};
-ACT.logout=()=>{principalInvalidate();UI.att=null;RESUME=false;LOCK.locked=false;SES.role='visitor';saveSession();closeDlg();clearPrint();go('');toast('બહાર નીકળ્યા — ફોન બીજાને આપી શકો','ok');};
+ACT.logout=()=>{principalInvalidate();UI.att=null;RESUME=false;SES.role='visitor';saveSession();closeDlg();clearPrint();go('');toast('બહાર નીકળ્યા — ફોન બીજાને આપી શકો','ok');};
 const renderRaw=render;
 render=function(){
-if((LOCK.locked&&isStaff())||RESUME){
+if(staffLocked()){
 UI.att=null;
 if(typeof clearTimers==='function')clearTimers();
 document.body.dataset.role=SES.role;renderHeader();renderNav('',null);$('#main').innerHTML=lockScreen(RESUME&&!LOCK.locked);
@@ -2058,17 +2092,19 @@ const i=$('#lk-pin')||$('#main [data-act=resumeYes]');if(i)setTimeout(()=>i.focu
 }
 renderRaw();
 };
+const openPaletteRaw=openPalette;openPalette=function(){if(!staffLocked())openPaletteRaw();};
+const openBellRaw=openBell;openBell=function(){if(!staffLocked())openBellRaw();};
 const setRoleRaw=ACT.setRole;
 ACT.setRole=el=>{
 const to=el.dataset.role;const from=SES.role;RESUME=false;
-if(isStaff(to)&&!isStaff(from)&&(LOCK.locked||(LOCK.staffAt&&Date.now()-LOCK.staffAt>lockMins()*60000))){LOCK.locked=true;LOCK.hash='#/'+(el.dataset.stay?route().path:ROLES[to].home);}
-else if(isStaff(to))LOCK.locked=false;
+if(isStaff(to)&&(LOCK.locked||(!isStaff(from)&&LOCK.staffAt&&Date.now()-LOCK.staffAt>lockMins()*60000))){setLock(true);LOCK.hash='#/'+(el.dataset.stay?route().path:ROLES[to].home);}
 if(isStaff(to))LOCK.staffAt=Date.now();setRoleRaw(el);touchActive();
 };
 function lockBoot(){
   let tab = null; try { tab = sessionStorage.getItem('av.tab'); sessionStorage.setItem('av.tab', '1'); } catch (e) { tab = '1'; }
   const stale=SES.lastActiveAt&&Date.now()-new Date(SES.lastActiveAt).getTime()>30*60000;
 if(SES.role!=='visitor'&&(stale||!tab)){RESUME=true;if(isStaff())LOCK.hash=location.hash;}
+if(SES.locked){LOCK.locked=true;LOCK.hash=location.hash;}
 ['pointerdown','keydown','touchstart','wheel','input'].forEach(ev=>document.addEventListener(ev,()=>{if(!LOCK.warnLeft)touchActive();},{passive:true,capture:true}));
 window.addEventListener('hashchange',()=>{if(!LOCK.warnLeft)touchActive();});
 setInterval(lockTick,1000);
@@ -2379,11 +2415,13 @@ if(bad){const el=form.querySelector(`[name="${bad}"]`);el&&el.focus();return;}
 const no=++S.meta.counters.enquiry;const id='ANV-'+(S.meta.ay+1)+'-'+pad(no,4);
 const docs={};DOCS.forEach(([k])=>docs[k]='pending');
 const e={id,childName:d.childName.trim().slice(0,60),gender:d.gender,dob:d.dob,stdSought:+d.stdSought,parentName:d.parentName.trim().slice(0,60),mobile:normMobile(d.mobile),village:d.village.trim().slice(0,60),prevSchool:(d.prevSchool||'').trim().slice(0,80),message:(d.message||'').trim().slice(0,300),status:'submitted',docs,clerkNote:'',decisionNote:'',gr:null,rte:false,createdAt:nowISO(),history:[{status:'submitted',at:nowISO(),by:'visitor',note:''}]};
+if(!localWrite(()=>{
 S.enquiries.push(e);
 sendSms(e.mobile,`આનંદવન શાળા: આપની પ્રવેશ પૂછપરછ નં. ${gu(id)} મળી છે. દસ્તાવેજો સાથે કચેરીમાં આવો (સોમ–શનિ ૧૧–૧).`,'enquiry');
 notify('clerk','enquiry',id,`નવી પ્રવેશ પૂછપરછ: ${e.childName} (ધો. ${gu(e.stdSought)})`,'#/clerk');
 log('enquiry.submit',`પ્રવેશ પૂછપરછ ${id}`,id,'visitor');
-save();UI.enqDone=id;rerender();toast('પૂછપરછ મળી ગઈ — નંબર સાચવી રાખો','ok');
+}))return;
+UI.enqDone=id;rerender();toast('પૂછપરછ મળી ગઈ — નંબર સાચવી રાખો','ok');
 };
 function enquiryDone(e){
 const msg=`આનંદવન શાળા — પ્રવેશ પૂછપરછ નં. ${e.id}. સ્થિતિ જોવા: અરજી સ્થિતિ પાનું, નંબર + મોબાઇલના છેલ્લા ૪ અંક.`;
@@ -2471,12 +2509,14 @@ if(!validMobile(d.mobile||''))err('mobile','સાચો ૧૦ અંકનો 
 if(bad){form.querySelector(`[name="${bad}"]`).focus();return;}
 const id='ANV-JOB-'+pad(++S.meta.counters.job,4);
 const a={id,vacancyId:d.vacancyId,name:d.name.trim().slice(0,60),gender:d.gender,qualification:d.qualification.trim().slice(0,60),tet:d.tet,exp:+ex,subject:d.subject.trim().slice(0,40),note:(d.note||'').trim().slice(0,300),resume:d.resume.trim().slice(0,800),mobile:normMobile(d.mobile),status:'new',createdAt:nowISO(),docs:{degree:'pending',tet:'pending',exp:'pending',id:'pending'},slot:null,rubric:null,salary:null,decisionNote:'',history:[{status:'new',at:nowISO(),by:'visitor',note:''}],staffId:null,conduct:false};
+if(!localWrite(()=>{
 S.applications.push(a);
 notify('clerk','job',id,`નવી ભરતી અરજી: ${a.name}`,'#/clerk/hiring');
 notify('principal','job',id,`નવી ભરતી અરજી: ${a.name} (${(vacBy(a.vacancyId)||{}).title||''})`,'#/principal/staff');
 sendSms(a.mobile,`આનંદવન શાળા: આપની અરજી નં. ${gu(id)} મળી છે. આભાર.`,'job');
 log('job.apply',`ભરતી અરજી ${id}`,id,'visitor');
-save();UI.jobDone=id;rerender();toast('અરજી મળી ગઈ','ok');
+}))return;
+UI.jobDone=id;rerender();toast('અરજી મળી ગઈ','ok');
 };
 function jobDone(a){return pageHead('કારકિર્દી / ભરતી','આભાર! અરજી મળી ગઈ','')+`<section class="card" style="text-align:center;max-width:620px"><p class="muted">આપનો અરજી નંબર</p><p class="display" style="font-size:clamp(1.6rem,6vw,2.4rem);color:var(--accent-text);margin:.2em 0">${gu(esc(a.id))}</p><div class="row" style="justify-content:center"><button class="btn" data-act="copy" data-v="${esc(a.id)}">${icon('copy')} કૉપી કરો</button><button class="btn pri" data-act="jobAgain">સ્થિતિ જુઓ / બીજી અરજી</button></div><p class="small muted mt mb0">${esc(HIRE_NOTE)}</p></section>`;}
 ACT.jobAgain=()=>{UI.jtId=UI.jobDone;UI.jobDone=null;rerender();const f=$('#jt-m');if(f)f.focus();};
@@ -2548,20 +2588,21 @@ by=id;phone=rec.mobile;forName=rec.childName||rec.name;
 if(d.type==='correction'&&!String(d.newValue||'').trim()){fieldErr(form,'newValue','સાચી માહિતી લખો.');$('#dp-nv').focus();return;}
 const at=nowISO();const id='DPR-'+at.slice(0,4)+'-'+pad(S.meta.counters.dpr=Math.max(S.meta.counters.dpr||0,S.dataRequests.length)+1,4);
 const req={id,at,by,role:r,forStudent:sid,forName,type:d.type,field:d.type==='correction'?d.field:'',newValue:String(d.newValue||'').trim().slice(0,60),details:String(d.details||'').trim().slice(0,500),contact:d.contact||'sms',status:'submitted',reason:'',due:addDays(at.slice(0,10),90),history:[{at,status:'submitted',by:r,note:''}]};
-commit(()=>{
+if(!commit(()=>{
 S.dataRequests.unshift(req);
 if(phone&&req.contact==='sms')sendSms(phone,`આનંદવન શાળા: આપની માહિતી વિનંતી ${gu(id)} મળી. જવાબ ${fmtDate(req.due)} સુધીમાં.`,'privacy');
 notify('clerk','privacy',id,`નવી ગોપનીયતા વિનંતી ${gu(id)} (${DPR_TYPE[req.type]})`,'#/clerk/privacy');notify('principal','privacy',id,`ગોપનીયતા વિનંતી ${gu(id)}`,'#/principal/approvals?k=priv');
 audit('data_request','dataRequest',id,{purpose:'submitted'});log('dpr.submit',`ગોપનીયતા વિનંતી ${id} — ${DPR_TYPE[req.type]}`,id);
 UI.dprDone=id;
-});
+}))return;
 openDlg(icon('check')+' વિનંતી મળી',`<p>વિનંતી નંબર: <b>${gu(id)}</b></p><p>જવાબની છેલ્લી તારીખ: <b>${fmtLong(req.due)}</b> (૯૦ દિવસ)</p><p class="small muted mb0">${req.contact==='sms'?'ડેમો SMS મોકલ્યો — કોઈ સાચો SMS નહીં.':'જવાબ પોર્ટલમાં દેખાશે.'}</p>`,`<button class="btn pri" data-act="closeDlg">બરાબર</button>`);
 toast('વિનંતી '+gu(id)+' મળી — ૯૦ દિવસમાં જવાબ','ok');
 };
 const CONSENT_GU={health:'આરોગ્ય માહિતી (એલર્જી, દવા, તાત્કાલિક સંપર્ક)',photoInternal:'શાળાની અંદર ફોટા (વર્ગ/શાળાનું બોર્ડ, વાલી પોર્ટલ)',photoWebsite:'શાળાની વેબસાઇટ ગેલેરી',photoMedia:'સમાચારપત્ર / સોશિયલ મીડિયા',achievementsPublic:'જાહેર સિદ્ધિ યાદીમાં પ્રથમ નામ અને ધોરણ',vanLocation:'સ્કૂલ વાનનું સ્થાન જોવું'};
 const consentOn=(sid,k)=>!!(S.consents&&S.consents[sid]&&S.consents[sid].items[k]&&S.consents[sid].items[k].granted);
+const healthOf=sid=>consentOn(sid,'health')?(S.health||{})[sid]||null:null;
 function mydataDoc(sid){
-const s=stu(sid);const[a]=monthRange(0);const st=attStats(s.id,a);const ds=dueSummary(s.id);const h=(S.health||{})[sid];const ex=S.exams.filter(e=>resultOf(sid,e.id).got>0).slice(-1)[0];const res=ex&&resultOf(sid,ex.id);
+const s=stu(sid);const[a]=monthRange(0);const st=attStats(s.id,a);const ds=dueSummary(s.id);const h=healthOf(sid);const ex=S.exams.filter(e=>resultOf(sid,e.id).got>0).slice(-1)[0];const res=ex&&resultOf(sid,ex.id);
 const seen=(S.audit||[]).filter(x=>x.recordId===sid&&['view','reveal','print','export'].includes(x.action)&&x.role!=='parent').slice(0,12);
 const R=(k,v)=>`<tr><td style="width:42%">${k}</td><td>${v}</td></tr>`;
 const G=(t,rows)=>`<h3>${t}</h3><table><tbody>${rows}</tbody></table>`;
@@ -2587,7 +2628,7 @@ return pageHead(esc(fullName(s)),'મારી માહિતી','શાળા
 }
 };
 ACT.mydataPrint=()=>guardedExport('મારી માહિતી',()=>printDoc(mydataDoc('S507')),{action:'print',entity:'mydata',recordId:'S507'});
-ACT.mydataJson=()=>{const sid='S507';const s=stu(sid);const o={demo:true,generatedAt:nowISO(),student:{name:fullName(s),dob:s.dob,class:s.sectionId,gr:s.gr,parentPhone:maskPhone(s.parentPhone)},health:consentOn(sid,'health')?(S.health||{})[sid]||null:null,consents:(S.consents||{})[sid]||null,payments:S.payments.filter(p=>p.studentId===sid).map(p=>({receiptNo:p.receiptNo,amount:p.amount,at:p.at}))};download(`anandvan-mydata-${today()}-DEMO.json`,JSON.stringify(o,null,1),'application/json');audit('export','mydata',sid);save();};
+ACT.mydataJson=()=>{const sid='S507';const s=stu(sid);const o={demo:true,generatedAt:nowISO(),student:{name:fullName(s),dob:s.dob,class:s.sectionId,gr:s.gr,parentPhone:maskPhone(s.parentPhone)},health:healthOf(sid),consents:(S.consents||{})[sid]||null,payments:S.payments.filter(p=>p.studentId===sid).map(p=>({receiptNo:p.receiptNo,amount:p.amount,at:p.at}))};download(`anandvan-mydata-${today()}-DEMO.json`,JSON.stringify(o,null,1),'application/json');audit('export','mydata',sid);save();};
 VIEWS['clerk/privacy']={
 title:'ગોપનીયતા વિનંતીઓ',en:'Privacy requests',
 render(q){
@@ -2602,7 +2643,7 @@ return pageHead('ગોપનીયતા','ગોપનીયતા વિન�
 ACT.dprSet=el=>{
 const r=S.dataRequests.find(x=>x.id===el.dataset.id);const v=el.dataset.v;const inp=$('#dr-'+r.id);const why=inp?inp.value.trim():'';
 if(['declined','partly_done'].includes(v)&&!why){inp.setAttribute('aria-invalid','true');inp.focus();toast('કારણ લખવું જરૂરી છે','bad');return;}
-commit(()=>dprStatus(r,v,why,'clerk'));
+if(!commit(()=>dprStatus(r,v,why,'clerk')))return;
 toast(`${gu(r.id)}: ${DPR_ST[v]}${v==='completed'&&r.type==='correction'?' — રેકોર્ડ સુધાર્યો':''}`,'ok');
 };
 /* =========================================================
@@ -2785,7 +2826,7 @@ commit(()=>{n.acks.push({role:SES.role,userId:ME[SES.role],at:nowISO()});log('no
 toast('આભાર — વાંચ્યાની નોંધ થઈ','ok');
 };
 ACT.hwDone=el=>{const h=S.homework.find(x=>x.id===el.dataset.id);if(!h)return;commit(()=>{if(h.done.S507)delete h.done.S507;else{h.done.S507=nowISO();notify('parent','homework',h.id,`હેતવીએ "${h.title}" પૂર્ણ કર્યું`,'#/parent/homework');log('homework.done',`હેતવીએ ${h.title} પૂર્ણ કર્યું`,h.id);}});toast(h.done.S507?'શાબાશ! એક સ્ટાર મળ્યો':'પૂર્ણ નિશાની હટાવી',h.done.S507?'ok':'');};
-ACT.hwSeen=el=>{const h=S.homework.find(x=>x.id===el.dataset.id);if(!h||h.parentSeen.S507)return;commit(()=>{h.parentSeen.S507=nowISO();log('homework.seen',`વાલીએ ${h.title} જોયું`,h.id);});toast('વાલીની સહી નોંધાઈ','ok');};
+ACT.hwSeen=el=>{const h=S.homework.find(x=>x.id===el.dataset.id);if(!h||h.parentSeen.S507)return;if(commit(()=>{h.parentSeen.S507=nowISO();log('homework.seen',`વાલીએ ${h.title} જોયું`,h.id);}))toast('વાલીની સહી નોંધાઈ','ok');};
 function hwCard(h,mode){
 const sid='S507';const done=!!h.done[sid];const late=hwLate(h,sid);const seen=!!h.parentSeen[sid];
 return`<li class="rv"><div class="datebox ${late&&mode!=='student'?'hol':''}"><b>${gu(pd(h.due).getDate())}</b><span>${MON_S[pd(h.due).getMonth()]}</span></div><div class="grow"><div class="row" style="gap:6px"><span class="chip">${esc(h.subject)}</span>${done?'<span class="chip ok">'+icon('check')+' પૂર્ણ</span>':late?(mode==='student'?'<span class="chip soft">હજી બાકી</span>':'<span class="chip bad">'+icon('alert')+' મોડું</span>'):h.due===today()?'<span class="chip warn">આજે</span>':''}${mode==='parent'&&seen?'<span class="chip info">વાલીએ જોયું</span>':''}</div>
@@ -2931,18 +2972,17 @@ if(!d.from||d.from<T)err('from','આજની કે પછીની તાર�
 if(!d.to||d.to<d.from)err('to','"ક્યાં સુધી" તારીખ "ક્યારથી" પછીની હોવી જોઈએ.');
 else if(daysBetween(d.from,d.to)>14)err('to','વધુમાં વધુ ૧૫ દિવસની રજા માગી શકાય.');
 if(bad){form.querySelector(`[name="${bad}"]`).focus();return;}
-leaveRequest(d.from,d.to,d.type,d.note);
-toast('અરજી વર્ગશિક્ષકને મોકલાઈ','ok');
+if(leaveRequest(d.from,d.to,d.type,d.note))toast('અરજી વર્ગશિક્ષકને મોકલાઈ','ok');
 };
 function leaveRequest(from,to,type,note){
 const d={from,to,type,note};
-const id='LV-'+pad(++S.meta.counters.leave,4);
-commit(()=>{
+const id='LV-'+pad(S.meta.counters.leave+1,4);
+return commit(()=>{
+S.meta.counters.leave++;
 S.leaves.push({id,studentId:'S507',from:d.from,to:d.to,type:d.type||'અન્ય',note:String(d.note||'').trim().slice(0,200),status:'pending',decidedBy:null,decidedAt:null,comment:'',createdAt:nowISO()});
 notify('teacher','leave',id,`હેતવી પટેલ (૫-અ)ની રજા અરજી: ${fmtDate(d.from)} – ${fmtDate(d.to)}`,'#/teacher/leaves');
 log('leave.request',`રજા અરજી ${id} — હેતવી`,id);
-});
-return id;
+})&&id;
 }
 const QL_TYPES=[['તાવ','બીમારી'],['લગ્ન','પ્રસંગ'],['બહારગામ','બહારગામ']];
 function qlDates(){const T=today();const f=isSchoolDay(T)?T:nextSchoolDay(T);return[f,nextSchoolDay(f)];}
@@ -2955,7 +2995,7 @@ return`<div class="quick mt" data-tour="quick-leave"><button class="qbtn" data-a
 }
 ACT.qLeave=el=>{UI.qLeave=el.dataset.v||null;rerender();const b=$(UI.qLeave?'.qpanel button':'.quick .qbtn');if(b)b.focus();};
 ACT.qLeaveType=el=>{UI.qLeave=el.dataset.t;rerender();const b=$('[data-act=qLeaveSend]');if(b)b.focus();};
-ACT.qLeaveSend=()=>{const g=UI.qLeave;const ty=(QL_TYPES.find(x=>x[0]===g)||[g,'અન્ય'])[1];const[f,t]=qlDates();UI.qLeave=null;leaveRequest(f,t,ty,g);toast('અરજી વર્ગશિક્ષકને મોકલાઈ','ok');};
+ACT.qLeaveSend=()=>{const g=UI.qLeave;const ty=(QL_TYPES.find(x=>x[0]===g)||[g,'અન્ય'])[1];const[f,t]=qlDates();UI.qLeave=null;if(leaveRequest(f,t,ty,g))toast('અરજી વર્ગશિક્ષકને મોકલાઈ','ok');else UI.qLeave=g;};
 VIEWS['parent/fees']={
 title:'ફી',en:'Fees',
 render(){
@@ -2978,7 +3018,7 @@ ACT.upiPaid=el=>{
 const no=+el.dataset.no;const it=ledger('S507').installments.find(x=>x.no===no);const amt=it.amount-it.paid;if(amt<=0)return closeDlg();
 el.disabled=true;el.textContent='પ્રક્રિયા ચાલુ…';
 setTimeout(()=>{
-const p=recordPayment('S507',[no],amt,'upi','UPI-DEMO-'+String(Date.now()).slice(-8),'online');save();
+let p;if(!localWrite(()=>{p=recordPayment('S507',[no],amt,'upi','UPI-DEMO-'+String(Date.now()).slice(-8),'online');}))return closeDlg();
 openDlg(icon('check')+' ચુકવણી સફળ',`<div class="note ok">${money(p.amount)} મળ્યા. પાવતી નં. ${gu(esc(p.receiptNo))}. ડેમો SMS મોકલાયો.</div><div class="preview mt">${receiptDoc(p)}</div>`,`<button class="btn ghost" data-act="closeDlg">બંધ કરો</button><button class="btn" data-act="verifyReceipt" data-no="${esc(p.receiptNo)}" data-tour="verify-btn">${icon('verify')} ચકાસો</button><button class="btn pri" data-act="printReceipt" data-no="${esc(p.receiptNo)}">${icon('print')} છાપો</button>`,{wide:true,onClose:()=>rerender()});
 },900);
 };
@@ -3069,25 +3109,25 @@ openDlg(on?'મંજૂરી આપવી છે?':'મંજૂરી પા�
 ACT.cConfirm=el=>{
 const s=hetvi();const k=el.dataset.k;const on=el.dataset.v==='1';
 if($('#cv-gr')){const d=id=>toAscii($(id).value).replace(/\D/g,'');const bad=d('#cv-gr')!==String(s.gr)?'#cv-gr':!toAscii(s.parentPhone).replace(/\D/g,'').endsWith(d('#cv-l4'))||d('#cv-l4').length!==4?'#cv-l4':d('#cv-otp')!=='1234'?'#cv-otp':'';if(bad){$(bad).setAttribute('aria-invalid','true');$(bad).focus();toast('ચકાસણી મેળ ખાતી નથી — ફરી જુઓ','bad');return;}}
-closeDlg();commit(()=>setConsent(s.id,k,on));toast(on?'મંજૂરી સચવાઈ':'મંજૂરી પાછી ખેંચી — તરત લાગુ','ok');
+closeDlg();if(commit(()=>setConsent(s.id,k,on)))toast(on?'મંજૂરી સચવાઈ':'મંજૂરી પાછી ખેંચી — તરત લાગુ','ok');
 };
 ACT.cWithdrawAll=()=>{
 const s=hetvi();const c=consentOf(s.id);const on=CONSENT_KEYS.filter(k=>c.items[k].granted);if(!on.length)return;
 openDlg('બધી વૈકલ્પિક મંજૂરી પાછી ખેંચવી છે?',`<ul>${on.map(k=>`<li>${CONSENT_GU[k]} — ${CONSENT_TXT[k][4]}</li>`).join('')}</ul><p class="small muted mb0">શિક્ષણ માટે જરૂરી માહિતી પર અસર નહીં.</p>`,`<button class="btn ghost" data-act="closeDlg">રદ કરો</button><button class="btn pri" data-act="cWithdrawGo">${icon('undo')} બધી પાછી ખેંચો</button>`);
 };
-ACT.cWithdrawGo=()=>{const s=hetvi();const c=consentOf(s.id);closeDlg();commit(()=>CONSENT_KEYS.filter(k=>c.items[k].granted).forEach(k=>setConsent(s.id,k,false)));toast('બધી વૈકલ્પિક મંજૂરી પાછી ખેંચી','ok');};
+ACT.cWithdrawGo=()=>{const s=hetvi();const c=consentOf(s.id);closeDlg();if(commit(()=>CONSENT_KEYS.filter(k=>c.items[k].granted).forEach(k=>setConsent(s.id,k,false))))toast('બધી વૈકલ્પિક મંજૂરી પાછી ખેંચી','ok');};
 FORMS.health=(form,d)=>{
-const sid=hetvi().id;if(!consentOn(sid,'health'))return;if(!S.health)S.health={};
-commit(()=>{S.health[sid]={allergy:String(d.allergy||'').trim().slice(0,60),medicine:String(d.medicine||'').trim().slice(0,60),note:String(d.note||'').trim().slice(0,120),updatedAt:nowISO(),by:'P507',ackBy:null};audit('edit','health',sid,{fields:['allergy','medicine','note']});notify('teacher','health',sid,`${stu(sid).name}ની આરોગ્ય નોંધ બદલાઈ — જુઓ`,'#/teacher');});
+const sid=hetvi().id;if(!consentOn(sid,'health'))return;
+if(!commit(()=>{if(!S.health)S.health={};S.health[sid]={allergy:String(d.allergy||'').trim().slice(0,60),medicine:String(d.medicine||'').trim().slice(0,60),note:String(d.note||'').trim().slice(0,120),updatedAt:nowISO(),by:'P507',ackBy:null};audit('edit','health',sid,{fields:['allergy','medicine','note']});notify('teacher','health',sid,`${stu(sid).name}ની આરોગ્ય નોંધ બદલાઈ — જુઓ`,'#/teacher');}))return;
 toast('આરોગ્ય નોંધ સચવાઈ — વર્ગશિક્ષકને "નવું" તરીકે દેખાશે','ok');
 };
 function healthChip(s,full){
-const h=(S.health||{})[s.id];const on=consentOn(s.id,'health');
-if(!on||!h||!(h.allergy||h.medicine||h.note))return full?'<span class="xs muted">માહિતી આપેલ નથી</span>':'';
+const h=healthOf(s.id);
+if(!h||!(h.allergy||h.medicine||h.note))return full?'<span class="xs muted">માહિતી આપેલ નથી</span>':'';
 const txt=[h.allergy&&'એલર્જી: '+h.allergy,h.medicine&&'દવા: '+h.medicine].filter(Boolean).join(' · ')||h.note;
 return`<span class="hchip" data-health="${s.id}">${icon('alert')} ${esc(txt)}${h.ackBy?'':` <span class="chip new">નવું</span> <button class="linkbtn xs" data-act="healthSeen" data-id="${s.id}">જોયું</button>`}</span>`;
 }
-ACT.healthSeen=el=>{const h=S.health[el.dataset.id];if(!h)return;h.ackBy=ME[SES.role];h.ackAt=nowISO();audit('view','health',el.dataset.id,{fields:['allergy']});save();rerender();};
+ACT.healthSeen=el=>{const h=healthOf(el.dataset.id);if(!h)return;commit(()=>{h.ackBy=ME[SES.role];h.ackAt=nowISO();audit('view','health',el.dataset.id,{fields:['allergy']});});};
 function consentPrompt(){
 const p=SES.consentPrompted.P507;const s=hetvi();
 if(!p)return`<section class="card cprompt" role="region" aria-labelledby="cp-h"><h2 id="cp-h">${icon('shield')} ${esc(s.name)}ની માહિતી — આપની પસંદગી</h2><p class="small">ફોટા, આરોગ્ય નોંધ અને વાનના સ્થાન માટે આપની મંજૂરી જોઈએ. બધી મૂળથી બંધ છે; આપ ગમે ત્યારે બદલી શકો.</p><div class="row"><a class="btn pri" href="#/parent/consent">${icon('shield')} મંજૂરીઓ જુઓ</a><button class="btn ghost" data-act="cLater">પછી</button></div></section>`;
@@ -3154,7 +3194,7 @@ openDlg('સૂચના પસંદગી',`<form data-form="notifPrefs" class
     <div class="f"><label for="np-t">સારાંશનો સમય</label><select id="np-t" name="at">${DIGEST_TIMES.map(t=>`<option value="${t}" ${t===p.digestAt?'selected':''}>${gu(t)}</option>`).join('')}</select></div>
     <button class="btn pri" type="submit">${icon('check')} સાચવો</button></form>`,'',{cls:'sheet'});
 };
-FORMS.notifPrefs=(form,d)=>{commit(()=>{const cur=S.prefs.notify[ME.parent]||{};S.prefs.notify[ME.parent]=Object.assign(cur,{mode:d.mode==='instant'?'instant':'digest',digestAt:DIGEST_TIMES.includes(d.at)?d.at:'18:00'});log('prefs.notify','સૂચના પસંદગી: '+(d.mode==='instant'?'તરત':'સારાંશ '+d.at));});closeDlg();toast('સાચવ્યું','ok');};
+FORMS.notifPrefs=(form,d)=>{if(!commit(()=>{const cur=S.prefs.notify[ME.parent]||{};S.prefs.notify[ME.parent]=Object.assign(cur,{mode:d.mode==='instant'?'instant':'digest',digestAt:DIGEST_TIMES.includes(d.at)?d.at:'18:00'});log('prefs.notify','સૂચના પસંદગી: '+(d.mode==='instant'?'તરત':'સારાંશ '+d.at));}))return;closeDlg();toast('સાચવ્યું','ok');};
 function classMsg(secId,T){
 const tm=nextSchoolDay(T,1);const hw=hwFor(secId).filter(h=>h.assignedOn===T||h.due===tm);
 const nn=S.notices.filter(n=>String(n.publishedAt||'').slice(0,10)===T&&(n.audience||[]).includes('parent'));
@@ -3481,9 +3521,9 @@ return`<form class="card" data-form="hw" novalidate>${h?`<input type="hidden" na
 }
 FORMS.hw=(form,d)=>{
 clearErrs(form);if(!String(d.title||'').trim()){fieldErr(form,'title','શીર્ષક લખો.');form.title.focus();return;}if(!d.due||d.due<today()){fieldErr(form,'due','આજની કે પછીની તારીખ.');return;}
-if(d.id){const h=S.homework.find(x=>x.id===d.id);commit(()=>{Object.assign(h,{subject:d.subject,title:d.title.trim().slice(0,80),details:String(d.details||'').slice(0,500),due:d.due});log('homework.edit',`ગૃહકાર્ય સુધાર્યું: ${h.title}`,h.id);});closeDlg();toast('સુધારો સચવાયો','ok');return;}
-const id='HW-'+pad(++S.meta.counters.hw,4);
-commit(()=>{const h={id,sectionId:'5A',subject:d.subject,title:d.title.trim().slice(0,80),details:String(d.details||'').slice(0,500),assignedOn:today(),due:d.due,by:'T05',done:{},parentSeen:{}};S.homework.push(h);notify('student','homework',id,`નવું ગૃહકાર્ય: ${h.subject} — ${h.title}`,'#/student/homework');notify('parent','homework',id,`નવું ગૃહકાર્ય: ${h.subject} — ${h.title}`,'#/parent/homework');log('homework.post',`ગૃહકાર્ય આપ્યું: ${h.title}`,id);});
+if(d.id){const h=S.homework.find(x=>x.id===d.id);if(!commit(()=>{Object.assign(h,{subject:d.subject,title:d.title.trim().slice(0,80),details:String(d.details||'').slice(0,500),due:d.due});log('homework.edit',`ગૃહકાર્ય સુધાર્યું: ${h.title}`,h.id);}))return;closeDlg();toast('સુધારો સચવાયો','ok');return;}
+const id='HW-'+pad(S.meta.counters.hw+1,4);
+if(!commit(()=>{S.meta.counters.hw++;const h={id,sectionId:'5A',subject:d.subject,title:d.title.trim().slice(0,80),details:String(d.details||'').slice(0,500),assignedOn:today(),due:d.due,by:'T05',done:{},parentSeen:{}};S.homework.push(h);notify('student','homework',id,`નવું ગૃહકાર્ય: ${h.subject} — ${h.title}`,'#/student/homework');notify('parent','homework',id,`નવું ગૃહકાર્ય: ${h.subject} — ${h.title}`,'#/parent/homework');log('homework.post',`ગૃહકાર્ય આપ્યું: ${h.title}`,id);}))return;
 toast('ગૃહકાર્ય ૫-અના વિદ્યાર્થીઓ અને વાલીઓને પહોંચ્યું','ok');
 };
 ACT.hwEdit=el=>{const h=S.homework.find(x=>x.id===el.dataset.id);openDlg('ગૃહકાર્ય સુધારો',hwForm(h).replace('class="card"','class=""'));};
@@ -4131,7 +4171,7 @@ if(!title){fieldErr(form,'title',L('શીર્ષક લખો.','Enter a titl
 if(!d.date){fieldErr(form,'date',L('તારીખ પસંદ કરો.','Pick a date.'));return;}
 const end=d.endDate&&d.endDate>d.date?d.endDate:null;const cat=CAL_CAT[d.cat]?d.cat:'event';const e1=end||d.date;
 const clash=[].concat(S.homework.filter(h=>h.due>=d.date&&h.due<=e1).map(h=>L('ગૃહકાર્ય મુદત','Homework due')+' '+secLabel(h.sectionId)),calEvs().filter(x=>['exam','ptm'].includes(x.cat)&&d.date<=(x.endDate||x.date)&&e1>=x.date).map(x=>evTitle(x)));
-const doAdd=()=>commit(()=>{const id='CE'+pad(calEvs().length+1+Math.floor(Math.random()*90),2)+String(Date.now()).slice(-3);S.calendar.events.push({id,title,en:title,date:d.date,endDate:end,cat,audience:['public'],stds:[],illustrative:false,lunar:false,affectsWorkingDay:cat==='holiday'||cat==='vacation',note:''});audit('edit','calendar',id);log('calendar.add','કેલેન્ડર નોંધ ઉમેરી: '+title,id);toast(L('કેલેન્ડરમાં ઉમેર્યું','Added to the calendar'),'ok');});
+const doAdd=()=>{if(commit(()=>{const id='CE'+pad(calEvs().length+1+Math.floor(Math.random()*90),2)+String(Date.now()).slice(-3);S.calendar.events.push({id,title,en:title,date:d.date,endDate:end,cat,audience:['public'],stds:[],illustrative:false,lunar:false,affectsWorkingDay:cat==='holiday'||cat==='vacation',note:''});audit('edit','calendar',id);log('calendar.add','કેલેન્ડર નોંધ ઉમેરી: '+title,id);}))toast(L('કેલેન્ડરમાં ઉમેર્યું','Added to the calendar'),'ok');};
 if(['holiday','vacation'].includes(cat)&&clash.length)confirmDlg(L('આ દિવસે બીજું કામ છે','Something else is scheduled'),esc(L('આ દિવસે ','On these days: ')+clash.join(', ')),L('તો પણ ઉમેરો','Add anyway'),doAdd);else doAdd();
 };
 UI.tt={tab:'sec',sec:'6B',day:'mon',tchr:'T05',fd:'mon',fp:'1',jump:null};
@@ -4247,25 +4287,24 @@ openDlg(`${L('ધો. ','Std ')}${secLabel(sec)} · ${ttDayName(day)} · ${L('�
 UI.ttT=teachers;
 };
 CHG.ttSubj=el=>{const t=document.getElementById('tc-t');if(t&&UI.ttT)t.innerHTML=UI.ttT(el.value);};
-FORMS.ttCell=(f,d)=>{const e=UI.ttEdit;if(!e)return;commit(()=>{ttGrid('draft')[e.sec][e.day][e.p]={subject:d.subject,teacherId:d.teacherId||''};ttTouch();});closeDlg();};
-ACT.ttCellClear=()=>{const e=UI.ttEdit;if(!e)return;commit(()=>{ttGrid('draft')[e.sec][e.day][e.p]=null;ttTouch();});closeDlg();};
-ACT.ttCopyDay=()=>commit(()=>{const g=ttGrid('draft')[UI.tt.sec];const src=g[UI.tt.day];['mon','tue','wed','thu','fri'].forEach(d=>{if(d!==UI.tt.day&&src.length===6)g[d]=ttClone(src);});ttTouch();toast(L('દિવસ નકલ થયો','Day copied'),'ok');});
+FORMS.ttCell=(f,d)=>{const e=UI.ttEdit;if(!e)return;if(commit(()=>{ttGrid('draft')[e.sec][e.day][e.p]={subject:d.subject,teacherId:d.teacherId||''};ttTouch();}))closeDlg();};
+ACT.ttCellClear=()=>{const e=UI.ttEdit;if(!e)return;if(commit(()=>{ttGrid('draft')[e.sec][e.day][e.p]=null;ttTouch();}))closeDlg();};
+ACT.ttCopyDay=()=>{if(commit(()=>{const g=ttGrid('draft')[UI.tt.sec];const src=g[UI.tt.day];['mon','tue','wed','thu','fri'].forEach(d=>{if(d!==UI.tt.day&&src.length===6)g[d]=ttClone(src);});ttTouch();}))toast(L('દિવસ નકલ થયો','Day copied'),'ok');};
 ACT.ttClearDay=()=>commit(()=>{const g=ttGrid('draft')[UI.tt.sec];g[UI.tt.day]=g[UI.tt.day].map(()=>null);ttTouch();});
 ACT.ttDiscard=()=>confirmDlg(L('ડ્રાફ્ટ રદ કરવો?','Reset the draft?'),L('ડ્રાફ્ટ પ્રકાશિત સમયપત્રક જેવો થઈ જશે.','The draft will return to the published timetable.'),L('રદ કરો','Reset'),()=>commit(()=>{S.ttDraft={version:S.timetable.version,grid:ttClone(S.timetable.grid),editedAt:nowISO()};}));
 ACT.ttPublish=()=>{
 const hard=ttClashes(ttGrid('draft')).filter(x=>x.sev==='hard');
 if(hard.length){toast(L('ગંભીર અથડામણ છે — પહેલા સુધારો','Hard clashes exist — fix them first'),'bad');UI.tt.tab='chk';rerender();return;}
-commit(()=>{
+if(commit(()=>{
 const T=S.timetable;const prevV={version:T.version,effectiveFrom:T.effectiveFrom,publishedBy:T.publishedBy,publishedAt:T.publishedAt,grid:T.grid};
 const eff=isSchoolDay(today())?today():nextSchoolDay(today());
 S.timetable={version:T.version+1,effectiveFrom:eff,publishedBy:ME.principal,publishedAt:nowISO(),grid:ttClone(S.ttDraft.grid),previous:prevV};
 S.ttDraft={version:S.timetable.version,grid:ttClone(S.timetable.grid),editedAt:nowISO()};
 ['teacher','student','parent'].forEach(r=>notify(r,'timetable','v'+S.timetable.version,`નવું સમયપત્રક (v${S.timetable.version}) ${fmtDate(eff)} થી લાગુ`,'#/'+(r==='parent'?'parent':r+'/timetable')));
 audit('publish','timetable','v'+S.timetable.version);log('timetable.publish','સમયપત્રક પ્રકાશિત v'+S.timetable.version,'TT');
-toast(L('સમયપત્રક પ્રકાશિત થયું','Timetable published'),'ok');
-});
+}))toast(L('સમયપત્રક પ્રકાશિત થયું','Timetable published'),'ok');
 };
-ACT.ttRestore=()=>{const T=S.timetable;if(!T.previous)return;confirmDlg(L('પાછલું સમયપત્રક પાછું લાવવું?','Restore the previous timetable?'),L('હાલનું સંસ્કરણ ડ્રાફ્ટમાં જશે.','The current version moves to the draft.'),L('પાછું લાવો','Restore'),()=>commit(()=>{const cur=S.timetable;S.timetable=Object.assign({},cur.previous,{version:cur.version+1,previous:{version:cur.version,effectiveFrom:cur.effectiveFrom,publishedBy:cur.publishedBy,publishedAt:cur.publishedAt,grid:cur.grid}});S.ttDraft={version:S.timetable.version,grid:ttClone(S.timetable.grid),editedAt:nowISO()};audit('restore','timetable','v'+S.timetable.version);toast(L('પાછલું સમયપત્રક પાછું આવ્યું','Previous timetable restored'),'ok');}));};
+ACT.ttRestore=()=>{const T=S.timetable;if(!T.previous)return;confirmDlg(L('પાછલું સમયપત્રક પાછું લાવવું?','Restore the previous timetable?'),L('હાલનું સંસ્કરણ ડ્રાફ્ટમાં જશે.','The current version moves to the draft.'),L('પાછું લાવો','Restore'),()=>{if(commit(()=>{const cur=S.timetable;S.timetable=Object.assign({},cur.previous,{version:cur.version+1,previous:{version:cur.version,effectiveFrom:cur.effectiveFrom,publishedBy:cur.publishedBy,publishedAt:cur.publishedAt,grid:cur.grid}});S.ttDraft={version:S.timetable.version,grid:ttClone(S.timetable.grid),editedAt:nowISO()};audit('restore','timetable','v'+S.timetable.version);}))toast(L('પાછલું સમયપત્રક પાછું આવ્યું','Previous timetable restored'),'ok');});};
 VIEWS['teacher/timetable']={
 title:'સમયપત્રક',en:'Timetable',
 render(){
@@ -4361,20 +4400,21 @@ function satState(id,T=today()){const r=attOf(T,id);return r?r:null;}
 function doCheckIn(id){
 const T=today();if(!isSchoolDay(T)){toast(L('આજે શાળા બંધ છે','School is closed today'),'bad');return;}
 const day=S.staffAttendance[T]=S.staffAttendance[T]||{};const r=day[id];if(r&&r.in){toast(L('આજે પહેલેથી નોંધાયું','Already recorded today'),'');return;}
+if(r&&r.status==='L'){toast(L('આજે આપની આખા દિવસની રજા મંજૂર છે. બદલવા આચાર્યને મળો.','You have approved full-day leave today. Ask the principal to change it.'),'bad');return;}
 const t=hmNow();const late=t>attCfg().lateAfter[isSatD(T)?'sat':'wk'];
-commit(()=>{day[id]=Object.assign(r||{},{in:t,out:null,status:'P',late,early:false,by:id,edited:false,history:(r&&r.history)||[]});log('staff.in',`${sName(id)} હાજર ${t}`,id);toast(L('હાજરી નોંધાઈ — ','Checked in — ')+fmtTime12(t)+(late?' · '+L('મોડું','Late'):''),'ok');});
+if(commit(()=>{day[id]=Object.assign(r||{},{in:t,out:null,status:r&&r.leaveId&&r.status==='HD'?'HD':'P',late,early:false,by:id,edited:false,history:(r&&r.history)||[]});log('staff.in',`${sName(id)} હાજર ${t}`,id);}))toast(L('હાજરી નોંધાઈ — ','Checked in — ')+fmtTime12(t)+(late?' · '+L('મોડું','Late'):''),'ok');
 }
 function doCheckOut(id){
 const T=today();const r=attOf(T,id);if(!r||!r.in){toast(L('પહેલા "આવ્યા" નોંધો','Check in first'),'bad');return;}if(r.out){toast(L('આજે પહેલેથી નોંધાયું','Already recorded today'),'');return;}
 const t=hmNow();const early=t<attCfg().earlyBefore[isSatD(T)?'sat':'wk'];
-commit(()=>{r.out=t;r.early=early;toast(L('ગયા — ','Checked out — ')+fmtTime12(t)+(early?' · '+L('વહેલા','Early'):''),'ok');});
+if(commit(()=>{r.out=t;r.early=early;}))toast(L('ગયા — ','Checked out — ')+fmtTime12(t)+(early?' · '+L('વહેલા','Early'):''),'ok');
 }
 ACT.satIn=()=>doCheckIn(meStaff());ACT.satOut=()=>doCheckOut(meStaff());
 function checkCard(id){
 const T=today();const open=isSchoolDay(T);const r=satState(id);const inn=r&&r.in;const outt=r&&r.out;
 return`<section class="card" aria-labelledby="ci-h"><h2 id="ci-h">${icon('clock')} ${L('આજની હાજરી','Today')} · ${fmtLong(T)}</h2>${open?'':`<p class="note">${L('આજે શાળા બંધ છે.','School is closed today.')}</p>`}
-  <div class="row" style="flex-wrap:wrap;gap:10px"><button class="btn pri" data-act="satIn" ${!open||inn?'disabled':''}>${icon('check')} ${L('હાજરી પૂરો – આવ્યા','Check in')}${inn?' · '+hm12g(r.in):''}</button><button class="btn" data-act="satOut" ${!open||!inn||outt?'disabled':''}>${icon('door')} ${L('ગયા','Check out')}${outt?' · '+hm12g(r.out):''}</button></div>
-  <p class="mt mb0">${inn&&r.late?`<span class="chip warn">${L('મોડું','Late')}</span> `:''}${outt&&r.early?`<span class="chip warn">${L('વહેલા','Early')}</span> `:''}<span class="demo-chip">${L('ડેમો – સ્થાન/બાયોમેટ્રિક ચકાસણી નથી','Demo — no location/biometric check')}</span></p></section>`;
+  <div class="row" style="flex-wrap:wrap;gap:10px"><button class="btn pri" data-act="satIn" ${!open||inn||(r&&r.status==='L')?'disabled':''}>${icon('check')} ${L('હાજરી પૂરો – આવ્યા','Check in')}${inn?' · '+hm12g(r.in):''}</button><button class="btn" data-act="satOut" ${!open||!inn||outt?'disabled':''}>${icon('door')} ${L('ગયા','Check out')}${outt?' · '+hm12g(r.out):''}</button></div>
+  <p class="mt mb0">${r&&r.status==='L'?`<span class="chip">${L('આજે મંજૂર રજા','Approved leave today')}</span> `:''}${inn&&r.late?`<span class="chip warn">${L('મોડું','Late')}</span> `:''}${outt&&r.early?`<span class="chip warn">${L('વહેલા','Early')}</span> `:''}<span class="demo-chip">${L('ડેમો – સ્થાન/બાયોમેટ્રિક ચકાસણી નથી','Demo — no location/biometric check')}</span></p></section>`;
 }
 const recentList=id=>{const ks=Object.keys(S.staffAttendance).sort().reverse().filter(k=>(S.staffAttendance[k]||{})[id]).slice(0,7);return`<div class="tw"><table class="reg"><thead><tr><th>${L('તારીખ','Date')}</th><th>${L('સ્થિતિ','Status')}</th><th>${L('આવ્યા','In')}</th><th>${L('ગયા','Out')}</th></tr></thead><tbody>${ks.map(k=>{const r=S.staffAttendance[k][id];return`<tr><td>${fmtDate(k)}</td><td>${satL(r.status)}${r.late?` <span class="chip warn">${L('મોડું','Late')}</span>`:''}${r.edited?` <span class="chip">${L('સુધારેલ','Edited')}</span>`:''}</td><td>${hm12g(r.in)}</td><td>${hm12g(r.out)}</td></tr>`;}).join('')}</tbody></table></div>`;};
 VIEWS['teacher/myatt']={title:'મારી હાજરી',en:'My attendance',render(){return pageHead(L('કર્મચારી હાજરી','Staff attendance'),L('મારી હાજરી','My attendance'),L('આવતી વખતે અને જતી વખતે એક ટૅપ.','One tap on arrival and departure.'))+checkCard(ME.teacher)+`<section class="card mt"><h2>${L('છેલ્લા ૭ દિવસ','Last 7 days')}</h2>${recentList(ME.teacher)}</section>`;}};
@@ -4460,7 +4500,7 @@ if(!d.from||d.from<T){fieldErr(form,'from',L('આજની કે ભવિષ�
 if(!d.to||d.to<d.from||(pd(d.to)-pd(d.from))/864e5>14){fieldErr(form,'to',L('૧૫ દિવસ સુધીની સાચી તારીખ લો.','Pick a valid range of up to 15 days.'));return;}
 if(!reason){fieldErr(form,'reason',L('કારણ લખો.','Enter a reason.'));return;}
 const r=leaveCalc(ME.teacher,d.type,d.from,d.to,!!d.half);if(!r.days){fieldErr(form,'to',L('આ તારીખોમાં શાળા ચાલુ દિવસ નથી.','No school days in this range.'));return;}
-commit(()=>{const id=slvId(++S.meta.counters.staffLeave);S.staffLeaves.unshift({id,staffId:ME.teacher,type:d.type,from:d.from,to:d.to,halfDay:!!d.half&&d.from===d.to,days:r.days,reason,status:'pending',lwpDays:r.lwp,decidedBy:null,decidedAt:null,note:'',history:[{status:'pending',at:nowISO(),by:'teacher',note:''}]});notify('principal','staffleave',id,`${sName(ME.teacher)} — ${slvType(d.type)} ${fmtDate(d.from)}`,'#/principal/leaveq');log('slv.apply',`રજા અરજી ${id}`,id);toast(L('અરજી મોકલાઈ — ','Request sent — ')+id,'ok');});
+let id;if(commit(()=>{id=slvId(++S.meta.counters.staffLeave);S.staffLeaves.unshift({id,staffId:ME.teacher,type:d.type,from:d.from,to:d.to,halfDay:!!d.half&&d.from===d.to,days:r.days,reason,status:'pending',lwpDays:r.lwp,decidedBy:null,decidedAt:null,note:'',history:[{status:'pending',at:nowISO(),by:'teacher',note:''}]});notify('principal','staffleave',id,`${sName(ME.teacher)} — ${slvType(d.type)} ${fmtDate(d.from)}`,'#/principal/leaveq');log('slv.apply',`રજા અરજી ${id}`,id);}))toast(L('અરજી મોકલાઈ — ','Request sent — ')+id,'ok');
 };
 ACT.slvPrint=el=>{
 const l=S.staffLeaves.find(x=>x.id===el.dataset.id);if(!l||(SES.role==='teacher'&&l.staffId!==ME.teacher))return;
@@ -4474,12 +4514,15 @@ UI.sub={date:null,sel:{},unpl:[]};
 function slvApprove(l){
 const bal=S.leaveBal[l.staffId]=S.leaveBal[l.staffId]||{CL:12,SL:10};
 if(l.type==='CL'||l.type==='SL'){const used=Math.min(l.days,bal[l.type]);bal[l.type]-=used;l.lwpDays=l.days-used;}else if(l.type==='LWP')l.lwpDays=l.days;else l.lwpDays=0;
-schoolDayList(l.from,l.to).forEach(k=>{const day=S.staffAttendance[k]=S.staffAttendance[k]||{};day[l.staffId]={in:null,out:null,status:l.halfDay?'HD':'L',late:false,early:false,by:ME.principal,edited:false,history:[],leaveId:l.id};});
+schoolDayList(l.from,l.to).forEach(k=>{const day=S.staffAttendance[k]=S.staffAttendance[k]||{};const was=day[l.staffId];
+day[l.staffId]=Object.assign({in:null,out:null,late:false,early:false,edited:false},was,{status:l.halfDay?'HD':'L',by:ME.principal,leaveId:l.id,history:(was&&was.history||[]).concat(was?[{at:nowISO(),by:ME.principal,from:{status:was.status,in:was.in,out:was.out},reason:l.id}]:[])},was?{leaveFrom:was.leaveId?was.leaveFrom||'P':was.status}:{});});
 }
-ACT.slvOk=el=>{const l=S.staffLeaves.find(x=>x.id===el.dataset.id);if(!l||l.status!=='pending')return;commit(()=>{l.status='approved';l.decidedBy=ME.principal;l.decidedAt=nowISO();slvApprove(l);l.history.push({status:'approved',at:nowISO(),by:'principal',note:''});notify('teacher','staffleave',l.id,`${l.id}: ${L('રજા મંજૂર','leave approved')}`,'#/teacher/staffleave');audit('approve','staffLeave',l.id,{fields:['leaveReason']});log('slv.ok',`રજા મંજૂર ${l.id}`,l.id);UI.sub.date=l.from<today()?today():l.from;toast(L('મંજૂર — હવે અવેજી ગોઠવો','Approved — now arrange substitutes'),'ok');});};
+ACT.slvOk=el=>{const l=S.staffLeaves.find(x=>x.id===el.dataset.id);if(!l||l.status!=='pending')return;const go=()=>{if(commit(()=>{l.status='approved';l.decidedBy=ME.principal;l.decidedAt=nowISO();slvApprove(l);l.history.push({status:'approved',at:nowISO(),by:'principal',note:''});notify('teacher','staffleave',l.id,`${l.id}: ${L('રજા મંજૂર','leave approved')}`,'#/teacher/staffleave');audit('approve','staffLeave',l.id,{fields:['leaveReason']});log('slv.ok',`રજા મંજૂર ${l.id}`,l.id);UI.sub.date=l.from<today()?today():l.from;}))toast(L('મંજૂર — હવે અવેજી ગોઠવો','Approved — now arrange substitutes'),'ok');};
+const inAt=!l.halfDay&&l.from<=today()&&today()<=l.to&&(attOf(today(),l.staffId)||{}).in;
+if(inAt)confirmDlg(L('આજે હાજરી નોંધાયેલી છે','Already checked in today'),esc(`${sName(l.staffId)} · ${fmtTime12(inAt)}. `)+L('રજા મંજૂર થશે; આવ્યાનો સમય રેકોર્ડમાં રહેશે.','Leave will be approved; the check-in time stays on record.'),L('રજા મંજૂર કરો','Approve leave'),go);else go();};
 ACT.slvNo=el=>{const l=S.staffLeaves.find(x=>x.id===el.dataset.id);if(!l)return;openDlg(L('રજા નામંજૂર','Reject leave')+' · '+esc(l.id),`<form data-form="slvNo" id="slnf" novalidate><input type="hidden" name="id" value="${l.id}"><div class="f"><label for="sn-n">${L('કારણ * (શિક્ષકને દેખાશે)','Reason * (shown to the teacher)')}</label><input id="sn-n" name="note" type="text" maxlength="120" required></div></form>`,`<button class="btn ghost" data-act="closeDlg">${L('રદ કરો','Cancel')}</button><button class="btn danger" type="submit" form="slnf">${L('નામંજૂર કરો','Reject')}</button>`);};
-FORMS.slvNo=(form,d)=>{clearErrs(form);const note=String(d.note||'').trim();if(!note){fieldErr(form,'note',L('કારણ લખો.','Enter a reason.'));return;}const l=S.staffLeaves.find(x=>x.id===d.id);commit(()=>{l.status='rejected';l.note=note.slice(0,120);l.decidedBy=ME.principal;l.decidedAt=nowISO();l.history.push({status:'rejected',at:nowISO(),by:'principal',note:l.note});notify('teacher','staffleave',l.id,`${l.id}: ${L('રજા નામંજૂર','leave rejected')} — ${l.note}`,'#/teacher/staffleave');audit('reject','staffLeave',l.id);});closeDlg();};
-ACT.slvVoid=el=>{const l=S.staffLeaves.find(x=>x.id===el.dataset.id);if(!l||l.status!=='approved')return;confirmDlg(L('મંજૂર રજા રદ કરવી?','Cancel approved leave?'),L('બાકી રજા પાછી મળશે અને અવેજી હટશે.','Balance is restored and substitutions removed.'),L('રદ કરો','Cancel leave'),()=>commit(()=>{const bal=S.leaveBal[l.staffId];if(bal&&(l.type==='CL'||l.type==='SL'))bal[l.type]+=l.days-l.lwpDays;l.status='cancelled';l.history.push({status:'cancelled',at:nowISO(),by:'principal',note:''});schoolDayList(l.from,l.to).forEach(k=>{const r=(S.staffAttendance[k]||{})[l.staffId];if(r&&r.leaveId===l.id)delete S.staffAttendance[k][l.staffId];});S.substitutions=S.substitutions.filter(s=>s.leaveId!==l.id);audit('cancel','staffLeave',l.id);}),true);};
+FORMS.slvNo=(form,d)=>{clearErrs(form);const note=String(d.note||'').trim();if(!note){fieldErr(form,'note',L('કારણ લખો.','Enter a reason.'));return;}const l=S.staffLeaves.find(x=>x.id===d.id);if(commit(()=>{l.status='rejected';l.note=note.slice(0,120);l.decidedBy=ME.principal;l.decidedAt=nowISO();l.history.push({status:'rejected',at:nowISO(),by:'principal',note:l.note});notify('teacher','staffleave',l.id,`${l.id}: ${L('રજા નામંજૂર','leave rejected')} — ${l.note}`,'#/teacher/staffleave');audit('reject','staffLeave',l.id);}))closeDlg();};
+ACT.slvVoid=el=>{const l=S.staffLeaves.find(x=>x.id===el.dataset.id);if(!l||l.status!=='approved')return;confirmDlg(L('મંજૂર રજા રદ કરવી?','Cancel approved leave?'),L('બાકી રજા પાછી મળશે અને અવેજી હટશે.','Balance is restored and substitutions removed.'),L('રદ કરો','Cancel leave'),()=>commit(()=>{const bal=S.leaveBal[l.staffId];if(bal&&(l.type==='CL'||l.type==='SL'))bal[l.type]+=l.days-l.lwpDays;l.status='cancelled';l.history.push({status:'cancelled',at:nowISO(),by:'principal',note:''});schoolDayList(l.from,l.to).forEach(k=>{const r=(S.staffAttendance[k]||{})[l.staffId];if(!r||r.leaveId!==l.id)return;if(r.in||r.leaveFrom){r.status=r.leaveFrom||'P';delete r.leaveId;delete r.leaveFrom;}else delete S.staffAttendance[k][l.staffId];});S.substitutions=S.substitutions.filter(s=>s.leaveId!==l.id);audit('cancel','staffLeave',l.id);}),true);};
 function subSelOf(r){const k=r.key;if(UI.sub.sel[k]!==undefined)return UI.sub.sel[k];if(r.rec)return r.rec.mode==='teacher'?'t:'+r.rec.subId:r.rec.mode;return'';}
 function builderHtml(date){
 const rows=subRows(date);const chosen={};
@@ -4521,7 +4564,7 @@ function subSave(date,all){
 const rows=subRows(date);const used={};let bad=null;const picks=[];
 rows.forEach(r=>{let v=subSelOf(r);if(all&&!v){const c=subCands(date,r.p,r.sec,S,used[r.p]||[])[0];if(c)v='t:'+c.t.id;}if(v.startsWith('t:')){const id=v.slice(2);used[r.p]=used[r.p]||[];if(used[r.p].includes(id))bad=r;used[r.p].push(id);const busy=busyAt(S.timetable.grid,dayKeyOf(date),r.p);if(busy[id])bad=r;}picks.push([r,v]);});
 if(bad){toast(L('એક શિક્ષક એક તાસમાં બે વર્ગમાં ન હોઈ શકે','A teacher cannot take two classes in one period'),'bad');return;}
-commit(()=>{
+if(!commit(()=>{
 let n=0;
 picks.forEach(([r,v])=>{
 const ex=S.substitutions.find(s=>s.date===date&&s.period===r.p&&s.sectionId===r.sec);
@@ -4532,8 +4575,9 @@ const id='SUB-'+pad(++S.meta.counters.sub,4);S.substitutions.push({id,date,perio
 if(subId){notify('teacher','substitution',id,`${L('અવેજી','Substitute')}: ${fmtDate(date)} · ${L('તાસ','period')} ${gu(r.p)} · ${secLabel(r.sec)} · ${subL(r.subject)}`,'#/teacher/staffleave');n++;}
 if(!r.leaveId){const day=S.staffAttendance[date]=S.staffAttendance[date]||{};if(!day[r.absentId]||!day[r.absentId].in)day[r.absentId]={in:null,out:null,status:'A',late:false,early:false,by:ME.principal,edited:false,history:[],note:'LWP-candidate'};}
 });
-UI.sub.sel={};audit('save','substitution',date);log('sub.save',`અવેજી પત્રક ${date}`,date);toast(L('પત્રક સાચવ્યું','Sheet saved'),'ok');
-});
+audit('save','substitution',date);log('sub.save',`અવેજી પત્રક ${date}`,date);
+}))return;
+UI.sub.sel={};rerender();toast(L('પત્રક સાચવ્યું','Sheet saved'),'ok');
 }
 ACT.subSave=()=>subSave(UI.sub.date||today(),false);
 ACT.subAll=()=>subSave(UI.sub.date||today(),true);
@@ -4541,7 +4585,7 @@ ACT.subPrint=()=>{const date=UI.sub.date||today();audit('print','substitutionShe
 (()=>{
 const rt=VIEWS.teacher.render;VIEWS.teacher.render=q=>{
 const T=today();const r=satState(ME.teacher);const duty=S.substitutions.filter(s=>s.subId===ME.teacher&&s.date===T&&s.status!=='done');
-const bar=`<div class="note ok row between" style="flex-wrap:wrap;gap:8px" data-testid="home-checkin"><span>${icon('clock')} ${r&&r.in?`${icon('check')} <b>${L('આવ્યા','Checked in')} ${hm12g(r.in)}</b>`:L('આજે હજી હાજરી પૂરી નથી','Not checked in yet')}${duty.length?` · ${L('આજે અવેજી','Substitute today')}: ${duty.map(s=>gu(s.period)+' · '+secLabel(s.sectionId)).join(', ')}`:''}</span>${r&&r.in?`<a class="btn sm" href="#/teacher/myatt">${L('મારી હાજરી','My attendance')}</a>`:`<button class="btn sm pri" data-act="satIn" ${isSchoolDay(T)?'':'disabled'}>${icon('check')} ${L('આવ્યા','Check in')}</button>`}</div>`;
+const bar=`<div class="note ok row between" style="flex-wrap:wrap;gap:8px" data-testid="home-checkin"><span>${icon('clock')} ${r&&r.in?`${icon('check')} <b>${L('આવ્યા','Checked in')} ${hm12g(r.in)}</b>`:r&&r.status==='L'?L('આજે મંજૂર રજા','Approved leave today'):L('આજે હજી હાજરી પૂરી નથી','Not checked in yet')}${duty.length?` · ${L('આજે અવેજી','Substitute today')}: ${duty.map(s=>gu(s.period)+' · '+secLabel(s.sectionId)).join(', ')}`:''}</span>${r&&r.in?`<a class="btn sm" href="#/teacher/myatt">${L('મારી હાજરી','My attendance')}</a>`:`<button class="btn sm pri" data-act="satIn" ${isSchoolDay(T)&&!(r&&r.status==='L')?'':'disabled'}>${icon('check')} ${L('આવ્યા','Check in')}</button>`}</div>`;
 return bar+rt.call(VIEWS.teacher,q);
 };
 const rp=VIEWS.principal.render;VIEWS.principal.render=q=>{
@@ -4639,30 +4683,35 @@ return`<p class="small muted">${gu(esc(e.id))} · ${fmtDT(e.createdAt)}</p><span
 }
 ACT.enqOpen=el=>{
 const e=S.enquiries.find(x=>x.id===el.dataset.id);
-if(e.status==='submitted'){moveEnq(e,'doc_check','','clerk');log('admission.doc_check',`${e.childName} — દસ્તાવેજ ચકાસણી શરૂ`,e.id);save();}
+if(e.status==='submitted'){if(!localWrite(()=>{moveEnq(e,'doc_check','','clerk');log('admission.doc_check',`${e.childName} — દસ્તાવેજ ચકાસણી શરૂ`,e.id);}))return;}
 openDlg(esc(e.childName),enqDetail(e),'',{wide:true,onClose:()=>rerender()});
 };
-CHG.enqDoc=el=>{const e=S.enquiries.find(x=>x.id===el.dataset.id);e.docs[el.dataset.k]=el.value;save();};
+CHG.enqDoc=el=>{const e=S.enquiries.find(x=>x.id===el.dataset.id);const was=e.docs[el.dataset.k];if(!localWrite(()=>{e.docs[el.dataset.k]=el.value;}))el.value=was;};
 ACT.enqToPrincipal=el=>{
-const e=S.enquiries.find(x=>x.id===el.dataset.id);e.clerkNote=($('#cnote').value||'').trim().slice(0,120);
-if(!moveEnq(e,'principal_review',e.clerkNote,'clerk'))return;
-notify('principal','admission',e.id,`પ્રવેશ મંજૂરી માટે: ${e.childName} (ધો. ${gu(e.stdSought)})`,'#/principal/admissions');log('admission.principal_review',`${e.childName} — આચાર્યને મોકલી`,e.id);save();
-toast('આચાર્યને મોકલી','ok');openDlg(esc(e.childName),enqDetail(e),'',{wide:true,onClose:()=>rerender()});
+const e=S.enquiries.find(x=>x.id===el.dataset.id);
+if(!localWrite(()=>{
+e.clerkNote=($('#cnote').value||'').trim().slice(0,120);
+if(!moveEnq(e,'principal_review',e.clerkNote,'clerk'))return false;
+notify('principal','admission',e.id,`પ્રવેશ મંજૂરી માટે: ${e.childName} (ધો. ${gu(e.stdSought)})`,'#/principal/admissions');log('admission.principal_review',`${e.childName} — આચાર્યને મોકલી`,e.id);
+}))return;
+openDlg(esc(e.childName),enqDetail(e),'',{wide:true,onClose:()=>rerender()});toast('આચાર્યને મોકલી','ok');
 };
 ACT.enqAdmit=el=>{
 const e=S.enquiries.find(x=>x.id===el.dataset.id);const fee=($('input[name=admfee]:checked')||{}).value||'later';
-if(!moveEnq(e,'admitted','','clerk'))return;
-const gr=++S.meta.counters.gr;e.gr=gr;e.rte=fee==='rte';
+let gr,p=null;
+if(!localWrite(()=>{
+if(!moveEnq(e,'admitted','','clerk'))return false;
+gr=++S.meta.counters.gr;e.gr=gr;e.rte=fee==='rte';
 const parts=e.childName.trim().split(/\s+/);
 const s={id:'N'+gr,gr,name:parts[0],fatherName:parts.length>2?parts[1]:'',surname:parts.length>1?parts[parts.length-1]:'',motherName:'',gender:e.gender,dob:e.dob,sectionId:'NEW',std:e.stdSought,year:S.meta.nextAdmissionYear,admittedOn:today(),admittedStd:e.stdSought,rte:e.rte,category:'',birthPlace:'',prevSchool:e.prevSchool,parentPhone:e.mobile,leftOn:null,enquiryId:e.id};
 S.newStudents.push(s);
 S.feeLedger[s.id]={year:S.meta.nextAdmissionYear,std:e.stdSought,van:null,rte:e.rte,heads:{admission:500},concession:null,installments:[{no:0,due:today(),breakup:e.rte?{}:{admission:500},amount:e.rte?0:500,paid:0,free:e.rte}]};
-let p=null;
 if(fee==='cash'||fee==='upi'){const it=S.feeLedger[s.id].installments[0];it.paid=500;p={receiptNo:nextReceiptNo(S.meta.nextAdmissionYear),studentId:s.id,year:S.meta.nextAdmissionYear,items:[{no:0,amount:500,head:'admission'}],amount:500,mode:fee,ref:'',channel:'counter',by:'C01',at:nowISO(),printCount:0};p.check=payCheck(p);S.payments.push(p);}
 sendSms(e.mobile,`આનંદવન શાળા: ${e.childName}નો પ્રવેશ નિશ્ચિત. GR નં. ${gu(gr)}. સ્વાગત છે!`,'admission');
 notify('principal','admission',e.id,`પ્રવેશ નિશ્ચિત: ${e.childName} — GR ${gu(gr)}`,'#/principal/admissions');
 notify('trustee','admission',e.id,`નવો પ્રવેશ ${gu(S.meta.nextAdmissionYear)}: ધો. ${gu(e.stdSought)}`,'#/trustee/enrolment');
-log('admission.admitted',`${e.childName} — GR ${gr}`,e.id);save();
+log('admission.admitted',`${e.childName} — GR ${gr}`,e.id);
+}))return;
 toast(`પ્રવેશ નિશ્ચિત · GR નં. ${gu(gr)}`,'ok');
 if(p)openDlg('પ્રવેશ નિશ્ચિત · GR '+gu(gr),`<div class="preview">${receiptDoc(p)}</div>`,`<button class="btn ghost" data-act="closeDlg">બંધ કરો</button><button class="btn pri" data-act="printReceipt" data-no="${p.receiptNo}">${icon('print')} પાવતી છાપો</button>`,{wide:true,onClose:()=>rerender()});
 else{closeDlg();rerender();}
@@ -4708,7 +4757,7 @@ const sid=d.sid;const nos=[].concat(d.inst||[]).map(Number).sort();const rawAmt=
 const wantPrint=UI.ctrPrint;UI.ctrPrint=false;
 if(!nos.length)return toast('હપ્તો પસંદ કરો','bad');if(!Number.isFinite(amt)||amt<=0||amt>max){fieldErr(form,'amount',`₹૧ થી ${money(max)} વચ્ચેની રકમ ફક્ત અંકમાં લખો.`);return;}
 if(d.mode!=='cash'&&!String(d.ref||'').trim()){fieldErr(form,'ref','UPI / ચેક માટે સંદર્ભ જરૂરી.');return;}
-const p=recordPayment(sid,nos,amt,d.mode,String(d.ref||'').trim().slice(0,60),'counter');save();
+let p;if(!localWrite(()=>{p=recordPayment(sid,nos,amt,d.mode,String(d.ref||'').trim().slice(0,60),'counter');}))return;
 openDlg('પાવતી '+gu(p.receiptNo),`<div class="preview">${receiptDoc(p)}</div>`,`<button class="btn ghost" data-act="closeDlg">બંધ કરો</button><button class="btn pri" data-act="printReceipt" data-no="${p.receiptNo}">${icon('print')} છાપો</button>`,{wide:true,onClose:()=>rerender()});
 if(wantPrint){printDoc(receiptDoc(p));p.printCount++;audit('print','receipt',p.studentId,{note:p.receiptNo});save();}
 toast(`${money(p.amount)} જમા · પાવતી ${gu(p.receiptNo)}`,'ok');
@@ -4742,7 +4791,7 @@ guardedExport('રજિસ્ટર CSV',regCsvRun,{action:'export',entity:'reg
 function regCsvRun(o){
 const c=(o&&o.cols)||[];const has=k=>c.includes(k);
 const head=['GR','નામ','ધોરણ','જાતિ','જન્મ તારીખ'].concat(has('mob')||has('full')?['વાલીનો મોબાઇલ']:[],has('rte')?['RTE']:[],has('cat')?['સામાજિક વર્ગ']:[],has('rel')?['ધર્મ']:[],has('health')?['આરોગ્ય']:[],has('aadhaar')?['આધાર']:[],has('fees')?['ફી બાકી']:[]);
-const rows=[head].concat(S.students.concat(S.newStudents).map(s=>{const ph=toAscii(s.parentPhone||'').replace(/\D/g,'');const h=(S.health||{})[s.id];
+const rows=[head].concat(S.students.concat(S.newStudents).map(s=>{const ph=toAscii(s.parentPhone||'').replace(/\D/g,'');const h=healthOf(s.id);
 return[s.gr,fullName(s),s.sectionId==='NEW'?'ધો. '+s.std+' (નવો)':secLabel(s.sectionId),s.gender==='F'?'છોકરી':'છોકરો',s.dob].concat(has('mob')||has('full')?[has('full')?ph:'×××××-×'+ph.slice(-4)]:[],has('rte')?[s.rte?'હા':'']:[],has('cat')?[CAT_GU[s.category]||'']:[],has('rel')?[s.religion||'']:[],has('health')?[h&&h.allergy?h.allergy:'']:[],has('aadhaar')?[s.aadhaar?'××××'+toAscii(s.aadhaar).slice(-4):'']:[],has('fees')?[ledger(s.id)?dueSummary(s.id).remaining:'']:[]);}));
 download(`anandvan-register-${today()}-DEMO.csv`,rows.map(r=>r.map(csvCell).join(',')).join('\r\n'));
 }
@@ -4759,11 +4808,10 @@ clearErrs(form);let bad=null;const err=(n,m)=>{fieldErr(form,n,m);bad=bad||n;};
 ['name','fatherName','surname'].forEach(k=>{if(!String(d[k]||'').trim())err(k,'જરૂરી.');});if(!d.dob)err('dob','જરૂરી.');if(!validMobile(d.parentPhone||''))err('parentPhone','સાચો ૧૦ અંકનો નંબર.');
 const ad=toAscii(d.aadhaar||'').replace(/\D/g,'');if(ad&&ad.length!==12)err('aadhaar','૧૨ અંક લખો (અથવા ખાલી રાખો).');
 if(bad){form.querySelector(`[name="${bad}"]`).focus();return;}
-const sec=S.sections.find(s=>s.id===d.sectionId);const gr=++S.meta.counters.gr;const roll=Math.max(0,...S.students.filter(s=>s.sectionId===sec.id).map(s=>s.roll))+1;
+const sec=S.sections.find(s=>s.id===d.sectionId);const gr=S.meta.counters.gr+1;const roll=Math.max(0,...S.students.filter(s=>s.sectionId===sec.id).map(s=>s.roll))+1;
 const s={id:'S'+gr,gr,roll,name:d.name.trim(),fatherName:d.fatherName.trim(),surname:d.surname.trim(),motherName:String(d.motherName||'').trim(),gender:d.gender,dob:d.dob,sectionId:sec.id,admittedOn:today(),admittedStd:sec.std,rte:false,category:d.category,religion:'',birthPlace:String(d.birthPlace||'').trim(),prevSchool:String(d.prevSchool||'').trim(),parentPhone:normMobile(d.parentPhone),area:'',van:null,pen:'',apaar:'',aadhaarLast4:ad?ad.slice(-4):'',leftOn:null};
-form.aadhaar.value='';
-commit(()=>{S.students.push(s);if(sec.detailed)S.feeLedger[s.id]={year:AYS(),std:sec.std,van:null,rte:false,heads:feeFor(sec.std),concession:null,installments:buildInstallments(sec.std,null,false,0,S.meta.ay)};log('register.add',`નવો વિદ્યાર્થી ${fullName(s)} — GR ${gr}`,s.id);});
-closeDlg();toast(`ઉમેર્યા · GR નં. ${gu(gr)}`,'ok');
+if(!commit(()=>{S.meta.counters.gr=gr;S.students.push(s);if(sec.detailed)S.feeLedger[s.id]={year:AYS(),std:sec.std,van:null,rte:false,heads:feeFor(sec.std),concession:null,installments:buildInstallments(sec.std,null,false,0,S.meta.ay)};log('register.add',`નવો વિદ્યાર્થી ${fullName(s)} — GR ${gr}`,s.id);}))return;
+form.aadhaar.value='';closeDlg();toast(`ઉમેર્યા · GR નં. ${gu(gr)}`,'ok');
 };
 VIEWS['clerk/certs']={
 title:'પ્રમાણપત્ર',en:'Certificates',
@@ -4793,9 +4841,12 @@ UI.certDraft=c;openDlg(d.type==='lc'?'LC — પૂર્વાવલોકન':
 };
 ACT.certIssue=()=>{
 const c=UI.certDraft;if(!c)return;UI.certDraft=null;const s=stu(c.studentId);
+if(!localWrite(()=>{
 c.no=c.type==='lc'?'LC/'+AYS()+'/'+pad(++S.meta.counters.lc,3):'BF/'+AYS()+'/'+pad(++S.meta.counters.bonafide,3);c.status='signed';
 S.certificates.push(c);if(c.type==='lc'){s.leftOn=c.fields.leftOn;UI.att=null;}
-log('cert.'+c.type,`${c.type==='lc'?'LC':'બોનાફાઇડ'} ${c.no} — ${fullName(s)}`,c.id);save();closeDlg();
+log('cert.'+c.type,`${c.type==='lc'?'LC':'બોનાફાઇડ'} ${c.no} — ${fullName(s)}`,c.id);
+})){UI.certDraft=c;return;}
+closeDlg();
 guardedExport(c.type==='lc'?'LC':'બોનાફાઇડ',()=>{printDoc(certDoc(c));c.printCount++;save();rerender();},{action:'print',entity:c.type,recordId:c.studentId});
 };
 ACT.certView=el=>{const c=S.certificates.find(x=>x.id===el.dataset.id);openDlg(gu(c.no),`<div class="preview">${certDoc(c)}</div>`,`<button class="btn ghost" data-act="closeDlg">બંધ કરો</button><button class="btn pri" data-act="certPrint" data-id="${c.id}">${icon('print')} ફરી છાપો (નકલ)</button>`,{wide:true});};
@@ -4830,8 +4881,8 @@ return pageHead('ગોપનીય — માત્ર કચેરી','RTE �
       <section class="card mt"><h2>વળતર દાવો ${demo()}</h2>${rteYears(true)}</section>`;
 }
 };
-ACT.rteClaim=el=>{const r=S.rteReimbursement[+el.dataset.i];commit(()=>{r.status='claimed';r.claimedAmount=r.students*r.ratePerStudent;r.claimedOn=today();log('rte.claim',`RTE દાવો ${r.year}: ${money(r.claimedAmount)}`,r.year);notify('trustee','rte',r.year,`RTE વળતર દાવો મોકલ્યો: ${money(r.claimedAmount)}`,'#/trustee/rte');});toast('દાવો નોંધાયો (ડેમો)','ok');};
-ACT.rteRecv=el=>{const r=S.rteReimbursement[+el.dataset.i];commit(()=>{r.status='received';r.receivedAmount=r.claimedAmount;r.receivedOn=today();log('rte.received',`RTE વળતર મળ્યું ${r.year}: ${money(r.receivedAmount)}`,r.year);notify('trustee','rte',r.year,`RTE વળતર મળ્યું: ${money(r.receivedAmount)}`,'#/trustee/rte');});toast('રકમ મળ્યાની નોંધ (ડેમો)','ok');};
+ACT.rteClaim=el=>{const r=S.rteReimbursement[+el.dataset.i];if(commit(()=>{r.status='claimed';r.claimedAmount=r.students*r.ratePerStudent;r.claimedOn=today();log('rte.claim',`RTE દાવો ${r.year}: ${money(r.claimedAmount)}`,r.year);notify('trustee','rte',r.year,`RTE વળતર દાવો મોકલ્યો: ${money(r.claimedAmount)}`,'#/trustee/rte');}))toast('દાવો નોંધાયો (ડેમો)','ok');};
+ACT.rteRecv=el=>{const r=S.rteReimbursement[+el.dataset.i];if(commit(()=>{r.status='received';r.receivedAmount=r.claimedAmount;r.receivedOn=today();log('rte.received',`RTE વળતર મળ્યું ${r.year}: ${money(r.receivedAmount)}`,r.year);notify('trustee','rte',r.year,`RTE વળતર મળ્યું: ${money(r.receivedAmount)}`,'#/trustee/rte');}))toast('રકમ મળ્યાની નોંધ (ડેમો)','ok');};
 VIEWS['clerk/concessions']={
 title:'ફી રાહત',en:'Fee concessions',
 render(){
@@ -4848,9 +4899,8 @@ return pageHead('ફી રાહત','ફી રાહત અરજી','કા
 CHG.concType=el=>{const t=S.settings.concessionTypes.find(x=>x.key===el.value);const f=feeFor(5);$('#cc-a').value=gu(t.kind==='pct'?Math.round(f.tuition*t.value/100):1000);};
 FORMS.conc=(form,d)=>{
 clearErrs(form);const amt=+toAscii(d.amount||'').replace(/\D/g,'');if(!amt||amt>feeFor(5).tuition){fieldErr(form,'amount','યોગ્ય રકમ (શિક્ષણ ફી સુધી).');return;}if(!String(d.reason||'').trim()){fieldErr(form,'reason','કારણ લખો.');form.reason.focus();return;}
-const id='CN-'+pad(++S.meta.counters.conc,4);const s=stu(d.sid);
-commit(()=>{S.concessions.push({id,studentId:d.sid,type:d.type,amount:amt,reason:d.reason.trim().slice(0,200),status:'pending',by:'C01',at:nowISO(),decidedAt:null,note:''});notify('principal','concession',id,`ફી રાહત મંજૂરી માટે: ${shortName(s)} ${money(amt)}`,'#/principal/approvals');log('concession.apply',`ફી રાહત અરજી — ${shortName(s)} ${money(amt)}`,id);});
-toast('આચાર્યને મંજૂરી માટે મોકલી','ok');
+const id='CN-'+pad(S.meta.counters.conc+1,4);const s=stu(d.sid);
+if(commit(()=>{S.meta.counters.conc++;S.concessions.push({id,studentId:d.sid,type:d.type,amount:amt,reason:d.reason.trim().slice(0,200),status:'pending',by:'C01',at:nowISO(),decidedAt:null,note:''});notify('principal','concession',id,`ફી રાહત મંજૂરી માટે: ${shortName(s)} ${money(amt)}`,'#/principal/approvals');log('concession.apply',`ફી રાહત અરજી — ${shortName(s)} ${money(amt)}`,id);}))toast('આચાર્યને મંજૂરી માટે મોકલી','ok');
 };
 VIEWS['clerk/hiring']={
 title:'ભરતી ચકાસણી',en:'Hiring documents',
@@ -5207,15 +5257,18 @@ async act(){}}
 function tourTightName(){try{const m=forecastModel(Object.assign(fcWhatIf(),{latePct:30}));const t=m.rows.find(r=>r.tight);return t?ymLong(t.ym):'માર્ચ';}catch(e){return'માર્ચ';}}
 let TOUR_BUSY=false;
 const tourOn=()=>!!(SES.tour&&SES.tour.active);
+function tourLocked(){if(LOCK.locked)toast(L('પહેલાં સ્ટાફ સ્ક્રીન PIN વડે ખોલો.','Unlock the staff screen with the PIN first.'),'bad');return LOCK.locked;}
 async function tourEnter(i,opts){
+if(tourLocked())return;
 opts=opts||{};i=clamp(i,0,TOUR.length-1);const st=TOUR[i];
 SES.tour=Object.assign({},SES.tour,{active:true,step:i});rippleClearStep();
-if(typeof LOCK!=='undefined'){LOCK.locked=false;LOCK.warnLeft=0;LOCK.last=Date.now();LOCK.staffAt=Date.now();}RESUME=false;
+if(typeof LOCK!=='undefined'){LOCK.warnLeft=0;LOCK.last=Date.now();LOCK.staffAt=Date.now();}RESUME=false;
 if(SES.role!==st.role)SES.role=st.role;saveSession();closeDlg();clearPrint();
 S.demo.tourEvents.push({at:nowISO(),k:'step',i});if(S.demo.tourEvents.length>200)S.demo.tourEvents.splice(0,100);save();
 await tourNav(st.route);tourRail(true);
 }
 async function tourStart(){
+if(tourLocked())return;
 if(attHasDraft()){toast(L('પ્રવાસ પહેલાં હાજરી ડ્રાફ્ટ પૂરો કરો અથવા કાઢો.','Finish or discard the attendance draft before the tour.'),'bad');return;}
 const pres=$('#tr-pres');setPresent(pres?pres.checked:true);
 seedBusyDay(today());S.demo.tourEvents=[{at:nowISO(),k:'start'}];kpiPrime(true);save();
@@ -5223,11 +5276,15 @@ seedBusyDay(today());S.demo.tourEvents=[{at:nowISO(),k:'start'}];kpiPrime(true);
   SES.tour={active:true,step:0,startedAt:nowISO()};saveSession();
 await tourEnter(0);
 }
+function tourSnapDrop() { try { localStorage.removeItem(TOUR_SNAP); } catch (e) { } }
 function tourRestore(){
   let snap = null; try { snap = localStorage.getItem(TOUR_SNAP); } catch (e) { }
-  if(!snap)return false;S=JSON.parse(snap);delete S.attendanceDraft;migrateAttendance(S);save();UI.att=null;UI.attDraftSaved=true;UI.certDraft=null;presentInvalidate();kpiPrime(true);return true;
+  if(!snap)return false;const live=S;
+try{S=keepPrivacy(JSON.parse(snap),live);delete S.attendanceDraft;migrateAttendance(S);if(!save())throw Error();}catch(e){S=live;return false;}
+UI.att=null;UI.attDraftSaved=true;UI.certDraft=null;presentInvalidate();kpiPrime(true);return true;
 }
 async function tourRedo(){
+if(tourLocked())return;
 if(attHasDraft()){toast(L('પહેલાં હાજરી ડ્રાફ્ટ પૂરો કરો અથવા કાઢો.','Finish or discard the attendance draft first.'),'bad');return;}
 if(TOUR_BUSY)return;TOUR_BUSY=true;const n=SES.tour.step;
 try{if(tourRestore()){for(let k=0;k<n;k++){SES.role=TOUR[k].role;await TOUR[k].act.call(TOUR[k],true);}save();kpiPrime(true);}await tourEnter(n);toast('પગલું શરૂઆતથી — ડેટા એ જ જગ્યાએ','ok');}
@@ -5249,8 +5306,8 @@ ACT.tourClose=()=>tourClose();
 ACT.tourResume=()=>tourEnter(SES.tour.step||0);
 ACT.tourRestore=()=>{if(attHasDraft()){toast(L('પહેલાં હાજરી ડ્રાફ્ટ પૂરો કરો અથવા કાઢો.','Finish or discard the attendance draft first.'),'bad');return;}if(tourRestore()){SES.tour={active:false,step:0,startedAt:null};saveSession();rerender();toast('પ્રવાસની શરૂઆતની સ્થિતિ પાછી આવી','ok');}};
 ACT.tourFresh=()=>confirmDlg('બધું શરૂઆતથી?','ડેમો ડેટા, શાળાનું નામ (પૂર્વદર્શન) અને પ્રવાસ — બધું મૂળ સ્થિતિમાં.','હા, શરૂઆતથી',()=>{
-  S = seed(); save(); try { localStorage.removeItem(TOUR_SNAP); } catch (e) { } saveBrand(null); UI.brand = null; UI.att = null; UI.attDraftSaved=true; setPresent(false);
-  SES.tour={active:false,step:0,startedAt:null};SES.forecastWhatIf=fcWhatIf(true);kpiPrime(true);go('tour');toast('બધું શરૂઆતથી','ok');
+S=seed();save();tourSnapDrop();saveBrand(null);UI.brand=null;UI.att=null;UI.attDraftSaved=true;setPresent(false);
+SES.tour={active:false,step:0,startedAt:null};SES.forecastWhatIf=fcWhatIf(true);kpiPrime(true);go('tour');toast('બધું શરૂઆતથી','ok');
 });
 function tourRail(focus){
 let r=$('#tourRail');

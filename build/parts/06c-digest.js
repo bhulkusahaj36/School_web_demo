@@ -64,7 +64,7 @@ ACT.notifPrefs = () => {
     <div class="f"><label for="np-t">સારાંશનો સમય</label><select id="np-t" name="at">${DIGEST_TIMES.map(t => `<option value="${t}" ${t === p.digestAt ? 'selected' : ''}>${gu(t)}</option>`).join('')}</select></div>
     <button class="btn pri" type="submit">${icon('check')} સાચવો</button></form>`, '', { cls: 'sheet' });
 };
-FORMS.notifPrefs = (form, d) => { commit(() => { const cur = S.prefs.notify[ME.parent] || {}; S.prefs.notify[ME.parent] = Object.assign(cur, { mode: d.mode === 'instant' ? 'instant' : 'digest', digestAt: DIGEST_TIMES.includes(d.at) ? d.at : '18:00' }); log('prefs.notify', 'સૂચના પસંદગી: ' + (d.mode === 'instant' ? 'તરત' : 'સારાંશ ' + d.at)); }); closeDlg(); toast('સાચવ્યું', 'ok'); };
+FORMS.notifPrefs = (form, d) => { if (!commit(() => { const cur = S.prefs.notify[ME.parent] || {}; S.prefs.notify[ME.parent] = Object.assign(cur, { mode: d.mode === 'instant' ? 'instant' : 'digest', digestAt: DIGEST_TIMES.includes(d.at) ? d.at : '18:00' }); log('prefs.notify', 'સૂચના પસંદગી: ' + (d.mode === 'instant' ? 'તરત' : 'સારાંશ ' + d.at)); })) return; closeDlg(); toast('સાચવ્યું', 'ok'); };
 
 /* Teacher "આજનો વર્ગ સંદેશ": class level only — no child names, absences, fees or health (PS-34) */
 function classMsg(secId, T) {

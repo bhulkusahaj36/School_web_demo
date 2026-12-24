@@ -107,7 +107,7 @@
   ACT.appBackupChange = el => {
     const op = el?.dataset?.op;
     if (!atChooser() || !$('#dlg').open || !['save','restore','delete'].includes(op)) return;
-    const message = op === 'save' ? L('પહેલો બેકઅપ બદલાશે.', 'Replace any previous snapshot?') : op === 'restore' ? L('હાલના ડેમો રેકોર્ડ બદલાશે.', 'Replace current demo records?') : L('બેકઅપ કાઢી નાખવો?', 'Delete the snapshot?');
+    const message = op === 'save' ? L('પહેલો બેકઅપ બદલાશે.', 'Replace any previous snapshot?') : op === 'restore' ? L('હાલના ડેમો રેકોર્ડ બદલાશે. મંજૂરી અને ગોપનીયતાના છેલ્લા નિર્ણય યથાવત્ રહેશે.', 'Replace current demo records? The latest consent and privacy decisions are kept.') : L('બેકઅપ કાઢી નાખવો?', 'Delete the snapshot?');
     confirmDlg(L('ખાતરી કરો', 'Confirm'), message, L('ચાલુ રાખો', 'Continue'), () => {
       if (!atChooser()) return;
       try {
@@ -124,7 +124,7 @@
           if (b?.v !== 1 || b.school !== school.active.id || typeof b.data !== 'string' || fnv1a32(b.data) !== b.check) throw Error();
           const d = JSON.parse(b.data);
           if (d?.v !== STORE_V || !d.meta || !Array.isArray(d.students) || !d.students.length || !d.feeLedger) throw Error();
-          delete d.attendanceDraft; const raw=JSON.stringify(d);
+          delete d.attendanceDraft; const raw=JSON.stringify(keepPrivacy(d, S));
           localStorage.setItem(KEY, raw);
           if (localStorage.getItem(KEY) !== raw) throw Error();
           location.reload(); return;

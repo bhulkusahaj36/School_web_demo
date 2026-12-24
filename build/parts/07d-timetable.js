@@ -208,7 +208,7 @@ FORMS.calEvent = (form, d) => {
   if (!d.date) { fieldErr(form, 'date', L('તારીખ પસંદ કરો.', 'Pick a date.')); return; }
   const end = d.endDate && d.endDate > d.date ? d.endDate : null; const cat = CAL_CAT[d.cat] ? d.cat : 'event'; const e1 = end || d.date;
   const clash = [].concat(S.homework.filter(h => h.due >= d.date && h.due <= e1).map(h => L('ગૃહકાર્ય મુદત', 'Homework due') + ' ' + secLabel(h.sectionId)), calEvs().filter(x => ['exam', 'ptm'].includes(x.cat) && d.date <= (x.endDate || x.date) && e1 >= x.date).map(x => evTitle(x)));
-  const doAdd = () => commit(() => { const id = 'CE' + pad(calEvs().length + 1 + Math.floor(Math.random() * 90), 2) + String(Date.now()).slice(-3); S.calendar.events.push({ id, title, en: title, date: d.date, endDate: end, cat, audience: ['public'], stds: [], illustrative: false, lunar: false, affectsWorkingDay: cat === 'holiday' || cat === 'vacation', note: '' }); audit('edit', 'calendar', id); log('calendar.add', 'કેલેન્ડર નોંધ ઉમેરી: ' + title, id); toast(L('કેલેન્ડરમાં ઉમેર્યું', 'Added to the calendar'), 'ok'); });
+  const doAdd = () => { if (commit(() => { const id = 'CE' + pad(calEvs().length + 1 + Math.floor(Math.random() * 90), 2) + String(Date.now()).slice(-3); S.calendar.events.push({ id, title, en: title, date: d.date, endDate: end, cat, audience: ['public'], stds: [], illustrative: false, lunar: false, affectsWorkingDay: cat === 'holiday' || cat === 'vacation', note: '' }); audit('edit', 'calendar', id); log('calendar.add', 'કેલેન્ડર નોંધ ઉમેરી: ' + title, id); })) toast(L('કેલેન્ડરમાં ઉમેર્યું', 'Added to the calendar'), 'ok'); };
   if (['holiday', 'vacation'].includes(cat) && clash.length) confirmDlg(L('આ દિવસે બીજું કામ છે', 'Something else is scheduled'), esc(L('આ દિવસે ', 'On these days: ') + clash.join(', ')), L('તો પણ ઉમેરો', 'Add anyway'), doAdd); else doAdd();
 };
 
@@ -330,25 +330,24 @@ ACT.ttCell = el => {
   UI.ttT = teachers;
 };
 CHG.ttSubj = el => { const t = document.getElementById('tc-t'); if (t && UI.ttT) t.innerHTML = UI.ttT(el.value); };
-FORMS.ttCell = (f, d) => { const e = UI.ttEdit; if (!e) return; commit(() => { ttGrid('draft')[e.sec][e.day][e.p] = { subject: d.subject, teacherId: d.teacherId || '' }; ttTouch(); }); closeDlg(); };
-ACT.ttCellClear = () => { const e = UI.ttEdit; if (!e) return; commit(() => { ttGrid('draft')[e.sec][e.day][e.p] = null; ttTouch(); }); closeDlg(); };
-ACT.ttCopyDay = () => commit(() => { const g = ttGrid('draft')[UI.tt.sec]; const src = g[UI.tt.day]; ['mon', 'tue', 'wed', 'thu', 'fri'].forEach(d => { if (d !== UI.tt.day && src.length === 6) g[d] = ttClone(src); }); ttTouch(); toast(L('દિવસ નકલ થયો', 'Day copied'), 'ok'); });
+FORMS.ttCell = (f, d) => { const e = UI.ttEdit; if (!e) return; if (commit(() => { ttGrid('draft')[e.sec][e.day][e.p] = { subject: d.subject, teacherId: d.teacherId || '' }; ttTouch(); })) closeDlg(); };
+ACT.ttCellClear = () => { const e = UI.ttEdit; if (!e) return; if (commit(() => { ttGrid('draft')[e.sec][e.day][e.p] = null; ttTouch(); })) closeDlg(); };
+ACT.ttCopyDay = () => { if (commit(() => { const g = ttGrid('draft')[UI.tt.sec]; const src = g[UI.tt.day]; ['mon', 'tue', 'wed', 'thu', 'fri'].forEach(d => { if (d !== UI.tt.day && src.length === 6) g[d] = ttClone(src); }); ttTouch(); })) toast(L('દિવસ નકલ થયો', 'Day copied'), 'ok'); };
 ACT.ttClearDay = () => commit(() => { const g = ttGrid('draft')[UI.tt.sec]; g[UI.tt.day] = g[UI.tt.day].map(() => null); ttTouch(); });
 ACT.ttDiscard = () => confirmDlg(L('ડ્રાફ્ટ રદ કરવો?', 'Reset the draft?'), L('ડ્રાફ્ટ પ્રકાશિત સમયપત્રક જેવો થઈ જશે.', 'The draft will return to the published timetable.'), L('રદ કરો', 'Reset'), () => commit(() => { S.ttDraft = { version: S.timetable.version, grid: ttClone(S.timetable.grid), editedAt: nowISO() }; }));
 ACT.ttPublish = () => {
   const hard = ttClashes(ttGrid('draft')).filter(x => x.sev === 'hard');
   if (hard.length) { toast(L('ગંભીર અથડામણ છે — પહેલા સુધારો', 'Hard clashes exist — fix them first'), 'bad'); UI.tt.tab = 'chk'; rerender(); return; }
-  commit(() => {
+  if (commit(() => {
     const T = S.timetable; const prevV = { version: T.version, effectiveFrom: T.effectiveFrom, publishedBy: T.publishedBy, publishedAt: T.publishedAt, grid: T.grid };
     const eff = isSchoolDay(today()) ? today() : nextSchoolDay(today()); /* a school day: effective today; otherwise the next school day */
     S.timetable = { version: T.version + 1, effectiveFrom: eff, publishedBy: ME.principal, publishedAt: nowISO(), grid: ttClone(S.ttDraft.grid), previous: prevV };
     S.ttDraft = { version: S.timetable.version, grid: ttClone(S.timetable.grid), editedAt: nowISO() };
     ['teacher', 'student', 'parent'].forEach(r => notify(r, 'timetable', 'v' + S.timetable.version, `નવું સમયપત્રક (v${S.timetable.version}) ${fmtDate(eff)} થી લાગુ`, '#/' + (r === 'parent' ? 'parent' : r + '/timetable')));
     audit('publish', 'timetable', 'v' + S.timetable.version); log('timetable.publish', 'સમયપત્રક પ્રકાશિત v' + S.timetable.version, 'TT');
-    toast(L('સમયપત્રક પ્રકાશિત થયું', 'Timetable published'), 'ok');
-  });
+  })) toast(L('સમયપત્રક પ્રકાશિત થયું', 'Timetable published'), 'ok');
 };
-ACT.ttRestore = () => { const T = S.timetable; if (!T.previous) return; confirmDlg(L('પાછલું સમયપત્રક પાછું લાવવું?', 'Restore the previous timetable?'), L('હાલનું સંસ્કરણ ડ્રાફ્ટમાં જશે.', 'The current version moves to the draft.'), L('પાછું લાવો', 'Restore'), () => commit(() => { const cur = S.timetable; S.timetable = Object.assign({}, cur.previous, { version: cur.version + 1, previous: { version: cur.version, effectiveFrom: cur.effectiveFrom, publishedBy: cur.publishedBy, publishedAt: cur.publishedAt, grid: cur.grid } }); S.ttDraft = { version: S.timetable.version, grid: ttClone(S.timetable.grid), editedAt: nowISO() }; audit('restore', 'timetable', 'v' + S.timetable.version); toast(L('પાછલું સમયપત્રક પાછું આવ્યું', 'Previous timetable restored'), 'ok'); })); };
+ACT.ttRestore = () => { const T = S.timetable; if (!T.previous) return; confirmDlg(L('પાછલું સમયપત્રક પાછું લાવવું?', 'Restore the previous timetable?'), L('હાલનું સંસ્કરણ ડ્રાફ્ટમાં જશે.', 'The current version moves to the draft.'), L('પાછું લાવો', 'Restore'), () => { if (commit(() => { const cur = S.timetable; S.timetable = Object.assign({}, cur.previous, { version: cur.version + 1, previous: { version: cur.version, effectiveFrom: cur.effectiveFrom, publishedBy: cur.publishedBy, publishedAt: cur.publishedAt, grid: cur.grid } }); S.ttDraft = { version: S.timetable.version, grid: ttClone(S.timetable.grid), editedAt: nowISO() }; audit('restore', 'timetable', 'v' + S.timetable.version); })) toast(L('પાછલું સમયપત્રક પાછું આવ્યું', 'Previous timetable restored'), 'ok'); }); };
 
 /* TEA: my week + my class */
 VIEWS['teacher/timetable'] = {
