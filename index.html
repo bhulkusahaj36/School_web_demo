@@ -2766,7 +2766,7 @@ return`<div class="doc">${wm()}<div class="dh"><b>${esc(brandName())}</b><div cl
   <p class="small">${esc(asSource(t1))} · ${esc(asCoverage(t1))} | ${esc(asSource(t2))} · ${esc(asCoverage(t2))}</p>
   <div class="sig"><div>વર્ગશિક્ષક</div><div>વાલીની સહી</div><div>આચાર્ય</div></div><p class="fine">ડેમો પ્રગતિ પત્રક — કાલ્પનિક</p></div>`;
 }
-const reportAccess=sid=>!LOCK.locked&&!RESUME&&({parent:'parent/results',student:'student/results',teacher:'teacher/marks',principal:'principal/grades'}[SES.role]===route().path)&&stu(sid)?.sectionId==='5A'&&canMe('marks',stu(sid));
+const reportAccess=sid=>!(LOCK.locked&&isStaff())&&!RESUME&&({parent:'parent/results',student:'student/results',teacher:'teacher/marks',principal:'principal/grades'}[SES.role]===route().path)&&stu(sid)?.sectionId==='5A'&&canMe('marks',stu(sid));
 ACT.report=el=>{const sid=el.dataset.id;if(!reportAccess(sid))return;openDlg('પ્રગતિ પત્રક',`<div class="preview">${reportDoc(sid)}</div>`,`<button class="btn ghost" data-act="closeDlg">બંધ કરો</button><button class="btn pri" data-act="printReport" data-id="${esc(sid)}">${icon('print')} છાપો</button>`,{wide:true});};
 ACT.printReport=el=>{const sid=el.dataset.id,role=SES.role,path=route().path;if(!reportAccess(sid))return;const run=()=>{if(role===SES.role&&path===route().path&&reportAccess(sid))printDoc(reportDoc(sid));};if(role==='parent'||role==='student')run();else{closeDlg();guardedExport('પ્રગતિ પત્રક',run,{action:'print',entity:'reportCard',recordId:sid});}};
 function resultsHtml(sid,withRemark){
