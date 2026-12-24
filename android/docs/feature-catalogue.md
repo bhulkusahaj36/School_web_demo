@@ -2,8 +2,8 @@
 
 **Purpose:** A plain-language guide to what the Android app does today, who benefits and what is coming next.  
 **Last reviewed:** 24 December 2026  
-**Delivered APK:** v0.7.1 (debug demonstration build). The GitHub source has additional approved changes since that APK; see the update register below.  
-**Reviewed source:** [main at 52ca388](https://github.com/bhulkusahaj36/School_web_demo/commit/52ca3883d06ca3a04dcd35b04e23f3d373fe1fa0), including director-approved [PR #27](https://github.com/bhulkusahaj36/School_web_demo/pull/27) and [P08 workload and coverage (PR #29)](https://github.com/bhulkusahaj36/School_web_demo/pull/29). The internal bundle optimization below awaits approval; the delivered APK remains v0.7.1.
+**Delivered APK:** v0.7.1 (debug demonstration build, delivered 20 December 2026). GitHub contains additional merged changes that are not in that delivered file; see the update register below.  
+**Reviewed source:** [main at 2a84a9d](https://github.com/bhulkusahaj36/School_web_demo/commit/2a84a9dd78a706426e57587bbd7163f6cfafd785), including the bundle optimization, assessment review and two reliability improvements (PRs #32–35). The delivered APK remains v0.7.1.
 
 ## 1. What is Bhulku?
 
@@ -16,7 +16,7 @@ Bhulku brings everyday school work into one Android app. A teacher records atten
 | Status | Meaning |
 |---|---|
 | Available | Present in the delivered v0.7.1 APK. |
-| Merged, next build | Approved in the source code after v0.7.1 delivery; not yet included in a newly delivered APK. |
+| Merged, next build | Merged into the source code after v0.7.1 delivery; not yet included in a newly delivered APK. |
 | Awaiting approval | Implemented in a separate pull request; not in the approved main source. |
 | Planned | Proposed work, not an existing app feature. |
 | Demo only | A feature can be tried with fictional records, but does not connect to real services. |
@@ -30,7 +30,7 @@ Bhulku brings everyday school work into one Android app. A teacher records atten
 | Gujarati and English | Switch interface language and adjust text size; some legacy sample content remains Gujarati or mentions Anandvan. | Helps users with different language and reading preferences. |
 | Illustrated mobile design | Role-specific home screens, large action buttons, bottom navigation and grouped menus. | Puts common tasks within easy reach. |
 | Offline access | Bundled content works without internet; device-local data can persist after relaunch. | Demonstrates operation in low-connectivity settings. |
-| Local school snapshot | Save, replace, restore or delete one record snapshot per school on the same device. Confirmation is required for changes. Awaiting approval: restoring never undoes later consent or privacy decisions. | Helps recover demo records after accidental changes; does not protect against device loss or app-data deletion. |
+| Local school snapshot | Save, replace, restore or delete one record snapshot per school on the same device. Confirmation is required for changes. Merged, next build: restoring preserves later consent or privacy decisions. | Helps recover demo records after accidental changes; does not protect against device loss or app-data deletion. |
 | Notifications and calendar | Role-specific in-app notice inbox and relevant school events. | Makes school information easier to locate; messages are not remote push notifications. |
 | Privacy-oriented screens | Role-specific views, masked details where appropriate, staff screen lock and logged access to selected sensitive fields. | Demonstrates privacy principles; client-side controls are not production authorization. |
 
@@ -45,7 +45,7 @@ All features in these six tables are **available** in the v0.7.1 demo unless a d
 | Daily overview | See the linked child's attendance, homework, timetable and relevant reminders; view a daily summary. |
 | Attendance | Review attendance history and status for the linked child. |
 | Student leave | Submit a leave request, provide dates and reason, and see the decision. |
-| Homework and results | View assignments, completion information, marks and results available in the demo. |
+| Homework and results | View assignments, completion information, marks and results available in the demo. Merged, next build: published 5A results are separated from unpublished teacher drafts. |
 | Fees and receipts (demo only) | View due/paid fees and simulated payment and receipt information. No money is transferred. |
 | Notices and calendar | Read school announcements and see events or holidays. |
 | School van (demo only) | View an illustrative tracker, not a real vehicle location. |
@@ -57,7 +57,7 @@ All features in these six tables are **available** in the v0.7.1 demo unless a d
 |---|---|
 | My day and timetable | See today's classes and school schedule. |
 | Homework | See assignments, due dates and mark work complete in the demonstration. |
-| Results | Review marks and report information. Pending assessment review workflow: only the last published version is visible, with zero scores and absent/excused/missing states distinguished. |
+| Results | Review marks and report information. Merged, next build: published 5A results and clearly marked legacy results; zero scores and absent/excused/missing states are distinguished. |
 | Notices and calendar | Read school notices and see academic events. |
 | Learning games | Practise using simple alphabet and times-table games. |
 
@@ -71,12 +71,12 @@ All features in these six tables are **available** in the v0.7.1 demo unless a d
 | Attendance history and same-day correction | Preserve historic marks by learner identity; correct today's submitted attendance with a reason and review correction history. Earlier ambiguous legacy records are not guessed. |
 | Student leave | Review student requests, approve with optional comment or reject with required comment. Approved leave affects attendance and simulated family notices. |
 | Homework | Create, edit or delete assignments within current demo rules; see completion and parent-seen counts. |
-| Marks and class register | Enter marks, paste single-subject entries, view class register and results. Pending review: 5A assessment drafts save separately from published results, with explicit absence/excused/missing status and validation. |
+| Marks and class register | Enter marks, paste single-subject entries, view class register and results. Merged, next build: 5A assessment drafts save separately from published results, with explicit absence/excused/missing status and validation. |
 | Timetable and notices | See teaching periods, substitutions, notice inbox and calendar. |
 | Personal attendance and leave | Check in/out, see recent attendance and request staff leave; view substitution information. |
 | Class summary | Copy available daily class-summary text; no real SMS or WhatsApp delivery. |
 | Explicit unmarked attendance and bulk confirmation | **Merged, next build.** Start unmarked instead of assuming presence; confirm remaining present marks and block incomplete submission (PR #23). |
-| Preserve draft while approving leave | **Merged, next build (after PR #24 merges).** Keep other learners' marks, update affected learner, require review again and make failed decisions retryable (PR #24). |
+| Preserve draft while approving leave | **Merged, next build.** Keep other learners' marks, update affected learner, require review again and make failed decisions retryable (PR #24). |
 
 Current teacher workflows primarily demonstrate the seeded Class 5A assignment. They do not yet support arbitrary teacher/class/subject assignments, full historical correction requests or a complete teaching diary.
 
@@ -87,7 +87,7 @@ Current teacher workflows primarily demonstrate the seeded Class 5A assignment. 
 | School overview | View attendance, admissions, fees and staff indicators from fictional school records. Approved source (next build): enter non-detailed class attendance totals with correction reasons; dashboard rates use only recorded counts, not illustrative estimates. |
 | Approvals and admissions | Review a consolidated queue and process applicable admission/office requests. Approved source (next build): guarded reviewed batches, undo only if the exact committed state is unchanged, and retry on failed local save. |
 | Notices | Prepare school notices and see demo readership/acknowledgements. |
-| Assessment review | Pending approval: review complete 5A drafts, return with reason or publish a version. Legacy demo scores are not retroactively described as reviewed. |
+| Assessment review | Merged, next build: review complete 5A drafts, return with reason or publish a version. Legacy demo scores are not retroactively described as reviewed. |
 | Academic calendar and timetable | Manage school events, prepare a clash-checked timetable and publish or restore demo schedules. Merged, next build (P08): published weekly template load, this week’s valid assigned and reported-taken substitutions, uncovered periods and unknown attendance. Alternative plans remain separate; not worked hours or a payroll record. |
 | Grades | Configure available grading bands. |
 | Staff management | Review staff information, attendance, leave and substitutions. |
@@ -138,13 +138,13 @@ All of these examples are on-device demonstrations, not communication between in
 
 | Release / change | Stakeholder-visible update | Delivery status |
 |---|---|---|
-| QA high-priority fixes (24 December 2026) | A failed save is undone and reported instead of showing success (consent, fees, admissions, leave, homework, timetable, certificates). Health notes leave the register export once consent is withdrawn. Restoring a snapshot or the tour keeps the latest consent, erasure, privacy requests and audit entries. The staff lock survives reload, role changes, sign-out and the tour. Approving staff leave warns about, and keeps, an existing check-in. | Awaiting director approval; no new APK. The lock and roles remain demo features, not security. |
-| [Issue #28: assessment foundation](https://github.com/bhulkusahaj36/School_web_demo/issues/28) | 5A teacher draft, stable-ID marks including zero/absent/excused/missing, principal return/review/publish and published-only family results with version provenance. | Draft branch, rebased on the bundle optimization; awaiting director approval and merge. No new APK. |
-| QA round 2 fixes (24 December 2026) | Forms refuse wrong amounts, impossible birth dates, duplicate enquiries, applications and leave, and holiday due dates. Correcting or erasing a record needs the principal first. Approving leave after attendance is recorded as a correction, and parents hear when an absence is corrected. The chosen school's name is used in messages, notices and file names. The app says that printing and saving files are unavailable. Unreadable saved data is kept and reported. Fresh start no longer freezes. | Awaiting director approval; no new APK. |
-| Internal bundle headroom optimization | Smaller generated application code; no feature, design, translation, storage or Android permission changes. Creates capacity for the remaining Principal work without raising bundle limits. | Awaiting approval; engineering-only change, no new APK. |
+| [PR #35: QA round 2 fixes](https://github.com/bhulkusahaj36/School_web_demo/pull/35) (24 December 2026) | Forms refuse wrong amounts, impossible birth dates, duplicate enquiries, applications and leave, and holiday due dates. Correcting or erasing a record needs the principal first. Approving leave after attendance is recorded as a correction, and parents hear when an absence is corrected. The chosen school's name is used in messages, notices and file names. The app says that printing and saving files are unavailable. Unreadable saved data is kept and reported. Fresh start no longer freezes. | Merged, next build; no new APK. |
+| [PR #34: QA high-priority fixes](https://github.com/bhulkusahaj36/School_web_demo/pull/34) (24 December 2026) | A failed save is undone and reported instead of showing success (consent, fees, admissions, leave, homework, timetable, certificates). Health notes leave the register export once consent is withdrawn. Restoring a snapshot or the tour keeps the latest consent, erasure, privacy requests and audit entries. The staff lock survives reload, role changes, sign-out and the tour. Approving staff leave warns about, and keeps, an existing check-in. | Merged, next build; no new APK. The lock and roles remain demo features, not security. |
+| [PR #33: assessment foundation](https://github.com/bhulkusahaj36/School_web_demo/pull/33) ([issue #28](https://github.com/bhulkusahaj36/School_web_demo/issues/28)) | 5A teacher draft, stable-ID marks including zero/absent/excused/missing, principal return/review/publish and family views that distinguish published results from legacy demo marks. | Merged, next build; no new APK. Detailed demo assessment scope remains Class 5A. |
+| [PR #32: internal bundle optimization](https://github.com/bhulkusahaj36/School_web_demo/pull/32) | Smaller generated application code; no feature, design, translation, storage or Android permission changes. Creates capacity for the remaining Principal work without raising bundle limits. | Merged; engineering-only change, no new APK. |
 | [PR #29: P08 workload and coverage](https://github.com/bhulkusahaj36/School_web_demo/pull/29) ([issue #28](https://github.com/bhulkusahaj36/School_web_demo/issues/28)) | Read-only workload overview in the Published timetable tab. Dated counts use the current published version and school days; invalid, conflicting and stale substitution records do not count as valid coverage. Unknown attendance is not inferred as absence; periods before the current effective date are excluded. | Director approved and merged; next build, no new APK. Other high-priority Principal gaps remain open. |
 | [PR #27: principal critical sprint](https://github.com/bhulkusahaj36/School_web_demo/pull/27) ([issue #26](https://github.com/bhulkusahaj36/School_web_demo/issues/26)) | Explicit section totals, truthful attendance coverage, safer principal approval batches, conditional undo, and guarded local saves for approvals, admissions, notices, grades and selected recruitment actions. | Director approved and merged; next build, no new APK. Partial critical scope: timetable, staff attendance/leave, other clerk/trustee write paths and wider transaction integrity still require review. |
-| [PR #24: leave-safe drafts](https://github.com/bhulkusahaj36/School_web_demo/pull/24) | Prevent loss of unrelated attendance work during leave approval; safer failed-save recovery. | Director approved; merged, next build upon PR #24 merge. No new APK delivered. |
+| [PR #24: leave-safe drafts](https://github.com/bhulkusahaj36/School_web_demo/pull/24) | Prevent loss of unrelated attendance work during leave approval; safer failed-save recovery. | Director approved and merged; next build. No new APK delivered. |
 | [PR #23: explicit marking](https://github.com/bhulkusahaj36/School_web_demo/pull/23) | Teachers actively mark attendance or confirm bulk present; incomplete marks cannot become official attendance. | Merged, next build. |
 | [v0.7.1 / PR #22](https://github.com/bhulkusahaj36/School_web_demo/pull/22) | Recover interrupted attendance drafts and avoid false success on failed attendance submission. | Delivered debug APK. |
 | [PR #21](https://github.com/bhulkusahaj36/School_web_demo/pull/21) and [PR #19](https://github.com/bhulkusahaj36/School_web_demo/pull/19) | Same-day correction reason/history and reliable association of historical marks with learner IDs. | Included in v0.7.1. |
@@ -161,7 +161,7 @@ For detailed engineering and version information, see the [Android README](../RE
 |---|---|---|
 | Critical | Complete principal calendar/timetable, staff leave/attendance, remaining clerk/trustee transaction guards. | No unsupported assurance of all-action durability or production permissions. |
 | Critical | Reliable saves across remaining teacher workflows; truthful success/error messages and retry. | Avoid lost work and inaccurate records. |
-| Critical | Assessment foundation is in a pending branch (above). Multi-class assessment data, full historical version archive and aggregate trends still require review. | Families receive more trustworthy academic information. |
+| Critical | Assessment foundation has merged for Class 5A. Incomplete legacy results can still show a percentage based only on entered marks. Clearer totals, multi-class assessment data, full historical version archive and aggregate trends still require review. | Families receive more trustworthy academic information. |
 | Critical | Realistic synthetic teacher/class/subject assignments and action-level access checks. | Demonstrate correct scope for more than one teacher/class. |
 | High | Homework recipient tracking, feedback, review and reusable drafts. | Reduce repetitive work and support individual learners. |
 | High | Teaching diary, lesson planner, timetable integration and student progress view. | Make the teacher's daily work clearer. |
@@ -182,4 +182,4 @@ This catalogue is the stakeholder-facing source of truth in GitHub. The coordina
 - Link the relevant PR or release evidence. Keep the same document path; do not create a new catalogue for every sprint. Use Git history for earlier revisions.
 - The director approves changes before merge. The coordinator checks the feature catalogue in PR review and release handover.
 
-**Evidence and limits:** This inventory is based on the verified Android role navigation and demo views, the [Android README](../README.md), the [repository README](../../README.md), and the linked PR history. The original PR #24 implementation passed both [School PR quality](https://github.com/bhulkusahaj36/School_web_demo/actions/runs/50730010937) and [Android demo CI](https://github.com/bhulkusahaj36/School_web_demo/actions/runs/50730010957). The synchronized revision must pass CI before merge. This is a feature inventory, not independent physical-device acceptance or a security/compliance certification.
+**Evidence and limits:** This inventory is based on the verified Android role navigation and demo views, the [Android README](../README.md), the [repository README](../../README.md), and the linked PR history. The latest merged QA change (PR #35) passed all six checks across [School PR quality](https://github.com/bhulkusahaj36/School_web_demo/actions/runs/51620317900) and [Android demo CI](https://github.com/bhulkusahaj36/School_web_demo/actions/runs/51620317878), including Windows build parity, offline browser checks, APK packaging and Android emulator tests. The synchronized revision must pass CI before merge. This is a feature inventory, not independent physical-device acceptance or a security/compliance certification.
