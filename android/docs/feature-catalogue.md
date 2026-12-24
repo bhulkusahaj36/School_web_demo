@@ -2,8 +2,8 @@
 
 **Purpose:** A plain-language guide to what the Android app does today, who benefits and what is coming next.  
 **Last reviewed:** 24 December 2026  
-**Delivered APK:** v0.7.1 (debug demonstration build). The GitHub source has additional approved changes since that APK; see the update register below.  
-**Reviewed source:** [main at 52ca388](https://github.com/bhulkusahaj36/School_web_demo/commit/52ca3883d06ca3a04dcd35b04e23f3d373fe1fa0), including director-approved [PR #27](https://github.com/bhulkusahaj36/School_web_demo/pull/27) and [P08 workload and coverage (PR #29)](https://github.com/bhulkusahaj36/School_web_demo/pull/29). The internal bundle optimization below awaits approval; the delivered APK remains v0.7.1.
+**Delivered APK:** v0.7.2 (debug demonstration build), built from main at 2a84a9d plus this version change.  
+**Reviewed source:** [main at 2a84a9d](https://github.com/bhulkusahaj36/School_web_demo/commit/2a84a9dd78a706426e57587bbd7163f6cfafd785), including PRs #23, #24, #27, #29 and #32 to #35.
 
 ## 1. What is Bhulku?
 
@@ -15,8 +15,8 @@ Bhulku brings everyday school work into one Android app. A teacher records atten
 
 | Status | Meaning |
 |---|---|
-| Available | Present in the delivered v0.7.1 APK. |
-| Merged, next build | Approved in the source code after v0.7.1 delivery; not yet included in a newly delivered APK. |
+| Available | Present in the delivered v0.7.2 APK. |
+| Merged, next build | Approved in the source code after v0.7.2 delivery; not yet included in a newly delivered APK. |
 | Awaiting approval | Implemented in a separate pull request; not in the approved main source. |
 | Planned | Proposed work, not an existing app feature. |
 | Demo only | A feature can be tried with fictional records, but does not connect to real services. |
@@ -30,13 +30,13 @@ Bhulku brings everyday school work into one Android app. A teacher records atten
 | Gujarati and English | Switch interface language and adjust text size; some legacy sample content remains Gujarati or mentions Anandvan. | Helps users with different language and reading preferences. |
 | Illustrated mobile design | Role-specific home screens, large action buttons, bottom navigation and grouped menus. | Puts common tasks within easy reach. |
 | Offline access | Bundled content works without internet; device-local data can persist after relaunch. | Demonstrates operation in low-connectivity settings. |
-| Local school snapshot | Save, replace, restore or delete one record snapshot per school on the same device. Confirmation is required for changes. Awaiting approval: restoring never undoes later consent or privacy decisions. | Helps recover demo records after accidental changes; does not protect against device loss or app-data deletion. |
+| Local school snapshot | Save, replace, restore or delete one record snapshot per school on the same device. Confirmation is required for changes. Restoring never undoes later consent or privacy decisions. | Helps recover demo records after accidental changes; does not protect against device loss or app-data deletion. |
 | Notifications and calendar | Role-specific in-app notice inbox and relevant school events. | Makes school information easier to locate; messages are not remote push notifications. |
 | Privacy-oriented screens | Role-specific views, masked details where appropriate, staff screen lock and logged access to selected sensitive fields. | Demonstrates privacy principles; client-side controls are not production authorization. |
 
 ## 3. Features by stakeholder
 
-All features in these six tables are **available** in the v0.7.1 demo unless a different status is shown. Benefits describe the intended value, not measured time or cost savings.
+All features in these six tables are **available** in the v0.7.2 demo unless a different status is shown. Benefits describe the intended value, not measured time or cost savings.
 
 ### Parent — understand my child's school day
 
@@ -75,8 +75,8 @@ All features in these six tables are **available** in the v0.7.1 demo unless a d
 | Timetable and notices | See teaching periods, substitutions, notice inbox and calendar. |
 | Personal attendance and leave | Check in/out, see recent attendance and request staff leave; view substitution information. |
 | Class summary | Copy available daily class-summary text; no real SMS or WhatsApp delivery. |
-| Explicit unmarked attendance and bulk confirmation | **Merged, next build.** Start unmarked instead of assuming presence; confirm remaining present marks and block incomplete submission (PR #23). |
-| Preserve draft while approving leave | **Merged, next build (after PR #24 merges).** Keep other learners' marks, update affected learner, require review again and make failed decisions retryable (PR #24). |
+| Explicit unmarked attendance and bulk confirmation | Start unmarked instead of assuming presence; confirm remaining present marks and block incomplete submission (PR #23). |
+| Preserve draft while approving leave | Keep other learners' marks, update affected learner, require review again and make failed decisions retryable (PR #24). |
 
 Current teacher workflows primarily demonstrate the seeded Class 5A assignment. They do not yet support arbitrary teacher/class/subject assignments, full historical correction requests or a complete teaching diary.
 
@@ -84,11 +84,11 @@ Current teacher workflows primarily demonstrate the seeded Class 5A assignment. 
 
 | Feature | What a principal can do |
 |---|---|
-| School overview | View attendance, admissions, fees and staff indicators from fictional school records. Approved source (next build): enter non-detailed class attendance totals with correction reasons; dashboard rates use only recorded counts, not illustrative estimates. |
-| Approvals and admissions | Review a consolidated queue and process applicable admission/office requests. Approved source (next build): guarded reviewed batches, undo only if the exact committed state is unchanged, and retry on failed local save. |
+| School overview | View attendance, admissions, fees and staff indicators from fictional school records. Enter non-detailed class attendance totals with correction reasons; dashboard rates use only recorded counts, not illustrative estimates. |
+| Approvals and admissions | Review a consolidated queue and process applicable admission/office requests. Guarded reviewed batches, undo only if the exact committed state is unchanged, and retry on failed local save. |
 | Notices | Prepare school notices and see demo readership/acknowledgements. |
 | Assessment review | Pending approval: review complete 5A drafts, return with reason or publish a version. Legacy demo scores are not retroactively described as reviewed. |
-| Academic calendar and timetable | Manage school events, prepare a clash-checked timetable and publish or restore demo schedules. Merged, next build (P08): published weekly template load, this week’s valid assigned and reported-taken substitutions, uncovered periods and unknown attendance. Alternative plans remain separate; not worked hours or a payroll record. |
+| Academic calendar and timetable | Manage school events, prepare a clash-checked timetable and publish or restore demo schedules. Published weekly template load, this week’s valid assigned and reported-taken substitutions, uncovered periods and unknown attendance. Alternative plans remain separate; not worked hours or a payroll record. |
 | Grades | Configure available grading bands. |
 | Staff management | Review staff information, attendance, leave and substitutions. |
 | Finance forecast | Review illustrative financial forecasts, not live bank or accounting data. |
@@ -138,14 +138,15 @@ All of these examples are on-device demonstrations, not communication between in
 
 | Release / change | Stakeholder-visible update | Delivery status |
 |---|---|---|
-| QA high-priority fixes (24 December 2026) | A failed save is undone and reported instead of showing success (consent, fees, admissions, leave, homework, timetable, certificates). Health notes leave the register export once consent is withdrawn. Restoring a snapshot or the tour keeps the latest consent, erasure, privacy requests and audit entries. The staff lock survives reload, role changes, sign-out and the tour. Approving staff leave warns about, and keeps, an existing check-in. | Awaiting director approval; no new APK. The lock and roles remain demo features, not security. |
-| [Issue #28: assessment foundation](https://github.com/bhulkusahaj36/School_web_demo/issues/28) | 5A teacher draft, stable-ID marks including zero/absent/excused/missing, principal return/review/publish and published-only family results with version provenance. | Draft branch, rebased on the bundle optimization; awaiting director approval and merge. No new APK. |
-| QA round 2 fixes (24 December 2026) | Forms refuse wrong amounts, impossible birth dates, duplicate enquiries, applications and leave, and holiday due dates. Correcting or erasing a record needs the principal first. Approving leave after attendance is recorded as a correction, and parents hear when an absence is corrected. The chosen school's name is used in messages, notices and file names. The app says that printing and saving files are unavailable. Unreadable saved data is kept and reported. Fresh start no longer freezes. | Awaiting director approval; no new APK. |
-| Internal bundle headroom optimization | Smaller generated application code; no feature, design, translation, storage or Android permission changes. Creates capacity for the remaining Principal work without raising bundle limits. | Awaiting approval; engineering-only change, no new APK. |
-| [PR #29: P08 workload and coverage](https://github.com/bhulkusahaj36/School_web_demo/pull/29) ([issue #28](https://github.com/bhulkusahaj36/School_web_demo/issues/28)) | Read-only workload overview in the Published timetable tab. Dated counts use the current published version and school days; invalid, conflicting and stale substitution records do not count as valid coverage. Unknown attendance is not inferred as absence; periods before the current effective date are excluded. | Director approved and merged; next build, no new APK. Other high-priority Principal gaps remain open. |
-| [PR #27: principal critical sprint](https://github.com/bhulkusahaj36/School_web_demo/pull/27) ([issue #26](https://github.com/bhulkusahaj36/School_web_demo/issues/26)) | Explicit section totals, truthful attendance coverage, safer principal approval batches, conditional undo, and guarded local saves for approvals, admissions, notices, grades and selected recruitment actions. | Director approved and merged; next build, no new APK. Partial critical scope: timetable, staff attendance/leave, other clerk/trustee write paths and wider transaction integrity still require review. |
-| [PR #24: leave-safe drafts](https://github.com/bhulkusahaj36/School_web_demo/pull/24) | Prevent loss of unrelated attendance work during leave approval; safer failed-save recovery. | Director approved; merged, next build upon PR #24 merge. No new APK delivered. |
-| [PR #23: explicit marking](https://github.com/bhulkusahaj36/School_web_demo/pull/23) | Teachers actively mark attendance or confirm bulk present; incomplete marks cannot become official attendance. | Merged, next build. |
+| v0.7.2 (24 December 2026) | Delivers everything listed below down to PR #23: marks and results review, principal workload and coverage, explicit attendance marking, and the QA fixes. | Debug demonstration APK. Not yet accepted on a physical phone. |
+| QA high-priority fixes (24 December 2026) | A failed save is undone and reported instead of showing success (consent, fees, admissions, leave, homework, timetable, certificates). Health notes leave the register export once consent is withdrawn. Restoring a snapshot or the tour keeps the latest consent, erasure, privacy requests and audit entries. The staff lock survives reload, role changes, sign-out and the tour. Approving staff leave warns about, and keeps, an existing check-in. | Director approved and merged; included in v0.7.2. The lock and roles remain demo features, not security. |
+| [Issue #28: assessment foundation](https://github.com/bhulkusahaj36/School_web_demo/issues/28) | 5A teacher draft, stable-ID marks including zero/absent/excused/missing, principal return/review/publish and published-only family results with version provenance. | Director approved and merged; included in v0.7.2. |
+| QA round 2 fixes (24 December 2026) | Forms refuse wrong amounts, impossible birth dates, duplicate enquiries, applications and leave, and holiday due dates. Correcting or erasing a record needs the principal first. Approving leave after attendance is recorded as a correction, and parents hear when an absence is corrected. The chosen school's name is used in messages, notices and file names. The app says that printing and saving files are unavailable. Unreadable saved data is kept and reported. Fresh start no longer freezes. | Director approved and merged; included in v0.7.2. |
+| Internal bundle headroom optimization | Smaller generated application code; no feature, design, translation, storage or Android permission changes. Creates capacity for the remaining Principal work without raising bundle limits. | Director approved and merged; included in v0.7.2. |
+| [PR #29: P08 workload and coverage](https://github.com/bhulkusahaj36/School_web_demo/pull/29) ([issue #28](https://github.com/bhulkusahaj36/School_web_demo/issues/28)) | Read-only workload overview in the Published timetable tab. Dated counts use the current published version and school days; invalid, conflicting and stale substitution records do not count as valid coverage. Unknown attendance is not inferred as absence; periods before the current effective date are excluded. | Director approved and merged; included in v0.7.2. Other high-priority Principal gaps remain open. |
+| [PR #27: principal critical sprint](https://github.com/bhulkusahaj36/School_web_demo/pull/27) ([issue #26](https://github.com/bhulkusahaj36/School_web_demo/issues/26)) | Explicit section totals, truthful attendance coverage, safer principal approval batches, conditional undo, and guarded local saves for approvals, admissions, notices, grades and selected recruitment actions. | Director approved and merged; included in v0.7.2. Partial critical scope: other clerk and trustee write paths still require review. |
+| [PR #24: leave-safe drafts](https://github.com/bhulkusahaj36/School_web_demo/pull/24) | Prevent loss of unrelated attendance work during leave approval; safer failed-save recovery. | Director approved and merged; included in v0.7.2. |
+| [PR #23: explicit marking](https://github.com/bhulkusahaj36/School_web_demo/pull/23) | Teachers actively mark attendance or confirm bulk present; incomplete marks cannot become official attendance. | Director approved and merged; included in v0.7.2. |
 | [v0.7.1 / PR #22](https://github.com/bhulkusahaj36/School_web_demo/pull/22) | Recover interrupted attendance drafts and avoid false success on failed attendance submission. | Delivered debug APK. |
 | [PR #21](https://github.com/bhulkusahaj36/School_web_demo/pull/21) and [PR #19](https://github.com/bhulkusahaj36/School_web_demo/pull/19) | Same-day correction reason/history and reliable association of historical marks with learner IDs. | Included in v0.7.1. |
 | v0.7.0 | Attendance roster filter, one local snapshot per school and pilot setup checklist. | Included in v0.7.1. |
