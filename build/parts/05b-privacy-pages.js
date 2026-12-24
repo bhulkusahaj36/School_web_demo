@@ -78,7 +78,7 @@ const consentOn = (sid, k) => !!(S.consents && S.consents[sid] && S.consents[sid
 /* The only way to read a health note for display or export: nothing without a current consent. */
 const healthOf = sid => consentOn(sid, 'health') ? (S.health || {})[sid] || null : null;
 function mydataDoc(sid) {
-  const s = stu(sid); const [a] = monthRange(0); const st = attStats(s.id, a); const ds = dueSummary(s.id); const h = healthOf(sid); const ex = S.exams.filter(e => resultOf(sid, e.id).got > 0).slice(-1)[0]; const res = ex && resultOf(sid, ex.id);
+  const s = stu(sid); const [a] = monthRange(0); const st = attStats(s.id, a); const ds = dueSummary(s.id); const h = healthOf(sid); const ex = S.exams.filter(e => resultOf(sid, e.id).scored > 0).slice(-1)[0]; const res = ex && resultOf(sid, ex.id);
   const seen = (S.audit || []).filter(x => x.recordId === sid && ['view', 'reveal', 'print', 'export'].includes(x.action) && x.role !== 'parent').slice(0, 12);
   const R = (k, v) => `<tr><td style="width:42%">${k}</td><td>${v}</td></tr>`;
   const G = (t, rows) => `<h3>${t}</h3><table><tbody>${rows}</tbody></table>`;

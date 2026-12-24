@@ -57,7 +57,7 @@ All features in these six tables are **available** in the v0.7.1 demo unless a d
 |---|---|
 | My day and timetable | See today's classes and school schedule. |
 | Homework | See assignments, due dates and mark work complete in the demonstration. |
-| Results | Review marks and report information; current results handling has known assessment gaps (see section 6). |
+| Results | Review marks and report information. Pending assessment review workflow: only the last published version is visible, with zero scores and absent/excused/missing states distinguished. |
 | Notices and calendar | Read school notices and see academic events. |
 | Learning games | Practise using simple alphabet and times-table games. |
 
@@ -71,7 +71,7 @@ All features in these six tables are **available** in the v0.7.1 demo unless a d
 | Attendance history and same-day correction | Preserve historic marks by learner identity; correct today's submitted attendance with a reason and review correction history. Earlier ambiguous legacy records are not guessed. |
 | Student leave | Review student requests, approve with optional comment or reject with required comment. Approved leave affects attendance and simulated family notices. |
 | Homework | Create, edit or delete assignments within current demo rules; see completion and parent-seen counts. |
-| Marks and class register | Enter marks, paste single-subject entries, view class register and results. Current marks entry is not a separate reviewed publishing workflow. |
+| Marks and class register | Enter marks, paste single-subject entries, view class register and results. Pending review: 5A assessment drafts save separately from published results, with explicit absence/excused/missing status and validation. |
 | Timetable and notices | See teaching periods, substitutions, notice inbox and calendar. |
 | Personal attendance and leave | Check in/out, see recent attendance and request staff leave; view substitution information. |
 | Class summary | Copy available daily class-summary text; no real SMS or WhatsApp delivery. |
@@ -87,6 +87,7 @@ Current teacher workflows primarily demonstrate the seeded Class 5A assignment. 
 | School overview | View attendance, admissions, fees and staff indicators from fictional school records. Approved source (next build): enter non-detailed class attendance totals with correction reasons; dashboard rates use only recorded counts, not illustrative estimates. |
 | Approvals and admissions | Review a consolidated queue and process applicable admission/office requests. Approved source (next build): guarded reviewed batches, undo only if the exact committed state is unchanged, and retry on failed local save. |
 | Notices | Prepare school notices and see demo readership/acknowledgements. |
+| Assessment review | Pending approval: review complete 5A drafts, return with reason or publish a version. Legacy demo scores are not retroactively described as reviewed. |
 | Academic calendar and timetable | Manage school events, prepare a clash-checked timetable and publish or restore demo schedules. Merged, next build (P08): published weekly template load, this week’s valid assigned and reported-taken substitutions, uncovered periods and unknown attendance. Alternative plans remain separate; not worked hours or a payroll record. |
 | Grades | Configure available grading bands. |
 | Staff management | Review staff information, attendance, leave and substitutions. |
@@ -138,6 +139,7 @@ All of these examples are on-device demonstrations, not communication between in
 | Release / change | Stakeholder-visible update | Delivery status |
 |---|---|---|
 | QA high-priority fixes (24 December 2026) | A failed save is undone and reported instead of showing success (consent, fees, admissions, leave, homework, timetable, certificates). Health notes leave the register export once consent is withdrawn. Restoring a snapshot or the tour keeps the latest consent, erasure, privacy requests and audit entries. The staff lock survives reload, role changes, sign-out and the tour. Approving staff leave warns about, and keeps, an existing check-in. | Awaiting director approval; no new APK. The lock and roles remain demo features, not security. |
+| [Issue #28: assessment foundation](https://github.com/bhulkusahaj36/School_web_demo/issues/28) | 5A teacher draft, stable-ID marks including zero/absent/excused/missing, principal return/review/publish and published-only family results with version provenance. | Draft branch, rebased on the bundle optimization; awaiting director approval and merge. No new APK. |
 | Internal bundle headroom optimization | Smaller generated application code; no feature, design, translation, storage or Android permission changes. Creates capacity for the remaining Principal work without raising bundle limits. | Awaiting approval; engineering-only change, no new APK. |
 | [PR #29: P08 workload and coverage](https://github.com/bhulkusahaj36/School_web_demo/pull/29) ([issue #28](https://github.com/bhulkusahaj36/School_web_demo/issues/28)) | Read-only workload overview in the Published timetable tab. Dated counts use the current published version and school days; invalid, conflicting and stale substitution records do not count as valid coverage. Unknown attendance is not inferred as absence; periods before the current effective date are excluded. | Director approved and merged; next build, no new APK. Other high-priority Principal gaps remain open. |
 | [PR #27: principal critical sprint](https://github.com/bhulkusahaj36/School_web_demo/pull/27) ([issue #26](https://github.com/bhulkusahaj36/School_web_demo/issues/26)) | Explicit section totals, truthful attendance coverage, safer principal approval batches, conditional undo, and guarded local saves for approvals, admissions, notices, grades and selected recruitment actions. | Director approved and merged; next build, no new APK. Partial critical scope: timetable, staff attendance/leave, other clerk/trustee write paths and wider transaction integrity still require review. |
@@ -158,7 +160,7 @@ For detailed engineering and version information, see the [Android README](../RE
 |---|---|---|
 | Critical | Complete principal calendar/timetable, staff leave/attendance, remaining clerk/trustee transaction guards. | No unsupported assurance of all-action durability or production permissions. |
 | Critical | Reliable saves across remaining teacher workflows; truthful success/error messages and retry. | Avoid lost work and inaccurate records. |
-| Critical | Validation of marks, missing/absent/excused/zero distinctions, reviewed assessment drafts and published results. | Families receive more trustworthy academic information. |
+| Critical | Assessment foundation is in a pending branch (above). Multi-class assessment data, full historical version archive and aggregate trends still require review. | Families receive more trustworthy academic information. |
 | Critical | Realistic synthetic teacher/class/subject assignments and action-level access checks. | Demonstrate correct scope for more than one teacher/class. |
 | High | Homework recipient tracking, feedback, review and reusable drafts. | Reduce repetitive work and support individual learners. |
 | High | Teaching diary, lesson planner, timetable integration and student progress view. | Make the teacher's daily work clearer. |

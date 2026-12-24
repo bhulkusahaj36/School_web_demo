@@ -325,40 +325,6 @@ FORMS.hw = (form, d) => {
 ACT.hwEdit = el => { const h = S.homework.find(x => x.id === el.dataset.id); openDlg('ગૃહકાર્ય સુધારો', hwForm(h).replace('class="card"', 'class=""')); };
 ACT.hwDel = el => confirmDlg('ગૃહકાર્ય કાઢી નાખવું?', 'વિદ્યાર્થીઓ અને વાલીઓની યાદીમાંથી પણ નીકળી જશે.', 'કાઢી નાખો', () => commit(() => { S.homework = S.homework.filter(h => h.id !== el.dataset.id); log('homework.delete', 'ગૃહકાર્ય કાઢ્યું', el.dataset.id); }), true);
 
-VIEWS['teacher/marks'] = {
-  title: 'ગુણ અને પરિણામ', en: 'Marks & results',
-  render() {
-    const ex = S.exams.find(e => e.id === UI.marksEx) || S.exams[1]; const rs = roster('5A'); const mk = S.marks['5A'][ex.id];
-    const one = UI.marksOne; const filled = rs.filter(s => SUBJ5.every(sub => mk[sub].byStudent[s.id] != null)).length;
-    const bar = `<div class="act-bar"><span role="status" aria-live="polite" id="mfill"><b>ભર્યા ${gu(filled)}/${gu(rs.length)}</b> <span class="small muted">(બધા વિષય)</span></span><button class="btn pri" data-act="marksSave">${icon('check')} સાચવો</button></div>`;
-    const head = pageHead('ધો. ૫-અ', 'ગુણપત્રક', 'Tab / Enter થી આગળ વધો. ગ્રેડ આપમેળે ગણાય છે.', `<div class="f" style="min-width:220px"><label for="mx">પરીક્ષા</label><select id="mx" data-chg="marksEx">${S.exams.map(e => `<option value="${e.id}" ${e.id === ex.id ? 'selected' : ''}>${esc(e.label)} (/${gu(e.max)})</option>`).join('')}</select></div>`) +
-      `<div class="row mb phone-only" role="group" aria-label="ગુણ ભરવાની રીત"><button class="btn sm ${one ? 'ghost' : ''}" data-act="marksMode" data-v="" aria-pressed="${!one}">આખું પત્રક</button><button class="btn sm ${one ? '' : 'ghost'}" data-act="marksMode" data-v="1" aria-pressed="${!!one}">એક વિષય</button></div>`;
-    if (one) { const sub = SUBJ5.includes(one) ? one : SUBJ5[0];
-      return head + `<section class="card"><div class="f"><label for="m1s">વિષય</label><select id="m1s" data-chg="marksSub">${SUBJ5.map(x => `<option ${x === sub ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select><div class="hint">આખી કૉલમ (દરેક લીટીમાં એક ગુણ) પહેલા ખાનામાં પેસ્ટ કરો — નીચે આપમેળે ભરાશે.</div></div>
-      <ol class="m1" id="m1">${rs.map(s => `<li><label for="m1-${s.id}"><span class="rn">${gu(s.roll)}</span> ${esc(shortName(s))}</label><input id="m1-${s.id}" type="text" inputmode="numeric" enterkeyhint="next" autocomplete="off" value="${mk[sub].byStudent[s.id] == null ? '' : gu(mk[sub].byStudent[s.id])}" data-chg="mark" data-s="${s.id}" data-sub="${esc(sub)}"><span class="xs muted" id="gr-${s.id}">/${gu(ex.max)}</span><span hidden id="tot-${s.id}"></span></li>`).join('')}</ol>${bar}</section>`; }
-    return head +
-      `<div class="tw"><table class="reg" id="mgrid"><thead><tr><th>રોલ · નામ</th>${SUBJ5.map(s => `<th class="num">${esc(s)}<br><span class="xs">/${gu(ex.max)}</span></th>`).join('')}<th class="num">કુલ</th><th>ગ્રેડ</th><th></th></tr></thead><tbody>${rs.map(s => { const r = resultOf(s.id, ex.id); return `<tr><td>${gu(s.roll)} · ${esc(shortName(s))}</td>${SUBJ5.map(sub => `<td class="num"><input type="text" inputmode="numeric" aria-label="${esc(shortName(s))} ${esc(sub)}" value="${mk[sub].byStudent[s.id] == null ? '' : gu(mk[sub].byStudent[s.id])}" data-chg="mark" data-s="${s.id}" data-sub="${esc(sub)}" style="width:62px;min-height:38px;text-align:right;padding:4px 8px"></td>`).join('')}<td class="num" id="tot-${s.id}">${gu(r.got)}</td><td id="gr-${s.id}"><b>${r.g}</b></td><td><button class="btn sm ghost" data-act="report" data-id="${s.id}">પત્રક</button></td></tr>`; }).join('')}</tbody></table></div>
-      ${bar}<p class="xs muted mt">ગ્રેડ પદ્ધતિ (ડેમો સેટિંગ, આચાર્ય બદલી શકે): ${S.settings.gradeBands.map(b => `${b.grade} ${gu(b.min)}–${gu(b.max)}`).join(' · ')}</p>`;
-  },
-  after() {
-    const m1 = $('#m1'); if (m1) {
-      m1.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); const ins = $$('input', m1); const nx = ins[ins.indexOf(e.target) + 1]; if (nx) nx.focus(); } });
-      m1.addEventListener('paste', e => { const t = (e.clipboardData || window.clipboardData).getData('text'); if (!/[\r\n]/.test(t)) return; e.preventDefault(); const vals = t.split(/\r?\n/).map(x => x.trim()).filter((x, i, a) => x !== '' || i < a.length - 1); const ins = $$('input', m1); let i = ins.indexOf(e.target); vals.forEach(v => { const el = ins[i++]; if (el) { el.value = v; CHG.mark(el, true); } }); marksFill(); toast(gu(Math.min(vals.length, ins.length)) + ' ગુણ ભરાયા', 'ok'); });
-    }
-    const g = $('#mgrid'); if (g) g.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); const ins = $$('input', g); const i = ins.indexOf(e.target); const cols = SUBJ5.length; const nx = ins[i + cols] || ins[(i % cols) + 1]; if (nx) nx.focus(); } }); }
-};
-CHG.marksEx = el => { UI.marksEx = el.value; rerender(); };
-CHG.marksSub = el => { UI.marksOne = el.value; rerender(); };
-ACT.marksMode = el => { UI.marksOne = el.dataset.v ? (SUBJ5.includes(UI.marksOne) ? UI.marksOne : SUBJ5[0]) : null; rerender(); };
-ACT.marksSave = () => { save(); marksFill(); toast('ગુણ સચવાયા (આ ઉપકરણમાં)', 'ok'); };
-function marksFill() { const ex = S.exams.find(e => e.id === UI.marksEx) || S.exams[1]; const mk = S.marks['5A'][ex.id]; const rs = roster('5A'); const el = $('#mfill'); if (el) el.innerHTML = `<b>ભર્યા ${gu(rs.filter(s => SUBJ5.every(sub => mk[sub].byStudent[s.id] != null)).length)}/${gu(rs.length)}</b> <span class="small muted">(બધા વિષય)</span>`; }
-CHG.mark = (el, quiet) => {
-  const ex = S.exams.find(e => e.id === UI.marksEx) || S.exams[1]; const raw = toAscii(el.value).trim(); const sid = el.dataset.s;
-  if (raw !== '' && (!/^\d{1,3}$/.test(raw) || +raw > ex.max)) { el.setAttribute('aria-invalid', 'true'); if (quiet !== true) toast(`૦ થી ${gu(ex.max)} વચ્ચે ગુણ લખો`, 'bad'); return; }
-  el.removeAttribute('aria-invalid'); S.marks['5A'][ex.id][el.dataset.sub].byStudent[sid] = raw === '' ? null : +raw; el.value = raw === '' ? '' : gu(raw); save();
-  if (UI.marksOne) { if (quiet !== true) marksFill(); return; }
-  const r = resultOf(sid, ex.id); $('#tot-' + sid).textContent = gu(r.got); $('#gr-' + sid).innerHTML = `<b>${r.g}</b>`; if (quiet !== true) marksFill();
-};
 VIEWS['teacher/register'] = {
   title: 'વર્ગ રજિસ્ટર', en: 'Class register',
   render() {
@@ -623,7 +589,7 @@ VIEWS['principal/grades'] = {
   title: 'ગ્રેડ પદ્ધતિ', en: 'Grade bands',
   render() {
     const b = S.settings.gradeBands;
-    return pageHead('ડેમો સેટિંગ', 'ગ્રેડ પદ્ધતિ (ડેમો સેટિંગ)', 'શાળા દ્વારા નક્કી કરેલ — સત્તાવાર નથી. ફેરફાર તરત તમામ પરિણામમાં લાગુ થાય છે.') + `<form class="card" data-form="bands" novalidate style="max-width:560px"><div class="tw"><table class="reg"><thead><tr><th>ગ્રેડ</th><th>થી (%)</th><th>સુધી (%)</th><th>અર્થ</th></tr></thead><tbody>${b.map((x, i) => `<tr><td><b>${x.grade}</b></td><td><input type="text" inputmode="numeric" name="min${i}" value="${gu(x.min)}" aria-label="${x.grade} થી" style="width:70px;min-height:38px"></td><td><input type="text" inputmode="numeric" name="max${i}" value="${gu(x.max)}" aria-label="${x.grade} સુધી" style="width:70px;min-height:38px"></td><td class="small muted">${GRADE_MEAN[x.grade]}</td></tr>`).join('')}</tbody></table></div><div id="banderr" class="err mt" role="alert"></div>
+    return pageHead('ડેમો સેટિંગ', 'ગ્રેડ પદ્ધતિ (ડેમો સેટિંગ)', L('જૂના ડેમો તથા નવા ડ્રાફ્ટ પર સેટિંગ લાગુ પડે છે; પ્રકાશિત સંસ્કરણ અચળ છે.','Applies to legacy demo results and new drafts; published versions stay fixed.')) + asReviewPanel() + `<form class="card" data-form="bands" novalidate style="max-width:560px"><div class="tw"><table class="reg"><thead><tr><th>ગ્રેડ</th><th>થી (%)</th><th>સુધી (%)</th><th>અર્થ</th></tr></thead><tbody>${b.map((x, i) => `<tr><td><b>${x.grade}</b></td><td><input type="text" inputmode="numeric" name="min${i}" value="${gu(x.min)}" aria-label="${x.grade} થી" style="width:70px;min-height:38px"></td><td><input type="text" inputmode="numeric" name="max${i}" value="${gu(x.max)}" aria-label="${x.grade} સુધી" style="width:70px;min-height:38px"></td><td class="small muted">${GRADE_MEAN[x.grade]}</td></tr>`).join('')}</tbody></table></div><div id="banderr" class="err mt" role="alert"></div>
     <div class="row mt"><button class="btn pri" type="submit">સાચવો</button><button class="btn ghost" type="button" data-act="bandsDefault">મૂળ સેટિંગ</button></div></form>` + `<section class="card mt" style="max-width:560px"><h2>${icon('lock')} સ્ટાફ સ્ક્રીન લૉક (ડેમો સેટિંગ)</h2><div class="f"><label for="lk-min">કોઈ ક્રિયા ન થાય તો લૉક થાય</label><select id="lk-min" data-chg="lockMin">${[1, 2, 5, 10].map(m => `<option value="${m}" ${lockMins() === m ? 'selected' : ''}>${gu(m)} મિનિટ${m === 5 ? ' (મૂળ)' : m === 1 ? ' (QA માટે)' : ''}</option>`).join('')}</select><div class="hint">લૉક પહેલાં ૬૦ સેકન્ડની ચેતવણી. વાલી અને વિદ્યાર્થી માટે આપમેળે લૉક નથી.</div></div></section>`;
   }
 };
@@ -634,7 +600,7 @@ FORMS.bands = (form, d) => {
   else if (nb[0].max !== 100 || nb[nb.length - 1].min !== 0) err = 'ગ્રેડ ૦ થી ૧૦૦ પૂરા આવરવા જોઈએ (A1 ૧૦૦ સુધી, E ૦ થી).';
   else for (let i = 1; i < nb.length; i++) if (nb[i].max !== nb[i - 1].min - 1) { err = `${nb[i - 1].grade} અને ${nb[i].grade} વચ્ચે ગાબડું કે ઓવરલેપ છે.`; break; }
   if (err) { $('#banderr').textContent = err; return; }
-  if(!principalWrite(() => { S.settings.gradeBands = nb; log('settings.grades', 'ગ્રેડ પદ્ધતિ બદલી', ''); }))return; rerender(); toast('ગ્રેડ પદ્ધતિ સચવાઈ — પરિણામ ફરી ગણાયાં', 'ok');
+  if(!principalWrite(() => { S.settings.gradeBands = nb; log('settings.grades', 'ગ્રેડ પદ્ધતિ બદલી', ''); }))return; rerender(); toast(L('ગ્રેડ પદ્ધતિ સચવાઈ','Grade bands saved'), 'ok');
 };
 ACT.bandsDefault=()=>{if(principalScope('principal/grades')&&principalWrite(()=>{S.settings.gradeBands=DEFAULT_BANDS.map(b=>({...b}));log('settings.grades','ગ્રેડ પદ્ધતિ મૂળ સેટિંગ પર','');}))rerender();};
 

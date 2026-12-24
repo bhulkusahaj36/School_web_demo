@@ -1012,7 +1012,9 @@ const HOUSE_KEYS=Object.keys(HOUSES);
 function houseOf(s){if(!s)return null;if(s.house&&HOUSES[s.house])return s.house;let h=0;String(s.id).split('').forEach(c=>{h=(h*31+c.charCodeAt(0))>>>0;});return HOUSE_KEYS[h%4];}
 function houseCrest(k,size=40){const H=HOUSES[k];return`<svg width="${size}" height="${size}" viewBox="0 0 40 48" aria-hidden="true"><path d="M4 4h32v24c0 10-8 15-16 18C12 43 4 38 4 28z" fill="var(--${H.col}-wash)" stroke="var(--${H.col})" stroke-width="1.6"/><path d="${H.crest}" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;}
 const KEY = 'anandvan.v1', SKEY = 'anandvan.session', VERSION = 3, STORE_V = 2; /* key name kept; v bumps per release (D7) */
-let S=null,storageOK=true;
+let S=null,storageOK=true,storeRaw=null;
+const readStoreRaw=()=>localStorage.getItem(KEY);
+
 function makeEvents(ay){
 const n=ay+1;
 return[
@@ -1279,8 +1281,8 @@ function saveSession() { try { localStorage.setItem(SKEY, JSON.stringify(Object.
 /* V11-01: v:2 is used as is; a valid v:1 store is migrated (never re-seeded); anything else re-seeds v:2. */
 function load(){
 let raw=null,o=null;
-  try { raw = localStorage.getItem(KEY); } catch (e) { storageOK = false; }
-  if(raw){try{o=JSON.parse(raw);}catch(e){o=null;}}
+try{raw=readStoreRaw();storeRaw=raw;}catch(e){storageOK=false;}
+if(raw){try{o=JSON.parse(raw);}catch(e){o=null;}}
 const valid=x=>x&&typeof x==='object'&&x.meta&&Array.isArray(x.students)&&x.students.length&&x.feeLedger;
 let fresh=true;
 if(valid(o)&&o.v===STORE_V){S=o;fresh=false;try{seedV2Extras(S);}catch(e){}}
@@ -1290,7 +1292,7 @@ migrateAttendance(S);
 memOnly=!save()&&raw===null;
 simulateOthersToday();
 }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); if (!storageOK) { storageOK = true; memOnly = false; if (typeof renderStorageWarn === 'function' && document.getElementById('swarn')) renderStorageWarn(); } return true; } catch (e) { if (storageOK) { storageOK = false; if (typeof renderStorageWarn === 'function' && document.getElementById('swarn')) renderStorageWarn(); } return false; } }
+function save() { try { const raw=JSON.stringify(S); localStorage.setItem(KEY, raw); storeRaw=raw; if (!storageOK) { storageOK = true; memOnly = false; if (typeof renderStorageWarn === 'function' && document.getElementById('swarn')) renderStorageWarn(); } return true; } catch (e) { if (storageOK) { storageOK = false; if (typeof renderStorageWarn === 'function' && document.getElementById('swarn')) renderStorageWarn(); } return false; } }
 function resetData(){const before=S;S=seed();simulateOthersToday();if(!save()&&!memOnly){S=before;return false;}UI.att=null;UI.attDraftSaved=true;tourSnapDrop();return true;}
 function simulateOthersToday(){
 const T=today();if(!isSchoolDay(T))return;const R=rng(+T.replace(/-/g,''));
@@ -1522,7 +1524,7 @@ names.forEach(x=>{by[5].count++;by[5].amount+=x.overdue;});
 return{by,names};
 }
 function grade(p){const b=S.settings.gradeBands.find(b=>p>=b.min&&p<=b.max+.999);return b?b.grade:'E';}
-function resultOf(sid,exId){const ex=S.exams.find(e=>e.id===exId);const m=(S.marks['5A']||{})[exId]||{};let got=0,max=0;const subs=SUBJ5.map(sub=>{const r=m[sub];const v=r?r.byStudent[sid]:null;if(v!=null&&v!==''){got+=+v;max+=r.max;}return{sub,v,max:r?r.max:ex.max,g:v!=null&&v!==''?grade(v*100/(r?r.max:ex.max)):'—'};});const p=max?got*100/max:0;return{subs,got,max,pct:p,g:grade(p)};}
+function resultOf(sid,exId){return assessmentResult(sid,exId);}
 function canSee(n,role){
 if(role==='principal')return true;
 if(!n.audience.includes(role))return false;
@@ -1569,7 +1571,7 @@ visitor:[['','મુખ્ય પૃષ્ઠ','Home','home'],['notices','સૂ
 student:[['student','મારો દિવસ','My day','sun','today'],['student/games','રમતો','Games','game','today'],['student/notices','સૂચનાઓ','Notices','bell','today'],['student/homework','ગૃહકાર્ય','Homework','book','acad'],['student/results','પરિણામ','Results','star','acad'],['student/calendar','કેલેન્ડર','Calendar','cal','acad']],
 parent:[['parent','આજે','Today','sun','today'],['parent/notices','સૂચનાઓ','Notices','bell','today'],['parent/calendar','કેલેન્ડર','Calendar','cal','today'],['parent/attendance','હાજરી','Attendance','cal','acad'],['parent/homework','ગૃહકાર્ય','Homework','book','acad'],['parent/results','પરિણામ','Results','star','acad'],['parent/fees','ફી','Fees','rupee','office'],['parent/leave','રજા અરજી','Leave request','door','office'],['parent/van','સ્કૂલ વાન','School van','bus','office'],['parent/consent','મારી મંજૂરીઓ','My consents','shield','set'],['parent/mydata','મારી માહિતી','My data','file','set']],
 teacher:[['teacher','હાજરી','Attendance','check','today'],['teacher/notices','સૂચનાઓ','Notices','bell','today'],['teacher/calendar','કેલેન્ડર','Calendar','cal','today'],['teacher/leaves','રજા અરજીઓ','Leave requests','door','acad'],['teacher/homework','ગૃહકાર્ય','Homework','book','acad'],['teacher/marks','ગુણ અને પરિણામ','Marks & results','grade','acad'],['teacher/register','વર્ગ રજિસ્ટર','Class register','list','acad'],['teacher/timetable','સમયપત્રક','Timetable','cal','acad'],['teacher/myatt','મારી હાજરી','My attendance','clock','staff'],['teacher/staffleave','રજા અને અવેજી','Leave & substitution','door','staff']],
-principal:[['principal','આજની ઝલક','Today at a glance','chart','today'],['principal/approvals','મંજૂરીઓ','Approvals','check','today'],['principal/notices','સૂચનાઓ','Notices','bell','today'],['principal/calendar','કેલેન્ડર','Calendar','cal','today'],['principal/grades','ગ્રેડ પદ્ધતિ','Grade bands','grade','acad'],['principal/timetable','સમયપત્રક','Timetable','cal','acad'],['principal/admissions','પ્રવેશ મંજૂરી','Admissions','form','office'],['principal/forecast','આવક અંદાજ','Forecast','chart','office'],['principal/sms','SMS અને લોગ','SMS & log','sms','office'],['principal/staff','સ્ટાફ','Staff','users','staff'],['principal/staffatt','કર્મચારી હાજરી','Staff attendance','clock','staff'],['principal/leaveq','રજા અને અવેજી','Leave & substitution','door','staff'],['principal/audit','ઓડિટ લોગ','Audit log','eyeOff','set']],
+principal:[['principal','આજની ઝલક','Today at a glance','chart','today'],['principal/approvals','મંજૂરીઓ','Approvals','check','today'],['principal/notices','સૂચનાઓ','Notices','bell','today'],['principal/calendar','કેલેન્ડર','Calendar','cal','today'],['principal/grades','ગુણપત્રક સમીક્ષા','Assessment review','grade','acad'],['principal/timetable','સમયપત્રક','Timetable','cal','acad'],['principal/admissions','પ્રવેશ મંજૂરી','Admissions','form','office'],['principal/forecast','આવક અંદાજ','Forecast','chart','office'],['principal/sms','SMS અને લોગ','SMS & log','sms','office'],['principal/staff','સ્ટાફ','Staff','users','staff'],['principal/staffatt','કર્મચારી હાજરી','Staff attendance','clock','staff'],['principal/leaveq','રજા અને અવેજી','Leave & substitution','door','staff'],['principal/audit','ઓડિટ લોગ','Audit log','eyeOff','set']],
 trustee:[['trustee','નાણાકીય ઝલક','Finance overview','chart','today'],['trustee/notices','સૂચનાઓ','Notices','bell','today'],['trustee/calendar','કેલેન્ડર','Calendar','cal','today'],['trustee/forecast','આવક અંદાજ (ડેમો)','Forecast (demo)','chart','office'],['trustee/defaulters','બાકીદારો','Fees overdue','list','office'],['trustee/rte','RTE વળતર','RTE','file','office'],['trustee/enrolment','સંખ્યા અને દાન','Enrolment & donations','users','office'],['trustee/hiring','ભરતી મંજૂરી','Hiring approval','brief','staff']],
 clerk:[['clerk','પ્રવેશ','Admissions','form','today'],['clerk/calendar','કેલેન્ડર','Calendar','cal','today'],['clerk/fees','ફી કાઉન્ટર','Fee counter','rupee','office'],['clerk/receipts','રોજમેળ','Day book','ledger','office'],['clerk/register','રજિસ્ટર','Register','list','office'],['clerk/certs','પ્રમાણપત્ર','Certificates','file','office'],['clerk/udise','UDISE+','UDISE+','download','office'],['clerk/rte','RTE','RTE','card','office'],['clerk/concessions','ફી રાહત','Concessions','pen','office'],['clerk/hiring','ભરતી ચકાસણી','Hiring documents','brief','staff'],['clerk/staffatt','કર્મચારી હાજરી','Staff attendance','clock','staff'],['clerk/privacy','ગોપનીયતા વિનંતીઓ','Privacy requests','shield','set']],
 };
@@ -2602,7 +2604,7 @@ const CONSENT_GU={health:'આરોગ્ય માહિતી (એલર્જ
 const consentOn=(sid,k)=>!!(S.consents&&S.consents[sid]&&S.consents[sid].items[k]&&S.consents[sid].items[k].granted);
 const healthOf=sid=>consentOn(sid,'health')?(S.health||{})[sid]||null:null;
 function mydataDoc(sid){
-const s=stu(sid);const[a]=monthRange(0);const st=attStats(s.id,a);const ds=dueSummary(s.id);const h=healthOf(sid);const ex=S.exams.filter(e=>resultOf(sid,e.id).got>0).slice(-1)[0];const res=ex&&resultOf(sid,ex.id);
+const s=stu(sid);const[a]=monthRange(0);const st=attStats(s.id,a);const ds=dueSummary(s.id);const h=healthOf(sid);const ex=S.exams.filter(e=>resultOf(sid,e.id).scored>0).slice(-1)[0];const res=ex&&resultOf(sid,ex.id);
 const seen=(S.audit||[]).filter(x=>x.recordId===sid&&['view','reveal','print','export'].includes(x.action)&&x.role!=='parent').slice(0,12);
 const R=(k,v)=>`<tr><td style="width:42%">${k}</td><td>${v}</td></tr>`;
 const G=(t,rows)=>`<h3>${t}</h3><table><tbody>${rows}</tbody></table>`;
@@ -2796,22 +2798,23 @@ ACT.receipt=el=>showReceipt(el.dataset.no);
 ACT.printReceipt=el=>{const p=S.payments.find(x=>x.receiptNo===el.dataset.no);if(!p)return;printDoc(receiptDoc(p));p.printCount++;audit('print','receipt',p.studentId,{note:p.receiptNo});save();};
 function reportDoc(sid){
 const s=stu(sid);const a=attStats(sid);
-const rows=SUBJ5.map((sub,i)=>{const r1=resultOf(sid,'UT1').subs[i],r2=resultOf(sid,'SEM1').subs[i];return`<tr><td>${esc(sub)}</td><td class="num">${r1.v==null?'—':gu(r1.v)+'/'+gu(r1.max)}</td><td>${r1.g}</td><td class="num">${r2.v==null?'—':gu(r2.v)+'/'+gu(r2.max)}</td><td>${r2.g}</td></tr>`;}).join('');
+const rows=SUBJ5.map((sub,i)=>{const r1=resultOf(sid,'UT1').subs[i],r2=resultOf(sid,'SEM1').subs[i];return`<tr><td>${esc(sub)}</td><td class="num">${asMark(r1.status,r1.max)}</td><td>${r1.g}</td><td class="num">${asMark(r2.status,r2.max)}</td><td>${r2.g}</td></tr>`;}).join('');
 const t1=resultOf(sid,'UT1'),t2=resultOf(sid,'SEM1');
 return`<div class="doc">${wm()}<div class="dh"><b>${esc(brandName())}</b><div class="small">${esc(S.school.address)}</div><h3 style="margin-top:6px">પ્રગતિ પત્રક — ${gu(AYS())}</h3></div>
   <table><tbody><tr><td>નામ</td><td><b>${esc(fullName(s))}</b></td><td>ધોરણ</td><td>${secLabel(s.sectionId)}</td></tr><tr><td>GR નં.</td><td>${gu(s.gr)}</td><td>રોલ</td><td>${gu(s.roll)}</td></tr><tr><td>હાજરી</td><td colspan="3">${gu(a.P)} / ${gu(a.n)} દિવસ (${gu(a.pct)}%)</td></tr></tbody></table>
-  <table style="margin-top:8px"><thead><tr><th>વિષય</th><th class="num">એકમ કસોટી–૧</th><th>ગ્રેડ</th><th class="num">પ્રથમ સત્રાંત</th><th>ગ્રેડ</th></tr></thead><tbody>${rows}<tr><th>કુલ</th><th class="num">${gu(t1.got)}/${gu(t1.max)}</th><th>${t1.g}</th><th class="num">${gu(t2.got)}/${gu(t2.max)}</th><th>${t2.g}</th></tr></tbody></table>
+  <table style="margin-top:8px"><thead><tr><th>વિષય</th><th class="num">એકમ કસોટી–૧</th><th>ગ્રેડ</th><th class="num">પ્રથમ સત્રાંત</th><th>ગ્રેડ</th></tr></thead><tbody>${rows}<tr><th>કુલ</th><th class="num">${asTotal(t1)}</th><th>${t1.g}</th><th class="num">${asTotal(t2)}</th><th>${t2.g}</th></tr></tbody></table>
   <p style="margin:8px 0 0"><b>શિક્ષકની નોંધ:</b> ${esc(S.remarks[sid]||'નિયમિત અભ્યાસ ચાલુ રાખે.')}</p>
-  <p class="small" style="margin:6px 0 0">ગ્રેડ પદ્ધતિ (શાળા દ્વારા નક્કી, ડેમો સેટિંગ): ${S.settings.gradeBands.map(b=>`${b.grade} ${gu(b.min)}–${gu(b.max)}`).join(' · ')}</p>
+  <p class="small">${esc(asSource(t1))} · ${esc(asCoverage(t1))} | ${esc(asSource(t2))} · ${esc(asCoverage(t2))}</p>
   <div class="sig"><div>વર્ગશિક્ષક</div><div>વાલીની સહી</div><div>આચાર્ય</div></div><p class="fine">ડેમો પ્રગતિ પત્રક — કાલ્પનિક</p></div>`;
 }
-ACT.report=el=>{const sid=el.dataset.id;const s=stu(sid);if(!canMe('marks',s))return;openDlg('પ્રગતિ પત્રક',`<div class="preview">${reportDoc(sid)}</div>`,`<button class="btn ghost" data-act="closeDlg">બંધ કરો</button><button class="btn pri" data-act="printReport" data-id="${sid}">${icon('print')} છાપો</button>`,{wide:true});};
-ACT.printReport=el=>{const sid=el.dataset.id;const run=()=>printDoc(reportDoc(sid));if(SES.role==='parent'||SES.role==='student')run();else{closeDlg();guardedExport('પ્રગતિ પત્રક',run,{action:'print',entity:'reportCard',recordId:sid});}};
+const reportAccess=sid=>!(LOCK.locked&&isStaff())&&!RESUME&&({parent:'parent/results',student:'student/results',teacher:'teacher/marks',principal:'principal/grades'}[SES.role]===route().path)&&stu(sid)?.sectionId==='5A'&&canMe('marks',stu(sid));
+ACT.report=el=>{const sid=el.dataset.id;if(!reportAccess(sid))return;openDlg('પ્રગતિ પત્રક',`<div class="preview">${reportDoc(sid)}</div>`,`<button class="btn ghost" data-act="closeDlg">બંધ કરો</button><button class="btn pri" data-act="printReport" data-id="${esc(sid)}">${icon('print')} છાપો</button>`,{wide:true});};
+ACT.printReport=el=>{const sid=el.dataset.id,role=SES.role,path=route().path;if(!reportAccess(sid))return;const run=()=>{if(role===SES.role&&path===route().path&&reportAccess(sid))printDoc(reportDoc(sid));};if(role==='parent'||role==='student')run();else{closeDlg();guardedExport('પ્રગતિ પત્રક',run,{action:'print',entity:'reportCard',recordId:sid});}};
 function resultsHtml(sid,withRemark){
 const ex=S.exams.map(e=>({e,r:resultOf(sid,e.id)}));
 const W=320,H=150,bw=22;
-const bars=SUBJ5.map((sub,i)=>ex.map((x,j)=>{const v=x.r.subs[i].v;const p=v==null?0:v*100/x.r.subs[i].max;const h=p*1.1;const xx=20+i*60+j*(bw+2);return`<rect x="${xx}" y="${130-h}" width="${bw}" height="${h}" rx="3" fill="${j?'var(--accent)':'var(--rule-strong)'}"><title>${esc(sub)} ${x.e.label}: ${gu(Math.round(p))}%</title></rect><text x="${xx+bw/2}" y="${126-h}" text-anchor="middle" font-size="9">${gu(Math.round(p))}</text>`;}).join('')+`<text x="${20+i*60+bw}" y="145" text-anchor="middle">${esc(sub)}</text>`).join('');
-return`<div class="g2">${ex.map(({e,r})=>`<section class="card"><div class="card-h"><h2>${esc(e.label)}</h2><span class="chip acc">ગ્રેડ ${r.g}</span></div><div class="tw"><table class="reg"><thead><tr><th>વિષય</th><th class="num">ગુણ</th><th>ગ્રેડ</th></tr></thead><tbody>${r.subs.map(x=>`<tr><td>${esc(x.sub)}</td><td class="num">${x.v==null?'—':gu(x.v)+' / '+gu(x.max)}</td><td>${x.g} <span class="xs muted">${esc(GRADE_MEAN[x.g]||'')}</span></td></tr>`).join('')}</tbody><tfoot><tr><td>કુલ</td><td class="num">${gu(r.got)} / ${gu(r.max)}</td><td>${gu(Math.round(r.pct))}%</td></tr></tfoot></table></div></section>`).join('')}
+const bars=SUBJ5.map((sub,i)=>ex.map((x,j)=>{const v=x.r.subs[i].v;if(v==null)return'';const p=v*100/x.r.subs[i].max;const h=p*1.1;const xx=20+i*60+j*(bw+2);return`<rect x="${xx}" y="${130-h}" width="${bw}" height="${h}" rx="3" fill="${j?'var(--accent)':'var(--rule-strong)'}"><title>${esc(sub)} ${x.e.label}: ${gu(Math.round(p))}%</title></rect><text x="${xx+bw/2}" y="${126-h}" text-anchor="middle" font-size="9">${gu(Math.round(p))}</text>`;}).join('')+`<text x="${20+i*60+bw}" y="145" text-anchor="middle">${esc(sub)}</text>`).join('');
+return`<div class="g2">${ex.map(({e,r})=>`<section class="card"><div class="card-h"><h2>${esc(e.label)}</h2><span class="chip acc">ગ્રેડ ${r.g}</span></div><div class="tw"><table class="reg"><thead><tr><th>વિષય</th><th class="num">ગુણ</th><th>ગ્રેડ</th></tr></thead><tbody>${r.subs.map(x=>`<tr><td>${esc(x.sub)}</td><td class="num">${asMark(x.status,x.max)}</td><td>${x.g} <span class="xs muted">${esc(GRADE_MEAN[x.g]||'')}</span></td></tr>`).join('')}</tbody><tfoot><tr><td>કુલ</td><td class="num">${asTotal(r)}</td><td>${r.pct===null?'—':gu(Math.round(r.pct))+'%'}</td></tr></tfoot></table></div><p class="small muted">${esc(asSource(r))} · ${esc(asCoverage(r))}</p></section>`).join('')}
   <section class="card span2"><div class="card-h"><h2>વિષય પ્રમાણે ટકા</h2><span class="legend"><span><i style="background:var(--rule-strong)"></i>એકમ કસોટી–૧</span><span><i style="background:var(--accent)"></i>પ્રથમ સત્રાંત</span></span></div><div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="વિષય પ્રમાણે ટકાનો આલેખ"><line x1="10" y1="130" x2="${W-4}" y2="130" stroke="var(--rule-strong)"/>${bars}</svg></div>
   ${withRemark?`<div class="note mt"><b>શિક્ષકની નોંધ:</b> ${esc(S.remarks[sid]||'નિયમિત અભ્યાસ ચાલુ રાખે.')}</div>`:''}<p class="xs muted mt mb0">ગ્રેડ પદ્ધતિ શાળા દ્વારા નક્કી કરેલ છે (ડેમો સેટિંગ) — સત્તાવાર નથી.</p></section></div>`;
 }
@@ -3528,40 +3531,6 @@ toast('ગૃહકાર્ય ૫-અના વિદ્યાર્થીઓ 
 };
 ACT.hwEdit=el=>{const h=S.homework.find(x=>x.id===el.dataset.id);openDlg('ગૃહકાર્ય સુધારો',hwForm(h).replace('class="card"','class=""'));};
 ACT.hwDel=el=>confirmDlg('ગૃહકાર્ય કાઢી નાખવું?','વિદ્યાર્થીઓ અને વાલીઓની યાદીમાંથી પણ નીકળી જશે.','કાઢી નાખો',()=>commit(()=>{S.homework=S.homework.filter(h=>h.id!==el.dataset.id);log('homework.delete','ગૃહકાર્ય કાઢ્યું',el.dataset.id);}),true);
-VIEWS['teacher/marks']={
-title:'ગુણ અને પરિણામ',en:'Marks & results',
-render(){
-const ex=S.exams.find(e=>e.id===UI.marksEx)||S.exams[1];const rs=roster('5A');const mk=S.marks['5A'][ex.id];
-const one=UI.marksOne;const filled=rs.filter(s=>SUBJ5.every(sub=>mk[sub].byStudent[s.id]!=null)).length;
-const bar=`<div class="act-bar"><span role="status" aria-live="polite" id="mfill"><b>ભર્યા ${gu(filled)}/${gu(rs.length)}</b> <span class="small muted">(બધા વિષય)</span></span><button class="btn pri" data-act="marksSave">${icon('check')} સાચવો</button></div>`;
-const head=pageHead('ધો. ૫-અ','ગુણપત્રક','Tab / Enter થી આગળ વધો. ગ્રેડ આપમેળે ગણાય છે.',`<div class="f" style="min-width:220px"><label for="mx">પરીક્ષા</label><select id="mx" data-chg="marksEx">${S.exams.map(e=>`<option value="${e.id}" ${e.id===ex.id?'selected':''}>${esc(e.label)} (/${gu(e.max)})</option>`).join('')}</select></div>`)+
-`<div class="row mb phone-only" role="group" aria-label="ગુણ ભરવાની રીત"><button class="btn sm ${one?'ghost':''}" data-act="marksMode" data-v="" aria-pressed="${!one}">આખું પત્રક</button><button class="btn sm ${one?'':'ghost'}" data-act="marksMode" data-v="1" aria-pressed="${!!one}">એક વિષય</button></div>`;
-if(one){const sub=SUBJ5.includes(one)?one:SUBJ5[0];
-return head+`<section class="card"><div class="f"><label for="m1s">વિષય</label><select id="m1s" data-chg="marksSub">${SUBJ5.map(x=>`<option ${x===sub?'selected':''}>${esc(x)}</option>`).join('')}</select><div class="hint">આખી કૉલમ (દરેક લીટીમાં એક ગુણ) પહેલા ખાનામાં પેસ્ટ કરો — નીચે આપમેળે ભરાશે.</div></div>
-      <ol class="m1" id="m1">${rs.map(s=>`<li><label for="m1-${s.id}"><span class="rn">${gu(s.roll)}</span> ${esc(shortName(s))}</label><input id="m1-${s.id}" type="text" inputmode="numeric" enterkeyhint="next" autocomplete="off" value="${mk[sub].byStudent[s.id]==null?'':gu(mk[sub].byStudent[s.id])}" data-chg="mark" data-s="${s.id}" data-sub="${esc(sub)}"><span class="xs muted" id="gr-${s.id}">/${gu(ex.max)}</span><span hidden id="tot-${s.id}"></span></li>`).join('')}</ol>${bar}</section>`;}
-return head+
-`<div class="tw"><table class="reg" id="mgrid"><thead><tr><th>રોલ · નામ</th>${SUBJ5.map(s=>`<th class="num">${esc(s)}<br><span class="xs">/${gu(ex.max)}</span></th>`).join('')}<th class="num">કુલ</th><th>ગ્રેડ</th><th></th></tr></thead><tbody>${rs.map(s=>{const r=resultOf(s.id,ex.id);return`<tr><td>${gu(s.roll)} · ${esc(shortName(s))}</td>${SUBJ5.map(sub=>`<td class="num"><input type="text" inputmode="numeric" aria-label="${esc(shortName(s))} ${esc(sub)}" value="${mk[sub].byStudent[s.id]==null?'':gu(mk[sub].byStudent[s.id])}" data-chg="mark" data-s="${s.id}" data-sub="${esc(sub)}" style="width:62px;min-height:38px;text-align:right;padding:4px 8px"></td>`).join('')}<td class="num" id="tot-${s.id}">${gu(r.got)}</td><td id="gr-${s.id}"><b>${r.g}</b></td><td><button class="btn sm ghost" data-act="report" data-id="${s.id}">પત્રક</button></td></tr>`;}).join('')}</tbody></table></div>
-      ${bar}<p class="xs muted mt">ગ્રેડ પદ્ધતિ (ડેમો સેટિંગ, આચાર્ય બદલી શકે): ${S.settings.gradeBands.map(b=>`${b.grade} ${gu(b.min)}–${gu(b.max)}`).join(' · ')}</p>`;
-},
-after(){
-const m1=$('#m1');if(m1){
-m1.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();const ins=$$('input',m1);const nx=ins[ins.indexOf(e.target)+1];if(nx)nx.focus();}});
-m1.addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData).getData('text');if(!/[\r\n]/.test(t))return;e.preventDefault();const vals=t.split(/\r?\n/).map(x=>x.trim()).filter((x,i,a)=>x!==''||i<a.length-1);const ins=$$('input',m1);let i=ins.indexOf(e.target);vals.forEach(v=>{const el=ins[i++];if(el){el.value=v;CHG.mark(el,true);}});marksFill();toast(gu(Math.min(vals.length,ins.length))+' ગુણ ભરાયા','ok');});
-}
-const g=$('#mgrid');if(g)g.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();const ins=$$('input',g);const i=ins.indexOf(e.target);const cols=SUBJ5.length;const nx=ins[i+cols]||ins[(i%cols)+1];if(nx)nx.focus();}});}
-};
-CHG.marksEx=el=>{UI.marksEx=el.value;rerender();};
-CHG.marksSub=el=>{UI.marksOne=el.value;rerender();};
-ACT.marksMode=el=>{UI.marksOne=el.dataset.v?(SUBJ5.includes(UI.marksOne)?UI.marksOne:SUBJ5[0]):null;rerender();};
-ACT.marksSave=()=>{save();marksFill();toast('ગુણ સચવાયા (આ ઉપકરણમાં)','ok');};
-function marksFill(){const ex=S.exams.find(e=>e.id===UI.marksEx)||S.exams[1];const mk=S.marks['5A'][ex.id];const rs=roster('5A');const el=$('#mfill');if(el)el.innerHTML=`<b>ભર્યા ${gu(rs.filter(s=>SUBJ5.every(sub=>mk[sub].byStudent[s.id]!=null)).length)}/${gu(rs.length)}</b> <span class="small muted">(બધા વિષય)</span>`;}
-CHG.mark=(el,quiet)=>{
-const ex=S.exams.find(e=>e.id===UI.marksEx)||S.exams[1];const raw=toAscii(el.value).trim();const sid=el.dataset.s;
-if(raw!==''&&(!/^\d{1,3}$/.test(raw)||+raw>ex.max)){el.setAttribute('aria-invalid','true');if(quiet!==true)toast(`૦ થી ${gu(ex.max)} વચ્ચે ગુણ લખો`,'bad');return;}
-el.removeAttribute('aria-invalid');S.marks['5A'][ex.id][el.dataset.sub].byStudent[sid]=raw===''?null:+raw;el.value=raw===''?'':gu(raw);save();
-if(UI.marksOne){if(quiet!==true)marksFill();return;}
-const r=resultOf(sid,ex.id);$('#tot-'+sid).textContent=gu(r.got);$('#gr-'+sid).innerHTML=`<b>${r.g}</b>`;if(quiet!==true)marksFill();
-};
 VIEWS['teacher/register']={
 title:'વર્ગ રજિસ્ટર',en:'Class register',
 render(){
@@ -3815,7 +3784,7 @@ VIEWS['principal/grades']={
 title:'ગ્રેડ પદ્ધતિ',en:'Grade bands',
 render(){
 const b=S.settings.gradeBands;
-return pageHead('ડેમો સેટિંગ','ગ્રેડ પદ્ધતિ (ડેમો સેટિંગ)','શાળા દ્વારા નક્કી કરેલ — સત્તાવાર નથી. ફેરફાર તરત તમામ પરિણામમાં લાગુ થાય છે.')+`<form class="card" data-form="bands" novalidate style="max-width:560px"><div class="tw"><table class="reg"><thead><tr><th>ગ્રેડ</th><th>થી (%)</th><th>સુધી (%)</th><th>અર્થ</th></tr></thead><tbody>${b.map((x,i)=>`<tr><td><b>${x.grade}</b></td><td><input type="text" inputmode="numeric" name="min${i}" value="${gu(x.min)}" aria-label="${x.grade} થી" style="width:70px;min-height:38px"></td><td><input type="text" inputmode="numeric" name="max${i}" value="${gu(x.max)}" aria-label="${x.grade} સુધી" style="width:70px;min-height:38px"></td><td class="small muted">${GRADE_MEAN[x.grade]}</td></tr>`).join('')}</tbody></table></div><div id="banderr" class="err mt" role="alert"></div>
+return pageHead('ડેમો સેટિંગ','ગ્રેડ પદ્ધતિ (ડેમો સેટિંગ)',L('જૂના ડેમો તથા નવા ડ્રાફ્ટ પર સેટિંગ લાગુ પડે છે; પ્રકાશિત સંસ્કરણ અચળ છે.','Applies to legacy demo results and new drafts; published versions stay fixed.'))+asReviewPanel()+`<form class="card" data-form="bands" novalidate style="max-width:560px"><div class="tw"><table class="reg"><thead><tr><th>ગ્રેડ</th><th>થી (%)</th><th>સુધી (%)</th><th>અર્થ</th></tr></thead><tbody>${b.map((x,i)=>`<tr><td><b>${x.grade}</b></td><td><input type="text" inputmode="numeric" name="min${i}" value="${gu(x.min)}" aria-label="${x.grade} થી" style="width:70px;min-height:38px"></td><td><input type="text" inputmode="numeric" name="max${i}" value="${gu(x.max)}" aria-label="${x.grade} સુધી" style="width:70px;min-height:38px"></td><td class="small muted">${GRADE_MEAN[x.grade]}</td></tr>`).join('')}</tbody></table></div><div id="banderr" class="err mt" role="alert"></div>
     <div class="row mt"><button class="btn pri" type="submit">સાચવો</button><button class="btn ghost" type="button" data-act="bandsDefault">મૂળ સેટિંગ</button></div></form>`+`<section class="card mt" style="max-width:560px"><h2>${icon('lock')} સ્ટાફ સ્ક્રીન લૉક (ડેમો સેટિંગ)</h2><div class="f"><label for="lk-min">કોઈ ક્રિયા ન થાય તો લૉક થાય</label><select id="lk-min" data-chg="lockMin">${[1,2,5,10].map(m=>`<option value="${m}" ${lockMins()===m?'selected':''}>${gu(m)} મિનિટ${m===5?' (મૂળ)':m===1?' (QA માટે)':''}</option>`).join('')}</select><div class="hint">લૉક પહેલાં ૬૦ સેકન્ડની ચેતવણી. વાલી અને વિદ્યાર્થી માટે આપમેળે લૉક નથી.</div></div></section>`;
 }
 };
@@ -3826,7 +3795,7 @@ let err='';if(nb.some(x=>!Number.isInteger(x.min)||!Number.isInteger(x.max)||x.m
 else if(nb[0].max!==100||nb[nb.length-1].min!==0)err='ગ્રેડ ૦ થી ૧૦૦ પૂરા આવરવા જોઈએ (A1 ૧૦૦ સુધી, E ૦ થી).';
 else for(let i=1;i<nb.length;i++)if(nb[i].max!==nb[i-1].min-1){err=`${nb[i-1].grade} અને ${nb[i].grade} વચ્ચે ગાબડું કે ઓવરલેપ છે.`;break;}
 if(err){$('#banderr').textContent=err;return;}
-if(!principalWrite(()=>{S.settings.gradeBands=nb;log('settings.grades','ગ્રેડ પદ્ધતિ બદલી','');}))return;rerender();toast('ગ્રેડ પદ્ધતિ સચવાઈ — પરિણામ ફરી ગણાયાં','ok');
+if(!principalWrite(()=>{S.settings.gradeBands=nb;log('settings.grades','ગ્રેડ પદ્ધતિ બદલી','');}))return;rerender();toast(L('ગ્રેડ પદ્ધતિ સચવાઈ','Grade bands saved'),'ok');
 };
 ACT.bandsDefault=()=>{if(principalScope('principal/grades')&&principalWrite(()=>{S.settings.gradeBands=DEFAULT_BANDS.map(b=>({...b}));log('settings.grades','ગ્રેડ પદ્ધતિ મૂળ સેટિંગ પર','');}))rerender();};
 VIEWS['principal/sms']={
@@ -4594,6 +4563,180 @@ const tiles=`<a class="kpi ok" href="#/principal/staffatt"><div class="k">${L('�
 return html.replace('<div class="kpis">','<div class="kpis">'+tiles);
 };
 })();
+const asExam=id=>['UT1','SEM1'].includes(id)&&S.exams.find(e=>e.id===id);
+const asRec=id=>asExam(id)&&Object.hasOwn(S.assessments||{},id)?S.assessments[id]:undefined;
+const asScope=role=>SES.role===role&&!LOCK.locked&&!RESUME&&route().path===(role==='teacher'?'teacher/marks':'principal/grades')&&S.sections.some(s=>s.id==='5A'&&s.detailed&&s.classTeacherId===ME.teacher);
+const asIDs=()=>roster('5A').map(s=>s.id);
+const asMap=()=>S.assessments===undefined||S.assessments&&typeof S.assessments==='object'&&!Array.isArray(S.assessments);
+const asCopy=x=>JSON.parse(JSON.stringify(x));
+const asEqual=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const asMax=n=>Number.isInteger(n)&&n>0&&n<=1000;
+const asValue=(v,max)=>v===null||v==='A'||v==='E'||(Number.isInteger(v)&&v>=0&&v<=max);
+const asLabel=v=>v==='A'?L('ગેરહાજર','Absent'):v==='E'?L('માફ','Excused'):L('બાકી','Missing');
+const asMark=(v,max)=>Number.isInteger(v)?gu(v)+'/'+gu(max):asLabel(v);
+function asBands(b){
+return Array.isArray(b)&&b.length===DEFAULT_BANDS.length&&b.every((r,i)=>r?.grade===DEFAULT_BANDS[i].grade&&Number.isInteger(r.min)&&Number.isInteger(r.max)&&r.min>=0&&r.min<=r.max&&r.max===(i?b[i-1].min-1:100))&&b[b.length-1].min===0;
+}
+function asShape(d,complete=false){
+return!!d&&d.v===1&&d.sec==='5A'&&d.teacher===ME.teacher&&asMax(d.max)&&asBands(d.bands)&&asEqual(d.subjects,SUBJ5)&&Array.isArray(d.ids)&&d.ids.length>0&&d.ids.every(id=>typeof id==='string'&&/^S\d+$/.test(id))&&new Set(d.ids).size===d.ids.length&&d.cells&&typeof d.cells==='object'&&Object.keys(d.cells).length===d.ids.length&&d.ids.every(id=>Object.hasOwn(d.cells,id)&&Array.isArray(d.cells[id])&&d.cells[id].length===SUBJ5.length&&SUBJ5.every((_,i)=>Object.hasOwn(d.cells[id],i)&&asValue(d.cells[id][i],d.max)&&(!complete||d.cells[id][i]!==null)));
+}
+function asPublished(id){
+const r=asRec(id);
+if(!Object.hasOwn(r||{},'published'))return undefined;
+const p=r.published;
+return asShape(p,true)&&p.exam===id&&p.ay===S.meta.ay&&Number.isSafeInteger(p.version)&&p.version>0&&p.by===ME.principal&&typeof p.at==='string'?p:null;
+}
+function asLegacy(id,sub,sid){
+const x=S.marks?.['5A']?.[id]?.[sub],v=x?.byStudent?.[sid];
+return asMax(x?.max)&&Number.isInteger(v)&&v>=0&&v<=x.max?{v,max:x.max}:{v:null,max:asExam(id)?.max||0};
+}
+function asBase(id){return fnv1a32(JSON.stringify([asRec(id)?.published||null,S.marks?.['5A']?.[id]||null]));}
+function asDraftValid(id,r=asRec(id)){
+const d=r?.draft;
+return asMap()&&Number.isSafeInteger(r?.rev)&&r.rev>0&&asShape(d)&&d.exam===id&&d.ay===S.meta.ay&&['draft','review','returned'].includes(d.phase)&&Number.isInteger(d.base)&&typeof d.at==='string'&&typeof d.reason==='string'&&d.reason.length<=160;
+}
+function asCurrent(id,r=asRec(id)){
+const d=r?.draft;
+return asDraftValid(id,r)&&asMax(asExam(id)?.max)&&d.max===asExam(id).max&&asEqual(d.ids,asIDs())&&asEqual(d.bands,S.settings.gradeBands)&&d.base===asBase(id)&&asPublished(id)!==null;
+}
+const asReady=d=>asShape(d,true);
+const asMissing=d=>d.ids.reduce((n,id)=>n+d.cells[id].filter(v=>v===null).length,0);
+const asGrade=(p,b)=>b.find(x=>p>=x.min&&p<x.max+1)?.grade||'—';
+function assessmentResult(sid,id,draft){
+const pub=asPublished(id),d=draft||pub,legacy=!draft&&pub===undefined,band=d?.bands||S.settings.gradeBands;
+let got=0,max=0,scored=0,missing=0;
+const subs=SUBJ5.map((sub,i)=>{
+const{v,max:mx}=legacy?asLegacy(id,sub,sid):{v:d?.cells?.[sid]?.[i]??null,max:d?.max||asExam(id)?.max||0};
+const val=asValue(v,mx)?v:null;
+if(Number.isInteger(val)&&asMax(mx)){got+=val;max+=mx;scored++;}else if(val===null)missing++;
+return{sub,v:typeof val==='number'?val:null,status:val,max:mx,g:Number.isInteger(val)&&asMax(mx)&&asBands(band)?asGrade(val*100/mx,band):'—'};
+});
+const pct=max?got*100/max:null;
+return{subs,got,max,pct,g:!missing&&pct!==null&&asBands(band)?asGrade(pct,band):'—',scored,missing,source:draft?'draft':legacy?'legacy':pub?'published':'unavailable',version:pub?.version};
+}
+const asSource=r=>r.source==='legacy'?L('જૂનું ડેમો પરિણામ','Legacy demo result'):r.source==='published'?L('પ્રકાશિત','Published')+' v'+gu(r.version):L('પરિણામ ઉપલબ્ધ નથી','Result unavailable');
+const asTotal=r=>r.max?gu(r.got)+'/'+gu(r.max):'—';
+const asCoverage=r=>L('ગુણ નોંધાયા','Scored')+' '+gu(r.scored)+'/'+gu(SUBJ5.length);
+function asError(){toast(L('ગુણપત્રક બદલાયું અથવા માન્ય નથી. ફરી ખોલો.','Assessment changed or is invalid. Reopen it.'),'bad');}
+function asToken(el,role){
+const id=el?.dataset?.exam,r=asRec(id);
+return asScope(role)&&asExam(id)&&String(r?.rev||0)===el?.dataset?.rev&&id;
+}
+const asData=(id,r)=>'data-exam="'+esc(id)+'" data-rev="'+(r?.rev||0)+'"';
+function asWrite(fn){try{if(readStoreRaw()!==storeRaw){asError();return false;}}catch(e){toast(L('ડેટા વાંચી શકાતો નથી.','Storage unavailable.'),'bad');return false;}return principalWrite(fn);}
+function asBump(r){r.rev=(r.rev||0)+1;}
+ACT.asStart=el=>{
+const id=asToken(el,'teacher'),r=id&&asRec(id),e=id&&asExam(id);
+if(!id||!asMap()||!asMax(e.max)||!asBands(S.settings.gradeBands)||asPublished(id)===null||!asIDs().length||r&&(!Number.isSafeInteger(r.rev)||r.rev<=0))return asError();
+if(r?.draft&&asCurrent(id,r))return;
+const before=r,old=r?.rev||0;
+const start=()=>{
+if(!asScope('teacher')||!asMap()||asRec(id)!==before||(asRec(id)?.rev||0)!==old)return asError();
+const ids=asIDs(),pub=asPublished(id),max=asExam(id)?.max;
+if(!asMax(max)||!asBands(S.settings.gradeBands)||pub===null||!ids.length)return asError();
+const d={v:1,sec:'5A',exam:id,ay:S.meta.ay,teacher:ME.teacher,max,bands:asCopy(S.settings.gradeBands),subjects:[...SUBJ5],ids,base:asBase(id),phase:'draft',at:nowISO(),reason:'',
+cells:Object.fromEntries(ids.map(sid=>[sid,SUBJ5.map((sub,i)=>{const x=asLegacy(id,sub,sid),a=pub?(pub.max===max?pub.cells?.[sid]?.[i]??null:null):x.max===max?x.v:null;return asValue(a,max)?a:null;})]))};
+if(!asShape(d))return asError();
+if(asWrite(()=>{const q=(S.assessments||(S.assessments={}))[id]=r||{rev:0};q.draft=d;asBump(q);}))rerender();
+};
+confirmDlg(L('ડ્રાફ્ટ બનાવો?','Create draft?'),r?.draft?L('જૂનો ડ્રાફ્ટ કાઢીને પ્રકાશિત પરિણામથી શરૂ કરો.','Discard the stale draft and restart from the published result.'):L('હાલના પરિણામની નકલ. સમીક્ષા પહેલાં બધા ગુણ તપાસો.','Copy the current result. Check every mark before review.'),L('ચાલુ રાખો','Continue'),start);
+};
+function asParse(s,max){
+const v=toAscii(String(s)).trim().toUpperCase();
+return v===''?null:v==='A'||v==='E'?v:/^\d{1,4}$/.test(v)&&asValue(+v,max)?+v:undefined;
+}
+const asInput=v=>v===null?'':typeof v==='number'?gu(v):v;
+function asEdit(id,r,entries){
+if(!asScope('teacher')||!asMap()||!asCurrent(id,r)||r!==asRec(id)||!['draft','returned'].includes(r.draft.phase)||!entries.length||entries.some(([sid,i,v])=>!r.draft.ids.includes(sid)||!Number.isInteger(i)||i<0||i>=SUBJ5.length||!asValue(v,r.draft.max)))return false;
+return asWrite(()=>{entries.forEach(([sid,i,v])=>r.draft.cells[sid][i]=v);r.draft.phase='draft';r.draft.at=nowISO();asBump(r);});
+}
+function asRefresh(id){
+const r=asRec(id),d=r.draft;
+$$('#main [data-exam]').forEach(el=>{if(el.dataset.exam===id)el.dataset.rev=r.rev;});
+d.ids.forEach(sid=>{const t=$('#as-tot-'+sid);if(t){const x=assessmentResult(sid,id,d);t.textContent=asTotal(x)+' · '+x.g;}});
+const m=$('#mfill');if(m)m.textContent=L('બાકી ગુણ','Missing marks')+' '+gu(asMissing(d));
+const s=$('#as-stage');if(s)s.textContent=L('ડ્રાફ્ટ · આ ઉપકરણમાં સાચવ્યો','Draft · saved on this device');
+}
+CHG.mark=el=>{
+const id=asToken(el,'teacher'),r=id&&asRec(id),sid=el.dataset.s,i=SUBJ5.indexOf(el.dataset.sub),d=r?.draft;
+if(!id||!asCurrent(id,r)||!d.ids.includes(sid)||i<0)return asError();
+const v=asParse(el.value,d.max);
+if(v===undefined||!asEdit(id,r,[[sid,i,v]])){el.setAttribute('aria-invalid','true');el.value=asInput(asRec(id)?.draft?.cells?.[sid]?.[i]??null);return toast(L('માન્ય ગુણ, A, E અથવા ખાલી લખો. સાચવ્યા નથી.','Enter a valid mark, A, E or blank. Not saved.'),'bad');}
+el.value=asInput(v);el.removeAttribute('aria-invalid');asRefresh(id);
+};
+function asPaste(ev){
+const el=ev.target,raw=ev.clipboardData?.getData('text')||'';
+if(!el.matches?.('[data-chg=mark]')||!/[\r\n]/.test(raw))return;
+ev.preventDefault();
+const id=asToken(el,'teacher'),r=id&&asRec(id),d=r?.draft,i=SUBJ5.indexOf(el.dataset.sub),start=d?.ids?.indexOf(el.dataset.s)??-1;
+if(!id||!asCurrent(id,r)||i<0||start<0)return asError();
+const lines=raw.replace(/\r\n/g,'\n').split('\n');if(lines[lines.length-1]==='')lines.pop();
+const entries=lines.map((s,j)=>[d.ids[start+j],i,asParse(s,d.max)]);
+if(start+lines.length<=d.ids.length&&entries.some(([sid,k,v])=>v===null&&d.cells[sid][k]!==null))return toast(L('કોઈ ગુણ સાચવ્યા નથી. ખાલી લીટી નોંધાયેલા ગુણ ભૂંસી નાખત.','No marks saved. A blank line would erase a recorded mark.'),'bad');
+if(start+lines.length>d.ids.length||!asEdit(id,r,entries))return toast(L('કોઈ ગુણ સાચવ્યા નથી. કૉલમ તપાસો.','No marks saved. Check the pasted column.'),'bad');
+rerender();
+}
+ACT.asDiscard=el=>{
+const id=asToken(el,'teacher'),r=id&&asRec(id);
+if(!id||!r?.draft||r.draft.phase==='review')return asError();
+const rev=r.rev;confirmDlg(L('ડ્રાફ્ટ કાઢવો?','Discard draft?'),L('પ્રકાશિત પરિણામ યથાવત્ રહેશે.','The published result remains unchanged.'),L('ડ્રાફ્ટ કાઢો','Discard draft'),()=>{
+if(asScope('teacher')&&asRec(id)===r&&r.rev===rev&&r.draft.phase!=='review'&&asWrite(()=>{delete r.draft;asBump(r);}))rerender();
+},true);
+};
+ACT.asReview=el=>{
+const id=asToken(el,'teacher'),r=id&&asRec(id);
+if(!id||!asCurrent(id,r)||!['draft','returned'].includes(r.draft.phase)||!asReady(r.draft))return toast(L('બધા ગુણ અથવા સ્થિતિ નોંધો.','Record every mark or status before review.'),'bad');
+const rev=r.rev;confirmDlg(L('સમીક્ષા માટે મોકલવું?','Send for review?'),L('પ્રકાશિત થાય ત્યાં સુધી વાલીને ફેરફાર દેખાશે નહીં.','Families will not see changes until publication.'),L('મોકલો','Send'),()=>{
+if(!asScope('teacher')||asRec(id)!==r||r.rev!==rev||!asCurrent(id,r)||!asReady(r.draft)||!['draft','returned'].includes(r.draft.phase))return asError();
+if(asWrite(()=>{r.draft.phase='review';r.draft.reason='';r.draft.at=nowISO();asBump(r);audit('submit','assessment','5A/'+id,{note:'v'+r.rev});notify('principal','assessment',id,L('ગુણપત્રક સમીક્ષા બાકી','Assessment review pending'),'#/principal/grades');}))rerender();
+});
+};
+ACT.asReturn=el=>{
+const id=asToken(el,'principal'),r=id&&asRec(id),reason=$('#as-return-'+id)?.value.trim()||'';
+if(!id||!asDraftValid(id,r)||r.draft.phase!=='review'||!reason||reason.length>160)return toast(L('કારણ જરૂરી છે (૧૬૦ અક્ષર).','Enter a return reason (160 characters).'),'bad');
+if(asWrite(()=>{r.draft.phase='returned';r.draft.reason=reason;r.draft.at=nowISO();asBump(r);audit('return','assessment','5A/'+id,{note:'v'+r.rev});notify('teacher','assessment',id,L('ગુણપત્રક સુધારવા પાછું આવ્યું','Assessment returned for revision'),'#/teacher/marks');}))rerender();
+};
+ACT.asPublish=el=>{
+const id=asToken(el,'principal'),r=id&&asRec(id);
+if(!id||!asCurrent(id,r)||r.draft.phase!=='review'||!asReady(r.draft))return asError();
+const rev=r.rev;confirmDlg(L('પરિણામ પ્રકાશિત કરવું?','Publish results?'),L('આ સમીક્ષિત સંસ્કરણ વાલી અને વિદ્યાર્થીને દેખાશે.','This reviewed version will be visible to families and students.'),L('પ્રકાશિત કરો','Publish'),()=>{
+if(!asScope('principal')||asRec(id)!==r||r.rev!==rev||!asCurrent(id,r)||r.draft.phase!=='review'||!asReady(r.draft))return asError();
+if(asWrite(()=>{const version=(r.published?.version||0)+1,{phase,reason,base,...p}=asCopy(r.draft);r.published={...p,version,by:ME.principal,at:nowISO()};delete r.draft;asBump(r);audit('publish','assessment','5A/'+id,{note:'v'+version});['teacher','parent','student'].forEach(role=>notify(role,'assessment',id,L('ગુણપત્રક પ્રકાશિત','Results published'),'#/'+role+(role==='teacher'?'/marks':'/results')));}))rerender();
+});
+};
+const asTitle=()=>L('ગુણ અને પરિણામ','Marks & results');
+const asPhase=d=>d.phase==='review'?L('સમીક્ષા બાકી','Awaiting review'):d.phase==='returned'?L('સુધારવા પાછું આવ્યું','Returned for revision'):L('ડ્રાફ્ટ · સાચવ્યો','Draft · saved');
+function asTable(id,r,edit=false,one=false){
+const d=r?.draft,ex=asExam(id),data=asData(id,r),subs=one?[SUBJ5.indexOf(UI.marksOne)]:SUBJ5.map((_,i)=>i);
+const ids=d?.ids||asIDs(),cell=(sid,i)=>{
+if(!edit){const x=assessmentResult(sid,id,d).subs[i];return esc(asMark(x.status,x.max));}
+return'<input type="text" autocomplete="off" inputmode="text" maxlength="4" data-chg="mark" '+data+' data-s="'+esc(sid)+'" data-sub="'+esc(SUBJ5[i])+'" aria-label="'+esc(shortName(stu(sid))+' '+subL(SUBJ5[i]))+'" value="'+esc(asInput(d.cells[sid][i]))+'" style="width:68px;min-height:44px;text-align:center">';
+};
+return'<div class="tw"><table id="'+(one?'m1':'mgrid')+'" class="reg"><thead><tr><th>'+L('રોલ · નામ','Roll · name')+'</th>'+subs.map(i=>'<th>'+esc(subL(SUBJ5[i]))+' / '+gu(d?.max||ex.max)+'</th>').join('')+'<th>'+L('કુલ · ગ્રેડ','Total · grade')+'</th><th>'+L('પ્રકાશિત પત્રક','Published report')+'</th></tr></thead><tbody>'+ids.map(sid=>{const s=stu(sid),x=assessmentResult(sid,id,d);return'<tr><td>'+esc(gu(s?.roll||'')+' · '+(s?shortName(s):sid))+'</td>'+subs.map(i=>'<td>'+cell(sid,i)+'</td>').join('')+'<td id="as-tot-'+esc(sid)+'">'+asTotal(x)+' · '+x.g+'</td><td>'+(s?'<button class="btn sm ghost" data-act="report" data-id="'+esc(sid)+'">'+L('પત્રક','Report')+'</button>':'—')+'</td></tr>';}).join('')+'</tbody></table></div>';
+}
+VIEWS['teacher/marks']={title:'ગુણ અને પરિણામ',en:'Marks & results',render(){
+const ex=asExam(UI.marksEx)||asExam('SEM1')||asExam('UT1');if(!asScope('teacher')||!ex)return'';
+const id=ex.id,r=asRec(id),d=r?.draft,data=asData(id,r),head=pageHead(secLabel('5A'),asTitle(),L('માત્ર ૫-અ · પ્રકાશિત પરિણામથી અલગ ડ્રાફ્ટ','5A only · drafts separate from published results'));
+const pick='<label for="mx">'+L('પરીક્ષા','Exam')+'</label><select id="mx" data-chg="marksEx">'+S.exams.filter(e=>asExam(e.id)).map(e=>'<option value="'+esc(e.id)+'" '+(e.id===id?'selected':'')+'>'+esc(e.label)+'</option>').join('')+'</select>';
+if(!d||!asCurrent(id,r))return head+'<section class="card">'+pick+'<p>'+(d?L('જૂનો ડ્રાફ્ટ માન્ય નથી. પ્રકાશિત પરિણામ બદલાયું નથી.','Stale draft. Published results are unchanged.'):asSource(assessmentResult(asIDs()[0],id)))+'</p><button class="btn pri" data-act="asStart" '+data+'>'+L('ડ્રાફ્ટ બનાવો','Create draft')+'</button></section>'+asTable(id,null);
+const edit=d.phase!=='review',one=edit&&SUBJ5.includes(UI.marksOne);
+return head+'<section class="card">'+pick+'<p id="as-stage" role="status">'+asPhase(d)+'</p>'+(d.reason?'<p data-i18n="skip">'+esc(d.reason)+'</p>':'')+
+(edit?'<p>'+L('૦ સહિત ગુણ; A = ગેરહાજર, E = માફ, ખાલી = બાકી.','Enter a score including 0; A = absent, E = excused, blank = missing.')+'</p><label for="m1s">'+L('વિષય','Subject')+'</label><select id="m1s" data-chg="marksSub"><option value="">'+L('બધા વિષય','All subjects')+'</option>'+SUBJ5.map(s=>'<option value="'+esc(s)+'" '+(s===UI.marksOne?'selected':'')+'>'+esc(subL(s))+'</option>').join('')+'</select>':'')+'</section>'+
+asTable(id,r,edit,one)+'<div class="row mt"><span role="status" id="mfill">'+L('બાકી ગુણ','Missing marks')+' '+gu(asMissing(d))+'</span>'+(edit?'<button class="btn pri" data-act="asReview" '+data+'>'+L('સમીક્ષા માટે મોકલો','Send for review')+'</button><button class="btn ghost" data-act="asDiscard" '+data+'>'+L('ડ્રાફ્ટ કાઢો','Discard draft')+'</button>':'')+'</div>';
+},after(){const m=$('#m1')||$('#mgrid');if(!m)return;if(m.id==='m1')m.addEventListener('paste',asPaste);m.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.matches('[data-chg=mark]'))return;e.preventDefault();const ins=$$('input[data-chg=mark]',m);(ins[ins.indexOf(e.target)+(m.id==='m1'?1:SUBJ5.length)]||e.target).focus();});}};
+CHG.marksEx=el=>{if(asScope('teacher')&&asExam(el.value)){UI.marksEx=el.value;rerender();}};
+CHG.marksSub=el=>{if(asScope('teacher')&&(el.value===''||SUBJ5.includes(el.value))){UI.marksOne=el.value;rerender();}};
+function asReviewPanel(){
+if(!asScope('principal'))return'';
+return'<section class="card mt"><h2>'+L('ગુણપત્રક સમીક્ષા · ૫-અ','Assessment review · 5A')+'</h2><p>'+L('અન્ય વર્ગના વિગતવાર ગુણ ઉપલબ્ધ નથી.','Detailed results are not available for other classes.')+'</p>'+
+S.exams.filter(ex=>asExam(ex.id)).map(ex=>{
+const id=ex.id,r=asRec(id),d=r?.draft,data=asData(id,r);
+if(!d||d.phase!=='review')return'<p>'+esc(ex.label)+' · '+L('સમીક્ષા બાકી નથી','No review pending')+'</p>';
+if(!asDraftValid(id,r))return'<p>'+esc(ex.label)+' · '+L('ડ્રાફ્ટ માન્ય નથી','Invalid draft')+'</p>';
+const ready=asCurrent(id,r)&&asReady(d);
+return'<section class="mt"><h3>'+esc(ex.label)+'</h3>'+(!ready?'<p class="err">'+L('ડ્રાફ્ટ બદલાયો છે — પ્રકાશિત ન કરો.','Draft is stale — publication blocked.')+'</p>':'')+asTable(id,r)+'<label for="as-return-'+esc(id)+'">'+L('પાછું મોકલવાનું કારણ','Return reason')+'</label><input id="as-return-'+esc(id)+'" maxlength="160" autocomplete="off"><div class="row mt"><button class="btn ghost" data-act="asReturn" '+data+'>'+L('સુધારવા પાછું મોકલો','Return for revision')+'</button><button class="btn pri" data-act="asPublish" '+data+' '+(ready?'':'disabled')+'>'+L('પ્રકાશિત કરો','Publish')+'</button></div></section>';
+}).join('')+'</section>';
+}
 function monthlyChart(monthly){
 const ms=Object.keys(monthly).sort();const vals=ms.map(m=>monthly[m].cash+monthly[m].upi+monthly[m].cheque);const mx=Math.max(1,...vals);
 const W=340,H=170,bw=Math.min(30,(W-40)/ms.length-8);

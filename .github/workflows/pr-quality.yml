@@ -33,6 +33,8 @@ jobs:
           git diff --exit-code -- build/parts/i18n-en.dict.js index.html
       - name: Verify contrast
         run: node qa/v12/contrast.js
+      - name: Verify assessment review and publication
+        run: node qa/ci/assessment-review.js
       - name: Enforce size budget
         run: node qa/ci/size-budget.js
       - name: Verify principal workload and coverage
