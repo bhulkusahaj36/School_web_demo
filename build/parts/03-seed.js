@@ -295,6 +295,7 @@ function seed() {
 }
 
 /* ---------- persistence ---------- */
+let memOnly = false; /* storage unavailable from the start: changes live only in this tab */
 function loadSession() {
   try { const r = localStorage.getItem(SKEY); if (r) { const o = JSON.parse(r); if (o && ROLES[o.role]) { const d = SES_DEFAULTS(); Object.keys(d).forEach(k => { if (o[k] !== undefined && o[k] !== null && typeof o[k] === typeof d[k]) d[k] = o[k]; else if (k === 'lastActiveAt' && o[k]) d[k] = o[k]; }); SES = d; } } } catch (e) { /* defaults */ }
 }
@@ -310,11 +311,11 @@ function load() {
   else if (valid(o) && o.v === 1) { try { S = migrate1to2(o); fresh = false; } catch (e) { fresh = true; } }
   if (fresh) S = seed();
   migrateAttendance(S);
-  save();
+  memOnly = !save() && raw === null;
   simulateOthersToday();
 }
-function save() { try { const raw=JSON.stringify(S); localStorage.setItem(KEY, raw); storeRaw=raw; return true; } catch (e) { if (storageOK) { storageOK = false; if (typeof renderStorageWarn === 'function' && document.getElementById('swarn')) renderStorageWarn(); } return false; } }
-function resetData() { UI.att = null; UI.attDraftSaved=true; S = seed(); simulateOthersToday(); save(); }
+function save() { try { const raw=JSON.stringify(S); localStorage.setItem(KEY, raw); storeRaw=raw; if (!storageOK) { storageOK = true; memOnly = false; if (typeof renderStorageWarn === 'function' && document.getElementById('swarn')) renderStorageWarn(); } return true; } catch (e) { if (storageOK) { storageOK = false; if (typeof renderStorageWarn === 'function' && document.getElementById('swarn')) renderStorageWarn(); } return false; } }
+function resetData() { const before = S; S = seed(); simulateOthersToday(); if (!save() && !memOnly) { S = before; return false; } UI.att = null; UI.attDraftSaved=true; tourSnapDrop(); return true; }
 
 /* Other sections' attendance today is simulated (two are deliberately "not yet marked"). */
 function simulateOthersToday() {

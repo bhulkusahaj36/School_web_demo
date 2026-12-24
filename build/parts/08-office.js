@@ -95,30 +95,35 @@ function enqDetail(e) {
 }
 ACT.enqOpen = el => {
   const e = S.enquiries.find(x => x.id === el.dataset.id);
-  if (e.status === 'submitted') { moveEnq(e, 'doc_check', '', 'clerk'); log('admission.doc_check', `${e.childName} — દસ્તાવેજ ચકાસણી શરૂ`, e.id); save(); }
+  if (e.status === 'submitted') { if (!localWrite(() => { moveEnq(e, 'doc_check', '', 'clerk'); log('admission.doc_check', `${e.childName} — દસ્તાવેજ ચકાસણી શરૂ`, e.id); })) return; }
   openDlg(esc(e.childName), enqDetail(e), '', { wide: true, onClose: () => rerender() });
 };
-CHG.enqDoc = el => { const e = S.enquiries.find(x => x.id === el.dataset.id); e.docs[el.dataset.k] = el.value; save(); };
+CHG.enqDoc = el => { const e = S.enquiries.find(x => x.id === el.dataset.id); const was = e.docs[el.dataset.k]; if (!localWrite(() => { e.docs[el.dataset.k] = el.value; })) el.value = was; };
 ACT.enqToPrincipal = el => {
-  const e = S.enquiries.find(x => x.id === el.dataset.id); e.clerkNote = ($('#cnote').value || '').trim().slice(0, 120);
-  if (!moveEnq(e, 'principal_review', e.clerkNote, 'clerk')) return;
-  notify('principal', 'admission', e.id, `પ્રવેશ મંજૂરી માટે: ${e.childName} (ધો. ${gu(e.stdSought)})`, '#/principal/admissions'); log('admission.principal_review', `${e.childName} — આચાર્યને મોકલી`, e.id); save();
-  toast('આચાર્યને મોકલી', 'ok'); openDlg(esc(e.childName), enqDetail(e), '', { wide: true, onClose: () => rerender() });
+  const e = S.enquiries.find(x => x.id === el.dataset.id);
+  if (!localWrite(() => {
+  e.clerkNote = ($('#cnote').value || '').trim().slice(0, 120);
+  if (!moveEnq(e, 'principal_review', e.clerkNote, 'clerk')) return false;
+  notify('principal', 'admission', e.id, `પ્રવેશ મંજૂરી માટે: ${e.childName} (ધો. ${gu(e.stdSought)})`, '#/principal/admissions'); log('admission.principal_review', `${e.childName} — આચાર્યને મોકલી`, e.id);
+  })) return;
+  openDlg(esc(e.childName), enqDetail(e), '', { wide: true, onClose: () => rerender() }); toast('આચાર્યને મોકલી', 'ok');
 };
 ACT.enqAdmit = el => {
   const e = S.enquiries.find(x => x.id === el.dataset.id); const fee = ($('input[name=admfee]:checked') || {}).value || 'later';
-  if (!moveEnq(e, 'admitted', '', 'clerk')) return;
-  const gr = ++S.meta.counters.gr; e.gr = gr; e.rte = fee === 'rte';
+  let gr, p = null;
+  if (!localWrite(() => {
+  if (!moveEnq(e, 'admitted', '', 'clerk')) return false;
+  gr = ++S.meta.counters.gr; e.gr = gr; e.rte = fee === 'rte';
   const parts = e.childName.trim().split(/\s+/);
   const s = { id: 'N' + gr, gr, name: parts[0], fatherName: parts.length > 2 ? parts[1] : '', surname: parts.length > 1 ? parts[parts.length - 1] : '', motherName: '', gender: e.gender, dob: e.dob, sectionId: 'NEW', std: e.stdSought, year: S.meta.nextAdmissionYear, admittedOn: today(), admittedStd: e.stdSought, rte: e.rte, category: '', birthPlace: '', prevSchool: e.prevSchool, parentPhone: e.mobile, leftOn: null, enquiryId: e.id };
   S.newStudents.push(s);
   S.feeLedger[s.id] = { year: S.meta.nextAdmissionYear, std: e.stdSought, van: null, rte: e.rte, heads: { admission: 500 }, concession: null, installments: [{ no: 0, due: today(), breakup: e.rte ? {} : { admission: 500 }, amount: e.rte ? 0 : 500, paid: 0, free: e.rte }] };
-  let p = null;
   if (fee === 'cash' || fee === 'upi') { const it = S.feeLedger[s.id].installments[0]; it.paid = 500; p = { receiptNo: nextReceiptNo(S.meta.nextAdmissionYear), studentId: s.id, year: S.meta.nextAdmissionYear, items: [{ no: 0, amount: 500, head: 'admission' }], amount: 500, mode: fee, ref: '', channel: 'counter', by: 'C01', at: nowISO(), printCount: 0 }; p.check = payCheck(p); S.payments.push(p); }
   sendSms(e.mobile, `આનંદવન શાળા: ${e.childName}નો પ્રવેશ નિશ્ચિત. GR નં. ${gu(gr)}. સ્વાગત છે!`, 'admission');
   notify('principal', 'admission', e.id, `પ્રવેશ નિશ્ચિત: ${e.childName} — GR ${gu(gr)}`, '#/principal/admissions');
   notify('trustee', 'admission', e.id, `નવો પ્રવેશ ${gu(S.meta.nextAdmissionYear)}: ધો. ${gu(e.stdSought)}`, '#/trustee/enrolment');
-  log('admission.admitted', `${e.childName} — GR ${gr}`, e.id); save();
+  log('admission.admitted', `${e.childName} — GR ${gr}`, e.id);
+  })) return;
   toast(`પ્રવેશ નિશ્ચિત · GR નં. ${gu(gr)}`, 'ok');
   if (p) openDlg('પ્રવેશ નિશ્ચિત · GR ' + gu(gr), `<div class="preview">${receiptDoc(p)}</div>`, `<button class="btn ghost" data-act="closeDlg">બંધ કરો</button><button class="btn pri" data-act="printReceipt" data-no="${p.receiptNo}">${icon('print')} પાવતી છાપો</button>`, { wide: true, onClose: () => rerender() });
   else { closeDlg(); rerender(); }
@@ -166,7 +171,7 @@ FORMS.counter = (form, d) => {
   const wantPrint = UI.ctrPrint; UI.ctrPrint = false;
   if (!nos.length) return toast('હપ્તો પસંદ કરો', 'bad'); if (!Number.isFinite(amt) || amt <= 0 || amt > max) { fieldErr(form, 'amount', `₹૧ થી ${money(max)} વચ્ચેની રકમ ફક્ત અંકમાં લખો.`); return; }
   if (d.mode !== 'cash' && !String(d.ref || '').trim()) { fieldErr(form, 'ref', 'UPI / ચેક માટે સંદર્ભ જરૂરી.'); return; }
-  const p = recordPayment(sid, nos, amt, d.mode, String(d.ref || '').trim().slice(0, 60), 'counter'); save();
+  let p; if (!localWrite(() => { p = recordPayment(sid, nos, amt, d.mode, String(d.ref || '').trim().slice(0, 60), 'counter'); })) return;
   openDlg('પાવતી ' + gu(p.receiptNo), `<div class="preview">${receiptDoc(p)}</div>`, `<button class="btn ghost" data-act="closeDlg">બંધ કરો</button><button class="btn pri" data-act="printReceipt" data-no="${p.receiptNo}">${icon('print')} છાપો</button>`, { wide: true, onClose: () => rerender() });
   if (wantPrint) { printDoc(receiptDoc(p)); p.printCount++; audit('print', 'receipt', p.studentId, { note: p.receiptNo }); save(); }
   toast(`${money(p.amount)} જમા · પાવતી ${gu(p.receiptNo)}`, 'ok');
@@ -202,7 +207,7 @@ ACT.regCsv = () => {
 function regCsvRun(o) {
   const c = (o && o.cols) || []; const has = k => c.includes(k);
   const head = ['GR', 'નામ', 'ધોરણ', 'જાતિ', 'જન્મ તારીખ'].concat(has('mob') || has('full') ? ['વાલીનો મોબાઇલ'] : [], has('rte') ? ['RTE'] : [], has('cat') ? ['સામાજિક વર્ગ'] : [], has('rel') ? ['ધર્મ'] : [], has('health') ? ['આરોગ્ય'] : [], has('aadhaar') ? ['આધાર'] : [], has('fees') ? ['ફી બાકી'] : []);
-  const rows = [head].concat(S.students.concat(S.newStudents).map(s => { const ph = toAscii(s.parentPhone || '').replace(/\D/g, ''); const h = (S.health || {})[s.id];
+  const rows = [head].concat(S.students.concat(S.newStudents).map(s => { const ph = toAscii(s.parentPhone || '').replace(/\D/g, ''); const h = healthOf(s.id);
     return [s.gr, fullName(s), s.sectionId === 'NEW' ? 'ધો. ' + s.std + ' (નવો)' : secLabel(s.sectionId), s.gender === 'F' ? 'છોકરી' : 'છોકરો', s.dob].concat(has('mob') || has('full') ? [has('full') ? ph : '×××××-×' + ph.slice(-4)] : [], has('rte') ? [s.rte ? 'હા' : ''] : [], has('cat') ? [CAT_GU[s.category] || ''] : [], has('rel') ? [s.religion || ''] : [], has('health') ? [h && h.allergy ? h.allergy : ''] : [], has('aadhaar') ? [s.aadhaar ? '××××' + toAscii(s.aadhaar).slice(-4) : ''] : [], has('fees') ? [ledger(s.id) ? dueSummary(s.id).remaining : ''] : []); }));
   download(`anandvan-register-${today()}-DEMO.csv`, rows.map(r => r.map(csvCell).join(',')).join('\r\n'));
 }
@@ -219,11 +224,10 @@ FORMS.addStudent = (form, d) => {
   ['name', 'fatherName', 'surname'].forEach(k => { if (!String(d[k] || '').trim()) err(k, 'જરૂરી.'); }); if (!d.dob) err('dob', 'જરૂરી.'); if (!validMobile(d.parentPhone || '')) err('parentPhone', 'સાચો ૧૦ અંકનો નંબર.');
   const ad = toAscii(d.aadhaar || '').replace(/\D/g, ''); if (ad && ad.length !== 12) err('aadhaar', '૧૨ અંક લખો (અથવા ખાલી રાખો).');
   if (bad) { form.querySelector(`[name="${bad}"]`).focus(); return; }
-  const sec = S.sections.find(s => s.id === d.sectionId); const gr = ++S.meta.counters.gr; const roll = Math.max(0, ...S.students.filter(s => s.sectionId === sec.id).map(s => s.roll)) + 1;
+  const sec = S.sections.find(s => s.id === d.sectionId); const gr = S.meta.counters.gr + 1; const roll = Math.max(0, ...S.students.filter(s => s.sectionId === sec.id).map(s => s.roll)) + 1;
   const s = { id: 'S' + gr, gr, roll, name: d.name.trim(), fatherName: d.fatherName.trim(), surname: d.surname.trim(), motherName: String(d.motherName || '').trim(), gender: d.gender, dob: d.dob, sectionId: sec.id, admittedOn: today(), admittedStd: sec.std, rte: false, category: d.category, religion: '', birthPlace: String(d.birthPlace || '').trim(), prevSchool: String(d.prevSchool || '').trim(), parentPhone: normMobile(d.parentPhone), area: '', van: null, pen: '', apaar: '', aadhaarLast4: ad ? ad.slice(-4) : '', leftOn: null };
-  form.aadhaar.value = '';
-  commit(() => { S.students.push(s); if (sec.detailed) S.feeLedger[s.id] = { year: AYS(), std: sec.std, van: null, rte: false, heads: feeFor(sec.std), concession: null, installments: buildInstallments(sec.std, null, false, 0, S.meta.ay) }; log('register.add', `નવો વિદ્યાર્થી ${fullName(s)} — GR ${gr}`, s.id); });
-  closeDlg(); toast(`ઉમેર્યા · GR નં. ${gu(gr)}`, 'ok');
+  if (!commit(() => { S.meta.counters.gr = gr; S.students.push(s); if (sec.detailed) S.feeLedger[s.id] = { year: AYS(), std: sec.std, van: null, rte: false, heads: feeFor(sec.std), concession: null, installments: buildInstallments(sec.std, null, false, 0, S.meta.ay) }; log('register.add', `નવો વિદ્યાર્થી ${fullName(s)} — GR ${gr}`, s.id); })) return;
+  form.aadhaar.value = ''; closeDlg(); toast(`ઉમેર્યા · GR નં. ${gu(gr)}`, 'ok');
 };
 
 /* certificates */
@@ -255,9 +259,12 @@ FORMS.cert = (form, d) => {
 };
 ACT.certIssue = () => {
   const c = UI.certDraft; if (!c) return; UI.certDraft = null; const s = stu(c.studentId);
+  if (!localWrite(() => {
   c.no = c.type === 'lc' ? 'LC/' + AYS() + '/' + pad(++S.meta.counters.lc, 3) : 'BF/' + AYS() + '/' + pad(++S.meta.counters.bonafide, 3); c.status = 'signed';
   S.certificates.push(c); if (c.type === 'lc') { s.leftOn = c.fields.leftOn; UI.att = null; }
-  log('cert.' + c.type, `${c.type === 'lc' ? 'LC' : 'બોનાફાઇડ'} ${c.no} — ${fullName(s)}`, c.id); save(); closeDlg();
+  log('cert.' + c.type, `${c.type === 'lc' ? 'LC' : 'બોનાફાઇડ'} ${c.no} — ${fullName(s)}`, c.id);
+  })) { UI.certDraft = c; return; }
+  closeDlg();
   guardedExport(c.type === 'lc' ? 'LC' : 'બોનાફાઇડ', () => { printDoc(certDoc(c)); c.printCount++; save(); rerender(); }, { action: 'print', entity: c.type, recordId: c.studentId });
 };
 ACT.certView = el => { const c = S.certificates.find(x => x.id === el.dataset.id); openDlg(gu(c.no), `<div class="preview">${certDoc(c)}</div>`, `<button class="btn ghost" data-act="closeDlg">બંધ કરો</button><button class="btn pri" data-act="certPrint" data-id="${c.id}">${icon('print')} ફરી છાપો (નકલ)</button>`, { wide: true }); };
@@ -296,8 +303,8 @@ VIEWS['clerk/rte'] = {
       <section class="card mt"><h2>વળતર દાવો ${demo()}</h2>${rteYears(true)}</section>`;
   }
 };
-ACT.rteClaim = el => { const r = S.rteReimbursement[+el.dataset.i]; commit(() => { r.status = 'claimed'; r.claimedAmount = r.students * r.ratePerStudent; r.claimedOn = today(); log('rte.claim', `RTE દાવો ${r.year}: ${money(r.claimedAmount)}`, r.year); notify('trustee', 'rte', r.year, `RTE વળતર દાવો મોકલ્યો: ${money(r.claimedAmount)}`, '#/trustee/rte'); }); toast('દાવો નોંધાયો (ડેમો)', 'ok'); };
-ACT.rteRecv = el => { const r = S.rteReimbursement[+el.dataset.i]; commit(() => { r.status = 'received'; r.receivedAmount = r.claimedAmount; r.receivedOn = today(); log('rte.received', `RTE વળતર મળ્યું ${r.year}: ${money(r.receivedAmount)}`, r.year); notify('trustee', 'rte', r.year, `RTE વળતર મળ્યું: ${money(r.receivedAmount)}`, '#/trustee/rte'); }); toast('રકમ મળ્યાની નોંધ (ડેમો)', 'ok'); };
+ACT.rteClaim = el => { const r = S.rteReimbursement[+el.dataset.i]; if (commit(() => { r.status = 'claimed'; r.claimedAmount = r.students * r.ratePerStudent; r.claimedOn = today(); log('rte.claim', `RTE દાવો ${r.year}: ${money(r.claimedAmount)}`, r.year); notify('trustee', 'rte', r.year, `RTE વળતર દાવો મોકલ્યો: ${money(r.claimedAmount)}`, '#/trustee/rte'); })) toast('દાવો નોંધાયો (ડેમો)', 'ok'); };
+ACT.rteRecv = el => { const r = S.rteReimbursement[+el.dataset.i]; if (commit(() => { r.status = 'received'; r.receivedAmount = r.claimedAmount; r.receivedOn = today(); log('rte.received', `RTE વળતર મળ્યું ${r.year}: ${money(r.receivedAmount)}`, r.year); notify('trustee', 'rte', r.year, `RTE વળતર મળ્યું: ${money(r.receivedAmount)}`, '#/trustee/rte'); })) toast('રકમ મળ્યાની નોંધ (ડેમો)', 'ok'); };
 
 /* concessions (CLK-10) */
 VIEWS['clerk/concessions'] = {
@@ -316,9 +323,8 @@ VIEWS['clerk/concessions'] = {
 CHG.concType = el => { const t = S.settings.concessionTypes.find(x => x.key === el.value); const f = feeFor(5); $('#cc-a').value = gu(t.kind === 'pct' ? Math.round(f.tuition * t.value / 100) : 1000); };
 FORMS.conc = (form, d) => {
   clearErrs(form); const amt = +toAscii(d.amount || '').replace(/\D/g, ''); if (!amt || amt > feeFor(5).tuition) { fieldErr(form, 'amount', 'યોગ્ય રકમ (શિક્ષણ ફી સુધી).'); return; } if (!String(d.reason || '').trim()) { fieldErr(form, 'reason', 'કારણ લખો.'); form.reason.focus(); return; }
-  const id = 'CN-' + pad(++S.meta.counters.conc, 4); const s = stu(d.sid);
-  commit(() => { S.concessions.push({ id, studentId: d.sid, type: d.type, amount: amt, reason: d.reason.trim().slice(0, 200), status: 'pending', by: 'C01', at: nowISO(), decidedAt: null, note: '' }); notify('principal', 'concession', id, `ફી રાહત મંજૂરી માટે: ${shortName(s)} ${money(amt)}`, '#/principal/approvals'); log('concession.apply', `ફી રાહત અરજી — ${shortName(s)} ${money(amt)}`, id); });
-  toast('આચાર્યને મંજૂરી માટે મોકલી', 'ok');
+  const id = 'CN-' + pad(S.meta.counters.conc + 1, 4); const s = stu(d.sid);
+  if (commit(() => { S.meta.counters.conc++; S.concessions.push({ id, studentId: d.sid, type: d.type, amount: amt, reason: d.reason.trim().slice(0, 200), status: 'pending', by: 'C01', at: nowISO(), decidedAt: null, note: '' }); notify('principal', 'concession', id, `ફી રાહત મંજૂરી માટે: ${shortName(s)} ${money(amt)}`, '#/principal/approvals'); log('concession.apply', `ફી રાહત અરજી — ${shortName(s)} ${money(amt)}`, id); })) toast('આચાર્યને મંજૂરી માટે મોકલી', 'ok');
 };
 
 /* recruitment document check (clerk) */

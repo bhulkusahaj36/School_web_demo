@@ -80,6 +80,36 @@ function audit(action, entity, recordId, extra) {
   S.audit.unshift({ id: auditId(S.meta.counters.audit), at: nowISO(), role: SES.role, userId: ME[SES.role] || SES.role, action, entity: entity || '', recordId: recordId || '', fields: x.fields || [], purpose: x.purpose || '', note: x.note || '' });
   if (S.audit.length > AUDIT_CAP) S.audit.length = AUDIT_CAP;
 }
+/* Restoring an older copy (tour snapshot, app backup) must not undo privacy decisions made since:
+   the latest consent choice wins, withdrawn or erased health notes stay gone, and completed
+   requests and audit rows are kept. Returns `old`, updated from the live store. */
+function keepPrivacy(old, live) {
+  const ids = (a, b) => [...new Set([...Object.keys(a || {}), ...Object.keys(b || {})])];
+  const was = old.consents || {}, now = live.consents || {}, out = {}, health = {};
+  ids(was, now).forEach(sid => {
+    const a = was[sid] || blankConsent(), b = now[sid] || blankConsent(), seen = new Set(), c = Object.assign({}, a, b, { items: {}, history: [] });
+    CONSENT_KEYS.forEach(k => { const x = a.items[k], y = b.items[k]; c.items[k] = ((x && x.at) || '') > ((y && y.at) || '') ? x : y || x; });
+    c.history = b.history.concat(a.history).filter(h => { const k = h.at + h.key + h.granted; return !seen.has(k) && seen.add(k); }).sort((x, y) => x.at < y.at ? 1 : x.at > y.at ? -1 : 0);
+    if (a.verified || b.verified) c.verified = true;
+    out[sid] = c;
+  });
+  const doneAt = r => (r.history.filter(h => h.status === 'completed').pop() || {}).at || '';
+  ids(old.health, live.health).forEach(sid => {
+    const a = (old.health || {})[sid], b = (live.health || {})[sid];
+    const gone = [].concat((out[sid] ? out[sid].history : []).filter(h => h.key === 'health' && !h.granted).map(h => h.at),
+      (live.dataRequests || []).filter(r => r.type === 'erasure' && r.forStudent === sid && r.status === 'completed').map(doneAt)).sort().pop() || '';
+    const keep = a && a.updatedAt > gone && !(b && b.updatedAt >= a.updatedAt) ? a : b; if (keep) health[sid] = keep;
+  });
+  const reqs = (live.dataRequests || []).slice(), aud = (live.audit || []).slice(), n = old.meta.counters, m = live.meta.counters;
+  ['dpr', 'audit'].forEach(k => { n[k] = Math.max(n[k] || 0, m[k] || 0); });
+  (old.dataRequests || []).forEach(r => { const x = reqs.find(q => q.id === r.id); if (!x) reqs.push(r); else if (x.at !== r.at) reqs.push(Object.assign({}, r, { id: r.id.slice(0, -4) + pad(++n.dpr, 4) })); else if (r.history.length > x.history.length) reqs[reqs.indexOf(x)] = r; });
+  const rows = new Set(aud.map(r => JSON.stringify(r))), used = new Set(aud.map(r => r.id));
+  (old.audit || []).forEach(r => { if (rows.has(JSON.stringify(r))) return; aud.push(used.has(r.id) ? Object.assign({}, r, { id: auditId(++n.audit) }) : r); });
+  const late = (x, y) => x.at < y.at ? 1 : x.at > y.at ? -1 : 0;
+  reqs.filter(r => r.status === 'completed' && r.forStudent).forEach(r => { const s = old.students.find(x => x.id === r.forStudent), v = live.students.find(x => x.id === r.forStudent); if (s && v && reqs.includes(r) && (live.dataRequests || []).includes(r)) { if (r.type === 'erasure') s.aadhaar = v.aadhaar; else if (r.field === 'parentPhone') s.parentPhone = v.parentPhone; } });
+  old.consents = out; old.health = health; old.dataRequests = reqs.sort(late); old.audit = aud.sort(late).slice(0, AUDIT_CAP);
+  return old;
+}
 ACT.reveal = el => {
   const l = level(SES.role, el.dataset.field); if (l !== 'R') return;
   const ph = phoneOf(el.dataset.kind, el.dataset.id); const t = document.getElementById(el.dataset.target); if (!t || !ph) return;

@@ -41,26 +41,26 @@ ACT.cToggle = el => {
 ACT.cConfirm = el => {
   const s = hetvi(); const k = el.dataset.k; const on = el.dataset.v === '1';
   if ($('#cv-gr')) { const d = id => toAscii($(id).value).replace(/\D/g, ''); const bad = d('#cv-gr') !== String(s.gr) ? '#cv-gr' : !toAscii(s.parentPhone).replace(/\D/g, '').endsWith(d('#cv-l4')) || d('#cv-l4').length !== 4 ? '#cv-l4' : d('#cv-otp') !== '1234' ? '#cv-otp' : ''; if (bad) { $(bad).setAttribute('aria-invalid', 'true'); $(bad).focus(); toast('ચકાસણી મેળ ખાતી નથી — ફરી જુઓ', 'bad'); return; } }
-  closeDlg(); commit(() => setConsent(s.id, k, on)); toast(on ? 'મંજૂરી સચવાઈ' : 'મંજૂરી પાછી ખેંચી — તરત લાગુ', 'ok');
+  closeDlg(); if (commit(() => setConsent(s.id, k, on))) toast(on ? 'મંજૂરી સચવાઈ' : 'મંજૂરી પાછી ખેંચી — તરત લાગુ', 'ok');
 };
 ACT.cWithdrawAll = () => {
   const s = hetvi(); const c = consentOf(s.id); const on = CONSENT_KEYS.filter(k => c.items[k].granted); if (!on.length) return;
   openDlg('બધી વૈકલ્પિક મંજૂરી પાછી ખેંચવી છે?', `<ul>${on.map(k => `<li>${CONSENT_GU[k]} — ${CONSENT_TXT[k][4]}</li>`).join('')}</ul><p class="small muted mb0">શિક્ષણ માટે જરૂરી માહિતી પર અસર નહીં.</p>`, `<button class="btn ghost" data-act="closeDlg">રદ કરો</button><button class="btn pri" data-act="cWithdrawGo">${icon('undo')} બધી પાછી ખેંચો</button>`);
 };
-ACT.cWithdrawGo = () => { const s = hetvi(); const c = consentOf(s.id); closeDlg(); commit(() => CONSENT_KEYS.filter(k => c.items[k].granted).forEach(k => setConsent(s.id, k, false))); toast('બધી વૈકલ્પિક મંજૂરી પાછી ખેંચી', 'ok'); };
+ACT.cWithdrawGo = () => { const s = hetvi(); const c = consentOf(s.id); closeDlg(); if (commit(() => CONSENT_KEYS.filter(k => c.items[k].granted).forEach(k => setConsent(s.id, k, false)))) toast('બધી વૈકલ્પિક મંજૂરી પાછી ખેંચી', 'ok'); };
 FORMS.health = (form, d) => {
-  const sid = hetvi().id; if (!consentOn(sid, 'health')) return; if (!S.health) S.health = {};
-  commit(() => { S.health[sid] = { allergy: String(d.allergy || '').trim().slice(0, 60), medicine: String(d.medicine || '').trim().slice(0, 60), note: String(d.note || '').trim().slice(0, 120), updatedAt: nowISO(), by: 'P507', ackBy: null }; audit('edit', 'health', sid, { fields: ['allergy', 'medicine', 'note'] }); notify('teacher', 'health', sid, `${stu(sid).name}ની આરોગ્ય નોંધ બદલાઈ — જુઓ`, '#/teacher'); });
+  const sid = hetvi().id; if (!consentOn(sid, 'health')) return;
+  if (!commit(() => { if (!S.health) S.health = {}; S.health[sid] = { allergy: String(d.allergy || '').trim().slice(0, 60), medicine: String(d.medicine || '').trim().slice(0, 60), note: String(d.note || '').trim().slice(0, 120), updatedAt: nowISO(), by: 'P507', ackBy: null }; audit('edit', 'health', sid, { fields: ['allergy', 'medicine', 'note'] }); notify('teacher', 'health', sid, `${stu(sid).name}ની આરોગ્ય નોંધ બદલાઈ — જુઓ`, '#/teacher'); })) return;
   toast('આરોગ્ય નોંધ સચવાઈ — વર્ગશિક્ષકને "નવું" તરીકે દેખાશે', 'ok');
 };
 /* teacher roll chip (D7: "નવું" until the teacher taps "જોયું") */
 function healthChip(s, full) {
-  const h = (S.health || {})[s.id]; const on = consentOn(s.id, 'health');
-  if (!on || !h || !(h.allergy || h.medicine || h.note)) return full ? '<span class="xs muted">માહિતી આપેલ નથી</span>' : '';
+  const h = healthOf(s.id);
+  if (!h || !(h.allergy || h.medicine || h.note)) return full ? '<span class="xs muted">માહિતી આપેલ નથી</span>' : '';
   const txt = [h.allergy && 'એલર્જી: ' + h.allergy, h.medicine && 'દવા: ' + h.medicine].filter(Boolean).join(' · ') || h.note;
   return `<span class="hchip" data-health="${s.id}">${icon('alert')} ${esc(txt)}${h.ackBy ? '' : ` <span class="chip new">નવું</span> <button class="linkbtn xs" data-act="healthSeen" data-id="${s.id}">જોયું</button>`}</span>`;
 }
-ACT.healthSeen = el => { const h = S.health[el.dataset.id]; if (!h) return; h.ackBy = ME[SES.role]; h.ackAt = nowISO(); audit('view', 'health', el.dataset.id, { fields: ['allergy'] }); save(); rerender(); };
+ACT.healthSeen = el => { const h = healthOf(el.dataset.id); if (!h) return; commit(() => { h.ackBy = ME[SES.role]; h.ackAt = nowISO(); audit('view', 'health', el.dataset.id, { fields: ['allergy'] }); }); };
 /* parent home interstitial + reminder chip */
 function consentPrompt() {
   const p = SES.consentPrompted.P507; const s = hetvi();

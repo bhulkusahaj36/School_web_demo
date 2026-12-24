@@ -317,9 +317,9 @@ function hwForm(h) {
 }
 FORMS.hw = (form, d) => {
   clearErrs(form); if (!String(d.title || '').trim()) { fieldErr(form, 'title', 'શીર્ષક લખો.'); form.title.focus(); return; } if (!d.due || d.due < today()) { fieldErr(form, 'due', 'આજની કે પછીની તારીખ.'); return; }
-  if (d.id) { const h = S.homework.find(x => x.id === d.id); commit(() => { Object.assign(h, { subject: d.subject, title: d.title.trim().slice(0, 80), details: String(d.details || '').slice(0, 500), due: d.due }); log('homework.edit', `ગૃહકાર્ય સુધાર્યું: ${h.title}`, h.id); }); closeDlg(); toast('સુધારો સચવાયો', 'ok'); return; }
-  const id = 'HW-' + pad(++S.meta.counters.hw, 4);
-  commit(() => { const h = { id, sectionId: '5A', subject: d.subject, title: d.title.trim().slice(0, 80), details: String(d.details || '').slice(0, 500), assignedOn: today(), due: d.due, by: 'T05', done: {}, parentSeen: {} }; S.homework.push(h); notify('student', 'homework', id, `નવું ગૃહકાર્ય: ${h.subject} — ${h.title}`, '#/student/homework'); notify('parent', 'homework', id, `નવું ગૃહકાર્ય: ${h.subject} — ${h.title}`, '#/parent/homework'); log('homework.post', `ગૃહકાર્ય આપ્યું: ${h.title}`, id); });
+  if (d.id) { const h = S.homework.find(x => x.id === d.id); if (!commit(() => { Object.assign(h, { subject: d.subject, title: d.title.trim().slice(0, 80), details: String(d.details || '').slice(0, 500), due: d.due }); log('homework.edit', `ગૃહકાર્ય સુધાર્યું: ${h.title}`, h.id); })) return; closeDlg(); toast('સુધારો સચવાયો', 'ok'); return; }
+  const id = 'HW-' + pad(S.meta.counters.hw + 1, 4);
+  if (!commit(() => { S.meta.counters.hw++; const h = { id, sectionId: '5A', subject: d.subject, title: d.title.trim().slice(0, 80), details: String(d.details || '').slice(0, 500), assignedOn: today(), due: d.due, by: 'T05', done: {}, parentSeen: {} }; S.homework.push(h); notify('student', 'homework', id, `નવું ગૃહકાર્ય: ${h.subject} — ${h.title}`, '#/student/homework'); notify('parent', 'homework', id, `નવું ગૃહકાર્ય: ${h.subject} — ${h.title}`, '#/parent/homework'); log('homework.post', `ગૃહકાર્ય આપ્યું: ${h.title}`, id); })) return;
   toast('ગૃહકાર્ય ૫-અના વિદ્યાર્થીઓ અને વાલીઓને પહોંચ્યું', 'ok');
 };
 ACT.hwEdit = el => { const h = S.homework.find(x => x.id === el.dataset.id); openDlg('ગૃહકાર્ય સુધારો', hwForm(h).replace('class="card"', 'class=""')); };

@@ -218,7 +218,14 @@ function render() {
 /* WCAG 2.1.1: a table wrapper that scrolls sideways must be reachable by keyboard */
 function tabScroll() { document.querySelectorAll('#main .tw').forEach(t => { if (t.scrollWidth > t.clientWidth + 1) { t.tabIndex = 0; t.setAttribute('role', 'region'); if (!t.hasAttribute('aria-label')) { const h = t.closest('section,.card'); const hh = h && h.querySelector('h2,h1'); t.setAttribute('aria-label', (hh ? hh.textContent.trim() + ' — ' : '') + 'કોષ્ટક (બાજુમાં સરકાવો)'); } } }); }
 function rerender() { const y = window.scrollY; render(); window.scrollTo(0, y); }
-function commit(fn) { fn(); save(); rerender(); }
+/* Every write is a transaction: on a failed save the change is rolled back, the user is told, and
+   false is returned so the caller must not report success. The page is left as is for a retry. */
+function localWrite(fn) {
+  /* storage blocked since the page opened: keep the demo usable for this tab, with the banner saying so */
+  if (memOnly) { const r = fn(); save(); return r !== false; }
+  return principalWrite(fn);
+}
+function commit(fn) { const ok = localWrite(() => { fn(); }); if (ok) rerender(); return ok; }
 
 function emblem(size = 40) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22.5" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5"/><circle cx="24" cy="24" r="19" fill="none" stroke="var(--haldi)" stroke-width="1" stroke-dasharray="1.5 2.5"/><g fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 36V22M24 27l-5-4M24 25l5-4M21 36c0-3 1-4 1-6M27 36c0-3-1-4-1-6"/><path d="M14 22c-3-6 3-12 10-11 7-1 13 5 10 11-2 3-6 3-10 2-4 1-8 1-10-2z" fill="var(--neem-wash)"/><path d="M12 36h24"/></g></svg>`;
@@ -295,7 +302,7 @@ function footerHtml() {
 }
 function view404() { return `<div class="card" style="text-align:center;padding:40px 16px"><p class="display" style="font-size:4rem;margin:0;color:var(--accent-text)">${gu(404)}</p><h1>આ પાનું મળ્યું નથી</h1><p class="muted">સરનામું ખોટું હોઈ શકે છે.</p><a class="btn pri" href="#/">હોમ</a></div>`; }
 function viewGate(prole) { const r = ROLES[prole]; return `<div class="card" style="max-width:520px;margin:20px auto;text-align:center"><div style="width:56px;height:56px;margin:0 auto 8px;color:var(--accent-text)">${icon(r.ic)}</div><h1>આ પાનું ${esc(r.gu)} માટે છે</h1><p class="muted">ડેમોમાં પાસવર્ડ નથી — ભૂમિકા બદલીને આગળ વધો.</p><button class="btn pri" data-act="setRole" data-role="${prole}" data-stay="1">${esc(r.gu)} તરીકે જુઓ (${esc(r.who)})</button></div>`; }
-function renderStorageWarn() { const el = $('#swarn'); if (el) el.innerHTML = storageOK ? '' : '<div class="storage-warn" role="status">ડેટા સાચવી શકાતો નથી — આ ટૅબ બંધ થતાં ડેમો ફેરફારો જતા રહેશે.</div>'; }
+function renderStorageWarn() { const el = $('#swarn'); if (el) el.innerHTML = storageOK ? '' : `<div class="storage-warn" role="status">${memOnly ? L('ડેટા સાચવી શકાતો નથી — આ ટૅબ બંધ થતાં ડેમો ફેરફારો જતા રહેશે.', 'Data cannot be saved — demo changes will be lost when this tab closes.') : L('ડેટા સાચવી શકાતો નથી — નવા ફેરફાર નોંધાશે નહીં.', 'Data cannot be saved — new changes will not be recorded.')}</div>`; }
 
 /* toasts */
 function toast(msg, kind = '') {
@@ -415,7 +422,7 @@ ACT.setRole = el => {
   toast(`હવે આપ ${ROLES[r].gu} (${ROLES[r].who}) તરીકે છો${unread ? ' · ' + gu(unread) + ' નવા સંદેશ' : ''}`, 'ok');
   if (el.dataset.stay) rerender(); else go(ROLES[r].home);
 };
-ACT.reset = () => confirmDlg('ડેમો ડેટા રીસેટ કરો?', 'બધા ફેરફારો ભૂંસાઈ જશે અને મૂળ ડેમો ડેટા ફરી આવશે. આપની ભૂમિકા યથાવત્ રહેશે.', 'હા, રીસેટ કરો', () => { resetData(); try { fcCashNow(); kpiPrime(true); } catch (e) {} UI.counterSid = null; UI.game = null; toast('ડેમો ડેટા ફરી શરૂ થયો', 'ok'); rerender(); }, true);
+ACT.reset = () => confirmDlg('ડેમો ડેટા રીસેટ કરો?', 'બધા ફેરફારો ભૂંસાઈ જશે અને મૂળ ડેમો ડેટા ફરી આવશે. આપની ભૂમિકા યથાવત્ રહેશે.', 'હા, રીસેટ કરો', () => { if (!resetData()) return toast(L('રીસેટ થયું નથી. ફરી પ્રયાસ કરો.', 'Not reset. Try again.'), 'bad'); try { fcCashNow(); kpiPrime(true); } catch (e) {} UI.counterSid = null; UI.game = null; toast('ડેમો ડેટા ફરી શરૂ થયો', 'ok'); rerender(); }, true);
 ACT.scale = el => { SES.textScale = el.dataset.v; saveSession(); rerender(); };
 ACT.lang = el => { SES.lang = el.dataset.v; saveSession(); document.documentElement.lang = SES.lang === 'en' ? 'en' : 'gu'; rerender(); I18N.sync(); };
 ACT.palette = () => openPalette();

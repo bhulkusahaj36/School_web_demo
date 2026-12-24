@@ -75,7 +75,7 @@ function stdForDob(dob, year) { const a = ageOn(dob, year + '-06-01'); const s =
 
 /* language (interface labels only) */
 /* session v:2 (V11-01): per-viewer presentation state; never shared data */
-const SES_DEFAULTS = () => ({ role: 'visitor', textScale: 'm', lang: 'gu', present: false, dataSaver: 'auto', tour: { active: false, step: 0, startedAt: null }, forecastWhatIf: { tuitionPct: 0, enrolPct: 0, rteDelay: 0, latePct: 20 }, lastActiveAt: null, kpiPrev: {}, consentPrompted: {}, bytesSavedEst: 0 });
+const SES_DEFAULTS = () => ({ role: 'visitor', textScale: 'm', lang: 'gu', present: false, dataSaver: 'auto', tour: { active: false, step: 0, startedAt: null }, forecastWhatIf: { tuitionPct: 0, enrolPct: 0, rteDelay: 0, latePct: 20 }, lastActiveAt: null, locked: false, kpiPrev: {}, consentPrompted: {}, bytesSavedEst: 0 });
 let SES = SES_DEFAULTS();
 const L = (g, e) => (SES.lang === 'en' && e) ? e : g;
 

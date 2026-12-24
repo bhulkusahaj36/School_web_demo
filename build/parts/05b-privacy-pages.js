@@ -62,21 +62,23 @@ FORMS.dpr = (form, d) => {
   if (d.type === 'correction' && !String(d.newValue || '').trim()) { fieldErr(form, 'newValue', 'સાચી માહિતી લખો.'); $('#dp-nv').focus(); return; }
   const at = nowISO(); const id = 'DPR-' + at.slice(0, 4) + '-' + pad(S.meta.counters.dpr = Math.max(S.meta.counters.dpr || 0, S.dataRequests.length) + 1, 4);
   const req = { id, at, by, role: r, forStudent: sid, forName, type: d.type, field: d.type === 'correction' ? d.field : '', newValue: String(d.newValue || '').trim().slice(0, 60), details: String(d.details || '').trim().slice(0, 500), contact: d.contact || 'sms', status: 'submitted', reason: '', due: addDays(at.slice(0, 10), 90), history: [{ at, status: 'submitted', by: r, note: '' }] };
-  commit(() => {
+  if (!commit(() => {
     S.dataRequests.unshift(req);
     if (phone && req.contact === 'sms') sendSms(phone, `આનંદવન શાળા: આપની માહિતી વિનંતી ${gu(id)} મળી. જવાબ ${fmtDate(req.due)} સુધીમાં.`, 'privacy');
     notify('clerk', 'privacy', id, `નવી ગોપનીયતા વિનંતી ${gu(id)} (${DPR_TYPE[req.type]})`, '#/clerk/privacy'); notify('principal', 'privacy', id, `ગોપનીયતા વિનંતી ${gu(id)}`, '#/principal/approvals?k=priv');
     audit('data_request', 'dataRequest', id, { purpose: 'submitted' }); log('dpr.submit', `ગોપનીયતા વિનંતી ${id} — ${DPR_TYPE[req.type]}`, id);
     UI.dprDone = id;
-  });
+  })) return;
   openDlg(icon('check') + ' વિનંતી મળી', `<p>વિનંતી નંબર: <b>${gu(id)}</b></p><p>જવાબની છેલ્લી તારીખ: <b>${fmtLong(req.due)}</b> (૯૦ દિવસ)</p><p class="small muted mb0">${req.contact === 'sms' ? 'ડેમો SMS મોકલ્યો — કોઈ સાચો SMS નહીં.' : 'જવાબ પોર્ટલમાં દેખાશે.'}</p>`, `<button class="btn pri" data-act="closeDlg">બરાબર</button>`);
   toast('વિનંતી ' + gu(id) + ' મળી — ૯૦ દિવસમાં જવાબ', 'ok');
 };
 /* ---------- parent "મારી માહિતી" ---------- */
 const CONSENT_GU = { health: 'આરોગ્ય માહિતી (એલર્જી, દવા, તાત્કાલિક સંપર્ક)', photoInternal: 'શાળાની અંદર ફોટા (વર્ગ/શાળાનું બોર્ડ, વાલી પોર્ટલ)', photoWebsite: 'શાળાની વેબસાઇટ ગેલેરી', photoMedia: 'સમાચારપત્ર / સોશિયલ મીડિયા', achievementsPublic: 'જાહેર સિદ્ધિ યાદીમાં પ્રથમ નામ અને ધોરણ', vanLocation: 'સ્કૂલ વાનનું સ્થાન જોવું' };
 const consentOn = (sid, k) => !!(S.consents && S.consents[sid] && S.consents[sid].items[k] && S.consents[sid].items[k].granted);
+/* The only way to read a health note for display or export: nothing without a current consent. */
+const healthOf = sid => consentOn(sid, 'health') ? (S.health || {})[sid] || null : null;
 function mydataDoc(sid) {
-  const s = stu(sid); const [a] = monthRange(0); const st = attStats(s.id, a); const ds = dueSummary(s.id); const h = (S.health || {})[sid]; const ex = S.exams.filter(e => resultOf(sid, e.id).scored > 0).slice(-1)[0]; const res = ex && resultOf(sid, ex.id);
+  const s = stu(sid); const [a] = monthRange(0); const st = attStats(s.id, a); const ds = dueSummary(s.id); const h = healthOf(sid); const ex = S.exams.filter(e => resultOf(sid, e.id).scored > 0).slice(-1)[0]; const res = ex && resultOf(sid, ex.id);
   const seen = (S.audit || []).filter(x => x.recordId === sid && ['view', 'reveal', 'print', 'export'].includes(x.action) && x.role !== 'parent').slice(0, 12);
   const R = (k, v) => `<tr><td style="width:42%">${k}</td><td>${v}</td></tr>`;
   const G = (t, rows) => `<h3>${t}</h3><table><tbody>${rows}</tbody></table>`;
@@ -102,7 +104,7 @@ VIEWS['parent/mydata'] = {
   }
 };
 ACT.mydataPrint = () => guardedExport('મારી માહિતી', () => printDoc(mydataDoc('S507')), { action: 'print', entity: 'mydata', recordId: 'S507' });
-ACT.mydataJson = () => { const sid = 'S507'; const s = stu(sid); const o = { demo: true, generatedAt: nowISO(), student: { name: fullName(s), dob: s.dob, class: s.sectionId, gr: s.gr, parentPhone: maskPhone(s.parentPhone) }, health: consentOn(sid, 'health') ? (S.health || {})[sid] || null : null, consents: (S.consents || {})[sid] || null, payments: S.payments.filter(p => p.studentId === sid).map(p => ({ receiptNo: p.receiptNo, amount: p.amount, at: p.at })) }; download(`anandvan-mydata-${today()}-DEMO.json`, JSON.stringify(o, null, 1), 'application/json'); audit('export', 'mydata', sid); save(); };
+ACT.mydataJson = () => { const sid = 'S507'; const s = stu(sid); const o = { demo: true, generatedAt: nowISO(), student: { name: fullName(s), dob: s.dob, class: s.sectionId, gr: s.gr, parentPhone: maskPhone(s.parentPhone) }, health: healthOf(sid), consents: (S.consents || {})[sid] || null, payments: S.payments.filter(p => p.studentId === sid).map(p => ({ receiptNo: p.receiptNo, amount: p.amount, at: p.at })) }; download(`anandvan-mydata-${today()}-DEMO.json`, JSON.stringify(o, null, 1), 'application/json'); audit('export', 'mydata', sid); save(); };
 /* ---------- clerk queue (#/clerk/privacy) ---------- */
 VIEWS['clerk/privacy'] = {
   title: 'ગોપનીયતા વિનંતીઓ', en: 'Privacy requests',
@@ -118,6 +120,6 @@ VIEWS['clerk/privacy'] = {
 ACT.dprSet = el => {
   const r = S.dataRequests.find(x => x.id === el.dataset.id); const v = el.dataset.v; const inp = $('#dr-' + r.id); const why = inp ? inp.value.trim() : '';
   if (['declined', 'partly_done'].includes(v) && !why) { inp.setAttribute('aria-invalid', 'true'); inp.focus(); toast('કારણ લખવું જરૂરી છે', 'bad'); return; }
-  commit(() => dprStatus(r, v, why, 'clerk'));
+  if (!commit(() => dprStatus(r, v, why, 'clerk'))) return;
   toast(`${gu(r.id)}: ${DPR_ST[v]}${v === 'completed' && r.type === 'correction' ? ' — રેકોર્ડ સુધાર્યો' : ''}`, 'ok');
 };

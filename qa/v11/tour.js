@@ -47,8 +47,9 @@ async function run(browser, w, opts = {}) {
   /* AC6 snapshot restore; brand untouched */
   await page.evaluate(() => localStorage.setItem('anandvan.brand', JSON.stringify({ v: 1, name: 'કસોટી શાળા', nameEn: '', place: '', accent: '#2D3B7A' })));
   await page.click('[data-act=tourRestore]'); await page.waitForTimeout(300);
-  const eq = await page.evaluate(sn => JSON.stringify(JSON.parse(localStorage.getItem('anandvan.v1'))) === JSON.stringify(JSON.parse(sn)) && JSON.stringify(S) === JSON.stringify(JSON.parse(sn)), snap);
-  L.ok(`${tag} AC6 "પ્રવાસની શરૂઆતમાં પાછા" → S deep-equals the snapshot; brand key untouched`, eq && await page.evaluate(() => !!localStorage.getItem('anandvan.brand')));
+  /* consent, health, privacy requests and the audit log are never rolled back (see keepPrivacy) */
+  const eq = await page.evaluate(sn => { const cut = o => { const c = JSON.parse(JSON.stringify(o)); ['consents', 'health', 'dataRequests', 'audit'].forEach(k => delete c[k]); delete c.meta.counters.audit; delete c.meta.counters.dpr; return JSON.stringify(c); }; const a = cut(JSON.parse(sn)); return cut(JSON.parse(localStorage.getItem('anandvan.v1'))) === a && cut(S) === a && S.audit.length >= JSON.parse(sn).audit.length; }, snap);
+  L.ok(`${tag} AC6 "પ્રવાસની શરૂઆતમાં પાછા" → demo records equal the snapshot, privacy records kept; brand key untouched`, eq && await page.evaluate(() => !!localStorage.getItem('anandvan.brand')));
   /* AC8 busy day twice */
   const pc = await page.evaluate(() => { const n = S.payments.length; seedBusyDay(today()); seedBusyDay(today()); return [n, S.payments.length]; });
   L.ok(`${tag} AC8 busy-day seed twice the same day → payment count unchanged`, pc[0] === pc[1], JSON.stringify(pc));

@@ -102,15 +102,19 @@ function tourTightName() { try { const m = forecastModel(Object.assign(fcWhatIf(
 /* ---------- engine ---------- */
 let TOUR_BUSY = false;
 const tourOn = () => !!(SES.tour && SES.tour.active);
+/* The tour changes roles by itself, so it must not run past a locked staff screen. */
+function tourLocked() { if (LOCK.locked) toast(L('પહેલાં સ્ટાફ સ્ક્રીન PIN વડે ખોલો.', 'Unlock the staff screen with the PIN first.'), 'bad'); return LOCK.locked; }
 async function tourEnter(i, opts) {
+  if (tourLocked()) return;
   opts = opts || {}; i = clamp(i, 0, TOUR.length - 1); const st = TOUR[i];
   SES.tour = Object.assign({}, SES.tour, { active: true, step: i }); rippleClearStep();
-  if (typeof LOCK !== 'undefined') { LOCK.locked = false; LOCK.warnLeft = 0; LOCK.last = Date.now(); LOCK.staffAt = Date.now(); } RESUME = false;
+  if (typeof LOCK !== 'undefined') { LOCK.warnLeft = 0; LOCK.last = Date.now(); LOCK.staffAt = Date.now(); } RESUME = false;
   if (SES.role !== st.role) SES.role = st.role; saveSession(); closeDlg(); clearPrint();
   S.demo.tourEvents.push({ at: nowISO(), k: 'step', i }); if (S.demo.tourEvents.length > 200) S.demo.tourEvents.splice(0, 100); save();
   await tourNav(st.route); tourRail(true);
 }
 async function tourStart() {
+  if (tourLocked()) return;
   if (attHasDraft()) { toast(L('પ્રવાસ પહેલાં હાજરી ડ્રાફ્ટ પૂરો કરો અથવા કાઢો.','Finish or discard the attendance draft before the tour.'),'bad'); return; }
   const pres = $('#tr-pres'); setPresent(pres ? pres.checked : true);
   seedBusyDay(today()); S.demo.tourEvents = [{ at: nowISO(), k: 'start' }]; kpiPrime(true); save();
@@ -118,11 +122,15 @@ async function tourStart() {
   SES.tour = { active: true, step: 0, startedAt: nowISO() }; saveSession();
   await tourEnter(0);
 }
+function tourSnapDrop() { try { localStorage.removeItem(TOUR_SNAP); } catch (e) { } }
 function tourRestore() {
   let snap = null; try { snap = localStorage.getItem(TOUR_SNAP); } catch (e) { }
-  if (!snap) return false; S = JSON.parse(snap); delete S.attendanceDraft; migrateAttendance(S); save(); UI.att = null; UI.attDraftSaved=true; UI.certDraft = null; presentInvalidate(); kpiPrime(true); return true;
+  if (!snap) return false; const live = S;
+  try { S = keepPrivacy(JSON.parse(snap), live); delete S.attendanceDraft; migrateAttendance(S); if (!save()) throw Error(); } catch (e) { S = live; return false; }
+  UI.att = null; UI.attDraftSaved=true; UI.certDraft = null; presentInvalidate(); kpiPrime(true); return true;
 }
 async function tourRedo() {
+  if (tourLocked()) return;
   if (attHasDraft()) { toast(L('પહેલાં હાજરી ડ્રાફ્ટ પૂરો કરો અથવા કાઢો.','Finish or discard the attendance draft first.'),'bad'); return; }
   if (TOUR_BUSY) return; TOUR_BUSY = true; const n = SES.tour.step;
   try { if (tourRestore()) { for (let k = 0; k < n; k++) { SES.role = TOUR[k].role; await TOUR[k].act.call(TOUR[k], true); } save(); kpiPrime(true); } await tourEnter(n); toast('પગલું શરૂઆતથી — ડેટા એ જ જગ્યાએ', 'ok'); }
@@ -144,7 +152,7 @@ ACT.tourClose = () => tourClose();
 ACT.tourResume = () => tourEnter(SES.tour.step || 0);
 ACT.tourRestore = () => { if(attHasDraft()){toast(L('પહેલાં હાજરી ડ્રાફ્ટ પૂરો કરો અથવા કાઢો.','Finish or discard the attendance draft first.'),'bad');return;} if (tourRestore()) { SES.tour = { active: false, step: 0, startedAt: null }; saveSession(); rerender(); toast('પ્રવાસની શરૂઆતની સ્થિતિ પાછી આવી', 'ok'); } };
 ACT.tourFresh = () => confirmDlg('બધું શરૂઆતથી?', 'ડેમો ડેટા, શાળાનું નામ (પૂર્વદર્શન) અને પ્રવાસ — બધું મૂળ સ્થિતિમાં.', 'હા, શરૂઆતથી', () => {
-  S = seed(); save(); try { localStorage.removeItem(TOUR_SNAP); } catch (e) { } saveBrand(null); UI.brand = null; UI.att = null; UI.attDraftSaved=true; setPresent(false);
+  S = seed(); save(); tourSnapDrop(); saveBrand(null); UI.brand = null; UI.att = null; UI.attDraftSaved=true; setPresent(false);
   SES.tour = { active: false, step: 0, startedAt: null }; SES.forecastWhatIf = fcWhatIf(true); kpiPrime(true); go('tour'); toast('બધું શરૂઆતથી', 'ok');
 });
 
