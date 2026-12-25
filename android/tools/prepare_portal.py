@@ -158,6 +158,7 @@ def prepare(source: Path, out: Path):
     text = text[:start] + compact_profile_css(text[start:end]) + text[end:]
     enterprise_js = (WEB / "enterprise.js").read_text(encoding="utf-8")
     profile_js = replace_once((WEB / "profile.js").read_text(encoding="utf-8"), "__APP_VERSION__", app_version())
+    picker_js = (WEB / "picker.js").read_text(encoding="utf-8")
     profile_css = compact_profile_css((WEB / "profile.css").read_text(encoding="utf-8")).encode("utf-8")
     if not profile_css.strip() or len(profile_css) > PROFILE_CSS_LIMIT:
         raise ValueError(f"Android CSS must be nonempty and at most {PROFILE_CSS_LIMIT:,} bytes")
@@ -174,7 +175,7 @@ def prepare(source: Path, out: Path):
     end = text.index("</script>", begin) + len("</script>")
     text = text[:begin] + text[end:]
     text = scope_storage(text)
-    text = replace_once(text, boot, profile_js + "\n" + boot)
+    text = replace_once(text, boot, profile_js + "\n" + picker_js + "\n" + boot)
 
     # School-specific default identity and receipt checks. Preserve Anandvan
     # defaults and check-code salt exactly for existing installations.

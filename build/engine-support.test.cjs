@@ -40,6 +40,6 @@ const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const sources = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m, i) => ['index.html script ' + (i + 1), m[1]]);
 assert.equal(sources.length, 4);
-for (const file of ['enterprise.js', 'profile.js']) sources.push([file, fs.readFileSync(path.join(root, 'android/web', file), 'utf8')]);
+for (const file of ['enterprise.js', 'profile.js', 'picker.js']) sources.push([file, fs.readFileSync(path.join(root, 'android/web', file), 'utf8')]);
 for (const [name, source] of sources) assert.deepEqual(findNewer(source), [], name + ' uses functions missing from WebView 80');
 console.log('WebView 80 support PASS');
