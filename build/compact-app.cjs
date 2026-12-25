@@ -79,7 +79,22 @@ function gapText(gap, left, right) {
       (a === '<' && b === '!')) return ' ';
   return '';
 }
-function verifyEquivalent(before, original, after, compacted) {
+// A semicolon right before a closing brace is optional, except where it is an
+// empty statement of its own. The syntax tree must still be identical.
+function optionalSemicolons(source, parsed, spans) {
+  const empty = new Set();
+  (function walk(node) {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) return node.forEach(walk);
+    if (node.type === 'EmptyStatement') empty.add(node.start);
+    for (const key of Object.keys(node)) if (key !== 'type') walk(node[key]);
+  })(parsed.tree);
+  return new Set(parsed.tokens.filter((token, i, all) => source.slice(token.start, token.end) === ';' && all[i + 1] &&
+    source.slice(all[i + 1].start, all[i + 1].end) === '}' && !empty.has(token.start) &&
+    !spans.some(([a, b]) => all[i - 1].end < b && all[i + 1].start > a)));
+}
+function verifyEquivalent(before, original, after, compacted, dropped) {
+  before = { tree: before.tree, tokens: before.tokens.filter(token => !dropped.has(token)) };
   if (before.tokens.length !== after.tokens.length) throw new Error('Compaction changed token count');
   for (let i = 0; i < before.tokens.length; i++) {
     const a = before.tokens[i], b = after.tokens[i];
@@ -94,9 +109,11 @@ function verifyEquivalent(before, original, after, compacted) {
 function compactClassic(source, anchors = []) {
   const parsed = parse(source);
   const spans = protectedRanges(source, parsed.comments, anchors);
+  const dropped = optionalSemicolons(source, parsed, spans);
   const pieces = [];
   let end = 0, previous = '';
   for (const token of parsed.tokens) {
+    if (dropped.has(token)) continue;
     const gap = source.slice(end, token.start);
     const raw = source.slice(token.start, token.end);
     // Only gaps between actual parsed tokens can be compacted. Unknown or
@@ -108,7 +125,7 @@ function compactClassic(source, anchors = []) {
     previous = raw || previous;
   }
   const compacted = pieces.join('');
-  verifyEquivalent(parsed, source, parse(compacted), compacted);
+  verifyEquivalent(parsed, source, parse(compacted), compacted, dropped);
   return compacted;
 }
 

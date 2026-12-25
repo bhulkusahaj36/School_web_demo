@@ -24,8 +24,7 @@ function todayTasks() {
   const lv = own ? S.leaves.filter(l => l.status === 'pending' && can('teacher', 'leaveReason', l)) : [];
   if (lv.length) add('door', L('રજા અરજી', 'Leave requests') + ' · ' + gu(lv.length), lv.slice(0, 2).map(l => esc(shortName(stu(l.studentId)))).join(', ') + (lv.length > 2 ? ' +' + gu(lv.length - 2) : ''), 'teacher/leaves', L('નિર્ણય લો', 'Decide'));
   if (sec) {
-    const ids = roster(sec).map(s => s.id), left = h => ids.filter(id => !h.done[id]).length;
-    hwFor(sec).filter(h => hwMine(h) && left(h)).slice(0, 3).forEach(h => add('book', `${esc(subL(h.subject))}: ${esc(h.title)}`, `${h.due < T ? L('મુદત વીતી', 'Overdue') : h.due === T ? L('આજે આપવાનું', 'Due today') : L('મુદત', 'Due') + ' ' + fmtDate(h.due)} · ${L(`${gu(left(h))} બાકી`, `${left(h)} not done`)}`, 'teacher/homework', L('જુઓ', 'View'), h.due < T ? 'late' : ''));
+    hwFor(sec).filter(hwMine).map(h => ({ h, c: hwCount(h) })).filter(({ c }) => c.left + c.redo + c.done).slice(0, 3).forEach(({ h, c }) => { const n = c.left + c.redo; add('book', `${esc(subL(h.subject))}: ${esc(h.title)}`, `${h.due < T ? L('મુદત વીતી', 'Overdue') : h.due === T ? L('આજે આપવાનું', 'Due today') : L('મુદત', 'Due') + ' ' + fmtDate(h.due)} · ${[n && L(`${gu(n)} બાકી`, `${n} not done`), c.done && L(`${gu(c.done)} તપાસવાનાં`, `${c.done} to check`)].filter(Boolean).join(' · ')}`, 'teacher/homework?h=' + h.id, L('જુઓ', 'View'), n && h.due < T ? 'late' : ''); });
     S.exams.filter(e => asExam(e.id)).forEach(e => {
       const id = asKey(sec, e.id), r = asRec(id), d = r?.draft; if (!d) return;
       const cur = asCurrent(id, r), miss = cur ? asMissing(d, asSubs(id)) : 0, at = L('ગુણ', 'Marks') + ' · ' + esc(e.label), go = (s, k) => add('grade', at, s, 'teacher/marks', L('ખોલો', 'Open'), k);

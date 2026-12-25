@@ -40,7 +40,7 @@ function ttHtml(d) {
   return `<ol class="tt">${tt.map(([a, b, t, brk]) => { const cur = isToday && hm >= a && hm < b; const past = isToday && hm >= b; return `<li class="${brk ? 'brk' : ''} ${cur ? 'now' : ''} ${past ? 'past' : ''}" ${cur ? 'aria-current="time"' : ''}><time>${fmtRange12(a, b)}</time><span class="row between" style="flex-wrap:nowrap"><span>${esc(ttLbl(t, brk))}</span>${cur ? '<span class="chip acc" style="background:var(--accent);color:var(--accent-ink)">● હમણાં</span>' : ''}</span></li>`; }).join('')}</ol>`;
 }
 const hwFor = sec => S.homework.filter(h => h.sectionId === sec).sort((a, b) => a.due < b.due ? -1 : 1);
-const hwLate = (h, sid) => !h.done[sid] && h.due < today();
+const hwLate = (h, sid) => hwOpen(h, sid) && h.due < today();
 function ring(p, size = 120, label = '') {
   const r = 48, c = 2 * Math.PI * r; const off = c * (1 - clamp(p, 0, 100) / 100);
   return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 120 120" role="img" aria-label="${esc(label)} ${gu(Math.round(p))}%"><circle class="tr" cx="60" cy="60" r="${r}"/><circle class="fg" cx="60" cy="60" r="${r}" stroke-dasharray="${c}" stroke-dashoffset="${off}" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" font-family="Noto Serif Gujarati" font-weight="700" font-size="24" fill="var(--ink)">${gu(Math.round(p))}%</text><text x="60" y="80" text-anchor="middle" font-size="11" fill="var(--ink-2)">${esc(label)}</text></svg>`;
@@ -102,13 +102,15 @@ ACT.ack = el => {
   commit(() => { n.acks.push({ role: SES.role, userId: ME[SES.role], at: nowISO() }); log('notice.ack', `${ROLES[SES.role].gu}: "${n.title}" વાંચ્યું`, n.id); });
   toast('આભાર — વાંચ્યાની નોંધ થઈ', 'ok');
 };
-ACT.hwDone = el => { const h = S.homework.find(x => x.id === el.dataset.id); if (!h) return; commit(() => { if (h.done.S507) delete h.done.S507; else { h.done.S507 = nowISO(); notify('parent', 'homework', h.id, `હેતવીએ "${h.title}" પૂર્ણ કર્યું`, '#/parent/homework'); log('homework.done', `હેતવીએ ${h.title} પૂર્ણ કર્યું`, h.id); } }); toast(h.done.S507 ? 'શાબાશ! એક સ્ટાર મળ્યો' : 'પૂર્ણ નિશાની હટાવી', h.done.S507 ? 'ok' : ''); };
+ACT.hwDone = el => { const h = S.homework.find(x => x.id === el.dataset.id); if (!h) return; const st = hwSt(h, 'S507'), r = h.rev && h.rev.S507;
+  if (st === 'ok') return toast(L('શિક્ષકે તપાસી લીધું છે', 'Your teacher has checked this'));
+  if (commit(() => { if (st === 'done') { if (r) r.s = 'redo'; else delete h.done.S507; } else { if (r) r.s = 'again'; h.done.S507 = nowISO(); notify('parent', 'homework', h.id, `હેતવીએ "${h.title}" પૂર્ણ કર્યું`, '#/parent/homework'); log('homework.done', `હેતવીએ ${h.title} પૂર્ણ કર્યું`, h.id); } })) toast(st === 'left' ? 'શાબાશ! એક સ્ટાર મળ્યો' : st === 'redo' ? L('ફરી કર્યું. શિક્ષક તપાસશે.', 'Done again. Your teacher will check it.') : 'પૂર્ણ નિશાની હટાવી', st === 'done' ? '' : 'ok'); };
 ACT.hwSeen = el => { const h = S.homework.find(x => x.id === el.dataset.id); if (!h || h.parentSeen.S507) return; if (commit(() => { h.parentSeen.S507 = nowISO(); log('homework.seen', `વાલીએ ${h.title} જોયું`, h.id); })) toast('વાલીની સહી નોંધાઈ', 'ok'); };
 function hwCard(h, mode) {
-  const sid = 'S507'; const done = !!h.done[sid]; const late = hwLate(h, sid); const seen = !!h.parentSeen[sid];
-  return `<li class="rv"><div class="datebox ${late && mode !== 'student' ? 'hol' : ''}"><b>${gu(pd(h.due).getDate())}</b><span>${MON_S[pd(h.due).getMonth()]}</span></div><div class="grow"><div class="row" style="gap:6px"><span class="chip">${esc(h.subject)}</span>${done ? '<span class="chip ok">' + icon('check') + ' પૂર્ણ</span>' : late ? (mode === 'student' ? '<span class="chip soft">હજી બાકી</span>' : '<span class="chip bad">' + icon('alert') + ' મોડું</span>') : h.due === today() ? '<span class="chip warn">આજે</span>' : ''}${mode === 'parent' && seen ? '<span class="chip info">વાલીએ જોયું</span>' : ''}</div>
-  <div class="ttl" style="margin-top:4px">${esc(h.title)}</div><p class="small muted mb0">${esc(h.details)}</p><div class="meta">આપ્યું ${fmtDate(h.assignedOn)} · જમા ${fmtDate(h.due)}</div>
-  ${mode === 'student' ? `<button class="btn sm ${done ? 'ghost' : 'pri'} mt" data-act="hwDone" data-id="${h.id}" aria-pressed="${done}">${done ? 'પૂર્ણ નિશાની હટાવો' : icon('check') + ' પૂર્ણ કર્યું'}</button>` : ''}
+  const sid = 'S507', st = hwSt(h, sid); const done = !hwOpen(h, sid); const late = hwLate(h, sid); const seen = !!h.parentSeen[sid];
+  return `<li class="rv" style="flex-wrap:wrap"><div class="datebox ${late && mode !== 'student' ? 'hol' : ''}"><b>${gu(pd(h.due).getDate())}</b><span>${MON_S[pd(h.due).getMonth()]}</span></div><div class="grow" style="flex-basis:8em"><div class="row" style="gap:6px"><span class="chip">${esc(h.subject)}</span>${done ? '<span class="chip ok">' + icon('check') + ' પૂર્ણ</span>' + (st === 'ok' ? `<span class="chip info">${L('શિક્ષકે તપાસ્યું', 'Checked by teacher')}</span>` : '') : st === 'redo' ? `<span class="chip warn">${L('ફરી કરો', 'Do again')}</span>` : late ? (mode === 'student' ? '<span class="chip soft">હજી બાકી</span>' : '<span class="chip bad">' + icon('alert') + ' મોડું</span>') : h.due === today() ? '<span class="chip warn">આજે</span>' : ''}${mode === 'parent' && seen ? '<span class="chip info">વાલીએ જોયું</span>' : ''}</div>
+  <div class="ttl" style="margin-top:4px">${esc(h.title)}</div><p class="small muted mb0">${esc(h.details)}</p><div class="meta">આપ્યું ${fmtDate(h.assignedOn)} · જમા ${fmtDate(h.due)}</div>${hwNote(h, sid)}
+  ${mode === 'student' && st !== 'ok' ? `<button class="btn sm ${done ? 'ghost' : 'pri'} mt" data-act="hwDone" data-id="${h.id}" aria-pressed="${done}">${done ? 'પૂર્ણ નિશાની હટાવો' : icon('check') + ' પૂર્ણ કર્યું'}</button>` : ''}
   ${mode === 'parent' ? `<p class="small mt mb0">${done ? `${icon('check')} હેતવીએ પૂર્ણ કર્યું (${fmtDate(h.done[sid])})` : 'હજી પૂર્ણ નથી'}</p>${seen ? `<p class="xs muted mb0">આપે ${fmtDate(h.parentSeen[sid])}એ જોયું</p>` : `<button class="btn sm ok mt" data-act="hwSeen" data-id="${h.id}">${icon('pen')} વાલીએ જોયું</button>`}` : ''}</div></li>`;
 }
 
@@ -119,7 +121,7 @@ VIEWS.student = {
   title: 'મારો દિવસ', en: 'My day',
   render() {
     const s = hetvi(); const T = today(); const [a] = monthRange(0); const st = attStats(s.id, a); const stars = starsOf(s.id);
-    const hw = hwFor('5A').filter(h => !h.done[s.id] && h.due <= nextSchoolDay(T, 1));
+    const hw = hwFor('5A').filter(h => hwOpen(h, s.id) && h.due <= nextSchoolDay(T, 1));
     const cn = noticesFor('student')[0];
     return `<div class="ph"><div><div class="kick play">${icon('sun')} ${fmtLong(T)}</div><h1 class="play" style="font-family:var(--font-play)">નમસ્તે, ${esc(s.name)}! <span data-emoji-ok aria-hidden="true">👋</span></h1><p>ધોરણ ${secLabel(s.sectionId)} · રોલ નં. ${gu(s.roll)} · <span class="chip" style="gap:4px">${houseCrest(houseOf(s), 18)} ${HOUSES[houseOf(s)].gu} ગૃહ</span></p></div><div class="stars play" title="ગૃહકાર્ય કરવાના પ્રયત્ન માટે સ્ટાર" aria-label="ગૃહકાર્ય પ્રયત્ન માટે ${gu(stars)} સ્ટાર" style="font-size:1.4rem">${icon('star')} <b>${gu(stars)}</b> <span class="small muted">સ્ટાર</span></div></div>
     <div class="g3">
@@ -135,9 +137,9 @@ VIEWS.student = {
 VIEWS['student/homework'] = {
   title: 'ગૃહકાર્ય', en: 'Homework',
   render() {
-    const all = hwFor('5A'); const pend = all.filter(h => !h.done.S507), done = all.filter(h => h.done.S507);
+    const all = hwFor('5A'); const pend = all.filter(h => hwOpen(h, 'S507')), done = all.filter(h => !pend.includes(h));
     return pageHead('ધો. ૫-અ', 'મારું ગૃહકાર્ય', 'પૂર્ણ કરો એટલે ટિક કરો — શિક્ષક અને મમ્મીને ખબર પડશે.') + `<div class="g2"><section class="card"><div class="card-h"><h2>બાકી (${gu(pend.length)})</h2></div>${pend.length ? `<ul class="list">${pend.map(h => hwCard(h, 'student')).join('')}</ul>` : `<div class="empty">${kolamEmpty()}<p>કંઈ બાકી નથી!</p></div>`}</section>
-    <section class="card"><div class="card-h"><h2>પૂર્ણ (${gu(done.length)})</h2></div>${done.length ? `<ul class="list">${done.map(h => hwCard(h, 'student')).join('')}</ul>` : `<div class="empty">${kolamEmpty()}<p>હજી કંઈ પૂર્ણ નથી.</p></div>`}</section></div>`;
+    <section class="card"><div class="card-h"><h2>પૂર્ણ (${gu(done.length)})</h2></div>${done.length ? `<ul class="list">${done.map(h => hwCard(h, 'student')).join('')}</ul>` : `<div class="empty">${kolamEmpty()}<p>${L('હજી કંઈ પૂર્ણ નથી.', 'Nothing done yet.')}</p></div>`}</section></div>`;
   }
 };
 VIEWS['student/results'] = { title: 'પરિણામ', en: 'Results', render() { return pageHead('મારું પરિણામ', 'પરિણામ', '') + resultsHtml('S507', false); } };
@@ -195,7 +197,7 @@ VIEWS.parent = {
   render() {
     const s = hetvi(); const T = today(); const [a] = monthRange(0); const st = attStats(s.id, a); const [ts, tc] = todayStatus(s.id);
     const ds = dueSummary(s.id); const l = ledger(s.id); const lastP = S.payments.filter(p => p.studentId === s.id).slice(-1)[0];
-    const hwToday = hwFor('5A').filter(h => h.assignedOn === T); const hwDue = hwFor('5A').filter(h => !h.done[s.id] && h.due >= T);
+    const hwToday = hwFor('5A').filter(h => h.assignedOn === T); const hwDue = hwFor('5A').filter(h => hwOpen(h, s.id) && h.due >= T);
     const unread = noticesFor('parent').filter(n => n.ackRequired && !myAck(n, 'parent'));
     const pendLeave = S.leaves.filter(x => x.studentId === s.id && x.status === 'pending');
     const tt = timetable(T); const k = dayKind(T);

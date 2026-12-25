@@ -19,7 +19,7 @@ ACT.openDigest = () => { const p = S.prefs.notify[ME.parent] || (S.prefs.notify[
 function digestLines(sid, T) {
   const s = stu(sid); const out = []; const k = dayKind(T).k;
   if (k !== 'sun' && k !== 'hol') { const [ts] = todayStatus(sid); out.push({ kind: 'att', text: ts.startsWith('હાજરી') ? ts : 'હાજરી: ' + ts }); }
-  const tm = nextSchoolDay(T, 1); const hw = hwFor(s.sectionId).filter(h => h.due === tm && !h.done[sid]);
+  const tm = nextSchoolDay(T, 1); const hw = hwFor(s.sectionId).filter(h => h.due === tm && hwOpen(h, sid));
   if (hw.length) out.push({ kind: 'hw', text: `કાલે આપવાનું ગૃહકાર્ય: ${hw.map(h => h.subject + ' — ' + h.title).slice(0, 2).join('; ')}${hw.length > 2 ? ' +' + gu(hw.length - 2) + ' વધુ' : ''}` });
   const nn = noticesFor('parent').filter(n => String(n.publishedAt || '').slice(0, 10) === T || (n.ackRequired && !myAck(n, 'parent')));
   if (nn.length) out.push({ kind: 'notice', text: `નવી સૂચના: ${nn.slice(0, 3).map(n => n.title).join(' · ')}${nn.length > 3 ? ' +' + gu(nn.length - 3) + ' વધુ' : ''}` });

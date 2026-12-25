@@ -61,12 +61,13 @@ T('TD-07', 'Leave requests reach only the class teacher and go away once decided
   const has = async () => (await t.tasks()).some(x => x.to === '#/teacher/leaves'); await t.as('T11', '5A'); assert.equal(await has(), false); assert.ok(!(await t.tasks()).some(x => x.to === '#/teacher'));
   await t.as('T05', '5A'); assert.equal(await has(), true); await t.as('T05', '5A', 'teacher/leaves'); await t.ev(() => S.leaves.filter(l => l.status === 'pending' && stu(l.studentId).sectionId === '5A').forEach(l => ACT.leaveDecide({ dataset: { id: l.id, v: 'approved' } }))); await t.as('T05', '5A'); assert.equal(await has(), false);
 });
-T('TD-08', 'Homework lists only this teacher\'s work, with the real number left', async t => {
+T('TD-08', 'Homework lists only this teacher\'s work, with the real numbers left and to check', async t => {
+  const hw = async () => (await t.tasks()).filter(y => y.to.startsWith('#/teacher/homework?h='));
   await t.en(); for (const [tid, sec] of ALL) {
-    await t.as(tid, sec); const r = await t.ev(() => hwFor(mySec()).filter(h => hwMine(h)).map(h => ({ t: h.title, n: roster(mySec()).filter(s => !h.done[s.id]).length })).filter(x => x.n)); const x = (await t.tasks()).filter(y => y.to === '#/teacher/homework');
-    assert.equal(x.length, Math.min(3, r.length), tid); x.forEach(y => assert.ok(r.some(h => y.s.endsWith(`${h.n} not done`)), tid + y.s));
+    await t.as(tid, sec); const r = await t.ev(() => hwFor(mySec()).filter(h => hwMine(h)).map(h => { const left = roster(mySec()).filter(s => !h.done[s.id]).length; return { id: h.id, left, check: roster(mySec()).length - left }; })); const x = await hw();
+    assert.equal(x.length, Math.min(3, r.length), tid); x.forEach(y => { const h = r.find(h => y.to.endsWith('=' + h.id)); assert.ok(y.s.endsWith([h.left && `${h.left} not done`, h.check && `${h.check} to check`].filter(Boolean).join(' · ')), tid + y.s); });
   }
-  await t.ev(() => S.homework.forEach(h => roster(h.sectionId).forEach(s => { h.done[s.id] = today(); }))); await t.as('T05', '5A'); assert.ok(!(await t.tasks()).some(y => y.to === '#/teacher/homework'));
+  await t.ev(() => S.homework.forEach(h => roster(h.sectionId).forEach(s => { hwPass(h, s.id); }))); await t.as('T05', '5A'); assert.equal((await hw()).length, 0);
 });
 T('TD-09', 'A returned marks draft appears for its teachers only', async t => {
   await t.en(); await t.as('T09', '5B', 'teacher/marks'); const ok = await t.ev(() => { const e = S.exams.find(x => asExam(x.id)); const id = asKey('5B', e.id); return [id, !!asRec(id)]; });
