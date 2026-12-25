@@ -706,6 +706,7 @@ async function verifySchoolWorkflow(page) {
     const settings = page.locator('#dlg.app-settings-sheet[open]');
     await settings.waitFor();
     await verifySchoolContext(page, id, '#dlg');
+    if (!/^Bhulku \d+\.\d+\.\d+$/.test(await settings.locator('[data-testid="app-version"]').innerText())) throw new Error('Settings must show the app version');
     await settings.locator('.app-campus-context-change[data-act="rolePicker"]').click();
     await verifyChooser(page);
   }

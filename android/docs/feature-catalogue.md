@@ -2,7 +2,7 @@
 
 **Purpose:** A plain-language guide to what the Android app does today, who benefits and what is coming next.  
 **Last reviewed:** 25 December 2026  
-**Delivered APK:** v0.8.3 (debug demonstration build).  
+**Delivered APK:** v0.8.4 (debug demonstration build).  
 **Reviewed source:** [main at 2340476](https://github.com/bhulkusahaj36/School_web_demo/commit/2340476), including PRs #23, #24, #27, #29, #32 to #35 and #37 to #46.
 
 ## 1. What is Bhulku?
@@ -15,8 +15,8 @@ Bhulku brings everyday school work into one Android app. A teacher records atten
 
 | Status | Meaning |
 |---|---|
-| Available | Present in the delivered v0.8.3 APK. |
-| Merged, next build | Approved in the source code after v0.8.3 delivery; not yet included in a newly delivered APK. |
+| Available | Present in the delivered v0.8.4 APK. |
+| Merged, next build | Approved in the source code after v0.8.4 delivery; not yet included in a newly delivered APK. |
 | Awaiting approval | Implemented in a separate pull request; not in the approved main source. |
 | Planned | Proposed work, not an existing app feature. |
 | Demo only | A feature can be tried with fictional records, but does not connect to real services. |
@@ -36,7 +36,7 @@ Bhulku brings everyday school work into one Android app. A teacher records atten
 
 ## 3. Features by stakeholder
 
-All features in these six tables are **available** in the v0.8.3 demo unless a different status is shown. Benefits describe the intended value, not measured time or cost savings.
+All features in these six tables are **available** in the v0.8.4 demo unless a different status is shown. Benefits describe the intended value, not measured time or cost savings.
 
 ### Parent — understand my child's school day
 
@@ -142,6 +142,7 @@ All of these examples are on-device demonstrations, not communication between in
 
 | Release / change | Stakeholder-visible update | Delivery status |
 |---|---|---|
+| v0.8.4 (25 December 2026) | Shows the app version in small text at the bottom of Settings (gear button), taken from the APK's own version number. | Debug demonstration APK. Not yet accepted on a physical phone. |
 | v0.8.3 (25 December 2026) | Delivers the teaching diary change below. | Debug demonstration APK. Not yet accepted on a physical phone. |
 | [PR #46: teaching diary](https://github.com/bhulkusahaj36/School_web_demo/pull/46) (25 December 2026) | Adds the teaching diary described in the teacher table, with the lesson topic shown on Today. Student and parent home pages now fit a 320 px screen with very large text, icons and labels keep their spacing on Android System WebView 80 to 83, and the bottom "Homework" label stays on one line. To make room, translations used once are stored beside their text and redundant dictionary entries are removed; the wording was compared before and after. | Director approved and merged; included in v0.8.3. Demo data only; kept on the device. |
 | v0.8.2 (25 December 2026) | Delivers the homework follow-up change below. | Debug demonstration APK. Not yet accepted on a physical phone. |

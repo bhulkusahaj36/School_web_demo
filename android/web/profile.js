@@ -569,6 +569,7 @@
     $('#dlg').querySelectorAll('.hrow').forEach(row => {
       if (row.querySelector('a[href="#/tour"]') || !row.querySelector('button,a,input')) row.remove();
     });
+    $('#dlg .hsheet')?.insertAdjacentHTML('beforeend', '<p class="xs muted mb0" data-testid="app-version">Bhulku __APP_VERSION__</p>');
   };
   const originalDialog = openDlg;
   openDlg = function () {

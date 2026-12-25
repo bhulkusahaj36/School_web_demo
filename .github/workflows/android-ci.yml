@@ -99,7 +99,7 @@ jobs:
           "$sdk/apksigner" verify --verbose "$apk"
           "$sdk/aapt" dump badging "$apk" | tee /tmp/bhulku-badging.txt
           grep -Fx "application-label:'Bhulku'" /tmp/bhulku-badging.txt
-          grep -F "name='com.anandvan.schooldemo'" /tmp/bhulku-badging.txt | grep -F "versionName='0.8.3'"
+          grep -F "name='com.anandvan.schooldemo'" /tmp/bhulku-badging.txt | grep -F "versionName='0.8.4'"
           "$sdk/aapt" dump permissions "$apk" | tee /tmp/permissions.txt
           # AndroidX may declare its own package-scoped signature permission.
           # Reject all other permissions, including INTERNET and device access.
