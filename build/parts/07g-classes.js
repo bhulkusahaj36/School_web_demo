@@ -49,7 +49,8 @@ function seedClass5B(d) {
   /* the daily counts match the section totals already shown in the demo */
   Object.entries(d.attendanceAgg[sec] || {}).forEach(([day, v]) => {
     if (day >= T) return; const m = ids.map(() => 'P'); let k = 26 - Math.round(v * 26);
-    while (k > 0) { const i = Math.floor(R() * 26); if (m[i] === 'P') { m[i] = 'A'; k--; } }
+    /* step past taken places instead of drawing again, so this ends whatever R() returns */
+    for (; k > 0; k--) { let i = Math.floor(R() * 26); while (m[i] !== 'P') i = (i + 1) % 26; m[i] = 'A'; }
     days[day] = { marks: m.join(''), attV: 1, ids, by, at: day + 'T11:05', edited: false, sms: [] };
   });
   d.attendance[sec] = days;

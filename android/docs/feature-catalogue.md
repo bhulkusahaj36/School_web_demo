@@ -2,7 +2,7 @@
 
 **Purpose:** A plain-language guide to what the Android app does today, who benefits and what is coming next.  
 **Last reviewed:** 25 December 2026  
-**Delivered APK:** v0.8.0 (debug demonstration build).  
+**Delivered APK:** v0.8.1 (debug demonstration build).  
 **Reviewed source:** [main at 1530c42](https://github.com/bhulkusahaj36/School_web_demo/commit/1530c42), including PRs #23, #24, #27, #29, #32 to #35 and #37 to #41.
 
 ## 1. What is Bhulku?
@@ -15,8 +15,8 @@ Bhulku brings everyday school work into one Android app. A teacher records atten
 
 | Status | Meaning |
 |---|---|
-| Available | Present in the delivered v0.8.0 APK. |
-| Merged, next build | Approved in the source code after v0.8.0 delivery; not yet included in a newly delivered APK. |
+| Available | Present in the delivered v0.8.1 APK. |
+| Merged, next build | Approved in the source code after v0.8.1 delivery; not yet included in a newly delivered APK. |
 | Awaiting approval | Implemented in a separate pull request; not in the approved main source. |
 | Planned | Proposed work, not an existing app feature. |
 | Demo only | A feature can be tried with fictional records, but does not connect to real services. |
@@ -36,7 +36,7 @@ Bhulku brings everyday school work into one Android app. A teacher records atten
 
 ## 3. Features by stakeholder
 
-All features in these six tables are **available** in the v0.8.0 demo unless a different status is shown. Benefits describe the intended value, not measured time or cost savings.
+All features in these six tables are **available** in the v0.8.1 demo unless a different status is shown. Benefits describe the intended value, not measured time or cost savings.
 
 ### Parent — understand my child's school day
 
@@ -140,6 +140,7 @@ All of these examples are on-device demonstrations, not communication between in
 
 | Release / change | Stakeholder-visible update | Delivery status |
 |---|---|---|
+| v0.8.1 (25 December 2026) | Fixes a start-up fault in v0.8.0. While the Class 5B demo attendance was being created, a loop could run forever if the random draws repeated, and the app stayed on the loading screen. This was seen on a software-emulated Android 11 device, not on a real phone. The loop now always ends. | Debug demonstration APK. Replaces v0.8.0. Not yet accepted on a physical phone. |
 | v0.8.0 (25 December 2026) | Delivers the two changes below: the teacher Today screen, and several teachers and classes. | Debug demonstration APK. Not yet accepted on a physical phone. |
 | [PR #41: teacher Today screen](https://github.com/bhulkusahaj36/School_web_demo/pull/41) (25 December 2026) | Teachers now start on "Today" instead of attendance. Attendance is one tap away on the same screen and in the bottom bar; Timetable moved under More. The check-in bar moved from attendance to Today. The current period updates while the page is open. Holiday names now appear in English when English is chosen. | Director approved and merged; included in v0.8.0. |
 | [PR #40: several teachers and classes](https://github.com/bhulkusahaj36/School_web_demo/pull/40) (25 December 2026) | Four demo teachers across 5A and 5B, chosen from "Change" at the top of teacher screens. Class and subject limits are checked when an action runs, not only by hiding buttons. 5B attendance, homework, marks review and leave are separate from 5A. Leave decisions, substitution duties and returned marks now reach only the teacher concerned. The principal sees 5B attendance from its teacher instead of typing a total, and sees which class teacher has leave requests waiting. The yearly fee table scrolls inside its card at large text sizes. Existing saved demo data gains 5B once and keeps its own records. | Director approved and merged; included in v0.8.0. |

@@ -106,6 +106,11 @@ for (const lang of ['gu', 'en']) for (const width of [360, 1280]) T(`TS-L-${lang
   }
 });
 
+T('TS-SEED', 'Demo data is still created when every random draw is the same', async t => {
+  const r = await t.ev(() => { const real = rng; try { rng = () => () => .747; const d = JSON.parse(JSON.stringify(S)); delete d.peers; delete d.attendance['5B']; seedClass5B(d); return Object.entries(d.attendance['5B']).map(([k, x]) => [(x.marks.match(/A/g) || []).length, 26 - Math.round(d.attendanceAgg['5B'][k] * 26)]); } finally { rng = real; } });
+  assert.ok(r.length > 20); r.forEach(([a, b]) => assert.equal(a, b));
+});
+
 (async () => {
   const b = await chromium.launch(); let bad = 0; const queue = cases.slice(), out = {};
   await Promise.all([0, 1, 2, 3].map(async () => { for (let c; (c = queue.shift());) { const t = await open(b); try { await c.fn(t); assert.deepEqual(t.errs, []); out[c.id] = 'PASS ' + c.id + ' ' + c.title; } catch (e) { bad++; out[c.id] = 'FAIL ' + c.id + ' ' + c.title + '\n  ' + String(e.message).slice(0, 2500); } await t.close(); } }));
