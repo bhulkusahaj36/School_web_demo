@@ -3,7 +3,7 @@
 **Purpose:** A plain-language guide to what the Android app does today, who benefits and what is coming next.  
 **Last reviewed:** 25 December 2026  
 **Delivered APK:** v0.7.3 (debug demonstration build).  
-**Reviewed source:** [main at 2a84a9d](https://github.com/bhulkusahaj36/School_web_demo/commit/2a84a9dd78a706426e57587bbd7163f6cfafd785), including PRs #23, #24, #27, #29 and #32 to #35.
+**Reviewed source:** [main at 016c2c7](https://github.com/bhulkusahaj36/School_web_demo/commit/016c2c7), including PRs #23, #24, #27, #29, #32 to #35 and #37 to #40.
 
 ## 1. What is Bhulku?
 
@@ -65,7 +65,8 @@ All features in these six tables are **available** in the v0.7.3 demo unless a d
 
 | Feature | What a teacher can do |
 |---|---|
-| Choose teacher and class (**Merged, next build** once this change is approved) | View the demo as one of four fictional teachers: the class teachers of 5A and 5B, a Gujarati subject teacher in 5A and an EVS subject teacher in 5B. Each sees only their own class and subjects, taken from the published timetable. Subject teachers get homework and marks for their own subject; attendance, student leave, the register and full reports stay with the class teacher. |
+| Today (**Merged, next build** once this change is approved) | The first screen for a teacher. It shows check-in, the period going on now or next, the day's periods with substitute duties and covered periods, and the work that is waiting: attendance, student leave requests, unfinished or returned marks, homework not yet done and notices to read. Every number comes from the saved demo records. On a holiday it shows the next school day. |
+| Choose teacher and class (**Merged, next build**) | View the demo as one of four fictional teachers: the class teachers of 5A and 5B, a Gujarati subject teacher in 5A and an EVS subject teacher in 5B. Each sees only their own class and subjects, taken from the published timetable. Subject teachers get homework and marks for their own subject; attendance, student leave, the register and full reports stay with the class teacher. |
 | Class attendance | Mark present, absent or leave using a list or quick marking; review before submission. |
 | Roster search | Find learners by name or roll number, including Gujarati/English digits in the list view. |
 | Attendance drafts | Save unfinished work locally, resume or discard it, and retry a failed save. Unsubmitted correction reasons are not saved. |
@@ -139,7 +140,8 @@ All of these examples are on-device demonstrations, not communication between in
 
 | Release / change | Stakeholder-visible update | Delivery status |
 |---|---|---|
-| Several teachers and classes (25 December 2026) | Four demo teachers across 5A and 5B, chosen from "Change" at the top of teacher screens. Class and subject limits are checked when an action runs, not only by hiding buttons. 5B attendance, homework, marks review and leave are separate from 5A. Leave decisions, substitution duties and returned marks now reach only the teacher concerned. The principal sees 5B attendance from its teacher instead of typing a total, and sees which class teacher has leave requests waiting. The yearly fee table scrolls inside its card at large text sizes. Existing saved demo data gains 5B once and keeps its own records. | Awaiting director approval; not in a delivered APK. |
+| Teacher Today screen (25 December 2026) | Teachers now start on "Today" instead of attendance. Attendance is one tap away on the same screen and in the bottom bar; Timetable moved under More. The check-in bar moved from attendance to Today. The current period updates while the page is open. Holiday names now appear in English when English is chosen. | Awaiting director approval; not in a delivered APK. |
+| [PR #40: several teachers and classes](https://github.com/bhulkusahaj36/School_web_demo/pull/40) (25 December 2026) | Four demo teachers across 5A and 5B, chosen from "Change" at the top of teacher screens. Class and subject limits are checked when an action runs, not only by hiding buttons. 5B attendance, homework, marks review and leave are separate from 5A. Leave decisions, substitution duties and returned marks now reach only the teacher concerned. The principal sees 5B attendance from its teacher instead of typing a total, and sees which class teacher has leave requests waiting. The yearly fee table scrolls inside its card at large text sizes. Existing saved demo data gains 5B once and keeps its own records. | Director approved and merged; not in a delivered APK. |
 | v0.7.3 (24 December 2026) | Opens on phones whose Android System WebView is version 80 or newer. Before this, 0.7.2 could not open below version 85, and marks, results and publishing a notice failed below version 93. Older versions now show a message asking for a WebView update instead of a blank page. | Debug demonstration APK. Tested in Chromium 74, 80, 83 and 91; not yet accepted on a physical phone. |
 | v0.7.2 (24 December 2026) | Delivers everything listed below down to PR #23: marks and results review, principal workload and coverage, explicit attendance marking, and the QA fixes. | Debug demonstration APK. Not yet accepted on a physical phone. |
 | [PR #34: QA high-priority fixes](https://github.com/bhulkusahaj36/School_web_demo/pull/34) (24 December 2026) | A failed save is undone and reported instead of showing success (consent, fees, admissions, leave, homework, timetable, certificates). Health notes leave the register export once consent is withdrawn. Restoring a snapshot or the tour keeps the latest consent, erasure, privacy requests and audit entries. The staff lock survives reload, role changes, sign-out and the tour. Approving staff leave warns about, and keeps, an existing check-in. | Director approved and merged; included in v0.7.2. The lock and roles remain demo features, not security. |
@@ -169,7 +171,7 @@ For detailed engineering and version information, see the [Android README](../RE
 | Critical | Teacher/class/subject assignments beyond 5A and 5B. Four teachers in two classes are ready for the next build; real sign-in and server-side permission checks are still needed before real use. | Demonstrate correct scope for more than one teacher/class. |
 | High | Homework recipient tracking, feedback, review and reusable drafts. | Reduce repetitive work and support individual learners. |
 | High | Teaching diary, lesson planner, timetable integration and student progress view. | Make the teacher's daily work clearer. |
-| High | Unified teacher tasks, parent follow-up and clearer simulated communication status. | Prioritize outstanding work without implying external delivery. |
+| High | Parent follow-up from the new teacher Today list and clearer simulated communication status. | Prioritize outstanding work without implying external delivery. |
 | Pilot | Physical-device testing, accessibility, performance and feedback. | Establish readiness for an offline fictional-data pilot. |
 | Future production phase | Secure school-issued accounts, server-enforced roles and school isolation, cloud synchronization, protected backups, real integrations, privacy/compliance review and release signing. | Required before use with real school data; separate approval. |
 

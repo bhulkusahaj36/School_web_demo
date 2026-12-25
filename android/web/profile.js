@@ -262,7 +262,8 @@
 
   // Move and restyle the real role-home content rather than replacing its
   // controls, records, charts, forms, consent prompts or attendance workflow.
-  function decorateCampusHome(role) {
+  function decorateCampusHome(role, path) {
+    const home = path === ROLES[role].home; // attendance keeps its own summary, without the greeting
     const main = $('#main');
     const head = main.querySelector('.ph');
     if (!head) return;
@@ -307,9 +308,9 @@
       // The actual existing heading becomes the illustrated task hero, with
       // its existing action controls still attached.
       markHero(head);
-      main.insertAdjacentHTML('afterbegin', staffGreeting(role));
+      if (home) main.insertAdjacentHTML('afterbegin', staffGreeting(role));
       const greeting = main.querySelector('.app-campus-greeting');
-      if (head.previousElementSibling !== greeting) greeting.after(head);
+      if (greeting && head.previousElementSibling !== greeting) greeting.after(head);
       if (role === 'teacher') {
         const bar = $('#tbar');
         if (bar) main.prepend(bar); // who is teaching stays above the greeting
@@ -319,6 +320,7 @@
           syncTeacherCampusCount();
         }
         const footer = main.querySelector(':scope > footer');
+        if (!home) return;
         if (footer) footer.insertAdjacentHTML('beforebegin', campusActions(role));
         else main.insertAdjacentHTML('beforeend', campusActions(role));
       } else if (role === 'principal') {
@@ -421,7 +423,7 @@
     }
     delete $('#main').dataset.campusRole;
     originalRender();
-    if (!locked() && path === SES.role) decorateCampusHome(SES.role);
+    if (!locked() && (path === SES.role || path === ROLES[SES.role].home)) decorateCampusHome(SES.role, path);
     sanitizeLinks($('#hdr'));
     sanitizeLinks($('#side'));
     sanitizeLinks($('#bnav'));
