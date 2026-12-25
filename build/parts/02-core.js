@@ -148,7 +148,7 @@ const ROLES = {
   visitor: { gu: 'મુલાકાતી', en: 'Visitor', who: 'રમેશભાઈ ચૌધરી', ic: 'gate', home: '' },
   student: { gu: 'વિદ્યાર્થી', en: 'Student', who: 'હેતવી પટેલ · ધો. ૫-અ', ic: 'slate', home: 'student' },
   parent: { gu: 'વાલી', en: 'Parent', who: 'ગીતાબેન પટેલ', ic: 'heart', home: 'parent' },
-  teacher: { gu: 'શિક્ષક', en: 'Teacher', get who() { return teacherWho(); }, ic: 'chalk', home: 'teacher' },
+  teacher: { gu: 'શિક્ષક', en: 'Teacher', get who() { return teacherWho(); }, ic: 'chalk', home: 'teacher/today' },
   principal: { gu: 'આચાર્ય', en: 'Principal', who: 'હસમુખભાઈ દેસાઈ', ic: 'bell', home: 'principal' },
   trustee: { gu: 'ટ્રસ્ટી', en: 'Trustee', who: 'કાંતિલાલ શાહ · મંત્રી', ic: 'leaf', home: 'trustee' },
   clerk: { gu: 'કારકુન', en: 'Clerk', who: 'મહેશભાઈ પંચાલ', ic: 'ledger', home: 'clerk' },

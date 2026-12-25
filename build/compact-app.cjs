@@ -63,7 +63,9 @@ const wordChar = /[\p{ID_Continue}$\\]/u;
 function gapText(gap, left, right) {
   // Keep line-termination semantics (ASI/restricted productions). All token
   // bytes, including newlines inside strings and templates, remain untouched.
-  if (/[\r\n\u2028\u2029]/u.test(gap)) return '\n';
+  // No statement can end right after these, or right before a closing bracket,
+  // so the break is dropped there. verifyEquivalent() still checks the result.
+  if (/[\r\n\u2028\u2029]/u.test(gap)) return left && /[;,{([]$/.test(left) || /^[)\]}]/.test(right) ? '' : '\n';
   if (!gap || !left || !right) return '';
   const a = left.at(-1), b = right[0];
   // Conservatively retain separators adjacent to astral Unicode characters.

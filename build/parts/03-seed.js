@@ -30,7 +30,7 @@ function dayKind(d, events) {
   if (typeof S !== 'undefined' && S && S.demo && S.demo.openDay && S.demo.openDay === String(d).slice(0, 10)) return { k: 'open', t: 'ડેમો દિવસ — શાળા ચાલુ (ડેમો)', demo: true };
   const wd = pd(d).getDay();
   if (wd === 0) return { k: 'sun', t: 'રવિવાર — રજા' };
-  const h = holidayOn(d, events); if (h) return { k: 'hol', t: h.title + ' — રજા' };
+  const h = holidayOn(d, events); if (h) return { k: 'hol', t: h.title + L(' — રજા', ' — holiday') };
   if (wd === 6) return { k: 'sat', t: 'શનિવાર — સવારની શાળા ૭:૩૦–૧૧:૩૦' };
   return { k: 'open', t: 'શાળા ચાલુ: સવારે ૧૦:૩૦ થી સાંજે ૫:૦૦' };
 }

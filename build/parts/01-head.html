@@ -317,6 +317,12 @@ a.kpi:hover{transform:translateY(-2px);box-shadow:var(--shadow-2)}
 .list{list-style:none;margin:0;padding:0}
 .list>li{padding:12px 0;border-bottom:1px dashed var(--rule-strong);display:flex;gap:12px;align-items:flex-start}
 .list>li:last-child{border-bottom:0}
+.tday>li{flex-wrap:wrap}
+.list.tday>li>.grow{flex:1 1 4.5em;min-width:0;overflow-wrap:anywhere}
+.tday .tdt{flex:0 0 6.6em;color:var(--ink-2)}
+.tday .past,.tday .past b{color:var(--ink-2);font-weight:400}
+.small.late{color:var(--kumkum);font-weight:600}
+.tday .now{background:var(--neem-wash);border-radius:8px;padding-left:8px;padding-right:8px}
 .datebox{flex:none;width:54px;text-align:center;border:1px solid var(--rule-strong);border-radius:10px;background:var(--surface);overflow:hidden;line-height:1.15}
 .datebox b{display:block;font-family:var(--font-display);font-size:1.3rem;padding:4px 0 0}
 .datebox span{display:block;font-size:.7rem;padding:2px 0 4px;color:var(--ink-2)}

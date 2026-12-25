@@ -319,10 +319,18 @@ async function verifyNoPublicLinks(page) {
   assert.deepEqual(bad, [], 'public, malformed or cross-role route link rendered in Android DOM');
 }
 
+// The teacher starts on Today; attendance stays at #/teacher.
+const homeOf = role => role === 'teacher' ? 'teacher/today' : role;
+async function openAttendance(page) {
+  await page.locator('#bnav a[href="#/teacher"]:visible, #main a[href="#/teacher"]:visible').first().click();
+  await page.waitForFunction(() => location.hash === '#/teacher' && !!document.querySelector('#main .app-campus-hero'));
+  await settled(page);
+}
+
 async function select(page, role) {
   await verifyChooser(page);
   await page.locator('#android-welcome [data-act="setRole"][data-role="' + role + '"]').click();
-  await page.waitForFunction(role => document.body.dataset.role === role && location.hash === '#/' + role, role);
+  await page.waitForFunction(({ role, home }) => document.body.dataset.role === role && location.hash === '#/' + home, { role, home: homeOf(role) });
   await settled(page);
 }
 
@@ -409,13 +417,12 @@ async function verifyCampusHome(page, role, lang) {
   assert.ok(data.fitted && data.nonOverlapping, 'campus action targets overlap, overflow or are smaller than 48px');
   // Added campus layers must leave the original, data-backed home features intact.
   const legacy = {
-    student: '.stars', parent: '.kpis .kpi', teacher: '[data-act="attReview"]',
+    student: '.stars', parent: '.kpis .kpi', teacher: '[data-testid="today-tasks"]',
     principal: '[data-act="regCsv"]', trustee: '#t-coll', clerk: '#eqq',
   };
   assert.ok(await main.locator(legacy[role]).count(), 'existing ' + role + ' home feature was lost');
   if (role === 'teacher') {
     assert.equal(await main.locator('.app-campus-hero [aria-live]').count(), 0, 'teacher hero must not duplicate live attendance announcements');
-    assert.equal(await main.locator('.app-campus-hero [data-campus-count]').count(), 4, 'teacher attendance count summary missing');
   }
 }
 
@@ -431,11 +438,14 @@ async function verifyCampusActions(page, role, lang) {
     assert.equal(valid, true, 'campus action did not render its member route: ' + route);
     await verifyNoPublicLinks(page);
     assert.equal(await page.evaluate(() => window.AnandvanAndroidBack()), true, 'Android Back did not accept member subroute');
-    await page.waitForFunction(role => location.hash === '#/' + role && !!document.querySelector('#main .app-campus-actions'), role);
+    await page.waitForFunction(home => location.hash === '#/' + home && !!document.querySelector('#main .app-campus-actions'), homeOf(role));
     await settled(page);
   }
   await verifyCampusHome(page, role, lang); // repeated render must not append duplicate home controls
   if (role === 'teacher') {
+    await openAttendance(page);
+    assert.equal(await page.locator('.app-campus-hero [aria-live]').count(), 0, 'teacher hero must not duplicate live attendance announcements');
+    assert.equal(await page.locator('.app-campus-hero [data-campus-count]').count(), 4, 'teacher attendance count summary missing');
     const summary = () => page.evaluate(() => {
       const digits = value => Number(String(value).replace(/[૦-૯]/g, d => String('૦૧૨૩૪૫૬૭૮૯'.indexOf(d))).replace(/[^0-9]/g, ''));
       return ['P', 'A', 'L', 'U'].map(status => ({ ui: UI.att.marks.filter(x => x === status).length, display: digits(document.querySelector('[data-campus-count="' + status + '"]').textContent) }));
@@ -484,7 +494,7 @@ async function verifyCampusActions(page, role, lang) {
     assert.equal(await page.evaluate(() => S.attendanceDraft.phase==='mark' && !attDraftIssue(S.attendanceDraft)),true);
     // Cold reload must show a resume prompt; unfinished marks are never official attendance.
     assert.equal(await page.evaluate(() => !!S.attendanceDraft && !S.attendance['5A'][today()]),true);
-    await page.reload(); await select(page,'teacher');
+    await page.reload(); await select(page,'teacher'); await openAttendance(page);
     await page.locator('[data-att-draft-prompt] [data-act="attResume"]').click();
     await page.waitForFunction(({index,leaveIndex}) => UI.att.marks[+index]==='A' && UI.att.marks[leaveIndex]==='L', {index,leaveIndex});
     const restore = page.locator('#main .rollgrid button[data-i="' + index + '"]:visible');
@@ -507,7 +517,7 @@ async function verifyCampusActions(page, role, lang) {
     await page.locator('[data-act="attReview"]').click();
     assert.equal(await page.locator('#att-correction-reason').count(), 0);
     assert.equal(await page.evaluate(() => S.attendanceDraft.phase),'review');
-    await page.reload(); await select(page,'teacher');
+    await page.reload(); await select(page,'teacher'); await openAttendance(page);
     await page.locator('[data-att-draft-prompt] [data-act="attResume"]').click();
     assert.equal(await page.evaluate(() => UI.att.step),'review');
     await page.locator('[data-act="attSubmit"]').click();
@@ -532,7 +542,7 @@ async function verifyCampusActions(page, role, lang) {
     await page.locator('[data-act="attReview"]').click();
     assert.equal(await reason.inputValue(),'  <b>QA synthetic</b>  ');
     assert.equal(await page.evaluate(() => !JSON.stringify(S.attendanceDraft).includes('QA synthetic')),true);
-    await page.reload(); await select(page,'teacher');
+    await page.reload(); await select(page,'teacher'); await openAttendance(page);
     await page.locator('[data-att-draft-prompt] [data-act="attResume"]').click();
     assert.equal(await reason.inputValue(),'');
     await reason.fill('  <b>QA synthetic</b>  ');
