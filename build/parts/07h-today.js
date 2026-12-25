@@ -40,10 +40,11 @@ function todayTasks() {
   return out;
 }
 const nowPeriod = rows => { const h = hmNow(), i = rows.findIndex(r => r.end > h); return i < 0 ? null : { i, on: rows[i].start <= h }; };
-function periodRow(r, i, np) {
+function periodRow(r, i, np, d) {
+  const e = r.sec && diaGet(d, r);
   const st = !np ? '' : i < np.i ? 'past' : i === np.i ? (np.on ? 'now' : 'next') : '';
   const chip = r.duty ? `<span class="chip warn">${L('અવેજી', 'Substitute')}</span>` : r.cover ? `<span class="chip">${r.cover.subId ? L('અવેજી: ', 'Covered by ') + esc((staffBy(r.cover.subId) || {}).name || '') : L('બીજી વ્યવસ્થા', 'Other arrangement')}</span>` : '';
-  return `<li class="${st}"${st === 'now' ? ' aria-current="time"' : ''}><span class="tdt">${gu(hm12(r.start).t)}–${gu(hm12(r.end).t)}</span><span class="grow">${r.sec ? `<b>${secLabel(r.sec)}</b> · ${esc(subL(r.subject))}` : `<span class="muted">${L('ફ્રી તાસ', 'Free period')}</span>`} ${chip}</span>${st === 'now' ? `<span class="chip ok">${L('હમણાં', 'Now')}</span>` : st === 'next' ? `<span class="chip acc">${L('હવે પછી', 'Next')}</span>` : ''}</li>`;
+  return `<li class="${st}"${st === 'now' ? ' aria-current="time"' : ''}><span class="tdt">${gu(hm12(r.start).t)}–${gu(hm12(r.end).t)}</span><span class="grow">${r.sec ? `<b>${secLabel(r.sec)}</b> · ${esc(subL(r.subject))}` : `<span class="muted">${L('ફ્રી તાસ', 'Free period')}</span>`} ${chip}${e ? `<span class="small muted" style="display:block">${diaTitle(e)}</span>` : ''}</span>${st === 'now' ? `<span class="chip ok">${L('હમણાં', 'Now')}</span>` : st === 'next' ? `<span class="chip acc">${L('હવે પછી', 'Next')}</span>` : ''}</li>`;
 }
 VIEWS['teacher/today'] = {
   title: 'આજે', en: 'Today',
@@ -54,7 +55,7 @@ VIEWS['teacher/today'] = {
     const sub = !open ? esc(dayKind(T).t) : off ? L('આજે આપની મંજૂર રજા છે.', 'You are on approved leave today.') : left ? `${at.sec ? `<b>${np.on ? L('હમણાં', 'Now') : L('હવે પછી', 'Next')}: ${secLabel(at.sec)} · ${esc(subL(at.subject))}</b> · ` : ''}${L(`હજી ${gu(left)} તાસ બાકી`, `${left} ${left === 1 ? 'period' : 'periods'} left today`)}` : L('આજના તાસ પૂરા.', 'No more periods today.');
     return pageHead(fmtLong(T), L('આજે', 'Today'), sub) + (open ? checkinBar() : '') +
       `<div class="g2 mt" style="align-items:start"><section class="card" data-testid="today-tasks"><div class="card-h"><h2>${L('કરવાનાં કામ', 'To do')}</h2><span class="chip ${wait ? 'warn' : 'ok'}">${gu(wait)}</span></div>${tasks.length ? `<ul class="list tday">${tasks.map(t => `<li>${icon(t.k === 'ok' ? 'check' : t.ic)}<div class="grow"><b>${t.t}</b><div class="small ${t.k === 'late' ? 'late' : 'muted'}">${t.s}</div></div><a class="btn sm ${t.k === 'pri' ? 'pri' : ''}" href="#/${t.href}" aria-label="${t.act}: ${t.t}">${t.act}</a></li>`).join('')}</ul>` : ''}${wait ? '' : `<p class="muted mb0">${L('હમણાં કંઈ બાકી નથી.', 'Nothing is waiting for you.')}</p>`}</section>
-      <section class="card" data-testid="today-periods"><div class="card-h"><h2>${open ? L('આજના તાસ', 'Periods today') : L('હવે પછીનો શાળા દિવસ', 'Next school day') + ' · ' + fmtDate(d)}</h2><a class="small" href="#/teacher/timetable">${L('અઠવાડિયું', 'Full week')}</a></div>${off ? `<p class="note">${L('રજા મંજૂર છે; તાસની વ્યવસ્થા આચાર્ય કરે છે.', 'Your leave is approved; the principal arranges cover.')}</p>` : ''}<ul class="list tday">${rows.map((r, i) => periodRow(r, i, np)).join('')}</ul></section></div>`;
+      <section class="card" data-testid="today-periods"><div class="card-h"><h2>${open ? L('આજના તાસ', 'Periods today') : L('હવે પછીનો શાળા દિવસ', 'Next school day') + ' · ' + fmtDate(d)}</h2><span class="row small"><a href="#/teacher/diary?d=${d}">${L('ડાયરી', 'Diary')}</a><a href="#/teacher/timetable">${L('અઠવાડિયું', 'Full week')}</a></span></div>${off ? `<p class="note">${L('રજા મંજૂર છે; તાસની વ્યવસ્થા આચાર્ય કરે છે.', 'Your leave is approved; the principal arranges cover.')}</p>` : ''}<ul class="list tday">${rows.map((r, i) => periodRow(r, i, np, d)).join('')}</ul></section></div>`;
   },
   /* move "now" and "next" on while the page stays open */
   after() {

@@ -3,7 +3,7 @@
 **Purpose:** A plain-language guide to what the Android app does today, who benefits and what is coming next.  
 **Last reviewed:** 25 December 2026  
 **Delivered APK:** v0.8.2 (debug demonstration build).  
-**Reviewed source:** [main at c76c65e](https://github.com/bhulkusahaj36/School_web_demo/commit/c76c65e), including PRs #23, #24, #27, #29, #32 to #35 and #37 to #44.
+**Reviewed source:** [main at e51db9e](https://github.com/bhulkusahaj36/School_web_demo/commit/e51db9e), including PRs #23, #24, #27, #29, #32 to #35 and #37 to #45.
 
 ## 1. What is Bhulku?
 
@@ -73,6 +73,7 @@ All features in these six tables are **available** in the v0.8.2 demo unless a d
 | Attendance history and same-day correction | Preserve historic marks by learner identity; correct today's submitted attendance with a reason and review correction history. Earlier ambiguous legacy records are not guessed. |
 | Student leave | Review student requests, approve with optional comment or reject with required comment. Approved leave affects attendance and simulated family notices. |
 | Homework | Create, edit or delete assignments until the due date; see completion and parent-seen counts. Open one homework to see who still has to be checked, who has not done it, who must do it again and who is finished. Mark one learner or all finished work as checked, undo a check, send work back with a short note, and record one reminder a day. "Use again" copies an old homework into the form; nothing is published until the teacher presses Publish. Reminders and notes stay inside the demo; no real message is sent. |
+| Teaching diary | Open any school day and write a lesson plan or diary note for each of the teacher's own timetable periods: topic, lesson number, activity and notes, and a private note shown only to the writer. Mark a period taught, mark a lesson finished, or carry an unfinished plan forward to the next free period of the same class and subject; Undo brings it back. A substitute sees the plan and can record the period. This month shows periods taught out of the teacher's timetable periods; a period with nothing written is not counted as taught. The week can be printed without private notes, and a topic can be copied into the homework form. Merged, next build. |
 | Marks and class register | Enter marks, paste single-subject entries, view class register and results. 5A assessment drafts save separately from published results, with explicit absence/excused/missing status and validation. |
 | Timetable and notices | See teaching periods, substitutions, notice inbox and calendar. |
 | Personal attendance and leave | Check in/out, see recent attendance and request staff leave; view substitution information. |
@@ -80,7 +81,7 @@ All features in these six tables are **available** in the v0.8.2 demo unless a d
 | Explicit unmarked attendance and bulk confirmation | Start unmarked instead of assuming presence; confirm remaining present marks and block incomplete submission (PR #23). |
 | Preserve draft while approving leave | Keep other learners' marks, update affected learner, require review again and make failed decisions retryable (PR #24). |
 
-Teacher workflows cover Class 5A and, from v0.8.0, Class 5B with 26 fictional learners and separate attendance, drafts, homework, marks and leave. Other classes still have totals only. The demo student and parent belong to 5A, so 5B has no linked family view. Teacher choice is a demo feature, not a login. Full historical correction requests and a complete teaching diary are not available.
+Teacher workflows cover Class 5A and, from v0.8.0, Class 5B with 26 fictional learners and separate attendance, drafts, homework, marks and leave. Other classes still have totals only. The demo student and parent belong to 5A, so 5B has no linked family view. Teacher choice is a demo feature, not a login. Full historical correction requests are not available. The diary starts empty and has no ready-made syllabus or whole-year plan, and the principal cannot see it yet.
 
 ### Principal — oversee school operations
 
@@ -141,6 +142,7 @@ All of these examples are on-device demonstrations, not communication between in
 
 | Release / change | Stakeholder-visible update | Delivery status |
 |---|---|---|
+| Teaching diary (25 December 2026; not yet in an APK) | Adds the teaching diary described in the teacher table, with the lesson topic shown on Today. Student and parent home pages now fit a 320 px screen with very large text, icons and labels keep their spacing on Android System WebView 80 to 83, and the bottom "Homework" label stays on one line. To make room, translations used once are stored beside their text and redundant dictionary entries are removed; the wording was compared before and after. | Demo data only; kept on the device. Not tested on a physical phone. |
 | v0.8.2 (25 December 2026) | Delivers the homework follow-up change below. | Debug demonstration APK. Not yet accepted on a physical phone. |
 | [PR #44: homework follow-up](https://github.com/bhulkusahaj36/School_web_demo/pull/44) (25 December 2026) | Teachers can open a homework and see each learner's status, check work, send it back with a note, record a reminder and reuse old homework. Today counts work to check as well as work not done. The class is fixed on the day homework is given, so learners who leave or join later do not distort the count. Edit and delete are refused after the due date even from an old screen. Fixes: homework could not be published while English was on, dates in the teacher's list said "Paid" instead of "Due", and the form ran off narrow phones with very large text. To make room, the page stores its English dictionary more compactly and the build drops optional semicolons. | Director approved and merged; included in v0.8.2. Demo data only: no photos, files or real messages. |
 | v0.8.1 (25 December 2026) | Fixes a start-up fault in v0.8.0. While the Class 5B demo attendance was being created, a loop could run forever if the random draws repeated, and the app stayed on the loading screen. This was seen on a software-emulated Android 11 device, not on a real phone. The loop now always ends. | Debug demonstration APK. Replaces v0.8.0. Not yet accepted on a physical phone. |
@@ -174,7 +176,7 @@ For detailed engineering and version information, see the [Android README](../RE
 | Critical | Reliable saves across remaining teacher workflows; truthful success/error messages and retry. | Avoid lost work and inaccurate records. |
 | Critical | Assessment review covers Classes 5A and 5B only. Incomplete older demo results show no grade, but still show a percentage based only on the entered marks. Clearer totals, multi-class assessment data, full historical version archive and aggregate trends still require review. | Families receive more trustworthy academic information. |
 | Critical | Teacher/class/subject assignments beyond 5A and 5B. Four teachers in two classes are included in v0.8.0; real sign-in and server-side permission checks are still needed before real use. | Demonstrate correct scope for more than one teacher/class. |
-| High | Teaching diary, lesson planner, timetable integration and student progress view. | Make the teacher's daily work clearer. |
+| High | Student progress view, ready syllabus and whole-year lesson plan. | Build on the teaching diary. |
 | High | Parent follow-up from the new teacher Today list and clearer simulated communication status. | Prioritize outstanding work without implying external delivery. |
 | Pilot | Physical-device testing, accessibility, performance and feedback. | Establish readiness for an offline fictional-data pilot. |
 | Future production phase | Secure school-issued accounts, server-enforced roles and school isolation, cloud synchronization, protected backups, real integrations, privacy/compliance review and release signing. | Required before use with real school data; separate approval. |

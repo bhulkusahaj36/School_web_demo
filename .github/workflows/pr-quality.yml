@@ -91,6 +91,8 @@ jobs:
         run: node qa/ci/teacher-today.js
       - name: Verify homework follow-up, notes, reminders and reuse
         run: node qa/ci/homework-follow-up.js
+      - name: Verify the teaching diary against the timetable
+        run: node qa/ci/teaching-diary.js
       - name: Upload trustee screenshots
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

@@ -51,9 +51,9 @@ ACT.hwRemind = el => {
   const h = hwById(el.dataset.id), who = h && hwKids(h).filter(s => hwOpen(h, s.id)); if (!who || !who.length || h.nudge === today()) return;
   if (commit(() => { h.nudge = today(); if (who.some(s => s.id === 'S507')) hwTell(h, 'ગૃહકાર્ય બાકી છે'); log('homework.remind', `ગૃહકાર્ય યાદ કરાવ્યું: ${h.title} (${gu(who.length)})`, h.id); })) toast(L('ડેમોમાં નોંધાયું. સાચો સંદેશ મોકલાતો નથી.', 'Recorded in the demo. No real message is sent.'), 'ok');
 };
-/* a copy goes to the form, with today's default date; nothing is published yet */
-ACT.hwCopy = el => {
-  const h = hwById(el.dataset.id); if (!h) return;
-  const put = () => { UI.hwDraft = { title: h.title, details: h.details, subject: h.subject }; if (route().q.get('h')) location.hash = '#/teacher/homework'; else rerender(); setTimeout(() => $('#hw-t')?.focus(), 60); toast(L('નકલ તૈયાર. તારીખ જોઈને પ્રકાશિત કરો.', 'Copy ready. Check the date, then publish.'), 'ok'); };
+/* text goes to the new-homework form, with today's default date; nothing is published yet */
+function hwFill(x) {
+  const put = () => { UI.hwDraft = x; if (route().path !== 'teacher/homework' || route().q.get('h')) location.hash = '#/teacher/homework'; else rerender(); setTimeout(() => $('#hw-t')?.focus(), 60); toast(L('ફોર્મ તૈયાર. તારીખ જોઈને પ્રકાશિત કરો.', 'Form ready. Check the date, then publish.'), 'ok'); };
   if (UI.hwDraft && (UI.hwDraft.title || UI.hwDraft.details)) confirmDlg(L('લખેલું બદલવું?', 'Replace what you wrote?'), L('ફોર્મમાં લખેલું પ્રકાશિત થયું નથી.', 'The text in the form is not published yet.'), L('બદલો', 'Replace'), put); else put();
-};
+}
+ACT.hwCopy = el => { const h = hwById(el.dataset.id); if (h) hwFill({ title: h.title, details: h.details, subject: h.subject }); };
