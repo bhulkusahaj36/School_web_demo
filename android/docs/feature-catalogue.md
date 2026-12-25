@@ -3,7 +3,7 @@
 **Purpose:** A plain-language guide to what the Android app does today, who benefits and what is coming next.  
 **Last reviewed:** 25 December 2026  
 **Delivered APK:** v0.8.4 (debug demonstration build).  
-**Reviewed source:** [main at 2340476](https://github.com/bhulkusahaj36/School_web_demo/commit/2340476), including PRs #23, #24, #27, #29, #32 to #35 and #37 to #46.
+**Reviewed source:** [main at 27643fa](https://github.com/bhulkusahaj36/School_web_demo/commit/27643fabfbd3e0d6be4e9a70fd1f56bc3d60d7c8), including PRs #23, #24, #27, #29, #32 to #35, #37 to #46 and #48.
 
 ## 1. What is Bhulku?
 
@@ -74,7 +74,7 @@ All features in these six tables are **available** in the v0.8.4 demo unless a d
 | Attendance history and same-day correction | Preserve historic marks by learner identity; correct today's submitted attendance with a reason and review correction history. Earlier ambiguous legacy records are not guessed. |
 | Student leave | Review student requests, approve with optional comment or reject with required comment. Approved leave affects attendance and simulated family notices. |
 | Homework | Create, edit or delete assignments until the due date; see completion and parent-seen counts. Open one homework to see who still has to be checked, who has not done it, who must do it again and who is finished. Mark one learner or all finished work as checked, undo a check, send work back with a short note, and record one reminder a day. "Use again" copies an old homework into the form; nothing is published until the teacher presses Publish. Reminders and notes stay inside the demo; no real message is sent. |
-| Teaching diary | Open any school day and write a lesson plan or diary note for each of the teacher's own timetable periods: topic, lesson number, activity and notes, and a private note shown only to the writer. Mark a period taught, mark a lesson finished, or carry an unfinished plan forward to the next free period of the same class and subject; Undo brings it back. A substitute sees the plan and can record the period. This month shows periods taught out of the teacher's timetable periods; a period with nothing written is not counted as taught. The week can be printed without private notes, and a topic can be copied into the homework form. |
+| Teaching diary | Open any school day and write a lesson plan or diary note for each of the teacher's own timetable periods: topic, lesson number, activity and notes, and a private note shown only to the writer. Mark a period taught, mark a lesson finished, or carry an unfinished plan forward to the next free period of the same class and subject; Undo brings it back. A substitute sees the plan and can record the period. This month shows periods taught out of the teacher's timetable periods; a period with nothing written is not counted as taught. A topic can be copied into the homework form. In the web demo, teachers can print the week without private notes. The Android app cannot print or export diary entries; it does not sync them to the website. |
 | Marks and class register | Enter marks, paste single-subject entries, view class register and results. 5A assessment drafts save separately from published results, with explicit absence/excused/missing status and validation. |
 | Timetable and notices | See teaching periods, substitutions, notice inbox and calendar. |
 | Personal attendance and leave | Check in/out, see recent attendance and request staff leave; view substitution information. |
@@ -124,7 +124,7 @@ Teacher workflows cover Class 5A and, from v0.8.0, Class 5B with 26 fictional le
 | Staff attendance | Review office-side employee attendance records. |
 | Privacy requests and calendar | Process supported demo data requests and review school events. |
 
-Native file sharing, printing and external export are not verified as complete Android workflows; the existence of a report or document screen does not imply that a real document can be issued or submitted.
+Printing and saving files are unavailable in the Android demo. The web demo has print options for its own local records; it cannot access records entered only in the app. Native file sharing and other external export workflows are not verified. A report or document screen does not imply that a real document can be issued or submitted.
 
 ## 4. How information connects
 
