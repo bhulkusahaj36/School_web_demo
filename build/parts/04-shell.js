@@ -8,6 +8,7 @@ const shortName = s => s ? s.name + ' ' + s.surname : '';
 /* S.peers: class lists used only for teaching (5-બ); the office and fee totals still use section totals */
 const allRoster = sec => S.students.concat(S.peers || []).filter(s => s.sectionId === sec).sort((a, b) => a.roll - b.roll);
 const roster = sec => allRoster(sec).filter(s => !s.leftOn);
+const nowAs = w => L(`હવે આપ ${w} તરીકે છો`, 'Now viewing as ' + w);
 const hasRoster = sec => !!S.attendance?.[sec];
 /* Who teaches whom: the section's class teacher takes all five subjects, others only what the published timetable gives them. */
 const ctOf = sec => S.sections.find(s => s.id === sec)?.classTeacherId;
@@ -434,7 +435,7 @@ ACT.rolePicker = () => rolePicker();
 ACT.setRole = el => {
   const r = el.dataset.role; principalInvalidate(); UI.att = null; SES.role = r; saveSession(); closeDlg(); clearPrint();
   const unread = bellUnread(r);
-  toast(`હવે આપ ${ROLES[r].gu} (${ROLES[r].who}) તરીકે છો${unread ? ' · ' + gu(unread) + ' નવા સંદેશ' : ''}`, 'ok');
+  toast(nowAs(`${ROLES[r].gu} (${ROLES[r].who})`) + (unread ? ` · ${gu(unread)} ${L('નવા સંદેશ', 'new alerts')}` : ''), 'ok');
   if (el.dataset.stay) rerender(); else go(ROLES[r].home);
 };
 ACT.reset = () => confirmDlg('ડેમો ડેટા રીસેટ કરો?', 'બધા ફેરફારો ભૂંસાઈ જશે અને મૂળ ડેમો ડેટા ફરી આવશે. આપની ભૂમિકા યથાવત્ રહેશે.', 'હા, રીસેટ કરો', () => { if (!resetData()) return toast(L('રીસેટ થયું નથી. ફરી પ્રયાસ કરો.', 'Not reset. Try again.'), 'bad'); try { fcCashNow(); kpiPrime(true); } catch (e) {} UI.counterSid = null; UI.game = null; toast('ડેમો ડેટા ફરી શરૂ થયો', 'ok'); rerender(); }, true);

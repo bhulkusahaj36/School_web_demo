@@ -37,7 +37,7 @@ const addMin = (t, m) => { const x = (+t.slice(0, 2)) * 60 + (+t.slice(3)) + m; 
 function ttHtml(d) {
   const tt = timetable(d); if (!tt) return `<div class="empty">${kolamEmpty()}<p>આજે રજા છે — આરામ કરો, વાંચો, રમો!</p></div>`;
   const now = new Date(); const hm = pad(now.getHours()) + ':' + pad(now.getMinutes()); const isToday = d === today();
-  return `<ol class="tt">${tt.map(([a, b, t, brk]) => { const cur = isToday && hm >= a && hm < b; const past = isToday && hm >= b; return `<li class="${brk ? 'brk' : ''} ${cur ? 'now' : ''} ${past ? 'past' : ''}" ${cur ? 'aria-current="time"' : ''}><time>${fmtRange12(a, b)}</time><span class="row between"><span>${esc(ttLbl(t, brk))}</span>${cur ? '<span class="chip acc" style="background:var(--accent);color:var(--accent-ink)">● હમણાં</span>' : ''}</span></li>`; }).join('')}</ol>`;
+  return `<ol class="tt">${tt.map(([a, b, t, brk]) => { const cur = isToday && hm >= a && hm < b; const past = isToday && hm >= b; return `<li class="${brk ? 'brk' : ''} ${cur ? 'now' : ''} ${past ? 'past' : ''}" ${cur ? 'aria-current="time"' : ''}><time>${fmtRange12(a, b)}</time><span class="row between"><span>${esc(ttLbl(t, brk))}</span>${cur ? '<span class="chip acc" style="background:var(--accent);color:var(--accent-ink)">● ' + L('હમણાં', 'Now') + '</span>' : ''}</span></li>`; }).join('')}</ol>`;
 }
 const hwFor = sec => S.homework.filter(h => h.sectionId === sec).sort((a, b) => a.due < b.due ? -1 : 1);
 const hwLate = (h, sid) => hwOpen(h, sid) && h.due < today();
@@ -76,7 +76,7 @@ function reportDoc(sid) {
   return `<div class="doc">${wm()}<div class="dh"><b>${esc(brandName())}</b><div class="small">${esc(S.school.address)}</div><h3 style="margin-top:6px">પ્રગતિ પત્રક — ${gu(AYS())}</h3></div>
   <table><tbody><tr><td>નામ</td><td><b>${esc(fullName(s))}</b></td><td>ધોરણ</td><td>${secLabel(s.sectionId)}</td></tr><tr><td>GR નં.</td><td>${gu(s.gr)}</td><td>રોલ</td><td>${gu(s.roll)}</td></tr><tr><td>હાજરી</td><td colspan="3">${gu(a.P)} / ${gu(a.n)} દિવસ (${gu(a.pct)}%)</td></tr></tbody></table>
   <table style="margin-top:8px"><thead><tr><th>વિષય</th><th class="num">એકમ કસોટી–૧</th><th>ગ્રેડ</th><th class="num">પ્રથમ સત્રાંત</th><th>ગ્રેડ</th></tr></thead><tbody>${rows}<tr><th>કુલ</th><th class="num">${asTotal(t1)}</th><th>${t1.g}</th><th class="num">${asTotal(t2)}</th><th>${t2.g}</th></tr></tbody></table>
-  <p style="margin:8px 0 0"><b>${L('શિક્ષકની નોંધ:', 'Teacher\'s note:')}</b> ${esc(S.remarks[sid] || 'નિયમિત અભ્યાસ ચાલુ રાખે.')}</p>
+  <p style="margin:8px 0 0"><b>${L('શિક્ષકની નોંધ:', 'Teacher\'s note:')}</b> ${esc(S.remarks[sid] || L('નિયમિત અભ્યાસ ચાલુ રાખે.', 'Keep studying regularly.'))}</p>
   <p class="small">${esc(asSource(t1))} · ${esc(asCoverage(t1))} | ${esc(asSource(t2))} · ${esc(asCoverage(t2))}</p>
   <div class="sig"><div>વર્ગશિક્ષક</div><div>વાલીની સહી</div><div>આચાર્ય</div></div><p class="fine">ડેમો પ્રગતિ પત્રક — કાલ્પનિક</p></div>`;
 }
@@ -90,7 +90,7 @@ function resultsHtml(sid, withRemark) {
   const bars = SUBJ5.map((sub, i) => ex.map((x, j) => { const v = x.r.subs[i].v; if(v==null)return '';const p = v * 100 / x.r.subs[i].max; const h = p * 1.1; const xx = 20 + i * 60 + j * (bw + 2); return `<rect x="${xx}" y="${130 - h}" width="${bw}" height="${h}" rx="3" fill="${j ? 'var(--accent)' : 'var(--rule-strong)'}"><title>${esc(sub)} ${x.e.label}: ${gu(Math.round(p))}%</title></rect><text x="${xx + bw / 2}" y="${126 - h}" text-anchor="middle" font-size="9">${gu(Math.round(p))}</text>`; }).join('') + `<text x="${20 + i * 60 + bw}" y="145" text-anchor="middle">${esc(sub)}</text>`).join('');
   return `<div class="g2">${ex.map(({ e, r }) => `<section class="card"><div class="card-h"><h2>${esc(e.label)}</h2><span class="chip acc">ગ્રેડ ${r.g}</span></div><div class="tw"><table class="reg"><thead><tr><th>વિષય</th><th class="num">ગુણ</th><th>ગ્રેડ</th></tr></thead><tbody>${r.subs.map(x => `<tr><td>${esc(x.sub)}</td><td class="num">${asMark(x.status,x.max)}</td><td>${x.g} <span class="xs muted">${esc(GRADE_MEAN[x.g] || '')}</span></td></tr>`).join('')}</tbody><tfoot><tr><td>કુલ</td><td class="num">${asTotal(r)}</td><td>${r.pct===null?'—':gu(Math.round(r.pct))+'%'}</td></tr></tfoot></table></div><p class="small muted">${esc(asSource(r))} · ${esc(asCoverage(r))}</p></section>`).join('')}
   <section class="card span2"><div class="card-h"><h2>વિષય પ્રમાણે ટકા</h2><span class="legend"><span><i style="background:var(--rule-strong)"></i>એકમ કસોટી–૧</span><span><i style="background:var(--accent)"></i>પ્રથમ સત્રાંત</span></span></div><div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${L('વિષય પ્રમાણે ટકાનો આલેખ', 'Percentage by subject chart')}"><line x1="10" y1="130" x2="${W - 4}" y2="130" stroke="var(--rule-strong)"/>${bars}</svg></div>
-  ${withRemark ? `<div class="note mt"><b>${L('શિક્ષકની નોંધ:', 'Teacher\'s note:')}</b> ${esc(S.remarks[sid] || 'નિયમિત અભ્યાસ ચાલુ રાખે.')}</div>` : ''}<p class="xs muted mt mb0">${L('ગ્રેડ પદ્ધતિ શાળા દ્વારા નક્કી કરેલ છે (ડેમો સેટિંગ) — સત્તાવાર નથી.', 'The grading system is set by the school (demo setting) — not official.')}</p></section></div>`;
+  ${withRemark ? `<div class="note mt"><b>${L('શિક્ષકની નોંધ:', 'Teacher\'s note:')}</b> ${esc(S.remarks[sid] || L('નિયમિત અભ્યાસ ચાલુ રાખે.', 'Keep studying regularly.'))}</div>` : ''}<p class="xs muted mt mb0">${L('ગ્રેડ પદ્ધતિ શાળા દ્વારા નક્કી કરેલ છે (ડેમો સેટિંગ) — સત્તાવાર નથી.', 'The grading system is set by the school (demo setting) — not official.')}</p></section></div>`;
 }
 function noticesFor(role) { return sortNotices(S.notices.filter(n => canSee(n, role))); }
 function noticesView(role) {
@@ -261,7 +261,7 @@ FORMS.leave = (form, d) => {
   if (!d.to || d.to < d.from) err('to', '"ક્યાં સુધી" તારીખ "ક્યારથી" પછીની હોવી જોઈએ.');
   else if (daysBetween(d.from, d.to) > 14) err('to', 'વધુમાં વધુ ૧૫ દિવસની રજા માગી શકાય.');
   if (bad) { form.querySelector(`[name="${bad}"]`).focus(); return; }
-  if (leaveRequest(d.from, d.to, d.type, d.note)) toast('અરજી વર્ગશિક્ષકને મોકલાઈ', 'ok');
+  if (leaveRequest(d.from, d.to, d.type, d.note)) toast(L('અરજી વર્ગશિક્ષકને મોકલાઈ', 'Request sent to the class teacher'), 'ok');
 };
 function leaveRequest(from, to, type, note) {
   const why = stu('S507').leftOn ? L('વિદ્યાર્થીએ શાળા છોડી છે, તેથી રજા અરજી થઈ શકશે નહીં.', 'The student has left the school, so leave cannot be requested.')
@@ -284,12 +284,12 @@ function quickRow(s, ds, l) {
   const free = l.installments.every(i => i.free); const q = UI.qLeave; const [f, t] = qlDates();
   let panel = '';
   if (q === 'pick') panel = `<div class="qpanel" role="group" aria-label="${L('રજાનું કારણ', 'Reason for leave')}"><span class="small">${L('કારણ પસંદ કરો:', 'Select a reason:')}</span>${QL_TYPES.map(([g]) => `<button class="btn sm" data-act="qLeaveType" data-t="${g}">${g}</button>`).join('')}<button class="btn sm ghost" data-act="qLeave" data-v="">રદ</button></div>`;
-  else if (q) panel = `<div class="qpanel" role="group" aria-label="રજા અરજીની ખાતરી"><span class="grow small"><b>${esc(q)}</b> · ${fmtDate(f)} – ${fmtDate(t)} · વર્ગશિક્ષકને જશે</span><button class="btn sm pri" data-act="qLeaveSend">${icon('send')} મોકલો</button><button class="btn sm ghost" data-act="qLeave" data-v="pick">બદલો</button></div>`;
+  else if (q) panel = `<div class="qpanel" role="group" aria-label="રજા અરજીની ખાતરી"><span class="grow small"><b>${esc(q)}</b> · ${fmtDate(f)} – ${fmtDate(t)} · ${L('વર્ગશિક્ષકને જશે', 'goes to the class teacher')}</span><button class="btn sm pri" data-act="qLeaveSend">${icon('send')} ${L('મોકલો', 'Send')}</button><button class="btn sm ghost" data-act="qLeave" data-v="pick">બદલો</button></div>`;
   return `<div class="quick mt" data-tour="quick-leave"><button class="qbtn" data-act="qLeave" data-v="${q ? '' : 'pick'}" aria-expanded="${!!q}">${icon('door')}<span>${L('આજે રજા જોઈએ?', 'Need leave today?')}</span></button>${free ? '' : `<a class="qbtn${ds.remaining ? ' due' : ''}" href="#/parent/fees">${icon('rupee')}<span>${ds.remaining ? money(ds.remaining) + ' હમણાં ભરો' : 'ફી ભરેલ છે'}</span></a>`}${s.van ? `<a class="qbtn" href="#/parent/van">${icon('bus')}<span>વાન</span></a>` : ''}</div>${panel}`;
 }
 ACT.qLeave = el => { UI.qLeave = el.dataset.v || null; rerender(); const b = $(UI.qLeave ? '.qpanel button' : '.quick .qbtn'); if (b) b.focus(); };
 ACT.qLeaveType = el => { UI.qLeave = el.dataset.t; rerender(); const b = $('[data-act=qLeaveSend]'); if (b) b.focus(); };
-ACT.qLeaveSend = () => { const g = UI.qLeave; const ty = (QL_TYPES.find(x => x[0] === g) || [g, 'અન્ય'])[1]; const [f, t] = qlDates(); UI.qLeave = null; if (leaveRequest(f, t, ty, g)) toast('અરજી વર્ગશિક્ષકને મોકલાઈ', 'ok'); else UI.qLeave = g; };
+ACT.qLeaveSend = () => { const g = UI.qLeave; const ty = (QL_TYPES.find(x => x[0] === g) || [g, 'અન્ય'])[1]; const [f, t] = qlDates(); UI.qLeave = null; if (leaveRequest(f, t, ty, g)) toast(L('અરજી વર્ગશિક્ષકને મોકલાઈ', 'Request sent to the class teacher'), 'ok'); else UI.qLeave = g; };
 VIEWS['parent/fees'] = {
   title: 'ફી', en: 'Fees',
   render() {

@@ -108,6 +108,18 @@ for (const lang of ['gu', 'en']) T('TD-14-' + lang, `No overflow or missing tran
   }
   await t.at('2026-12-17T11:05'); await t.as('T05', '5A'); await t.p.setViewportSize({ width: 320, height: 844 }); await t.ev(() => { document.documentElement.style.fontSize = '200%'; }); assert.ok(await over() <= 0, '200% text');
 });
+T('TD-16', 'Taking and correcting attendance shows whole English sentences, never half-translated ones', async t => {
+  await t.en(); const left = async at => assert.deepEqual(await t.ev(() => { const n = new Set(JSON.stringify([S.students, S.peers, S.staff]).match(/[\u0a80-\u0aff]+/g)); return ['#main', '#dlg', '#toasts'].flatMap(q => document.querySelector(q)?.innerText.match(/[\u0a80-\u0aff]+/g) || []).filter(x => !n.has(x)); }), [], at);
+  await t.ev(() => ACT.setRole({ dataset: { role: 'parent' } })); assert.match(await t.p.locator('.toast').last().innerText(), /^\W*Now viewing as Parent/);
+  for (const [tid, sec] of [['T05', '5A'], ['T09', '5B']]) {
+    await t.as(tid, sec, 'teacher'); await t.ev(() => document.querySelectorAll('.toast').forEach(e => e.remove())); await left('start ' + sec); const tap = (s, n = 0) => t.p.locator(s).nth(n).click();
+    await tap('#main [data-act=attSet]', 22); await tap('#main [data-act=attSet]', 29); await tap('#main [data-act=attAllP]'); await left('confirm ' + sec); await tap('#dlg [data-act=confirmOk]');
+    await tap('#main [data-act=attReview]'); await left('review ' + sec); assert.match(await t.p.locator('#main').innerText(), /Absent: 1:[\s\S]*Demo SMS will go[\s\S]*no SMS\./);
+    await tap('#main [data-act=attSubmit]'); await left('done ' + sec); assert.match(await t.p.locator('#main').innerText(), /Attendance done for today[\s\S]*done at 11:05 AM\.[\s\S]*The principal now sees 5-[AB]\./);
+    await tap('#main [data-act=attEdit]'); await left('correct ' + sec);
+  }
+  await t.ev(() => ACT.lang({ dataset: { v: 'gu' } })); await t.as('T05', '5A', 'teacher'); assert.match(await t.p.locator('#main').innerText(), /આજની હાજરી પૂરી[\s\S]*વાગ્યે પૂરી\.[\s\S]*વાલીઓને \(દરેક બાળક દીઠ દિવસમાં એક જ\)\. આચાર્યની "આજની ઝલક"માં ૫-અ હવે દેખાય છે\./);
+});
 
 (async () => {
   const b = await chromium.launch(); let bad = 0; const queue = cases.slice(), out = {};
