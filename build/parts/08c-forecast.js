@@ -57,38 +57,38 @@ function fcChart(m, narrow) {
   const cx = left + m.rows.findIndex(r => r.cur) * slot;
   return `<div class="fc-chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="૧૨ મહિનાની આવક અને ખર્ચનો અંદાજ — વિગત નીચેના કોષ્ટકમાં">
     <defs><pattern id="fcH" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--kumkum-wash)"/><line x1="0" y1="0" x2="0" y2="6" stroke="var(--kumkum)" stroke-width="2.4"/></pattern></defs>
-    <rect x="${cx}" y="${top - 14}" width="${W - cx - 2}" height="${base - top + 14}" class="fc-future"/><text x="${cx + 4}" y="${top - 4}" class="fc-note">અંદાજ →</text>
+    <rect x="${cx}" y="${top - 14}" width="${W - cx - 2}" height="${base - top + 14}" class="fc-future"/><text x="${cx + 4}" y="${top - 4}" class="fc-note">${L('અંદાજ →', 'Estimate →')}</text>
     <line x1="${left}" x2="${W - 2}" y1="${base}" y2="${base}" stroke="var(--rule-strong)"/>${bars}
     <polyline points="${line}" class="fc-line"/>
     <g data-marker="rte" data-month="${m.rteM}" class="fc-rtem"><line x1="${rx}" x2="${rx}" y1="${top - 10}" y2="${base}"/><text x="${Math.min(rx + 4, W - 70)}" y="${top + 4}">RTE વળતર${m.rteOut ? ' →' : ''}</text></g></svg></div>
-    <div class="legend"><span><i class="lg-fixed"></i>નક્કી (મળી ગયું)</span><span><i class="lg-exp"></i>અપેક્ષિત</span><span><i class="lg-rte"></i>RTE વળતર</span><span><i class="lg-line"></i>ખર્ચ</span><span><i class="lg-tight"></i>તંગ મહિનો</span></div>`;
+    <div class="legend"><span><i class="lg-fixed"></i>${L('નક્કી (મળી ગયું)', 'Fixed (received)')}</span><span><i class="lg-exp"></i>અપેક્ષિત</span><span><i class="lg-rte"></i>RTE વળતર</span><span><i class="lg-line"></i>ખર્ચ</span><span><i class="lg-tight"></i>તંગ મહિનો</span></div>`;
 }
 function fcTable(m) {
-  return `<div class="tw"><table class="reg fc-t"><caption class="sr-only">મહિના પ્રમાણે આવક, ખર્ચ અને રોકડ અંદાજ</caption><thead><tr><th>મહિનો</th><th class="num">નક્કી</th><th class="num">અપેક્ષિત</th><th class="num">ખર્ચ</th><th class="num">ચોખ્ખું</th><th class="num">રોકડ (સંચિત)</th></tr></thead><tbody>${m.rows.map(r => `<tr class="${r.tight ? 'tight' : ''}${r.past ? ' past' : ''}" data-ym="${r.ym}"><td>${ymLong(r.ym)} ${gu(r.ym.slice(0, 4))}${r.tight ? ' <span class="chip bad">ધ્યાન: તંગ મહિનો</span>' : ''}${r.rte ? ' <span class="chip">RTE</span>' : ''}</td><td class="num">${money(Math.round(r.fixed))}</td><td class="num">${r.past ? '—' : money(Math.round(r.expected + r.rte))}</td><td class="num">${money(r.expense)}</td><td class="num">${r.net < 0 ? '− ' + money(Math.round(-r.net)) : money(Math.round(r.net))}</td><td class="num">${r.cum == null ? '—' : (r.cum < 0 ? '− ' : '') + money(Math.round(Math.abs(r.cum)))}</td></tr>`).join('')}</tbody></table></div>`;
+  return `<div class="tw"><table class="reg fc-t"><caption class="sr-only">${L('મહિના પ્રમાણે આવક, ખર્ચ અને રોકડ અંદાજ', 'Month-wise income, expenses and cash estimate')}</caption><thead><tr><th>મહિનો</th><th class="num">નક્કી</th><th class="num">અપેક્ષિત</th><th class="num">ખર્ચ</th><th class="num">${L('ચોખ્ખું', 'Net')}</th><th class="num">${L('રોકડ (સંચિત)', 'Cash (cumulative)')}</th></tr></thead><tbody>${m.rows.map(r => `<tr class="${r.tight ? 'tight' : ''}${r.past ? ' past' : ''}" data-ym="${r.ym}"><td>${ymLong(r.ym)} ${gu(r.ym.slice(0, 4))}${r.tight ? ' <span class="chip bad">ધ્યાન: તંગ મહિનો</span>' : ''}${r.rte ? ' <span class="chip">RTE</span>' : ''}</td><td class="num">${money(Math.round(r.fixed))}</td><td class="num">${r.past ? '—' : money(Math.round(r.expected + r.rte))}</td><td class="num">${money(r.expense)}</td><td class="num">${r.net < 0 ? '− ' + money(Math.round(-r.net)) : money(Math.round(r.net))}</td><td class="num">${r.cum == null ? '—' : (r.cum < 0 ? '− ' : '') + money(Math.round(Math.abs(r.cum)))}</td></tr>`).join('')}</tbody></table></div>`;
 }
 function fcSummary(m) {
   const t = m.rows.filter(r => r.tight); const cm = m.rows.find(r => r.cur) || {};
-  return `<div class="kpis fc-k"><div class="kpi"><div class="k">આ મહિને આવક (અંદાજ)</div><div class="v" data-track="tr.forecast.month">${lakh((cm.fixed || 0) + (cm.expected || 0) + (cm.rte || 0))}</div><div class="s">નક્કી ${lakh(cm.fixed || 0)}</div></div>
+  return `<div class="kpis fc-k"><div class="kpi"><div class="k">${L('આ મહિને આવક (અંદાજ)', 'Income this month (estimate)')}</div><div class="v" data-track="tr.forecast.month">${lakh((cm.fixed || 0) + (cm.expected || 0) + (cm.rte || 0))}</div><div class="s">નક્કી ${lakh(cm.fixed || 0)}</div></div>
     <div class="kpi"><div class="k">બાકી ફી (RTE સિવાય)</div><div class="v">${lakh(m.outstanding)}</div><div class="s">અંદાજે ${gu(92)}% આ વર્ષે મળશે</div></div>
-    <div class="kpi ${t.length ? 'bad' : 'ok'}"><div class="k">તંગ મહિના</div><div class="v">${t.length ? gu(t.length) : 'નથી'}</div><div class="s">${t.length ? t.map(r => ymLong(r.ym)).join(', ') : 'અનામત ' + lakh(m.reserve) + 'થી ઉપર'}</div></div></div>`;
+    <div class="kpi ${t.length ? 'bad' : 'ok'}"><div class="k">${L('તંગ મહિના', 'Tight months')}</div><div class="v">${t.length ? gu(t.length) : 'નથી'}</div><div class="s">${t.length ? t.map(r => ymLong(r.ym)).join(', ') : 'અનામત ' + lakh(m.reserve) + 'થી ઉપર'}</div></div></div>`;
 }
 function fcOut(ro) { const m = forecastModel(fcWhatIf(ro)); const narrow = innerWidth < 640; return fcSummary(m) + `<section class="card mt"><h2>૧૨ મહિનાનો અંદાજ</h2>${fcChart(m, narrow)}</section><section class="card mt"><h2>કોષ્ટક</h2>${fcTable(m)}</section>`; }
 const FC_CTL = [['latePct', 'મોડી ચુકવણી', '%', 'late-slider', 'મુદત પછી ભરનાર વાલીઓ'], ['tuitionPct', 'શિક્ષણ ફી ફેરફાર', '%', '', 'FRC મંજૂરી જરૂરી – ડેમો'], ['enrolPct', 'સંખ્યા ફેરફાર', '%', '', 'આગામી હપ્તાથી'], ['rteDelay', 'RTE વળતર મોડું', ' મહિના', 'rte-slider', 'રાજ્ય તરફથી']];
 function fcControls(ro) {
   const w = fcWhatIf(ro);
   return `<section class="card fc-ctl" aria-labelledby="fcc-h"><h2 id="fcc-h">${ro ? 'ધારણાઓ (ફક્ત જોવા)' : 'જો આમ થાય તો?'}</h2>${FC_CTL.map(([k, t, u, tour, hint]) => { const [a, b] = FC_LIMITS[k]; return `<div class="fc-row" ${tour ? `data-tour="${tour}"` : ''}><label for="fc-${k}">${t} <span class="xs muted">${hint}</span></label><div class="row" style="flex-wrap:nowrap;gap:10px"><input type="range" id="fc-${k}" min="${a}" max="${b}" step="1" value="${w[k]}" data-inp="fcSet" data-k="${k}" ${ro ? 'disabled' : ''} aria-valuetext="${gu(w[k])}${u}"><input type="number" class="fc-num" min="${a}" max="${b}" step="1" value="${w[k]}" data-inp="fcSet" data-k="${k}" aria-label="${t} (${u.trim()})" ${ro ? 'disabled' : ''}><span class="fc-u" aria-hidden="true">${u.trim()}</span></div></div>`; }).join('')}
-    ${ro ? '' : `<button class="btn sm ghost mt" data-act="fcReset">${icon('undo')} મૂળ ધારણા</button>`}</section>`;
+    ${ro ? '' : `<button class="btn sm ghost mt" data-act="fcReset">${icon('undo')} ${L('મૂળ ધારણા', 'Original assumption')}</button>`}</section>`;
 }
 function fcHow() {
-  return `<details class="card mt fc-how"><summary><b>આ અંદાજ કેવી રીતે?</b></summary><ul class="small">
+  return `<details class="card mt fc-how"><summary><b>${L('આ અંદાજ કેવી રીતે?', 'How is this estimated?')}</b></summary><ul class="small">
     <li>બાકી ફીમાંથી મુદતના મહિને (૭૫ − મોડી)%, પછીના મહિને (૧૭ + મોડી)નો ⅔ ભાગ, ત્યાર પછી ⅓ ભાગ મળે છે; ${gu(8)}% આ વર્ષે નથી મળતા એમ ધાર્યું.</li>
-    <li>મુદત વીતી ગયેલી રકમ આ મહિને ભરવાપાત્ર ગણી. RTE વિદ્યાર્થીઓની ફી ગણાતી નથી; રાજ્યનું વળતર અલગ દર્શાવ્યું.</li>
-    <li>શિક્ષણ ફી અને સંખ્યાનો ફેરફાર ફક્ત આગામી હપ્તા પર લાગે છે. ફી વધારા માટે FRC મંજૂરી જરૂરી (ડેમો).</li>
+    <li>${L('મુદત વીતી ગયેલી રકમ આ મહિને ભરવાપાત્ર ગણી. RTE વિદ્યાર્થીઓની ફી ગણાતી નથી; રાજ્યનું વળતર અલગ દર્શાવ્યું.', 'Overdue amounts are treated as payable this month. RTE students\' fees are not counted; the State\'s reimbursement is shown separately.')}</li>
+    <li>${L('શિક્ષણ ફી અને સંખ્યાનો ફેરફાર ફક્ત આગામી હપ્તા પર લાગે છે. ફી વધારા માટે FRC મંજૂરી જરૂરી (ડેમો).', 'Changes in tuition fee and count apply only to the next instalment. FRC approval is required for fee hikes (demo).')}</li>
     <li>ખર્ચ: ટ્રસ્ટનું માસિક બજેટ (પગાર, વીજળી, વાન). અનામત ${lakh(S.trustBudget.reserve)}થી નીચે જતો મહિનો "તંગ".</li>
-    <li>આ મહિનાની શરૂઆતની રોકડ ડેમો માટે ધારેલી છે. અંદાજ છે, હિસાબ નથી.</li></ul></details>`;
+    <li>${L('આ મહિનાની શરૂઆતની રોકડ ડેમો માટે ધારેલી છે. અંદાજ છે, હિસાબ નથી.', 'The opening cash of this month is assumed for the demo. An estimate, not accounts.')}</li></ul></details>`;
 }
 function fcView(ro) {
-  return pageHead(ro ? 'આચાર્ય · ફક્ત જોવા' : 'ટ્રસ્ટી', 'આવક અંદાજ ' + demo(), 'અંદાજ છે, હિસાબ નથી. કોઈ બાળકનું નામ નહીં — ફક્ત કુલ.', `<button class="btn" data-act="fcPrint">${icon('print')} મીટિંગ માટે છાપો</button>`) +
+  return pageHead(ro ? L('આચાર્ય · ફક્ત જોવા', 'Principal · view only') : 'ટ્રસ્ટી', 'આવક અંદાજ ' + demo(), L('અંદાજ છે, હિસાબ નથી. કોઈ બાળકનું નામ નહીં — ફક્ત કુલ.', 'An estimate, not accounts. No child\'s name — totals only.'), `<button class="btn" data-act="fcPrint">${icon('print')} ${L('મીટિંગ માટે છાપો', 'Print for meeting')}</button>`) +
     `<div class="fc-grid"><div>${fcControls(ro)}${fcHow()}</div><div id="fc-out" aria-live="polite">${fcOut(ro)}</div></div>`;
 }
 VIEWS['trustee/forecast'] = { title: 'આવક અંદાજ', en: 'Cash-flow forecast', render() { return fcView(false); } };
@@ -104,8 +104,8 @@ ACT.fcReset = () => { SES.forecastWhatIf = fcWhatIf(true); saveSession(); rerend
 function forecastDoc(ro) {
   const m = forecastModel(fcWhatIf(ro)); const w = m.w;
   return `<div class="doc fc-doc">${wm()}<div class="dh"><b>${esc(brandName())}</b><div class="small">${esc(S.school.trust)}</div><h3 style="margin-top:6px">આવક અંદાજ — ટ્રસ્ટ મીટિંગ (${fmtDate(today())})</h3></div>
-    <p class="small"><b>ધારણાઓ:</b> મોડી ચુકવણી ${gu(w.latePct)}% · શિક્ષણ ફી ${w.tuitionPct >= 0 ? '+' : '−'}${gu(Math.abs(w.tuitionPct))}% · સંખ્યા ${w.enrolPct >= 0 ? '+' : '−'}${gu(Math.abs(w.enrolPct))}% · RTE વળતર ${gu(w.rteDelay)} મહિના મોડું (${ymLong(m.rteM)}) · અનામત ${money(m.reserve)}</p>
+    <p class="small"><b>${L('ધારણાઓ:', 'Assumptions:')}</b> મોડી ચુકવણી ${gu(w.latePct)}% · શિક્ષણ ફી ${w.tuitionPct >= 0 ? '+' : '−'}${gu(Math.abs(w.tuitionPct))}% · સંખ્યા ${w.enrolPct >= 0 ? '+' : '−'}${gu(Math.abs(w.enrolPct))}% · RTE વળતર ${gu(w.rteDelay)} મહિના મોડું (${ymLong(m.rteM)}) · અનામત ${money(m.reserve)}</p>
     ${fcChart(m, false)}${fcTable(m).replace('<div class="tw">', '<div>')}
-    <p class="fine">અંદાજ છે, હિસાબ નથી — ડેમો. ફી વધારા માટે FRC મંજૂરી જરૂરી. કોઈ વિદ્યાર્થીનું નામ નથી.</p></div>`;
+    <p class="fine">${L('અંદાજ છે, હિસાબ નથી — ડેમો. ફી વધારા માટે FRC મંજૂરી જરૂરી. કોઈ વિદ્યાર્થીનું નામ નથી.', 'An estimate, not accounts — demo. FRC approval is required for fee hikes. No student names.')}</p></div>`;
 }
 ACT.fcPrint = () => { const ro = route().path === 'principal/forecast'; printDoc(forecastDoc(ro)); log('forecast.print', 'આવક અંદાજ છાપ્યો (મીટિંગ)'); save(); };

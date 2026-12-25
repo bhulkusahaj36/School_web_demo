@@ -31,8 +31,8 @@ function galSvg(g, big) {
   return `<svg viewBox="0 0 160 120" aria-hidden="true"${big ? ' style="width:100%;height:auto;max-height:60vh"' : ''}><rect width="160" height="120" fill="var(--${g[2]}-wash, var(--paper-2))"/><rect x="4" y="4" width="152" height="112" fill="none" stroke="${col}" stroke-opacity=".25" stroke-dasharray="2 3"/><path d="${g[3]}" fill="none" stroke="var(--ink-2)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>${dots}</svg>`;
 }
 function mapArt() {
-  return `<svg viewBox="0 0 360 220" role="img" aria-label="નકશાનું રેખાચિત્ર: બસ સ્ટેશનથી સ્ટેશન રોડ થઈ શાળા સુધી"><rect width="360" height="220" rx="14" fill="var(--paper-2)"/><g fill="none" stroke-linecap="round"><path d="M10 150C90 140 150 150 210 120S320 70 350 60" stroke="var(--surface)" stroke-width="14"/><path d="M10 150C90 140 150 150 210 120S320 70 350 60" stroke="var(--rule-strong)" stroke-width="1.2" stroke-dasharray="4 5"/><path d="M120 10C125 70 118 150 130 210" stroke="var(--surface)" stroke-width="10"/><path d="M40 40l40 60" stroke="var(--rule-strong)" stroke-width="1.2"/><path d="M60 150c20 -40 60-40 70-50s40-10 80-30" stroke="var(--gali)" stroke-width="2.4" stroke-dasharray="1 6"/></g>
-  <g font-family="Anek Gujarati" font-size="12" fill="var(--ink-2)"><rect x="40" y="148" width="40" height="22" rx="4" fill="var(--surface)" stroke="var(--ink-2)"/><text x="44" y="186">બસ સ્ટેશન</text><text x="230" y="140" transform="rotate(-20 230 140)">સ્ટેશન રોડ</text><text x="128" y="30">કાંસા રોડ</text><path d="M296 60h40v34h-40z M290 62l26-16 26 16" fill="var(--surface)" stroke="var(--kumkum)" stroke-width="1.6"/><text x="270" y="112" fill="var(--kumkum)" font-weight="700">આનંદવન શાળા</text><circle cx="214" cy="66" r="8" fill="var(--neem-wash)" stroke="var(--neem)"/><text x="186" y="52">બગીચો</text></g></svg>`;
+  return `<svg viewBox="0 0 360 220" role="img" aria-label="${L('નકશાનું રેખાચિત્ર: બસ સ્ટેશનથી સ્ટેશન રોડ થઈ શાળા સુધી', 'Map sketch: from the bus stand along Station Road to the school')}"><rect width="360" height="220" rx="14" fill="var(--paper-2)"/><g fill="none" stroke-linecap="round"><path d="M10 150C90 140 150 150 210 120S320 70 350 60" stroke="var(--surface)" stroke-width="14"/><path d="M10 150C90 140 150 150 210 120S320 70 350 60" stroke="var(--rule-strong)" stroke-width="1.2" stroke-dasharray="4 5"/><path d="M120 10C125 70 118 150 130 210" stroke="var(--surface)" stroke-width="10"/><path d="M40 40l40 60" stroke="var(--rule-strong)" stroke-width="1.2"/><path d="M60 150c20 -40 60-40 70-50s40-10 80-30" stroke="var(--gali)" stroke-width="2.4" stroke-dasharray="1 6"/></g>
+  <g font-family="Anek Gujarati" font-size="12" fill="var(--ink-2)"><rect x="40" y="148" width="40" height="22" rx="4" fill="var(--surface)" stroke="var(--ink-2)"/><text x="44" y="186">બસ સ્ટેશન</text><text x="230" y="140" transform="rotate(-20 230 140)">સ્ટેશન રોડ</text><text x="128" y="30">${L('કાંસા રોડ', 'Kansa Road')}</text><path d="M296 60h40v34h-40z M290 62l26-16 26 16" fill="var(--surface)" stroke="var(--kumkum)" stroke-width="1.6"/><text x="270" y="112" fill="var(--kumkum)" font-weight="700">આનંદવન શાળા</text><circle cx="214" cy="66" r="8" fill="var(--neem-wash)" stroke="var(--neem)"/><text x="186" y="52">${L('બગીચો', 'Garden')}</text></g></svg>`;
 }
 function avatar(st, size = 56) {
   const cols = [['#2D3B7A', '#E1E4F3'], ['#A9532B', '#F5E1D4'], ['#3E7A4C', '#DFEEDC'], ['#B42A30', '#F7DEDB'], ['#5B2C5F', '#EDE0EE'], ['#2E6B6E', '#DCECEC'], ['#8A5D00', '#FBEBC6']];
@@ -78,24 +78,24 @@ VIEWS[''] = {
       <img class="welcome-art" src="art/school-welcome.webp" alt="" width="768" height="512" decoding="async" fetchpriority="high">
       <div class="welcome-copy"><span class="eyebrow">${icon('leaf')} આનંદવન કેળવણી મંડળ સંચાલિત · સ્થાપના ${gu(1978)}</span>
         <h1>${esc(brandName())}</h1>
-        <p class="lead">માતૃભાષામાં મજબૂત પાયો, દુનિયા માટે ખુલ્લી બારી.</p><p class="small muted">ગુજરાતી માધ્યમ · ધોરણ ૧–૮ · વિસનગર · સ્થાપના ૧૯૭૮</p>
-        <div class="facts"><div><b>${gu(totalStudents())}</b>વિદ્યાર્થીઓ</div><div><b>${gu(S.staff.length)}</b>શિક્ષકો (આચાર્ય સહિત)</div><div><b>ધો. ${gu(1)}–${gu(8)}</b>ગુજરાતી માધ્યમ</div><div><b>${gu(new Date().getFullYear() - 1978)}</b>વર્ષની સફર</div></div>
-        <div class="row"><a class="btn pri" href="#/enquiry">${icon('form')} પ્રવેશ પૂછપરછ</a><a class="btn" href="#/track">${icon('search')} અરજી સ્થિતિ જુઓ</a><a class="btn ghost" href="#/contact">${icon('phone')} સંપર્ક</a></div>
+        <p class="lead">${L('માતૃભાષામાં મજબૂત પાયો, દુનિયા માટે ખુલ્લી બારી.', 'A strong foundation in the mother tongue, an open window to the world.')}</p><p class="small muted">ગુજરાતી માધ્યમ · ધોરણ ૧–૮ · વિસનગર · સ્થાપના ૧૯૭૮</p>
+        <div class="facts"><div><b>${gu(totalStudents())}</b>વિદ્યાર્થીઓ</div><div><b>${gu(S.staff.length)}</b>શિક્ષકો (આચાર્ય સહિત)</div><div><b>ધો. ${gu(1)}–${gu(8)}</b>ગુજરાતી માધ્યમ</div><div><b>${gu(new Date().getFullYear() - 1978)}</b>${L('વર્ષની સફર', 'A year\'s journey')}</div></div>
+        <div class="row"><a class="btn pri" href="#/enquiry">${icon('form')} પ્રવેશ પૂછપરછ</a><a class="btn" href="#/track">${icon('search')} ${L('અરજી સ્થિતિ જુઓ', 'View application status')}</a><a class="btn ghost" href="#/contact">${icon('phone')} સંપર્ક</a></div>
       </div>
     </section>
-    <section class="mt card" data-tour="role-tiles"><div class="card-h"><h2>ડેમો: કોઈ પણ ભૂમિકા તરીકે જુઓ ${demo()}</h2></div><p class="small muted">એક જ ડેટા, સાત નજર. વાલીની રજા અરજી → શિક્ષકની મંજૂરી → હાજરીમાં "ર" — ભૂમિકા બદલીને આખી કડી જુઓ.</p>
+    <section class="mt card" data-tour="role-tiles"><div class="card-h"><h2>${L('ડેમો: કોઈ પણ ભૂમિકા તરીકે જુઓ', 'Demo: view as any role')} ${demo()}</h2></div><p class="small muted">${L('એક જ ડેટા, સાત નજર. વાલીની રજા અરજી → શિક્ષકની મંજૂરી → હાજરીમાં "ર" — ભૂમિકા બદલીને આખી કડી જુઓ.', 'One data, seven views. Parent\'s leave application → teacher\'s approval → "L" in attendance — change roles to see the whole chain.')}</p>
       <div class="rolecards">${Object.entries(ROLES).filter(([k]) => k !== 'visitor').map(([k, r]) => `<button class="rcard" data-role="${k}" data-act="setRole" style="--accent:var(--x)">${campusArt('cp', k)}<span class="rt"><b>${esc(L(r.gu, r.en))}</b><span>${esc(r.who)}</span></span></button>`).join('')}</div></section>
     <div class="mt" data-tour="today-strip">${todayStrip()}</div>
     <div class="g2 mt">${suvicharCard()}${bellStrip()}</div>
     <div class="rule-d" aria-hidden="true"></div>
     <div class="g2">
-      <section class="card board rv"><span class="pin" aria-hidden="true"></span><div class="card-h"><h2>તાજી સૂચનાઓ</h2><a href="#/notices" class="small">બધી જુઓ →</a></div><ul class="list">${pub.map(n => noticeItem(n)).join('')}</ul></section>
-      <section class="card nb rv"><div class="card-h"><h2>આગામી કાર્યક્રમો</h2><a href="#/calendar" class="small">${L('કેલેન્ડર →', 'Calendar →')}</a></div><ul class="list">${evs.map(eventItem).join('')}</ul></section>
+      <section class="card board rv"><span class="pin" aria-hidden="true"></span><div class="card-h"><h2>${L('તાજી સૂચનાઓ', 'Latest notices')}</h2><a href="#/notices" class="small">${L('બધી જુઓ →', 'See all →')}</a></div><ul class="list">${pub.map(n => noticeItem(n)).join('')}</ul></section>
+      <section class="card nb rv"><div class="card-h"><h2>${L('આગામી કાર્યક્રમો', 'Upcoming events')}</h2><a href="#/calendar" class="small">${L('કેલેન્ડર →', 'Calendar →')}</a></div><ul class="list">${evs.map(eventItem).join('')}</ul></section>
     </div>
-    <section class="mt2 rv"><div class="card-h"><h2>${doodle('abacus')} અમારી પ્રવૃત્તિઓ</h2></div>${actTiles()}</section>
+    <section class="mt2 rv"><div class="card-h"><h2>${doodle('abacus')} ${L('અમારી પ્રવૃત્તિઓ', 'Our activities')}</h2></div>${actTiles()}</section>
     <section class="mt2 rv"><div class="card-h"><h2>${doodle('globe')} અમારા શિક્ષકો</h2><a href="#/teachers" class="small">બધા ${gu(S.staff.length)} શિક્ષકો →</a></div>
-      <div class="row" style="gap:-6px">${S.staff.slice(0, 9).map(st => `<a href="#/teachers" title="${esc(st.name)}" style="margin-right:-8px">${avatar(st, 48)}</a>`).join('')}<span class="small muted" style="margin-left:18px">અનુભવી, TET/TAT પાસ, ગુજરાતી માધ્યમમાં ભણાવવાનો પ્રેમ.</span></div></section>
-    <section class="mt2"><div class="card-h"><h2>ઝલક</h2><a href="#/gallery" class="small">આખી ઝલક →</a></div><div class="gal">${GALLERY.slice(0, 3).map((g, i) => `<button class="tile rv" data-act="lightbox" data-i="${i}">${galSvg(g)}<span>${esc(g[0])}</span></button>`).join('')}</div></section>`;
+      <div class="row" style="gap:-6px">${S.staff.slice(0, 9).map(st => `<a href="#/teachers" title="${esc(st.name)}" style="margin-right:-8px">${avatar(st, 48)}</a>`).join('')}<span class="small muted" style="margin-left:18px">${L('અનુભવી, TET/TAT પાસ, ગુજરાતી માધ્યમમાં ભણાવવાનો પ્રેમ.', 'Experienced, TET/TAT passed, loves teaching in Gujarati medium.')}</span></div></section>
+    <section class="mt2"><div class="card-h"><h2>ઝલક</h2><a href="#/gallery" class="small">${L('આખી ઝલક →', 'Full highlights →')}</a></div><div class="gal">${GALLERY.slice(0, 3).map((g, i) => `<button class="tile rv" data-act="lightbox" data-i="${i}">${galSvg(g)}<span>${esc(g[0])}</span></button>`).join('')}</div></section>`;
   },
   after() { $$('.rolecards .rcard').forEach(b => { b.dataset.roleAccent = b.dataset.role; b.setAttribute('data-role', b.dataset.role); }); }
 };
@@ -117,21 +117,21 @@ VIEWS.about = {
     ];
     return pageHead('અમારા વિશે', 'વડની છાયામાં ' + gu(new Date().getFullYear() - 1978) + ' વર્ષ', 'ખાનગી બિન-અનુદાનિત (સ્વનિર્ભર) · ગુજરાત રાજ્યનો અભ્યાસક્રમ (GCERT / પાઠ્યપુસ્તક મંડળ) · ધો. ૧–૮') + `
     <div class="g2">
-      <section class="card rv"><h2>અમારી વાત</h2><p>૧૯૭૮માં વિસનગરના થોડા શિક્ષણપ્રેમી પરિવારોએ સ્ટેશન રોડ પરના બે ઓરડામાં આ શાળા શરૂ કરી. આજે ${gu(totalStudents())} બાળકો, ${gu(S.staff.length)} શિક્ષકો અને એક જ ધ્યેય — દરેક બાળક આનંદથી, સમજીને શીખે.</p><p>શાળા <b>આનંદવન કેળવણી મંડળ</b> (ટ્રસ્ટ) દ્વારા ચાલે છે. <i>(કાલ્પનિક ઇતિહાસ)</i></p><p class="display" style="font-size:1.15rem;color:var(--accent-text)">"ભાર વગરનું ભણતર, મૂલ્યો સાથેનું જીવન."</p></section>
-      <section class="card rv"><h2>આચાર્યશ્રીનો સંદેશ</h2><div class="row" style="align-items:flex-start;flex-wrap:nowrap">${avatar(S.staff[0], 56)}<p class="mb0">"બાળક શાળામાં ભણવા આવે છે, પણ સાથે જીવતાં શીખે છે. વાલી અને શાળા સાથે ચાલે ત્યારે જ આ શક્ય બને. આપના સહકાર માટે આભાર."<br><b>— ${esc(S.staff[0].name)}</b>, આચાર્ય</p></div></section>
-      <section class="card rv"><h2>સુવિધાઓ</h2><ul class="small">${['પુસ્તકાલય (૩,૦૦૦+ પુસ્તકો)', 'કમ્પ્યુટર ખંડ', 'રમતનું મેદાન', 'RO પીવાનું પાણી', 'CCTV (માત્ર પ્રવેશદ્વાર અને પરિસર)', 'છોકરાઓ અને છોકરીઓ માટે અલગ શૌચાલય', 'વૈકલ્પિક સ્કૂલ વાન'].map(x => `<li>${x}</li>`).join('')}</ul></section>
-      <section class="card rv span2"><h2>ચાર ગૃહ — ગુજરાતનાં પક્ષીઓ</h2><p class="small muted">દરેક બાળક એક ગૃહમાં (ભાઈ-બહેન એક જ ગૃહમાં). ગુણ માત્ર <b>જૂથ</b>ની સહકારી પ્રવૃત્તિ માટે — કોઈ બાળકના વ્યક્તિગત ગુણ કે ક્રમ (રેન્કિંગ) બતાવાતા નથી.</p><div class="houses">${HOUSE_KEYS.map(k => `<div class="house">${houseCrest(k, 44)}<div><b>${HOUSES[k].gu}</b><div class="xs muted">${esc(HOUSES[k].note)}</div></div></div>`).join('')}</div></section>
+      <section class="card rv"><h2>${L('અમારી વાત', 'Our story')}</h2><p>૧૯૭૮માં વિસનગરના થોડા શિક્ષણપ્રેમી પરિવારોએ સ્ટેશન રોડ પરના બે ઓરડામાં આ શાળા શરૂ કરી. આજે ${gu(totalStudents())} બાળકો, ${gu(S.staff.length)} શિક્ષકો અને એક જ ધ્યેય — દરેક બાળક આનંદથી, સમજીને શીખે.</p><p>શાળા <b>આનંદવન કેળવણી મંડળ</b> ${L('(ટ્રસ્ટ) દ્વારા ચાલે છે.', '(Trust) runs it.')} <i>${L('(કાલ્પનિક ઇતિહાસ)', '(fictional history)')}</i></p><p class="display" style="font-size:1.15rem;color:var(--accent-text)">${L('"ભાર વગરનું ભણતર, મૂલ્યો સાથેનું જીવન."', '"Learning without burden, life with values."')}</p></section>
+      <section class="card rv"><h2>${L('આચાર્યશ્રીનો સંદેશ', 'Principal\'s message')}</h2><div class="row" style="align-items:flex-start;flex-wrap:nowrap">${avatar(S.staff[0], 56)}<p class="mb0">${L('"બાળક શાળામાં ભણવા આવે છે, પણ સાથે જીવતાં શીખે છે. વાલી અને શાળા સાથે ચાલે ત્યારે જ આ શક્ય બને. આપના સહકાર માટે આભાર."', '"A child comes to school to study, but also to learn to live. This is possible only when parents and school walk together. Thank you for your cooperation."')}<br><b>— ${esc(S.staff[0].name)}</b>, આચાર્ય</p></div></section>
+      <section class="card rv"><h2>${L('સુવિધાઓ', 'Facilities')}</h2><ul class="small">${['પુસ્તકાલય (૩,૦૦૦+ પુસ્તકો)', 'કમ્પ્યુટર ખંડ', 'રમતનું મેદાન', 'RO પીવાનું પાણી', 'CCTV (માત્ર પ્રવેશદ્વાર અને પરિસર)', 'છોકરાઓ અને છોકરીઓ માટે અલગ શૌચાલય', 'વૈકલ્પિક સ્કૂલ વાન'].map(x => `<li>${x}</li>`).join('')}</ul></section>
+      <section class="card rv span2"><h2>${L('ચાર ગૃહ — ગુજરાતનાં પક્ષીઓ', 'Four houses — birds of Gujarat')}</h2><p class="small muted">${L('દરેક બાળક એક ગૃહમાં (ભાઈ-બહેન એક જ ગૃહમાં). ગુણ માત્ર', 'Each child in one house (siblings in the same house). Marks only')} <b>જૂથ</b>${L('ની સહકારી પ્રવૃત્તિ માટે — કોઈ બાળકના વ્યક્તિગત ગુણ કે ક્રમ (રેન્કિંગ) બતાવાતા નથી.', 'For co-curricular activity — no child\'s individual marks or ranking are shown.')}</p><div class="houses">${HOUSE_KEYS.map(k => `<div class="house">${houseCrest(k, 44)}<div><b>${HOUSES[k].gu}</b><div class="xs muted">${esc(HOUSES[k].note)}</div></div></div>`).join('')}</div></section>
       <section class="card rv"><h2>ફી માળખું ${esc(AYS() ? gu(AYS()) : '')}</h2>
         <div class="tw"><table class="reg"><thead><tr><th>ફી</th><th class="num">ધો. ૧–૫</th><th class="num">ધો. ૬–૮</th></tr></thead><tbody>
-        <tr><td>પ્રવેશ ફી (એક વાર)</td><td class="num">${money(500)}</td><td class="num">${money(500)}</td></tr>
+        <tr><td>${L('પ્રવેશ ફી (એક વાર)', 'Admission fee (one time)')}</td><td class="num">${money(500)}</td><td class="num">${money(500)}</td></tr>
         <tr><td>શિક્ષણ ફી (વાર્ષિક, ૩ હપ્તા)</td><td class="num">${money(f5.tuition)}</td><td class="num">${money(f6.tuition)}</td></tr>
         <tr><td>પ્રવૃત્તિ ફી</td><td class="num">${money(f5.activity)}</td><td class="num">${money(f6.activity)}</td></tr>
         <tr><td>પરીક્ષા ફી</td><td class="num">${money(f5.exam)}</td><td class="num">${money(f6.exam)}</td></tr>
-        <tr><td>વાન (વૈકલ્પિક) A / B</td><td class="num" colspan="2">${money(3000)} / ${money(4500)}</td></tr></tbody></table></div>
+        <tr><td>${L('વાન (વૈકલ્પિક) A / B', 'Van (optional) A / B')}</td><td class="num" colspan="2">${money(3000)} / ${money(4500)}</td></tr></tbody></table></div>
         <p class="xs muted mt">હપ્તા: ૪૦% (૧૫ જૂન), ૩૦% (૧૫ ઓક્ટો), ૩૦% (૧૫ જાન્યુ). ${demo('FRC ડેમો')} ${esc(FRC_NOTE)}</p>
         <div class="note info">${esc(RTE_NOTE)}</div></section>
     </div>
-    <section class="card mt2 rv"><h2>વારંવાર પૂછાતા પ્રશ્નો</h2>${faq.map(([q, a]) => `<details style="border-bottom:1px dashed var(--rule-strong);padding:10px 0"><summary style="cursor:pointer;font-weight:600;min-height:32px">${esc(q)}</summary><p class="small muted mb0" style="margin-top:6px">${esc(a)}</p></details>`).join('')}</section>`;
+    <section class="card mt2 rv"><h2>${L('વારંવાર પૂછાતા પ્રશ્નો', 'Frequently asked questions')}</h2>${faq.map(([q, a]) => `<details style="border-bottom:1px dashed var(--rule-strong);padding:10px 0"><summary style="cursor:pointer;font-weight:600;min-height:32px">${esc(q)}</summary><p class="small muted mb0" style="margin-top:6px">${esc(a)}</p></details>`).join('')}</section>`;
   }
 };
 
@@ -139,9 +139,9 @@ VIEWS.notices = {
   title: 'સૂચનાઓ', en: 'Notices',
   render() {
     const f = UI.notFilter; const list = sortNotices(S.notices.filter(n => n.audience.includes('public') && (f === 'all' || n.category === f)));
-    return pageHead('જાહેર સૂચના બોર્ડ', 'સૂચનાઓ', 'શાળાની જાહેર સૂચનાઓ — પિન કરેલી ઉપર.') +
+    return pageHead(L('જાહેર સૂચના બોર્ડ', 'Public notice board'), 'સૂચનાઓ', L('શાળાની જાહેર સૂચનાઓ — પિન કરેલી ઉપર.', 'School\'s public notices — pinned on top.')) +
       `<div class="row" role="group" aria-label="ફિલ્ટર">${[['all', 'બધી'], ['holiday', 'રજા'], ['admission', 'પ્રવેશ'], ['exam', 'પરીક્ષા']].map(([k, t]) => `<button class="btn sm ${f === k ? 'pri' : 'ghost'}" data-act="notFilter" data-v="${k}" aria-pressed="${f === k}">${t}</button>`).join('')}</div>
-      <section class="card mt">${list.length ? `<ul class="list">${list.map(n => noticeItem(n)).join('')}</ul>` : `<div class="empty">${kolamEmpty()}<p>આ પ્રકારની કોઈ સૂચના નથી.</p></div>`}</section>`;
+      <section class="card mt">${list.length ? `<ul class="list">${list.map(n => noticeItem(n)).join('')}</ul>` : `<div class="empty">${kolamEmpty()}<p>${L('આ પ્રકારની કોઈ સૂચના નથી.', 'No notices of this type.')}</p></div>`}</section>`;
   }
 };
 ACT.notFilter = el => { UI.notFilter = el.dataset.v; rerender(); };
@@ -152,7 +152,7 @@ VIEWS.events = {
     const T = today(); const up = UI.evWhen === 'up';
     const list = pubEvents().filter(e => up ? (e.endDate || e.date) >= T : (e.endDate || e.date) < T).sort((a, b) => up ? (a.date < b.date ? -1 : 1) : (a.date > b.date ? -1 : 1));
     const byM = {}; list.forEach(e => { const k = e.date.slice(0, 7); (byM[k] = byM[k] || []).push(e); });
-    return pageHead('શાળા કેલેન્ડર ' + gu(AYS()), 'કાર્યક્રમો', 'રજાઓ લાલ રંગ અને "રજા" શબ્દથી દર્શાવી છે.') +
+    return pageHead('શાળા કેલેન્ડર ' + gu(AYS()), 'કાર્યક્રમો', L('રજાઓ લાલ રંગ અને "રજા" શબ્દથી દર્શાવી છે.', 'Holidays are shown in red with the word "Leave".')) +
       `<div class="row">${[['up', 'આગામી'], ['past', 'વીતેલા']].map(([k, t]) => `<button class="btn sm ${UI.evWhen === k ? 'pri' : 'ghost'}" data-act="evWhen" data-v="${k}" aria-pressed="${UI.evWhen === k}">${t}</button>`).join('')}</div>
       ${Object.entries(byM).map(([m, es]) => `<section class="card mt rv"><h2 style="font-size:var(--fs-l)">${MONTHS[+m.slice(5) - 1]} ${gu(m.slice(0, 4))}</h2><ul class="list">${es.map(eventItem).join('')}</ul></section>`).join('') || `<div class="card mt empty">${kolamEmpty()}<p>કોઈ કાર્યક્રમ નથી.</p></div>`}<p class="mt"><a class="btn sm" href="#/calendar">${L('આખું કેલેન્ડર (મહિના પ્રમાણે)', 'Full calendar (month view)')}</a></p>`;
   }
@@ -161,7 +161,7 @@ ACT.evWhen = el => { UI.evWhen = el.dataset.v; rerender(); };
 
 VIEWS.gallery = {
   title: 'ઝલક', en: 'Gallery',
-  render() { return pageHead('શાળાની ઝલક', 'ઝલક', 'ફોટાને બદલે રેખાચિત્રો — ઝડપી લોડ અને બાળકોની ગોપનીયતા માટે. બાળકનો સાચો ફોટો ફક્ત વાલીની "વેબસાઇટ ગેલેરી" મંજૂરી હોય તો જ, અને નામ વગર.') + `<div class="gal">${GALLERY.map((g, i) => `<button class="tile rv" data-act="lightbox" data-i="${i}" aria-label="${esc(g[0])} — મોટું જુઓ">${galSvg(g)}<span>${esc(g[0])}</span></button>`).join('')}</div>`; }
+  render() { return pageHead(L('શાળાની ઝલક', 'School highlights'), 'ઝલક', L('ફોટાને બદલે રેખાચિત્રો — ઝડપી લોડ અને બાળકોની ગોપનીયતા માટે. બાળકનો સાચો ફોટો ફક્ત વાલીની "વેબસાઇટ ગેલેરી" મંજૂરી હોય તો જ, અને નામ વગર.', 'Sketches instead of photos — for fast loading and children\'s privacy. A child\'s real photo only if the parent\'s "website gallery" consent exists, and without a name.')) + `<div class="gal">${GALLERY.map((g, i) => `<button class="tile rv" data-act="lightbox" data-i="${i}" aria-label="${esc(g[0])} — મોટું જુઓ">${galSvg(g)}<span>${esc(g[0])}</span></button>`).join('')}</div>`; }
 };
 ACT.lightbox = el => { const g = GALLERY[+el.dataset.i]; openDlg(esc(g[0]), galSvg(g, true) + `<p class="mt mb0">${esc(g[1])}</p>`); };
 
@@ -171,9 +171,9 @@ VIEWS.teachers = {
   render() {
     const subs = [...new Set(S.staff.flatMap(s => s.subjects))].sort((a, b) => a.localeCompare(b, 'gu'));
     const f = UI.tFilter; const list = S.staff.filter(s => (!f.sub || s.subjects.includes(f.sub)) && (!f.cls || s.classes.includes(gu(f.cls))));
-    return pageHead('અમારી ટીમ', 'અમારા શિક્ષકો', `${gu(S.staff.length)} શિક્ષકો · સરેરાશ અનુભવ ${gu(Math.round(sum(S.staff.map(s => s.exp)) / S.staff.length))} વર્ષ. કાર્ડ પર ટૅપ કરી પરિચય વાંચો.`) +
+    return pageHead(L('અમારી ટીમ', 'Our team'), 'અમારા શિક્ષકો', `${gu(S.staff.length)} શિક્ષકો · સરેરાશ અનુભવ ${gu(Math.round(sum(S.staff.map(s => s.exp)) / S.staff.length))} વર્ષ. કાર્ડ પર ટૅપ કરી પરિચય વાંચો.`) +
       `<div class="card flat" style="padding:0"><div class="fgrid two"><div class="f"><label for="tsub">વિષય</label><select id="tsub" data-chg="tsub"><option value="">બધા વિષય</option>${subs.map(s => `<option ${f.sub === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></div>
-      <div class="f"><label for="tcls">ધોરણ</label><select id="tcls" data-chg="tcls"><option value="">બધાં ધોરણ</option>${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option value="${n}" ${String(f.cls) === String(n) ? 'selected' : ''}>ધોરણ ${gu(n)}</option>`).join('')}</select></div></div></div>
+      <div class="f"><label for="tcls">ધોરણ</label><select id="tcls" data-chg="tcls"><option value="">${L('બધાં ધોરણ', 'All standards')}</option>${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option value="${n}" ${String(f.cls) === String(n) ? 'selected' : ''}>ધોરણ ${gu(n)}</option>`).join('')}</select></div></div></div>
       <p class="small muted mt" role="status">${gu(list.length)} શિક્ષક મળ્યા</p>
       <div class="tgrid">${list.map(st => `<button class="pcard rv" data-act="profile" data-id="${st.id}">${avatar(st, 56)}<span class="grow"><b>${esc(st.name)}</b><span class="small muted" style="display:block;line-height:1.4">${esc(st.designation)}</span><span class="row mt" style="gap:4px;margin-top:6px">${st.subjects.slice(0, 3).map(x => `<span class="chip">${esc(x)}</span>`).join('')}<span class="chip acc">${gu(st.exp)} વર્ષ</span>${st.isNew ? '<span class="chip new">નવા</span>' : ''}</span></span></button>`).join('') || `<div class="empty">${kolamEmpty()}<p>આ પસંદગીમાં કોઈ શિક્ષક નથી.</p></div>`}</div>`;
   }
@@ -186,7 +186,7 @@ ACT.profile = el => {
   openDlg(esc(st.name), `<div class="row" style="flex-wrap:nowrap;align-items:center">${avatar(st, 76)}<div><div class="display" style="font-size:1.2rem">${esc(st.name)}</div><div class="small muted">${esc(st.designation)}</div></div></div>
   <p class="mt">${esc(st.bio)}</p>
   <div class="tw"><table class="reg wrap"><tbody>${row('લાયકાત', esc(st.qualification))}${row('પાત્રતા કસોટી', esc(st.tet))}${row('વિષય', esc(st.subjects.join(', ')))}${row('ધોરણ', esc(st.classes.join(', ')))}${row('અનુભવ', gu(st.exp) + ' વર્ષ')}${row('જોડાયા', gu(st.joined))}${row('ભાષાઓ', esc(st.languages.join(', ')))}${row('રસ / વિશેષતા', esc(st.strengths))}${row('સિદ્ધિ', esc(st.achievement))}</tbody></table></div>
-  <p class="xs muted mt mb0">જાહેર પરિચયમાં ફોન, સરનામું કે પગાર બતાવાતા નથી. ${demo('કાલ્પનિક')}</p>`);
+  <p class="xs muted mt mb0">${L('જાહેર પરિચયમાં ફોન, સરનામું કે પગાર બતાવાતા નથી.', 'Phone, address or salary are not shown in the public introduction.')} ${demo('કાલ્પનિક')}</p>`);
 };
 
 /* ---------- admission enquiry (PUB-05) ---------- */
@@ -201,37 +201,37 @@ VIEWS.enquiry = {
       <ol class="row" style="list-style:none;padding:0;margin:0 0 12px;gap:6px" aria-label="પગલાં"><li class="chip acc" id="st1" aria-current="step">૧ · બાળક</li><li class="chip" id="st2">૨ · વાલી અને સંમતિ</li></ol>
       <fieldset id="eqs1" style="border:0;padding:0;margin:0"><legend class="sr">પગલું ૧: બાળકની માહિતી</legend>
       <div class="fgrid two">
-        <div class="f span2"><label for="eq-child">બાળકનું પૂરું નામ *</label><input id="eq-child" name="childName" type="text" autocomplete="off" required maxlength="60" placeholder="દા.ત. હેત રમેશભાઈ ચૌધરી"></div>
+        <div class="f span2"><label for="eq-child">${L('બાળકનું પૂરું નામ *', 'Child\'s full name *')}</label><input id="eq-child" name="childName" type="text" autocomplete="off" required maxlength="60" placeholder="${L('દા.ત. હેત રમેશભાઈ ચૌધરી', 'e.g. Het Rameshbhai Chaudhary')}"></div>
         <div class="f"><label for="eq-g">લિંગ *</label><select id="eq-g" name="gender" required><option value="">પસંદ કરો</option><option value="F">છોકરી</option><option value="M">છોકરો</option></select></div>
         <div class="f"><label for="eq-dob">જન્મ તારીખ *</label><input id="eq-dob" name="dob" type="date" required data-inp="ageHint" max="${today()}"></div>
         <div class="f span2"><div class="note info" id="agehint" aria-live="polite">જન્મ તારીખ લખતાં જ યોગ્ય ધોરણ અહીં દેખાશે.</div></div>
         <div class="f"><label for="eq-std">ધોરણ *</label><select id="eq-std" name="stdSought" required data-chg="ageHint"><option value="">પસંદ કરો</option>${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option value="${n}">ધોરણ ${gu(n)}</option>`).join('')}</select><div class="hint" id="stdwarn" aria-live="polite"></div></div>
         <div class="f"><label for="eq-prev">અગાઉની શાળા <span class="muted">(ધો. ૨ થી જરૂરી)</span></label><input id="eq-prev" name="prevSchool" type="text" maxlength="80"></div>
       </div>
-      <button class="btn pri block mt" type="button" data-act="enqNext">આગળ — વાલીની માહિતી →</button></fieldset>
+      <button class="btn pri block mt" type="button" data-act="enqNext">${L('આગળ — વાલીની માહિતી →', 'Next — parent details →')}</button></fieldset>
       <fieldset id="eqs2" hidden style="border:0;padding:0;margin:0"><legend class="sr">પગલું ૨: વાલીનો સંપર્ક અને સંમતિ</legend>
       <div class="fgrid two">
-        <div class="f"><label for="eq-p">વાલીનું નામ *</label><input id="eq-p" name="parentName" type="text" required maxlength="60"></div>
-        <div class="f"><label for="eq-m">મોબાઇલ નંબર *</label><input id="eq-m" name="mobile" type="tel" inputmode="numeric" required maxlength="14" placeholder="૧૦ અંક, ૬–૯ થી શરૂ"><div class="hint">ગુજરાતી કે અંગ્રેજી અંક ચાલશે.</div></div>
+        <div class="f"><label for="eq-p">${L('વાલીનું નામ *', 'Parent\'s name *')}</label><input id="eq-p" name="parentName" type="text" required maxlength="60"></div>
+        <div class="f"><label for="eq-m">${L('મોબાઇલ નંબર *', 'Mobile number *')}</label><input id="eq-m" name="mobile" type="tel" inputmode="numeric" required maxlength="14" placeholder="૧૦ અંક, ૬–૯ થી શરૂ"><div class="hint">ગુજરાતી કે અંગ્રેજી અંક ચાલશે.</div></div>
         <div class="f span2"><label for="eq-v">ગામ / વિસ્તાર *</label><input id="eq-v" name="village" type="text" required maxlength="60"></div>
-        <div class="f span2"><label for="eq-msg">સંદેશ (વૈકલ્પિક)</label><textarea id="eq-msg" name="message" maxlength="300" placeholder="દા.ત. વાન વિશે પૂછવું છે"></textarea></div>
-        <div class="f span2"><label class="check" style="font-weight:400"><input type="checkbox" name="consent" value="1" id="eq-c"> શાળા આ માહિતી માત્ર પ્રવેશ માટે વાપરે — તે માટે મારી સંમતિ છે.</label></div>
+        <div class="f span2"><label for="eq-msg">${L('સંદેશ (વૈકલ્પિક)', 'Message (optional)')}</label><textarea id="eq-msg" name="message" maxlength="300" placeholder="દા.ત. વાન વિશે પૂછવું છે"></textarea></div>
+        <div class="f span2"><label class="check" style="font-weight:400"><input type="checkbox" name="consent" value="1" id="eq-c"> ${L('શાળા આ માહિતી માત્ર પ્રવેશ માટે વાપરે — તે માટે મારી સંમતિ છે.', 'The school uses this information only for admission — I consent to that.')}</label></div>
       </div>
       <div class="note info mt">${esc(RTE_NOTE)}</div>
-      <div class="row mt"><button class="btn ghost" type="button" data-act="enqBack">← પાછળ</button><button class="btn pri" type="submit" style="flex:1">${icon('send')} પૂછપરછ મોકલો</button></div><p class="xs muted mt mb0">આપની માહિતી ફક્ત પ્રવેશ માટે વપરાશે — <a href="#/privacy">ગોપનીયતા સૂચના</a>.</p>
-      <p class="xs muted mt mb0">આ ફોર્મમાં આધાર નંબર માગવામાં આવતો નથી. ${demo()}</p></fieldset>
+      <div class="row mt"><button class="btn ghost" type="button" data-act="enqBack">← પાછળ</button><button class="btn pri" type="submit" style="flex:1">${icon('send')} ${L('પૂછપરછ મોકલો', 'Send enquiry')}</button></div><p class="xs muted mt mb0">${L('આપની માહિતી ફક્ત પ્રવેશ માટે વપરાશે —', 'Your information will be used only for admission —')} <a href="#/privacy">ગોપનીયતા સૂચના</a>.</p>
+      <p class="xs muted mt mb0">${L('આ ફોર્મમાં આધાર નંબર માગવામાં આવતો નથી.', 'This form does not ask for an Aadhaar number.')} ${demo()}</p></fieldset>
     </form>
-    <aside class="stack"><section class="card"><h2>ઉંમરનો નિયમ</h2><p class="small">ધોરણ ૧ માટે <b>૧ જૂન ${gu(S.meta.ay + 1)} સુધીમાં ૬ વર્ષ પૂરાં</b> હોવાં જોઈએ. ધોરણ N માટે (૫ + N) વર્ષ. અમારી શાળામાં બાલવાટિકા નથી.</p><p class="small muted mb0">ઉદા.: જન્મ ૧/૬/${gu(S.meta.ay - 5)} → ધોરણ ૧ · જન્મ ૨/૬/${gu(S.meta.ay - 5)} → આવતા વર્ષે ધોરણ ૧.</p></section>
-    <section class="card"><h2>સાથે લાવવાના દસ્તાવેજ</h2><ul class="small">${DOCS.map(d => `<li>${esc(d[1])}${d[2] ? ` <span class="muted">— ${esc(d[2])}</span>` : ''}</li>`).join('')}</ul></section></aside></div>`;
+    <aside class="stack"><section class="card"><h2>${L('ઉંમરનો નિયમ', 'Age rule')}</h2><p class="small">ધોરણ ૧ માટે <b>૧ જૂન ${gu(S.meta.ay + 1)} સુધીમાં ૬ વર્ષ પૂરાં</b> હોવાં જોઈએ. ધોરણ N માટે (૫ + N) વર્ષ. અમારી શાળામાં બાલવાટિકા નથી.</p><p class="small muted mb0">ઉદા.: જન્મ ૧/૬/${gu(S.meta.ay - 5)} → ધોરણ ૧ · જન્મ ૨/૬/${gu(S.meta.ay - 5)} → આવતા વર્ષે ધોરણ ૧.</p></section>
+    <section class="card"><h2>${L('સાથે લાવવાના દસ્તાવેજ', 'Documents to bring')}</h2><ul class="small">${DOCS.map(d => `<li>${esc(d[1])}${d[2] ? ` <span class="muted">— ${esc(d[2])}</span>` : ''}</li>`).join('')}</ul></section></aside></div>`;
   }
 };
 /* a pupil's date of birth: in the past, age 3 to 20 today */
 function childDobOK(dob) { const y = +today().slice(0, 4), md = today().slice(4); return /^\d{4}-\d{2}-\d{2}$/.test(dob) && dob <= (y - 3) + md && dob >= (y - 20) + md; }
 function enqStep1Errors(form) {
   const d = formData(form); let bad = null; const err = (n, m) => { fieldErr(form, n, m); bad = bad || n; };
-  if (!String(d.childName || '').trim()) err('childName', 'બાળકનું નામ લખો.');
+  if (!String(d.childName || '').trim()) err('childName', L('બાળકનું નામ લખો.', 'Enter child\'s name.'));
   if (!d.gender) err('gender', 'પસંદ કરો.');
-  if (!d.dob) err('dob', 'જન્મ તારીખ લખો.'); else if (!childDobOK(d.dob)) err('dob', L('જન્મ તારીખ તપાસો (ઉંમર ૩ થી ૨૦ વર્ષ).', 'Check the date of birth (age 3 to 20).'));
+  if (!d.dob) err('dob', L('જન્મ તારીખ લખો.', 'Enter date of birth.')); else if (!childDobOK(d.dob)) err('dob', L('જન્મ તારીખ તપાસો (ઉંમર ૩ થી ૨૦ વર્ષ).', 'Check the date of birth (age 3 to 20).'));
   if (!d.stdSought) err('stdSought', 'ધોરણ પસંદ કરો.');
   if (+d.stdSought >= 2 && !String(d.prevSchool || '').trim()) err('prevSchool', 'ધોરણ ૨ કે ઉપર માટે અગાઉની શાળાનું નામ લખો.');
   return bad;
@@ -276,9 +276,9 @@ FORMS.enquiry = (form, d) => {
 function enquiryDone(e) {
   const msg = `આનંદવન શાળા — પ્રવેશ પૂછપરછ નં. ${e.id}. સ્થિતિ જોવા: અરજી સ્થિતિ પાનું, નંબર + મોબાઇલના છેલ્લા ૪ અંક.`;
   return pageHead('પ્રવેશ પૂછપરછ', 'આભાર! પૂછપરછ મળી ગઈ', '') + `<section class="card" style="text-align:center;max-width:640px"><p class="muted">આપનો પૂછપરછ નંબર</p><p class="display" style="font-size:clamp(1.6rem,6vw,2.6rem);letter-spacing:0;margin:.2em 0;color:var(--accent-text)">${gu(esc(e.id))}</p>
-    <div class="row" style="justify-content:center"><button class="btn" data-act="copy" data-v="${esc(e.id)}">${icon('copy')} નંબર કૉપી કરો</button>${waPair(msg)}<a class="btn pri" href="#/track?id=${encodeURIComponent(e.id)}">${icon('search')} સ્થિતિ જુઓ</a></div>
+    <div class="row" style="justify-content:center"><button class="btn" data-act="copy" data-v="${esc(e.id)}">${icon('copy')} ${L('નંબર કૉપી કરો', 'Copy number')}</button>${waPair(msg)}<a class="btn pri" href="#/track?id=${encodeURIComponent(e.id)}">${icon('search')} સ્થિતિ જુઓ</a></div>
     <div class="note ok mt" style="text-align:left">ડેમો SMS ${demo()}: "આનંદવન શાળા: આપની પ્રવેશ પૂછપરછ નં. ${gu(esc(e.id))} મળી છે. દસ્તાવેજો સાથે કચેરીમાં આવો (સોમ–શનિ ૧૧–૧)."</div>
-    <h2 class="mt2" style="text-align:left">સાથે લાવવાના દસ્તાવેજ</h2><ul class="small" style="text-align:left">${DOCS.map(d => `<li>${esc(d[1])}</li>`).join('')}</ul>
+    <h2 class="mt2" style="text-align:left">${L('સાથે લાવવાના દસ્તાવેજ', 'Documents to bring')}</h2><ul class="small" style="text-align:left">${DOCS.map(d => `<li>${esc(d[1])}</li>`).join('')}</ul>
     <button class="linkbtn" data-act="enqAgain">બીજી પૂછપરછ ભરો</button></section>`;
 }
 ACT.enqAgain = () => { UI.enqDone = null; rerender(); };
@@ -319,12 +319,12 @@ function trackCard(e) {
 VIEWS.contact = {
   title: 'સંપર્ક', en: 'Contact',
   render() {
-    return pageHead('અમને મળો', 'સંપર્ક', '') + `<div class="g2"><section class="card rv"><h2>કચેરી</h2><p>${esc(S.school.address)}</p>
+    return pageHead(L('અમને મળો', 'Meet us'), 'સંપર્ક', '') + `<div class="g2"><section class="card rv"><h2>કચેરી</h2><p>${esc(S.school.address)}</p>
     <p><button class="btn pri" style="min-height:56px;font-size:1.1rem;padding:10px 26px" data-act="callSheet">${icon('phone')} ફોન કરો</button></p><p class="small muted">ફોન: ${gu('90000 00178')} (ડેમો)</p>
     <p class="small">ઈમેલ: <a class="contact-link" href="mailto:office@anandvan.example">office@anandvan.example</a></p>
     <p class="small"><b>કચેરી સમય:</b> સોમ–શનિ ૧૧:૦૦–૧:૦૦ (પ્રવેશ અને ફી), રવિવારે બંધ.</p>
-    <p class="small"><b>રસ્તો:</b> બસ સ્ટેશનથી ૫ મિનિટ ચાલતાં — સ્ટેશન રોડ પર સીધા, બગીચા પછી ડાબી બાજુ.</p><div class="rule-d"></div>${officerHtml()}</section>
-    <section class="card rv"><h2>નકશો ${demo('રેખાચિત્ર')}</h2>${mapArt()}<p class="xs muted mt mb0">કોઈ બાહ્ય નકશો લોડ થતો નથી.</p></section></div>`;
+    <p class="small"><b>${L('રસ્તો:', 'Route:')}</b> બસ સ્ટેશનથી ૫ મિનિટ ચાલતાં — સ્ટેશન રોડ પર સીધા, બગીચા પછી ડાબી બાજુ.</p><div class="rule-d"></div>${officerHtml()}</section>
+    <section class="card rv"><h2>નકશો ${demo('રેખાચિત્ર')}</h2>${mapArt()}<p class="xs muted mt mb0">${L('કોઈ બાહ્ય નકશો લોડ થતો નથી.', 'No external map is loaded.')}</p></section></div>`;
   }
 };
 
@@ -335,24 +335,24 @@ VIEWS.careers = {
     const open = S.vacancies.filter(v => v.status === 'open' && (!v.lastDate || v.lastDate >= today()));
     if (UI.jobDone) { const a = S.applications.find(x => x.id === UI.jobDone); if (a) return jobDone(a); }
     const sel = q.get('v') || UI.jobVac || (open[0] || {}).id || '';
-    return pageHead('અમારી સાથે ભણાવો', 'કારકિર્દી / ભરતી', 'આનંદવન પરિવારમાં જોડાવા માટે ખુલ્લી જગ્યાઓ.') + `<div class="note">${esc(HIRE_NOTE)} ${demo()}</div>
+    return pageHead(L('અમારી સાથે ભણાવો', 'Teach with us'), 'કારકિર્દી / ભરતી', L('આનંદવન પરિવારમાં જોડાવા માટે ખુલ્લી જગ્યાઓ.', 'Open positions to join the Anandvan family.')) + `<div class="note">${esc(HIRE_NOTE)} ${demo()}</div>
     <div class="g2 mt">${open.map(v => `<section class="card rv"><div class="card-h"><h2>${esc(v.title)}</h2><span class="chip ok">ખુલ્લી</span></div>
       <table class="reg wrap" style="font-stretch:100%"><tbody><tr><th>વિષય</th><td>${esc(v.subject)}</td></tr><tr><th>ધોરણ</th><td>${esc(v.stds)}</td></tr><tr><th>પાત્રતા</th><td>${esc(v.eligibility)}</td></tr><tr><th>પગાર</th><td>${esc(v.salary)}</td></tr><tr><th>જગ્યા</th><td>${gu(v.posts)}</td></tr><tr><th>છેલ્લી તારીખ</th><td>${fmtDate(v.lastDate)}</td></tr></tbody></table>
       <a class="btn pri mt" href="#/careers?v=${v.id}" data-act="jobPick" data-v="${v.id}">${icon('pen')} અરજી કરો</a></section>`).join('') || `<div class="card empty">${kolamEmpty()}<p>હાલ કોઈ જગ્યા ખુલ્લી નથી.</p></div>`}</div>
     <div class="g2 mt2" style="align-items:start">
-    ${open.length ? `<form class="card" id="jobform" data-form="job" novalidate><h2>અરજી ફોર્મ</h2><div class="fgrid two">
+    ${open.length ? `<form class="card" id="jobform" data-form="job" novalidate><h2>${L('અરજી ફોર્મ', 'Application form')}</h2><div class="fgrid two">
       <div class="f span2"><label for="jb-v">જગ્યા *</label><select id="jb-v" name="vacancyId">${open.map(v => `<option value="${v.id}" ${v.id === sel ? 'selected' : ''}>${esc(v.title)}</option>`).join('')}</select></div>
       <div class="f span2"><label for="jb-n">પૂરું નામ *</label><input id="jb-n" name="name" type="text" maxlength="60" required></div>
-      <div class="f"><label for="jb-g">લિંગ</label><select id="jb-g" name="gender"><option value="F">સ્ત્રી</option><option value="M">પુરુષ</option><option value="O">અન્ય / કહેવું નથી</option></select></div>
-      <div class="f"><label for="jb-q">લાયકાત *</label><input id="jb-q" name="qualification" type="text" maxlength="60" placeholder="દા.ત. D.El.Ed., B.A." required></div>
-      <div class="f"><label for="jb-t">TET / TAT સ્થિતિ *</label><select id="jb-t" name="tet" required><option value="">પસંદ કરો</option><option>TET-1 પાસ</option><option>TET-2 પાસ</option><option>TAT પાસ</option><option>TET-2 પરિણામ બાકી</option><option>હજી આપી નથી</option></select></div>
-      <div class="f"><label for="jb-e">અનુભવ (વર્ષ) *</label><input id="jb-e" name="exp" type="text" inputmode="numeric" maxlength="2" required></div>
+      <div class="f"><label for="jb-g">લિંગ</label><select id="jb-g" name="gender"><option value="F">${L('સ્ત્રી', 'Female')}</option><option value="M">${L('પુરુષ', 'Male')}</option><option value="O">${L('અન્ય / કહેવું નથી', 'Other / prefer not to say')}</option></select></div>
+      <div class="f"><label for="jb-q">લાયકાત *</label><input id="jb-q" name="qualification" type="text" maxlength="60" placeholder="${L('દા.ત. D.El.Ed., B.A.', 'e.g. D.El.Ed., B.A.')}" required></div>
+      <div class="f"><label for="jb-t">${L('TET / TAT સ્થિતિ *', 'TET / TAT status *')}</label><select id="jb-t" name="tet" required><option value="">પસંદ કરો</option><option>TET-1 પાસ</option><option>TET-2 પાસ</option><option>TAT પાસ</option><option>TET-2 પરિણામ બાકી</option><option>${L('હજી આપી નથી', 'Not given yet')}</option></select></div>
+      <div class="f"><label for="jb-e">${L('અનુભવ (વર્ષ) *', 'Experience (years) *')}</label><input id="jb-e" name="exp" type="text" inputmode="numeric" maxlength="2" required></div>
       <div class="f"><label for="jb-s">વિષય *</label><input id="jb-s" name="subject" type="text" maxlength="40" required></div>
       <div class="f"><label for="jb-m">મોબાઇલ *</label><input id="jb-m" name="mobile" type="tel" inputmode="numeric" maxlength="14" required><div class="hint">સ્થિતિ જોવા છેલ્લા ૪ અંક જોઈશે.</div></div>
-      <div class="f span2"><label for="jb-note">ટૂંકી નોંધ</label><textarea id="jb-note" name="note" maxlength="300" placeholder="આપ શા માટે ભણાવવા માગો છો?"></textarea></div>
-      <div class="f span2"><label for="jb-r">રિઝ્યુમે (ડેમો — લખાણ જ, ફાઇલ નહીં) *</label><textarea id="jb-r" name="resume" maxlength="800" required placeholder="અભ્યાસ, અનુભવ, વિશેષ આવડત…"></textarea></div></div>
-      <button class="btn pri block mt" type="submit">${icon('send')} અરજી મોકલો</button><p class="xs muted mt mb0">આધાર કે પ્રમાણપત્ર નંબર ન લખશો. <a href="#/privacy">ગોપનીયતા સૂચના</a>. ${demo()}</p></form>` : '<div></div>'}
-    <section class="card"><h2>અરજીની સ્થિતિ</h2><form data-form="jobTrack" novalidate><div class="f"><label for="jt-id">અરજી નંબર</label><input id="jt-id" name="id" type="text" value="${esc(UI.jtId || '')}" placeholder="ANV-JOB-0004" required></div><div class="f mt"><label for="jt-m">મોબાઇલના છેલ્લા ૪ અંક</label><input id="jt-m" name="last4" type="text" inputmode="numeric" maxlength="4" required></div><button class="btn block mt" type="submit">${icon('search')} સ્થિતિ જુઓ</button></form><p class="xs muted mt">ડેમો માટે: ANV-JOB-0003 + ૦૭૦૩</p><div id="jobOut"></div></section></div>`;
+      <div class="f span2"><label for="jb-note">${L('ટૂંકી નોંધ', 'Short note')}</label><textarea id="jb-note" name="note" maxlength="300" placeholder="આપ શા માટે ભણાવવા માગો છો?"></textarea></div>
+      <div class="f span2"><label for="jb-r">${L('રિઝ્યુમે (ડેમો — લખાણ જ, ફાઇલ નહીં) *', 'Résumé (demo — text only, no file) *')}</label><textarea id="jb-r" name="resume" maxlength="800" required placeholder="અભ્યાસ, અનુભવ, વિશેષ આવડત…"></textarea></div></div>
+      <button class="btn pri block mt" type="submit">${icon('send')} અરજી મોકલો</button><p class="xs muted mt mb0">${L('આધાર કે પ્રમાણપત્ર નંબર ન લખશો.', 'Do not write Aadhaar or certificate numbers.')} <a href="#/privacy">ગોપનીયતા સૂચના</a>. ${demo()}</p></form>` : '<div></div>'}
+    <section class="card"><h2>${L('અરજીની સ્થિતિ', 'Application status')}</h2><form data-form="jobTrack" novalidate><div class="f"><label for="jt-id">અરજી નંબર</label><input id="jt-id" name="id" type="text" value="${esc(UI.jtId || '')}" placeholder="ANV-JOB-0004" required></div><div class="f mt"><label for="jt-m">મોબાઇલના છેલ્લા ૪ અંક</label><input id="jt-m" name="last4" type="text" inputmode="numeric" maxlength="4" required></div><button class="btn block mt" type="submit">${icon('search')} સ્થિતિ જુઓ</button></form><p class="xs muted mt">ડેમો માટે: ANV-JOB-0003 + ૦૭૦૩</p><div id="jobOut"></div></section></div>`;
   }
 };
 ACT.jobPick = el => { UI.jobVac = el.dataset.v; const s = $('#jb-v'); if (s) { s.value = el.dataset.v; $('#jobform').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); $('#jb-n').focus({ preventScroll: true }); } };

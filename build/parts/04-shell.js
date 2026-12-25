@@ -296,13 +296,13 @@ function saverBar() {
   const m = SES.dataSaver || 'auto'; const on = document.documentElement.getAttribute('data-saver') === 'on';
   if (!PAGE_KB) { try { PAGE_KB = Math.round(new Blob([document.documentElement.outerHTML]).size / 1024); } catch (e) { PAGE_KB = 500; } }
   const kb = PAGE_KB + (on ? 0 : 180);
-  return `<div class="saverbar"><span id="svl">${icon('wifiOff')} ડેટા બચત:</span><span class="seg-mini" role="group" aria-labelledby="svl">${[['auto', 'આપોઆપ'], ['on', 'ચાલુ'], ['off', 'બંધ']].map(([k, t]) => `<button data-act="saverSet" data-v="${k}" aria-pressed="${m === k}">${t}</button>`).join('')}</span><span class="small muted">આ પાનું ≈ ${gu(kb)} KB${on ? ' · ફોન્ટ અને સજાવટ બંધ' : ''}${SES.bytesSavedEst ? ' · બચ્યા ≈ ' + gu(Math.round(SES.bytesSavedEst / 1024)) + ' KB' : ''}</span>${navigator.onLine === false ? `<span class="chip ok">${icon('check')} ઑફલાઇન પણ ચાલે છે</span>` : ''}</div>`;
+  return `<div class="saverbar"><span id="svl">${icon('wifiOff')} ડેટા બચત:</span><span class="seg-mini" role="group" aria-labelledby="svl">${[['auto', 'આપોઆપ'], ['on', 'ચાલુ'], ['off', 'બંધ']].map(([k, t]) => `<button data-act="saverSet" data-v="${k}" aria-pressed="${m === k}">${t}</button>`).join('')}</span><span class="small muted">આ પાનું ≈ ${gu(kb)} KB${on ? ' · ફોન્ટ અને સજાવટ બંધ' : ''}${SES.bytesSavedEst ? ' · બચ્યા ≈ ' + gu(Math.round(SES.bytesSavedEst / 1024)) + ' KB' : ''}</span>${navigator.onLine === false ? `<span class="chip ok">${icon('check')} ${L('ઑફલાઇન પણ ચાલે છે', 'Also works offline')}</span>` : ''}</div>`;
 }
 function saverBoot() {
   ACT.saverSet = el => { if (SES.dataSaver === el.dataset.v) return; SES.dataSaver = el.dataset.v; saveSession(); try { sessionStorage.setItem('av.saver', el.dataset.v); } catch (e) { } location.reload(); };
   const on = document.documentElement.getAttribute('data-saver') === 'on'; if (on) { SES.bytesSavedEst = (SES.bytesSavedEst || 0) + 180 * 1024; saveSession(); }
   let f = null; try { f = sessionStorage.getItem('av.saver'); sessionStorage.removeItem('av.saver'); } catch (e) { }
-  if (f) setTimeout(() => toast(on ? 'ડેટા બચત ચાલુ — ફોન્ટ અને સજાવટ લોડ થતાં નથી' : f === 'auto' ? 'ડેટા બચત: આપોઆપ (ધીમા નેટ પર ચાલુ થશે)' : 'ડેટા બચત બંધ', 'ok'), 300);
+  if (f) setTimeout(() => toast(on ? L('ડેટા બચત ચાલુ — ફોન્ટ અને સજાવટ લોડ થતાં નથી', 'Data saver on — fonts and decoration are not loaded') : f === 'auto' ? L('ડેટા બચત: આપોઆપ (ધીમા નેટ પર ચાલુ થશે)', 'Data saver: Auto (turns on on slow networks)') : L('ડેટા બચત બંધ', 'Data saver off'), 'ok'), 300);
   window.addEventListener('online', rerender); window.addEventListener('offline', rerender);
 }
 function footerHtml() {
@@ -391,7 +391,7 @@ function kolamEmpty() { return `<svg viewBox="0 0 120 60" aria-hidden="true">${[
 function smsOutbox() {
   if (level(SES.role, 'sms') !== 'F') { toast('SMS આઉટબોક્સ માત્ર આચાર્ય અને કારકુન માટે છે', 'bad'); return; }
   const list = S.sms.slice(0, 80);
-  openDlg('ડેમો SMS આઉટબોક્સ ' + demo(), `<div class="note bad">કોઈ સાચો SMS મોકલાતો નથી. અહીં માત્ર ડેમો નકલ સચવાય છે.</div><p class="small muted mt">કુલ ${gu(S.sms.length)} સંદેશ</p>${smsTable(list)}`, '', { wide: true });
+  openDlg('ડેમો SMS આઉટબોક્સ ' + demo(), `<div class="note bad">${L('કોઈ સાચો SMS મોકલાતો નથી. અહીં માત્ર ડેમો નકલ સચવાય છે.', 'No real SMS is sent. Only a demo copy is saved here.')}</div><p class="small muted mt">કુલ ${gu(S.sms.length)} સંદેશ</p>${smsTable(list)}`, '', { wide: true });
 }
 const SMS_TRIGGER_GU = { enquiry: 'પ્રવેશ પૂછપરછ', homework: 'ગૃહકાર્ય', absence: 'ગેરહાજરી', leave: 'રજા', fee: 'ફી', notice: 'સૂચના', reminder: 'યાદ', job: 'ભરતી', admission: 'પ્રવેશ' };
 function smsTable(list) { return list.length ? `<div class="tw"><table class="reg wrap"><thead><tr><th>સમય</th><th>કોને</th><th>સંદેશ</th><th>કારણ</th></tr></thead><tbody>${list.map(m => `<tr><td class="num" style="white-space:nowrap">${fmtDT(m.at)}</td><td style="white-space:nowrap">${m.to.startsWith('+') || /સારાંશ|વાલીઓ/.test(m.to) ? esc(gu(m.to)) : maskPhone(m.to)}</td><td style="min-width:240px">${esc(m.text)}</td><td>${esc(SMS_TRIGGER_GU[m.trigger] || m.trigger)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">હજી કોઈ SMS નથી.</p>'; }
@@ -412,7 +412,7 @@ function palItems() {
 }
 let palSel = 0, palList = [];
 function openPalette() {
-  openDlg('', `<div class="pal"><label class="sr" for="palq">શોધો</label><input id="palq" type="text" enterkeyhint="search" placeholder="શોધો… (દા.ત. હાજરી, fee, LC પટેલ)" autocomplete="off" data-inp="palq" role="combobox" aria-expanded="true" aria-controls="pallist"><ul id="pallist" role="listbox"></ul><p class="xs muted" style="padding:4px 14px 10px"><kbd>↑</kbd> <kbd>↓</kbd> પસંદ · <kbd>Enter</kbd> ખોલો · <kbd>Esc</kbd> બંધ</p></div>`, '', { cls: 'palette', focus: '#palq' });
+  openDlg('', `<div class="pal"><label class="sr" for="palq">શોધો</label><input id="palq" type="text" enterkeyhint="search" placeholder="${L('શોધો… (દા.ત. હાજરી, fee, LC પટેલ)', 'Search… (e.g. attendance, fee, LC Patel)')}" autocomplete="off" data-inp="palq" role="combobox" aria-expanded="true" aria-controls="pallist"><ul id="pallist" role="listbox"></ul><p class="xs muted" style="padding:4px 14px 10px"><kbd>↑</kbd> <kbd>↓</kbd> ${L('પસંદ ·', 'Selected ·')} <kbd>Enter</kbd> ${L('ખોલો ·', 'Open ·')} <kbd>Esc</kbd> બંધ</p></div>`, '', { cls: 'palette', focus: '#palq' });
   $('#dlg .dlg-b').style.padding = '0'; palFilter('');
 }
 function palFilter(q) {
@@ -490,11 +490,11 @@ function fieldErr(form, name, msg) {
   er.textContent = msg || ''; if (msg) { el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', id); } else { el.removeAttribute('aria-invalid'); }
 }
 function clearErrs(form) { $$('[aria-invalid]', form).forEach(e => e.removeAttribute('aria-invalid')); $$('.err', form).forEach(e => e.textContent = ''); }
-function copyText(t) { const done = () => toast('કૉપી થયું', 'ok'); try { if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(t).then(done, () => fallbackCopy(t, done)); } else fallbackCopy(t, done); } catch (e) { fallbackCopy(t, done); } }
+function copyText(t) { const done = () => toast(L('કૉપી થયું', 'Copied'), 'ok'); try { if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(t).then(done, () => fallbackCopy(t, done)); } else fallbackCopy(t, done); } catch (e) { fallbackCopy(t, done); } }
 function fallbackCopy(t, done) { const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('કૉપી ન થયું — જાતે પસંદ કરો', 'bad'); } ta.remove(); }
 function download(name, text, type = 'text/csv;charset=utf-8') { const blob = new Blob(['﻿' + text], { type }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); toast(name + ' ડાઉનલોડ થઈ', 'ok'); }
 const csvCell = v => { const txt = typeof v === 'string'; v = String(v == null ? '' : v); if (txt && /^[=+\-@\t\r]/.test(v)) v = "'" + v; /* never a live spreadsheet formula */ return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
 const waLink = text => 'https://wa.me/?text=' + encodeURIComponent(text);
 /* every WhatsApp button has a copy fallback next to it; never a phone number in the link */
-const waPair = (text, sm) => { text = localName(text); return `<span class="row" style="gap:6px"><a class="btn ${sm ? 'sm ' : ''}ghost" href="${waLink(text)}" target="_blank" rel="noopener noreferrer">${icon('send')} WhatsApp પર મોકલો</a><button class="btn ${sm ? 'sm ' : ''}ghost" data-act="copy" data-v="${esc(text)}">${icon('copy')} સંદેશ કૉપી કરો</button></span>`; };
-ACT.callSheet = () => openDlg('શાળાને ફોન કરો', `<p class="display" style="font-size:2rem;text-align:center;margin:.2em 0">${gu('90000 00178')}</p><div class="note">ડેમો નંબર — વાસ્તવિક શાળામાં અહીંથી સીધો ફોન થશે.</div><p class="small muted mt mb0">કચેરી સમય: સોમ–શનિ ૧૧:૦૦–૧:૦૦</p>`, `<button class="btn" data-act="copy" data-v="90000 00178">${icon('copy')} નંબર કૉપી કરો</button><button class="btn pri" data-act="closeDlg">બરાબર</button>`);
+const waPair = (text, sm) => { text = localName(text); return `<span class="row" style="gap:6px"><a class="btn ${sm ? 'sm ' : ''}ghost" href="${waLink(text)}" target="_blank" rel="noopener noreferrer">${icon('send')} ${L('WhatsApp પર મોકલો', 'Send on WhatsApp')}</a><button class="btn ${sm ? 'sm ' : ''}ghost" data-act="copy" data-v="${esc(text)}">${icon('copy')} સંદેશ કૉપી કરો</button></span>`; };
+ACT.callSheet = () => openDlg(L('શાળાને ફોન કરો', 'Call the school'), `<p class="display" style="font-size:2rem;text-align:center;margin:.2em 0">${gu('90000 00178')}</p><div class="note">${L('ડેમો નંબર — વાસ્તવિક શાળામાં અહીંથી સીધો ફોન થશે.', 'Demo number — in a real school this will call directly from here.')}</div><p class="small muted mt mb0">કચેરી સમય: સોમ–શનિ ૧૧:૦૦–૧:૦૦</p>`, `<button class="btn" data-act="copy" data-v="90000 00178">${icon('copy')} ${L('નંબર કૉપી કરો', 'Copy number')}</button><button class="btn pri" data-act="closeDlg">${L('બરાબર', 'OK')}</button>`);

@@ -97,4 +97,4 @@ function timeSaved(from, to) {
   return { total: sum(rows.map(r => r.total)), rows: rows.filter(r => r.n) };
 }
 const hmText = m => (m >= 60 ? gu(Math.floor(m / 60)) + ' કલાક ' : '') + gu(m % 60) + ' મિનિટ';
-function savedTile() { const T = today(); const t = timeSaved(T.slice(0, 8) + '01', T); return `<a class="kpi ok" href="#/tour"><div class="k">આ મહિને બચેલો સમય</div><div class="v">${hmText(t.total)}</div><div class="s">અંદાજ, ઓછામાં ઓછો ગણ્યો (ડેમો)</div></a>`; }
+function savedTile() { const T = today(); const t = timeSaved(T.slice(0, 8) + '01', T); return `<a class="kpi ok" href="#/tour"><div class="k">${L('આ મહિને બચેલો સમય', 'Time saved this month')}</div><div class="v">${hmText(t.total)}</div><div class="s">અંદાજ, ઓછામાં ઓછો ગણ્યો (ડેમો)</div></a>`; }
