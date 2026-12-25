@@ -10,11 +10,11 @@ const doodle = k => `<svg class="doodle" viewBox="0 0 24 24" aria-hidden="true" 
 const SUVICHAR = ['સવારે વહેલા ઊઠવું અને રોજ થોડું નવું શીખવું.', 'સાચું બોલવું એ સૌથી મોટી હિંમત છે.', 'વાંચેલું પુસ્તક સાચો મિત્ર બને છે.', 'ટીપે ટીપે સરોવર ભરાય.', 'સ્વચ્છ વર્ગ, સ્વચ્છ મન.', 'મદદ કરતો હાથ સૌથી સુંદર હાથ.', 'પ્રયત્ન કરતાં રહો, સફળતા મળશે જ.'];
 function suvicharCard() {
   const d = pd(today()); const i = (d.getDate() + d.getMonth()) % SUVICHAR.length;
-  return `<section class="chalk rv" aria-label="આજનો સુવિચાર"><div class="chalk-k">${doodle('pencil')} આજનો સુવિચાર</div><p class="chalk-q">“${SUVICHAR[i]}”</p><div class="chalk-f"><span></span>${doodle('book')}</div></section>`;
+  return `<section class="chalk rv" aria-label="${L('આજનો સુવિચાર', 'Thought of the day')}"><div class="chalk-k">${doodle('pencil')} ${L('આજનો સુવિચાર', 'Thought of the day')}</div><p class="chalk-q">“${SUVICHAR[i]}”</p><div class="chalk-f"><span></span>${doodle('book')}</div></section>`;
 }
 function bellStrip() {
   const R = [['૧૦:૩૦', 'પ્રાર્થના સભા', 'a'], ['૧૧:૦૦', 'તાસ ૧', ''], ['૧૧:૪૫', 'તાસ ૨', ''], ['૧૨:૩૦', 'ટિફિન ઘંટડી', 'b'], ['૧:૦૦', 'તાસ ૩', ''], ['૧:૪૫', 'તાસ ૪', ''], ['૨:૩૦', 'રમત · પ્રવૃત્તિ', 'b'], ['૩:૩૦', 'તાસ ૫', ''], ['૫:૦૦', 'છૂટીની ઘંટડી', 'a']];
-  return `<section class="card nb rv" aria-label="આજની ઘંટડી"><div class="card-h"><h2>${doodle('bell')} આજની ઘંટડી</h2><span class="small muted">સોમ–શુક્ર (ડેમો સમય)</span></div>
+  return `<section class="card nb rv" aria-label="${L('આજની ઘંટડી', 'Today\'s bell')}"><div class="card-h"><h2>${doodle('bell')} ${L('આજની ઘંટડી', 'Today\'s bell')}</h2><span class="small muted">સોમ–શુક્ર (ડેમો સમય)</span></div>
   <ol class="bells">${R.map(r => `<li class="${r[2]}"><b>${r[0]}</b><span>${r[1]}</span></li>`).join('')}</ol>
   <p class="small mb0 mt"><b>પ્રાર્થના સભા:</b> સમૂહગીત, પ્રતિજ્ઞા, સમાચાર વાચન, સુવિચાર અને શિસ્ત-ગૃહની જાહેરાતો — દરરોજ સવારે ૧૦:૩૦, મેદાનમાં.</p></section>`;
 }

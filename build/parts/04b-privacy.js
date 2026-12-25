@@ -63,7 +63,7 @@ function phoneHtml(phone, kind, id, field = 'parentPhone') {
   const l = level(SES.role, field); if (l === '-' || !phone) return '—';
   if (l === 'F') return gu(esc(phone));
   const m = maskPhone(phone); const last = gu(toAscii(phone).replace(/\D/g, '').slice(-4));
-  if (l === 'R') { const rid = 'rv' + (++revealSeq); return `<span class="row" style="gap:4px;flex-wrap:nowrap"><span id="${rid}" aria-label="છેલ્લા ચાર અંક ${last}">${m}</span><button class="linkbtn xs" data-act="reveal" data-kind="${kind}" data-id="${esc(id)}" data-field="${field}" data-target="${rid}" aria-label="પૂરો નંબર બતાવો (ઓડિટ થશે)">બતાવો</button></span>`; }
+  if (l === 'R') { const rid = 'rv' + (++revealSeq); return `<span class="row" style="gap:4px;flex-wrap:nowrap"><span id="${rid}" aria-label="છેલ્લા ચાર અંક ${last}">${m}</span><button class="linkbtn xs" data-act="reveal" data-kind="${kind}" data-id="${esc(id)}" data-field="${field}" data-target="${rid}" aria-label="${L('પૂરો નંબર બતાવો (ઓડિટ થશે)', 'Show full number (will be audited)')}">બતાવો</button></span>`; }
   return `<span aria-label="છેલ્લા ચાર અંક ${last}">${m}</span>`;
 }
 function phoneOf(kind, id) {
@@ -124,9 +124,9 @@ ACT.reveal = el => {
 let exportFn = null, exportOpts = {};
 function guardedExport(what, fn, opts) {
   exportFn = fn; exportOpts = opts || {};
-  openDlg('અંગત માહિતી — ધ્યાન રાખો', `${exportOpts.extra || ''}<p class="mb0"><b>આ દસ્તાવેજમાં બાળકોની અંગત માહિતી છે.</b></p><ul class="small"><li>જરૂર હોય તેટલી જ નકલ છાપો/સાચવો</li><li>કામ પૂરું થાય પછી ફાઇલ કાઢી નાખો</li><li>વોટ્સએપ ગ્રુપમાં કે જાહેરમાં શેર ન કરો</li></ul>
+  openDlg(L('અંગત માહિતી — ધ્યાન રાખો', 'Personal information — be careful'), `${exportOpts.extra || ''}<p class="mb0"><b>${L('આ દસ્તાવેજમાં બાળકોની અંગત માહિતી છે.', 'This document contains children\'s personal information.')}</b></p><ul class="small"><li>${L('જરૂર હોય તેટલી જ નકલ છાપો/સાચવો', 'Print/save only as many copies as needed')}</li><li>${L('કામ પૂરું થાય પછી ફાઇલ કાઢી નાખો', 'Delete the file after the work is done')}</li><li>${L('વોટ્સએપ ગ્રુપમાં કે જાહેરમાં શેર ન કરો', 'Do not share in WhatsApp groups or publicly')}</li></ul>
     <div class="f"><label for="xpurpose">હેતુ</label><select id="xpurpose"><option>પ્રમાણપત્ર</option><option>ઓફિસ રેકોર્ડ</option><option>સરકારી રિપોર્ટ</option><option>અન્ય</option></select></div>
-    <label class="check mt"><input type="checkbox" id="xok" data-chg="xok"> હું સમજું છું</label><p class="xs muted">(${esc(what)} · ઓડિટ લોગમાં નોંધાશે)</p>`,
+    <label class="check mt"><input type="checkbox" id="xok" data-chg="xok"> ${L('હું સમજું છું', 'I understand')}</label><p class="xs muted">(${esc(what)} · ઓડિટ લોગમાં નોંધાશે)</p>`,
     `<button class="btn ghost" data-act="closeDlg">રદ કરો</button><button class="btn pri" id="xgo" data-act="exportGo" disabled>${exportOpts.action === 'export' ? icon('download') + ' ડાઉનલોડ' : icon('print') + ' છાપો'}</button>`);
 }
 CHG.xok = el => { $('#xgo').disabled = !el.checked; };

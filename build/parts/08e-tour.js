@@ -149,7 +149,7 @@ ACT.tourPrev = () => { if (TOUR_BUSY || SES.tour.step <= 0) return; tourEnter(SE
 ACT.tourDo = () => tourDo();
 ACT.tourRedo = () => tourRedo();
 ACT.tourClose = () => tourClose();
-ACT.tourRestore = () => { if(attHasDraft()){toast(L('પહેલાં હાજરી ડ્રાફ્ટ પૂરો કરો અથવા કાઢો.','Finish or discard the attendance draft first.'),'bad');return;} if (tourRestore()) { SES.tour = { active: false, step: 0, startedAt: null }; saveSession(); rerender(); toast('પ્રવાસની શરૂઆતની સ્થિતિ પાછી આવી', 'ok'); } };
+ACT.tourRestore = () => { if(attHasDraft()){toast(L('પહેલાં હાજરી ડ્રાફ્ટ પૂરો કરો અથવા કાઢો.','Finish or discard the attendance draft first.'),'bad');return;} if (tourRestore()) { SES.tour = { active: false, step: 0, startedAt: null }; saveSession(); rerender(); toast(L('પ્રવાસની શરૂઆતની સ્થિતિ પાછી આવી', 'Tour start state restored'), 'ok'); } };
 ACT.tourFresh = () => confirmDlg('બધું શરૂઆતથી?', 'ડેમો ડેટા, શાળાનું નામ (પૂર્વદર્શન) અને પ્રવાસ — બધું મૂળ સ્થિતિમાં.', 'હા, શરૂઆતથી', () => {
   S = seed(); save(); tourSnapDrop(); saveBrand(null); UI.brand = null; UI.att = null; UI.attDraftSaved=true; setPresent(false);
   SES.tour = { active: false, step: 0, startedAt: null }; SES.forecastWhatIf = fcWhatIf(true); kpiPrime(true); go('tour'); toast('બધું શરૂઆતથી', 'ok');
@@ -164,10 +164,10 @@ function tourRail(focus) {
   document.documentElement.setAttribute('data-touring', ''); document.documentElement.toggleAttribute('data-phone', innerWidth >= 1100 && ['parent', 'student'].includes(st.role));
   const done = st.done ? st.done() : false; const ro = ROLES[st.role];
   r.innerHTML = `<div class="tr-in" data-step="${i}"><div class="tr-top"><span class="demo-chip">ડેમો</span><b class="tr-count" aria-label="પગલું ${gu(i + 1)} / ${gu(n)}">${gu(i + 1)}/${gu(n)}</b><span class="tr-role">${icon(ro.ic)} ${esc(ro.gu)}</span><span class="grow"></span>
-      <button class="tr-ib" data-act="presentToggle" aria-pressed="${!!SES.present}" title="પ્રસ્તુતિ (p)">${icon('play')}<span class="tr-lab">પ્રસ્તુતિ</span></button><button class="tr-ib" data-act="tourClose" aria-label="પ્રવાસ બંધ (Esc)" title="પ્રવાસ બંધ (Esc)">${icon('x')}</button></div>
-    <div class="tr-prog" role="progressbar" aria-label="પ્રવાસની પ્રગતિ" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${i + 1}" aria-valuetext="${gu(i + 1)} / ${gu(n)}"><i style="width:${(i + 1) * 100 / n}%"></i></div>
+      <button class="tr-ib" data-act="presentToggle" aria-pressed="${!!SES.present}" title="પ્રસ્તુતિ (p)">${icon('play')}<span class="tr-lab">પ્રસ્તુતિ</span></button><button class="tr-ib" data-act="tourClose" aria-label="${L('પ્રવાસ બંધ (Esc)', 'Close tour (Esc)')}" title="${L('પ્રવાસ બંધ (Esc)', 'Close tour (Esc)')}">${icon('x')}</button></div>
+    <div class="tr-prog" role="progressbar" aria-label="${L('પ્રવાસની પ્રગતિ', 'Tour progress')}" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${i + 1}" aria-valuetext="${gu(i + 1)} / ${gu(n)}"><i style="width:${(i + 1) * 100 / n}%"></i></div>
     <div class="tr-body" tabindex="-1"><p class="tr-gu" id="tr-gu"><b>${esc(st.gu())}</b></p><p class="tr-en" lang="en">${esc(en)}</p></div>
-    <div class="tr-btns"><button class="btn sm ghost" data-act="tourPrev" ${i === 0 ? 'disabled' : ''} aria-keyshortcuts="ArrowLeft">← પાછળ</button><button class="btn sm ghost" data-act="tourRedo" ${TOUR_BUSY ? 'disabled' : ''}>${icon('undo')} આ પગલું ફરી</button>
+    <div class="tr-btns"><button class="btn sm ghost" data-act="tourPrev" ${i === 0 ? 'disabled' : ''} aria-keyshortcuts="ArrowLeft">← પાછળ</button><button class="btn sm ghost" data-act="tourRedo" ${TOUR_BUSY ? 'disabled' : ''}>${icon('undo')} ${L('આ પગલું ફરી', 'This step again')}</button>
       ${i > 0 && i < n - 1 ? `<button class="btn sm${done ? ' ghost' : ''}" data-act="tourDo" ${TOUR_BUSY || done ? 'disabled' : ''}>${TOUR_BUSY ? icon('clock') + ' ચાલુ…' : done ? icon('check') + ' થઈ ગયું' : icon('sparkle') + ' મારા માટે કરો'}</button>` : ''}
       <button class="btn sm pri" data-act="tourNext" aria-keyshortcuts="ArrowRight" ${TOUR_BUSY ? 'disabled' : ''}>${i === n - 1 ? icon('check') + ' પૂરો' : 'આગળ →'}</button></div></div>`;
   presentScrub(r);
@@ -186,19 +186,19 @@ function tourSummary() {
       <p class="xs muted mb0">ગણતરી: દરેક કામ માટે ઓછામાં ઓછો સમય (દા.ત. પાવતી ૪ મિ., પ્રમાણપત્ર ૧૫ મિ.). ડેમો અંદાજ — માપેલો નથી.</p></section>
     <div class="stack"><section class="card"><h2>ગોપનીયતા સાથે</h2><ul class="tbadges"><li>${icon('eyeOff')} સરકારી યોજનાની ઓળખ છુપી</li><li>${icon('phone')} ફોન નંબર ઢંકાયેલા</li><li>${icon('sms')} કોઈ સાચો SMS નહીં</li><li>${icon('shield')} દરેક જોવા-છાપવાની નોંધ</li></ul></section>
       <section class="card tcta"><h2>આપની શાળાના નામે?</h2><p class="small">આ આખો ડેમો આપની શાળાના નામ અને રંગમાં જુઓ.</p><a class="btn pri" href="#/brand" data-tour="brand-cta">${icon('sparkle')} તમારી શાળાના નામે જુઓ</a></section>
-      <section class="card"><div class="row">${snap ? `<button class="btn" data-act="tourRestore">${icon('undo')} પ્રવાસની શરૂઆતમાં પાછા</button>` : ''}<button class="btn ghost" data-act="tourFresh">${icon('refresh')} બધું શરૂઆતથી</button></div></section></div></div>`;
+      <section class="card"><div class="row">${snap ? `<button class="btn" data-act="tourRestore">${icon('undo')} ${L('પ્રવાસની શરૂઆતમાં પાછા', 'Back to start of tour')}</button>` : ''}<button class="btn ghost" data-act="tourFresh">${icon('refresh')} બધું શરૂઆતથી</button></div></section></div></div>`;
 }
 VIEWS.tour = {
   title: 'પ્રવાસ', en: 'Guided tour',
   render() {
     if (tourOn() && SES.tour.step === TOUR.length - 1) return tourSummary();
     let snap = false; try { snap = !!localStorage.getItem(TOUR_SNAP); } catch (e) { }
-    return pageHead('પાંચ મિનિટ · દસ પગલાં ' + demo(), 'ડેમો પ્રવાસ', 'એક વ્યસ્ત શાળા-દિવસ, સાત ભૂમિકાની નજરે. દરેક પગલે "મારા માટે કરો" દબાવો કે જાતે કરો.') + `<div class="g2 tstart" style="align-items:start">
+    return pageHead('પાંચ મિનિટ · દસ પગલાં ' + demo(), 'ડેમો પ્રવાસ', L('એક વ્યસ્ત શાળા-દિવસ, સાત ભૂમિકાની નજરે. દરેક પગલે "મારા માટે કરો" દબાવો કે જાતે કરો.', 'One busy school day, through the eyes of seven roles. At each step press "Do it for me" or do it yourself.')) + `<div class="g2 tstart" style="align-items:start">
       <section class="card tcard" data-tour="tour-start"><div class="tc-emb">${emblem(64)}</div><h2>${esc(brandName())}</h2><p class="small muted">${esc(brandPlace())} · કાલ્પનિક શાળા</p>
         <p class="tc-q"><b>આ એક કાલ્પનિક ગુજરાતી શાળા છે. સાત ભૂમિકા, એક દિવસ, પાંચ મિનિટ.</b><br><span class="muted small" lang="en">A fictional Gujarati school. Seven roles, one day, five minutes.</span></p>
-        ${tourOn() ? `<p class="note">પ્રવાસ ચાલુ છે — નીચેની પટ્ટીમાં "આગળ →" દબાવો.</p>` : `<label class="check"><input type="checkbox" id="tr-pres" ${SES.present || !SES.tour.startedAt ? 'checked' : ''}> પ્રસ્તુતિ મોડ <span class="xs muted">(નામ છુપાં, અક્ષર મોટા — પ્રોજેક્ટર માટે)</span></label>
-        <div class="row mt"><button class="btn pri tc-go" data-act="tourStart">${icon('play')} શરૂ કરો</button>${snap ? `<button class="btn ghost" data-act="tourRestore">${icon('undo')} પ્રવાસની શરૂઆતમાં પાછા</button>` : ''}</div>`}
-        <p class="xs muted mt mb0">"શરૂ કરો" આજના દિવસને વ્યસ્ત બનાવે છે (ડેમો હાજરી, પાવતી, SMS) અને તેની નકલ સાચવે છે. કીબોર્ડ: → આગળ · ← પાછળ · Esc બંધ · p પ્રસ્તુતિ.</p>
+        ${tourOn() ? `<p class="note">${L('પ્રવાસ ચાલુ છે — નીચેની પટ્ટીમાં "આગળ →" દબાવો.', 'Tour is on — press "Next →" in the bar below.')}</p>` : `<label class="check"><input type="checkbox" id="tr-pres" ${SES.present || !SES.tour.startedAt ? 'checked' : ''}> ${L('પ્રસ્તુતિ મોડ', 'Presentation mode')} <span class="xs muted">${L('(નામ છુપાં, અક્ષર મોટા — પ્રોજેક્ટર માટે)', '(names hidden, large letters — for projector)')}</span></label>
+        <div class="row mt"><button class="btn pri tc-go" data-act="tourStart">${icon('play')} શરૂ કરો</button>${snap ? `<button class="btn ghost" data-act="tourRestore">${icon('undo')} ${L('પ્રવાસની શરૂઆતમાં પાછા', 'Back to start of tour')}</button>` : ''}</div>`}
+        <p class="xs muted mt mb0">${L('"શરૂ કરો" આજના દિવસને વ્યસ્ત બનાવે છે (ડેમો હાજરી, પાવતી, SMS) અને તેની નકલ સાચવે છે. કીબોર્ડ: → આગળ · ← પાછળ · Esc બંધ · p પ્રસ્તુતિ.', '"Start" makes today a busy day (demo attendance, receipts, SMS) and saves a copy of it. Keyboard: → next · ← back · Esc close · p presentation.')}</p>
         <a class="small" href="#/brand">${icon('pen')} તમારી શાળાનું નામ (પૂર્વદર્શન) →</a></section>
       <section class="card"><h2>દસ પગલાં</h2>${tourAgenda()}</section></div>`;
   },

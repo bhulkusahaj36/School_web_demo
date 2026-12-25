@@ -48,8 +48,8 @@ function digestCard(sid) {
   const T = today(); const lines = digestLines(sid, T); const text = digestText(sid, lines, T); const p = notifPref(ME.parent);
   return `<section class="card digest" id="digest" data-tour="digest" aria-labelledby="dg-h"><div class="card-h"><h2 id="dg-h">${icon('sparkle')} આજનો સારાંશ</h2><span class="xs muted">${p.mode === 'digest' ? 'રોજ ' + gu(p.digestAt) + ' વાગ્યે' : 'તરત સૂચના'} · <button class="linkbtn" data-act="notifPrefs">બદલો</button></span></div>
     ${lines.length ? `<ul class="dglist">${lines.map(x => `<li data-k="${x.kind}">${esc(x.text)}</li>`).join('')}</ul>` : '<p class="muted mb0">આજે કોઈ નવી વાત નથી.</p>'}
-    <div class="row mt"><a class="btn sm" href="${esc(waHref(text))}" target="_blank" rel="noopener" data-act="digestShare" data-via="whatsapp">${icon('send')} WhatsApp પર મોકલો</a><button class="btn sm ghost" data-act="digestShare" data-via="copy">${icon('copy')} કોપી કરો</button></div>
-    <p class="xs muted mb0 mt">WhatsApp: ગ્રુપમાં નહીં, પોતાના માટે. ${demo()}</p></section>`;
+    <div class="row mt"><a class="btn sm" href="${esc(waHref(text))}" target="_blank" rel="noopener" data-act="digestShare" data-via="whatsapp">${icon('send')} ${L('WhatsApp પર મોકલો', 'Send on WhatsApp')}</a><button class="btn sm ghost" data-act="digestShare" data-via="copy">${icon('copy')} ${L('કોપી કરો', 'Copy')}</button></div>
+    <p class="xs muted mb0 mt">${L('WhatsApp: ગ્રુપમાં નહીં, પોતાના માટે.', 'WhatsApp: not in a group, just for yourself.')} ${demo()}</p></section>`;
 }
 ACT.digestShare = el => {
   const sid = hetvi().id; const T = today(); const lines = digestLines(sid, T); const d = recordDigest(sid, T, lines, digestText(sid, lines, T));
@@ -58,10 +58,10 @@ ACT.digestShare = el => {
 };
 ACT.notifPrefs = () => {
   const p = notifPref(ME.parent);
-  openDlg('સૂચના પસંદગી', `<form data-form="notifPrefs" class="fgrid"><fieldset class="f" style="border:0;padding:0;margin:0"><legend class="flabel">કેવી રીતે જાણ કરવી?</legend>
-    <label class="check"><input type="radio" name="mode" value="digest" ${p.mode === 'digest' ? 'checked' : ''}> દિવસમાં એક વાર સારાંશ <span class="xs muted">(ગેરહાજરી અને તાકીદની વાત તો તરત જ)</span></label>
-    <label class="check"><input type="radio" name="mode" value="instant" ${p.mode === 'instant' ? 'checked' : ''}> દરેક વાત તરત</label></fieldset>
-    <div class="f"><label for="np-t">સારાંશનો સમય</label><select id="np-t" name="at">${DIGEST_TIMES.map(t => `<option value="${t}" ${t === p.digestAt ? 'selected' : ''}>${gu(t)}</option>`).join('')}</select></div>
+  openDlg('સૂચના પસંદગી', `<form data-form="notifPrefs" class="fgrid"><fieldset class="f" style="border:0;padding:0;margin:0"><legend class="flabel">${L('કેવી રીતે જાણ કરવી?', 'How to report?')}</legend>
+    <label class="check"><input type="radio" name="mode" value="digest" ${p.mode === 'digest' ? 'checked' : ''}> ${L('દિવસમાં એક વાર સારાંશ', 'Summary once a day')} <span class="xs muted">${L('(ગેરહાજરી અને તાકીદની વાત તો તરત જ)', '(absences and urgent matters immediately)')}</span></label>
+    <label class="check"><input type="radio" name="mode" value="instant" ${p.mode === 'instant' ? 'checked' : ''}> ${L('દરેક વાત તરત', 'Every update instantly')}</label></fieldset>
+    <div class="f"><label for="np-t">${L('સારાંશનો સમય', 'Summary time')}</label><select id="np-t" name="at">${DIGEST_TIMES.map(t => `<option value="${t}" ${t === p.digestAt ? 'selected' : ''}>${gu(t)}</option>`).join('')}</select></div>
     <button class="btn pri" type="submit">${icon('check')} સાચવો</button></form>`, '', { cls: 'sheet' });
 };
 FORMS.notifPrefs = (form, d) => { if (!commit(() => { const cur = S.prefs.notify[ME.parent] || {}; S.prefs.notify[ME.parent] = Object.assign(cur, { mode: d.mode === 'instant' ? 'instant' : 'digest', digestAt: DIGEST_TIMES.includes(d.at) ? d.at : '18:00' }); log('prefs.notify', 'સૂચના પસંદગી: ' + (d.mode === 'instant' ? 'તરત' : 'સારાંશ ' + d.at)); })) return; closeDlg(); toast('સાચવ્યું', 'ok'); };
@@ -80,7 +80,7 @@ const smsSegments = t => { const n = Array.from(t).length; return n <= 70 ? 1 : 
 function classMsgCard() {
   if (!MY_SECTION.teacher) return ''; const t = classMsg(MY_SECTION.teacher, today());
   return `<section class="card mt" id="classmsg" aria-labelledby="cm-h"><div class="card-h"><h2 id="cm-h">${icon('msg')} આજનો વર્ગ સંદેશ</h2><span class="chip">${gu(smsSegments(t))} SMS ભાગ</span></div>
-    <pre class="cmsg">${esc(t)}</pre><p class="xs muted">ફક્ત વર્ગની વાત — કોઈ બાળકનું નામ, ગેરહાજરી, ફી કે આરોગ્ય નહીં.</p>
-    <div class="row"><a class="btn sm" href="${esc(waHref(t))}" target="_blank" rel="noopener">${icon('send')} WhatsApp પર મોકલો</a><button class="btn sm ghost" data-act="classMsgCopy">${icon('copy')} કોપી કરો</button></div></section>`;
+    <pre class="cmsg">${esc(t)}</pre><p class="xs muted">${L('ફક્ત વર્ગની વાત — કોઈ બાળકનું નામ, ગેરહાજરી, ફી કે આરોગ્ય નહીં.', 'Class matters only — no child\'s name, absence, fees or health.')}</p>
+    <div class="row"><a class="btn sm" href="${esc(waHref(t))}" target="_blank" rel="noopener">${icon('send')} ${L('WhatsApp પર મોકલો', 'Send on WhatsApp')}</a><button class="btn sm ghost" data-act="classMsgCopy">${icon('copy')} ${L('કોપી કરો', 'Copy')}</button></div></section>`;
 }
 ACT.classMsgCopy = () => MY_SECTION.teacher && copyText(classMsg(MY_SECTION.teacher, today()));

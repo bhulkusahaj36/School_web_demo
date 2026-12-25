@@ -26,10 +26,11 @@ function parse(source, ecmaVersion = ECMA_VERSION) {
   const tree = acorn.parse(source, { ecmaVersion, sourceType: 'script', onToken: tokens, onComment: comments });
   return { tree, tokens, comments };
 }
-function syntaxTree(tree) {
+function syntaxTree(tree, markup = text => text) {
   // Positions necessarily change, but every other AST field must match.
   return JSON.stringify(tree, (key, value) =>
     ['start', 'end', 'loc', 'range'].includes(key) ? undefined :
+      value && value.type === 'TemplateElement' ? { type: value.type, tail: value.tail, raw: markup(value.value.raw), cooked: markup(value.value.cooked) } :
       typeof value === 'bigint' ? String(value) : value);
 }
 function lineRange(source, start, end) {
@@ -60,6 +61,10 @@ function protectedRanges(source, comments, anchors) {
 }
 
 const wordChar = /[\p{ID_Continue}$\\]/u;
+const tokenText = (source, token) => {
+  const raw = source.slice(token.start, token.end);
+  return token.type.label === 'template' ? compactMarkup(raw) : raw;
+};
 function gapText(gap, left, right) {
   // Keep line-termination semantics (ASI/restricted productions). All token
   // bytes, including newlines inside strings and templates, remain untouched.
@@ -93,16 +98,21 @@ function optionalSemicolons(source, parsed, spans) {
     source.slice(all[i + 1].start, all[i + 1].end) === '}' && !empty.has(token.start) &&
     !spans.some(([a, b]) => all[i - 1].end < b && all[i + 1].start > a)));
 }
+// Page markup inside templates: a line break with its indentation next to a
+// block element is never shown, so it is dropped. Text and inline spacing stay.
+const BLOCK = '(?:div|section|ul|ol|li|p|h[1-6]|table|thead|tbody|tr|td|th|form)';
+const markupBreak = new RegExp('(<\\/?' + BLOCK + '\\b[^<>]*>)\\n\\s*(?=<)|>\\n\\s*(?=<\\/?' + BLOCK + '\\b)', 'g');
+const compactMarkup = text => text.replace(markupBreak, (m, tag) => tag || '>');
 function verifyEquivalent(before, original, after, compacted, dropped) {
   before = { tree: before.tree, tokens: before.tokens.filter(token => !dropped.has(token)) };
   if (before.tokens.length !== after.tokens.length) throw new Error('Compaction changed token count');
   for (let i = 0; i < before.tokens.length; i++) {
     const a = before.tokens[i], b = after.tokens[i];
-    if (a.type.label !== b.type.label || original.slice(a.start, a.end) !== compacted.slice(b.start, b.end)) {
+    if (a.type.label !== b.type.label || tokenText(original, a) !== compacted.slice(b.start, b.end)) {
       throw new Error('Compaction changed JavaScript token at offset ' + a.start);
     }
   }
-  if (syntaxTree(before.tree) !== syntaxTree(after.tree)) {
+  if (syntaxTree(before.tree, compactMarkup) !== syntaxTree(after.tree)) {
     throw new Error('Compaction changed JavaScript syntax tree');
   }
 }
@@ -115,7 +125,7 @@ function compactClassic(source, anchors = []) {
   for (const token of parsed.tokens) {
     if (dropped.has(token)) continue;
     const gap = source.slice(end, token.start);
-    const raw = source.slice(token.start, token.end);
+    const raw = tokenText(source, token);
     // Only gaps between actual parsed tokens can be compacted. Unknown or
     // ambiguous token boundaries fail the independent reparse/equivalence gate.
     if (gap && spans.some(([a, b]) => end < b && token.start > a)) pieces.push(gap);

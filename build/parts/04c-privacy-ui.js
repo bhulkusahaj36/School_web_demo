@@ -43,7 +43,7 @@ VIEWS['principal/audit'] = {
     const all = S.audit || []; const list = all.filter(a => a.at.slice(0, 10) >= f.from && a.at.slice(0, 10) <= f.to && (!f.role || a.role === f.role) && (!f.action || a.action === f.action) && (!f.sid || a.recordId === f.sid));
     const flags = auFlags(all); const nf = list.filter(a => flags[a.id]).length;
     const kids = roster('5A');
-    return pageHead('ગોપનીયતા', 'ઓડિટ લોગ', 'કોણે, ક્યારે, કઈ અંગત માહિતી જોઈ, છાપી કે બદલી. નોંધ ફક્ત ઉમેરાય છે — કાઢી કે બદલી શકાતી નથી.') +
+    return pageHead('ગોપનીયતા', 'ઓડિટ લોગ', L('કોણે, ક્યારે, કઈ અંગત માહિતી જોઈ, છાપી કે બદલી. નોંધ ફક્ત ઉમેરાય છે — કાઢી કે બદલી શકાતી નથી.', 'Who viewed, printed or changed which personal information, and when. The log is append-only — it cannot be deleted or edited.')) +
       `<form class="card aufilter" data-form="auf" onsubmit="return false" aria-label="ફિલ્ટર"><div class="fgrid au-grid">
         <div class="f"><label for="au-f">તારીખથી</label><input id="au-f" type="date" value="${f.from}" data-chg="auf" data-k="from"></div>
         <div class="f"><label for="au-t">સુધી</label><input id="au-t" type="date" value="${f.to}" data-chg="auf" data-k="to"></div>

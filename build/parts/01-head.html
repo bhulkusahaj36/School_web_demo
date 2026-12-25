@@ -145,7 +145,9 @@ main{padding:18px var(--gutter) 110px;min-width:0}
 /* ---------- page bits ---------- */
 .ph{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:4px 0 18px}
 .ph .kick{font-size:var(--fs-s);color:color-mix(in srgb,var(--accent-text) 88%,#000);font-weight:600;display:flex;align-items:center;gap:8px;margin-bottom:2px}
-.ph h1{margin:0}
+.ph h1{margin:0}.ph>div,.ph-copy>div{min-width:0;max-width:100%;overflow-wrap:anywhere}.ph .chip{white-space:normal}
+/* Chromium below 84 has no gap in flex rows */
+.nogap .row>*{margin-right:8px;margin-bottom:6px}.nogap .list>li>*{margin-right:10px}.nogap .btn>*,.nogap .chip>*,.nogap .fchip>*{margin-right:6px}.nogap .fchip .n{margin:0 0 0 6px}
 .ph p{margin:.2em 0 0;color:var(--ink-2)}
 .card{background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius-l);padding:16px;box-shadow:var(--shadow-1);min-width:0}
 .card.flat{box-shadow:none;background:transparent}
@@ -236,7 +238,7 @@ main{padding:18px var(--gutter) 110px;min-width:0}
 .sw[aria-checked="true"] .sw-t{background:var(--neem);border-color:var(--neem)}.sw[aria-checked="true"] .sw-t::after{transform:translateX(20px)}
 .sw-l{font-size:var(--fs-s);font-weight:600;min-width:22px}
 .hchip{display:inline-block;line-height:1.5;font-size:.78rem;color:#8E1F24;background:var(--kumkum-wash);border-radius:8px;padding:1px 6px;margin-top:3px}.hchip svg{width:14px;height:14px;vertical-align:-2px}
-.cprompt{border:2px solid var(--accent);background:var(--accent-wash);margin-bottom:14px}.cprompt h2{display:flex;gap:8px;align-items:center}
+.cprompt{border:2px solid var(--accent);background:var(--accent-wash);margin-bottom:14px}.cprompt h2{overflow-wrap:anywhere}
 .creminder{display:inline-flex;gap:6px;margin:0 0 12px;text-decoration:none;min-height:32px}
 [data-van-hidden]>svg{width:40px;height:40px;color:var(--ink-3)}
 .lockov{position:fixed;top:0;right:0;bottom:0;left:0;z-index:90;background:var(--paper);display:grid;place-items:center;padding:16px;overflow:auto}
@@ -429,7 +431,7 @@ a.kpi:hover{transform:translateY(-2px);box-shadow:var(--shadow-2)}
 
 /* timetable */
 .tt{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.tt li{display:grid;grid-template-columns:92px 1fr;gap:10px;align-items:center;padding:8px 12px;border-radius:12px;border:1px solid var(--rule);background:var(--surface)}
+.tt li{display:grid;grid-template-columns:minmax(0,92px) minmax(0,1fr);overflow-wrap:anywhere;gap:10px;align-items:center;padding:8px 12px;border-radius:12px;border:1px solid var(--rule);background:var(--surface)}
 .tt li.brk{background:transparent;border-style:dashed;color:var(--ink-2)}
 .tt li.now{border-color:var(--accent);background:var(--accent-wash);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
 .tt li.past{opacity:1;background:transparent;color:var(--ink-2)}

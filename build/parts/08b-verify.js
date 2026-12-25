@@ -48,9 +48,9 @@ VIEWS.verify = {
     const r = q.get('r') || UI.vR || '', c = q.get('c') || UI.vC || '';
     return pageHead('ફી પાવતી', 'પાવતી ચકાસો', 'પાવતી નંબર અને તેની નીચે છાપેલો ૬ અક્ષરનો ચકાસણી કોડ લખો.') + `<div class="g2" style="align-items:start"><form class="card" data-form="verify" id="vform" novalidate>
       <div class="f"><label for="vr">પાવતી નંબર</label><input id="vr" name="r" type="text" value="${esc(r)}" placeholder="AVR/${AYS()}/0457 અથવા 0457" autocomplete="off" spellcheck="false" required></div>
-      <div class="f mt"><label for="vc">ચકાસણી કોડ</label><input id="vc" name="c" type="text" value="${esc(c)}" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase;letter-spacing:.12em" required><span class="xs muted">અંગ્રેજી અક્ષર/અંક; નાના-મોટા ચાલશે.</span></div>
+      <div class="f mt"><label for="vc">ચકાસણી કોડ</label><input id="vc" name="c" type="text" value="${esc(c)}" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase;letter-spacing:.12em" required><span class="xs muted">${L('અંગ્રેજી અક્ષર/અંક; નાના-મોટા ચાલશે.', 'English letters/digits; upper or lower case both fine.')}</span></div>
       <button class="btn pri block mt" type="submit" data-tour="verify-go">${icon('verify')} ચકાસો</button>
-      <p class="xs muted mt mb0">${demo()} ચકાસણી ફક્ત આ બ્રાઉઝરના ડેટા સામે થાય છે. સાચી સિસ્ટમમાં શાળાના સર્વર સામે.</p></form>
+      <p class="xs muted mt mb0">${demo()} ${L('ચકાસણી ફક્ત આ બ્રાઉઝરના ડેટા સામે થાય છે. સાચી સિસ્ટમમાં શાળાના સર્વર સામે.', 'Verification is done only against this browser\'s data. In a real system, against the school\'s server.')}</p></form>
       <div id="vOut" aria-live="polite">${UI.vRes || ''}</div></div>`;
   },
   after(q) { UI.vRes = ''; coolBox('verify', '#vform'); if (q.get('r') && q.get('c') && q.get('go')) { const f = $('#vform'); if (f && !f.querySelector('#vr').disabled) f.requestSubmit(); } }
