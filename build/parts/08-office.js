@@ -28,7 +28,7 @@ VIEWS.trustee = {
     <section class="card"><h2>મકાન ભંડોળ</h2><p class="display" style="font-size:1.6rem;margin:0">${money(raised)} <span class="small muted">/ ${money(bf.target)}</span></p>${bdots(raised * 100 / bf.target, 'haldi')}<p class="small muted mt">${gu(Math.round(raised * 100 / bf.target))}% · દાન વિગત "સંખ્યા અને દાન" ટૅબમાં.</p></section></div>`;
   }
 };
-function rteStatusChip(s) { return `<span class="chip ${s === 'received' ? 'ok' : s === 'claimed' ? 'warn' : ''}">${s === 'received' ? icon('check') + ' રકમ મળી' : s === 'claimed' ? 'દાવો મોકલ્યો' : 'દાવો બાકી'}</span>`; }
+function rteStatusChip(s) { return `<span class="chip ${s === 'received' ? 'ok' : s === 'claimed' ? 'warn' : ''}">${s === 'received' ? icon('check') + ' રકમ મળી' : s === 'claimed' ? 'દાવો મોકલ્યો' : L('દાવો બાકી', 'Claim pending')}</span>`; }
 VIEWS['trustee/defaulters'] = {
   title: 'બાકીદારો', en: 'Fees overdue',
   render() {
@@ -201,7 +201,7 @@ function regRows(list) { return list.length ? list.map(s => `<tr><td>${gu(s.gr)}
 INP.regQ = el => { UI.regQ = el.value; const q = toAscii(el.value).toLowerCase(); $('#rgbody').innerHTML = regRows(S.students.concat(S.newStudents).filter(s => !q || (fullName(s) + ' ' + s.gr).toLowerCase().includes(q)).sort((a, b) => a.gr - b.gr)); };
 ACT.regCsv = () => {
   const pr = SES.role === 'principal';
-  const extra = `<fieldset class="f csvcols"><legend class="flabel">કૉલમ</legend><p class="small mb0">${L('હંમેશાં: GR, નામ, ધોરણ, જાતિ, જન્મ તારીખ', 'Always: GR, name, standard, caste, date of birth')}</p>${CSV_OPT.filter(o => pr || !o[2]).map(([k, t, p]) => `<label class="check"><input type="checkbox" name="csvc" value="${k}"> ${t}${p ? ' <span class="chip warn xs">ફક્ત આચાર્ય — સંવેદનશીલ</span>' : ''}</label>`).join('')}${pr ? '<p class="xs muted mb0">સંવેદનશીલ કૉલમ જરૂર હોય ત્યારે જ — દરેક ઓડિટ લોગમાં નોંધાય છે.</p>' : ''}</fieldset>`;
+  const extra = `<fieldset class="f csvcols"><legend class="flabel">કૉલમ</legend><p class="small mb0">${L('હંમેશાં: GR, નામ, ધોરણ, જાતિ, જન્મ તારીખ', 'Always: GR, name, standard, caste, date of birth')}</p>${CSV_OPT.filter(o => pr || !o[2]).map(([k, t, p]) => `<label class="check"><input type="checkbox" name="csvc" value="${k}"> ${t}${p ? ` <span class="chip warn xs">${L('ફક્ત આચાર્ય — સંવેદનશીલ', 'Principal only — sensitive')}</span>` : ''}</label>`).join('')}${pr ? `<p class="xs muted mb0">${L('સંવેદનશીલ કૉલમ જરૂર હોય ત્યારે જ — દરેક ઓડિટ લોગમાં નોંધાય છે.', 'Sensitive columns only when needed — each is recorded in the audit log.')}</p>` : ''}</fieldset>`;
   guardedExport('રજિસ્ટર CSV', regCsvRun, { action: 'export', entity: 'register', recordId: 'CSV', extra, collect: () => { const c = $$('#dlg input[name=csvc]:checked').map(i => i.value).filter(k => pr || !(CSV_OPT.find(o => o[0] === k) || [])[2]); return { cols: c, fields: ['gr', 'name', 'class', 'gender', 'dob'].concat(c) }; } });
 };
 function regCsvRun(o) {

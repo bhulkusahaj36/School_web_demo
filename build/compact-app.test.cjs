@@ -42,6 +42,7 @@ assert.ok(compactClassic(fixtures[2]).includes('/* @license keep this */'));
 assert.ok(compactClassic(fixtures[2]).includes('// document localStorage'));
 assert.equal(compactClassic('function a() { if (b) ; }'), 'function a(){if(b);}', 'an empty statement keeps its semicolon');
 assert.equal(compactClassic('function a() { return 1; }'), 'function a(){return 1}');
+assert.equal(compactClassic('f(`<div>\n  <p>a</p>\n  <b>x</b>\n  <i>y</i> </div>`)'), 'f(`<div><p>a</p><b>x</b>\n  <i>y</i> </div>`)', 'only breaks next to block elements go');
 const marker = '  /* required build anchor */';
 const anchored = 'const x = 1;\n' + marker + '\nconst y = 2;';
 assert.ok(compactClassic(anchored, [marker]).includes(marker));
