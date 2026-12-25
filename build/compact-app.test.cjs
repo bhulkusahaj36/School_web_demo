@@ -27,6 +27,7 @@ const fixtures = [
     'JSON.stringify([f(), n, x, y, z, 12 / /x/.source.length]);',
   ].join('\n'),
   '/* @license keep this */\n// document localStorage\nconst result = "demo"; result;',
+  'let e = 0; function f() { if (e) ; else e++; for (; e < 3; e++) ; } const g = () => { do { e++; } while (e < 9); }; f(); g(); while (e < 12 && e++) ; { ; } e;',
   'const astral = 𐐀 => 𐐀; astral(42);',
 ];
 for (const source of fixtures) {
@@ -39,6 +40,8 @@ assert.ok(!compacted.includes('ordinary source comment'));
 assert.ok(compacted.includes('  /* not a comment */\n  // not a comment either'));
 assert.ok(compactClassic(fixtures[2]).includes('/* @license keep this */'));
 assert.ok(compactClassic(fixtures[2]).includes('// document localStorage'));
+assert.equal(compactClassic('function a() { if (b) ; }'), 'function a(){if(b);}', 'an empty statement keeps its semicolon');
+assert.equal(compactClassic('function a() { return 1; }'), 'function a(){return 1}');
 const marker = '  /* required build anchor */';
 const anchored = 'const x = 1;\n' + marker + '\nconst y = 2;';
 assert.ok(compactClassic(anchored, [marker]).includes(marker));

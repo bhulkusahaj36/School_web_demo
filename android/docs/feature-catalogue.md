@@ -3,7 +3,7 @@
 **Purpose:** A plain-language guide to what the Android app does today, who benefits and what is coming next.  
 **Last reviewed:** 25 December 2026  
 **Delivered APK:** v0.8.1 (debug demonstration build).  
-**Reviewed source:** [main at 1530c42](https://github.com/bhulkusahaj36/School_web_demo/commit/1530c42), including PRs #23, #24, #27, #29, #32 to #35 and #37 to #41.
+**Reviewed source:** [main at ada3bcb](https://github.com/bhulkusahaj36/School_web_demo/commit/ada3bcb), including PRs #23, #24, #27, #29, #32 to #35 and #37 to #43.
 
 ## 1. What is Bhulku?
 
@@ -56,7 +56,7 @@ All features in these six tables are **available** in the v0.8.1 demo unless a d
 | Feature | What a student can do |
 |---|---|
 | My day and timetable | See today's classes and school schedule. |
-| Homework | See assignments, due dates and mark work complete in the demonstration. |
+| Homework | See assignments, due dates and mark work complete in the demonstration. Work sent back shows the teacher's note and can be marked done again; checked work says so and can no longer be unticked. |
 | Results | Review marks and report information. Shows published 5A results and clearly marked older demo results; zero scores and absent/excused/missing states are distinguished. |
 | Notices and calendar | Read school notices and see academic events. |
 | Learning games | Practise using simple alphabet and times-table games. |
@@ -72,7 +72,7 @@ All features in these six tables are **available** in the v0.8.1 demo unless a d
 | Attendance drafts | Save unfinished work locally, resume or discard it, and retry a failed save. Unsubmitted correction reasons are not saved. |
 | Attendance history and same-day correction | Preserve historic marks by learner identity; correct today's submitted attendance with a reason and review correction history. Earlier ambiguous legacy records are not guessed. |
 | Student leave | Review student requests, approve with optional comment or reject with required comment. Approved leave affects attendance and simulated family notices. |
-| Homework | Create, edit or delete assignments within current demo rules; see completion and parent-seen counts. |
+| Homework | Create, edit or delete assignments until the due date; see completion and parent-seen counts. Open one homework to see who still has to be checked, who has not done it, who must do it again and who is finished. Mark one learner or all finished work as checked, undo a check, send work back with a short note, and record one reminder a day. "Use again" copies an old homework into the form; nothing is published until the teacher presses Publish. Reminders and notes stay inside the demo; no real message is sent. |
 | Marks and class register | Enter marks, paste single-subject entries, view class register and results. 5A assessment drafts save separately from published results, with explicit absence/excused/missing status and validation. |
 | Timetable and notices | See teaching periods, substitutions, notice inbox and calendar. |
 | Personal attendance and leave | Check in/out, see recent attendance and request staff leave; view substitution information. |
@@ -131,6 +131,7 @@ Native file sharing, printing and external export are not verified as complete A
 | Parent requests leave | Teacher sees the pending request; approval updates the relevant attendance status and creates a simulated notice. |
 | Teacher submits attendance | Local attendance data feeds the linked parent's view and the principal's summary; a simulated absence message can be recorded. |
 | Teacher assigns homework | Student and parent can see it; the teacher can see completion and parent-seen counts. |
+| Teacher sends homework back with a note | Only that learner and their parent see the note. The learner marks it done again and it returns to the teacher's "To check" list. |
 | Principal publishes a timetable or notice | Relevant roles can see the updated schedule or notice in the same local school store. |
 | Clerk records a demo fee collection | Parent fee information and trustee aggregate totals reflect the local record. |
 
@@ -140,6 +141,7 @@ All of these examples are on-device demonstrations, not communication between in
 
 | Release / change | Stakeholder-visible update | Delivery status |
 |---|---|---|
+| Homework follow-up (25 December 2026; not yet in an APK) | Teachers can open a homework and see each learner's status, check work, send it back with a note, record a reminder and reuse old homework. Today counts work to check as well as work not done. The class is fixed on the day homework is given, so learners who leave or join later do not distort the count. Edit and delete are refused after the due date even from an old screen. Fixes: homework could not be published while English was on, dates in the teacher's list said "Paid" instead of "Due", and the form ran off narrow phones with very large text. To make room, the page stores its English dictionary more compactly and the build drops optional semicolons. | Demo data only. No photos, files or real messages. Not tested on a physical phone. |
 | v0.8.1 (25 December 2026) | Fixes a start-up fault in v0.8.0. While the Class 5B demo attendance was being created, a loop could run forever if the random draws repeated, and the app stayed on the loading screen. This was seen on a software-emulated Android 11 device, not on a real phone. The loop now always ends. | Debug demonstration APK. Replaces v0.8.0. Not yet accepted on a physical phone. |
 | v0.8.0 (25 December 2026) | Delivers the two changes below: the teacher Today screen, and several teachers and classes. | Debug demonstration APK. Not yet accepted on a physical phone. |
 | [PR #41: teacher Today screen](https://github.com/bhulkusahaj36/School_web_demo/pull/41) (25 December 2026) | Teachers now start on "Today" instead of attendance. Attendance is one tap away on the same screen and in the bottom bar; Timetable moved under More. The check-in bar moved from attendance to Today. The current period updates while the page is open. Holiday names now appear in English when English is chosen. | Director approved and merged; included in v0.8.0. |
@@ -171,7 +173,6 @@ For detailed engineering and version information, see the [Android README](../RE
 | Critical | Reliable saves across remaining teacher workflows; truthful success/error messages and retry. | Avoid lost work and inaccurate records. |
 | Critical | Assessment review covers Classes 5A and 5B only. Incomplete older demo results show no grade, but still show a percentage based only on the entered marks. Clearer totals, multi-class assessment data, full historical version archive and aggregate trends still require review. | Families receive more trustworthy academic information. |
 | Critical | Teacher/class/subject assignments beyond 5A and 5B. Four teachers in two classes are included in v0.8.0; real sign-in and server-side permission checks are still needed before real use. | Demonstrate correct scope for more than one teacher/class. |
-| High | Homework recipient tracking, feedback, review and reusable drafts. | Reduce repetitive work and support individual learners. |
 | High | Teaching diary, lesson planner, timetable integration and student progress view. | Make the teacher's daily work clearer. |
 | High | Parent follow-up from the new teacher Today list and clearer simulated communication status. | Prioritize outstanding work without implying external delivery. |
 | Pilot | Physical-device testing, accessibility, performance and feedback. | Establish readiness for an offline fictional-data pilot. |

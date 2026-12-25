@@ -262,7 +262,7 @@ main{padding:18px var(--gutter) 110px;min-width:0}
 @keyframes stamp{from{transform:rotate(-8deg) scale(1.15);opacity:0}to{transform:rotate(-8deg) scale(1);opacity:.85}}
 
 /* forms */
-.f{display:grid;gap:4px;min-width:0}
+.f{display:grid;gap:4px;grid-template-columns:minmax(0,1fr);min-width:0}
 .f label,.flabel{font-weight:600;font-size:var(--fs-s)}
 .f .hint{font-size:var(--fs-xs);color:var(--ink-2)}
 .f .err{font-size:var(--fs-xs);color:var(--kumkum);font-weight:600;min-height:0}

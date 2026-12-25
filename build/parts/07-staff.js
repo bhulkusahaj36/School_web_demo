@@ -307,23 +307,24 @@ ACT.leaveDecide = (el, fast) => {
 
 VIEWS['teacher/homework'] = {
   title: 'ગૃહકાર્ય', en: 'Homework',
-  render() {
+  render(q) {
     const sec = mySec(); if (!sec) return noClassPage('ગૃહકાર્ય', 'Homework');
-    const list = hwFor(sec).filter(hwMine).reverse(); const n = roster(sec).length;
+    const one = q && hwById(q.get('h')); if (one && one.sectionId === sec) return hwPage(one);
+    const list = hwFor(sec).filter(hwMine).reverse();
     return pageHead('ધો. ' + secLabel(sec), 'ગૃહકાર્ય આપો', '') + `<div class="g2" style="align-items:start">${hwForm()}
-    <section class="card"><h2>આપેલું ગૃહકાર્ય</h2>${list.length ? `<ul class="list">${list.map(h => { const d = Object.keys(h.done).length, sn = Object.keys(h.parentSeen).length; const editable = h.due >= today(); return `<li><div class="grow"><div class="row" style="gap:6px"><span class="chip">${esc(h.subject)}</span><span class="meta">જમા ${fmtDate(h.due)}</span></div><div class="ttl">${esc(h.title)}</div>
-      <div class="small">પૂર્ણ: <b>${gu(d)}/${gu(n)}</b> · વાલીએ જોયું: <b>${gu(sn)}/${gu(n)}</b></div>${bdots(d * 100 / n, 'ok')}
-      ${editable ? `<div class="row mt"><button class="btn sm ghost" data-act="hwEdit" data-id="${h.id}">${icon('pen')} સુધારો</button><button class="btn sm danger" data-act="hwDel" data-id="${h.id}">કાઢી નાખો</button></div>` : ''}</div></li>`; }).join('')}</ul>` : `<div class="empty">${kolamEmpty()}<p>હજી ગૃહકાર્ય આપ્યું નથી.</p></div>`}</section></div>`;
+    <section class="card"><h2>આપેલું ગૃહકાર્ય</h2>${list.length ? `<ul class="list">${list.map(h => { const kids = hwKids(h), n = kids.length, c = hwCount(h), d = c.done + c.ok, sn = kids.filter(s => h.parentSeen[s.id]).length; const editable = h.due >= today(); return `<li><div class="grow"><div class="row" style="gap:6px"><span class="chip">${esc(h.subject)}</span><span class="meta">${L('જમા', 'Due')} ${fmtDate(h.due)}</span></div><div class="ttl">${esc(h.title)}</div>
+      <div class="small">પૂર્ણ: <b>${gu(d)}/${gu(n)}</b> · વાલીએ જોયું: <b>${gu(sn)}/${gu(n)}</b>${c.done ? ` · ${hwLbl('done')}: <b>${gu(c.done)}</b>` : ''}</div>${bdots(d * 100 / (n || 1), 'ok')}
+      <div class="row mt"><a class="btn sm" href="#/teacher/homework?h=${h.id}" aria-label="${L('વિદ્યાર્થીઓ જુઓ', 'See learners')}: ${esc(h.title)}">${icon('users')} ${L('વિદ્યાર્થીઓ જુઓ', 'See learners')}</a><button class="btn sm ghost" data-act="hwCopy" data-id="${h.id}">${icon('copy')} ${L('ફરી વાપરો', 'Use again')}</button>${editable ? `<button class="btn sm ghost" data-act="hwEdit" data-id="${h.id}">${icon('pen')} ${L('સુધારો', 'Edit')}</button><button class="btn sm danger" data-act="hwDel" data-id="${h.id}">કાઢી નાખો</button>` : ''}</div></div></li>`; }).join('')}</ul>` : `<div class="empty">${kolamEmpty()}<p>હજી ગૃહકાર્ય આપ્યું નથી.</p></div>`}</section></div>`;
   }
 };
 /* unsent homework text survives a screen change (this tab only) */
-document.addEventListener('input', e => { const f = e.target.closest && e.target.closest('form[data-form=hw]'); if (f && !f.elements.id) UI.hwDraft = { title: f.title.value, details: f.details.value }; });
+document.addEventListener('input', e => { const f = e.target.closest && e.target.closest('form[data-form=hw]'); if (f && !f.elements.id) UI.hwDraft = { title: f.title.value, details: f.details.value, subject: f.subject.value }; });
 const hwMine = h => !!h && SES.role === 'teacher' && !LOCK.locked && !RESUME && tSubs(ME.teacher, h.sectionId).includes(h.subject);
 function hwForm(h) {
   const dr = (!h && UI.hwDraft) || {};
   const T = today();
   return `<form class="card" data-form="hw" novalidate>${h ? `<input type="hidden" name="id" value="${h.id}">` : '<h2>નવું ગૃહકાર્ય</h2>'}<div class="fgrid two">
-    <div class="f"><label for="hw-s">વિષય</label><select id="hw-s" name="subject">${tSubs(ME.teacher, h ? h.sectionId : mySec()).map(x => `<option ${h && h.subject === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
+    <div class="f"><label for="hw-s">વિષય</label><select id="hw-s" name="subject">${tSubs(ME.teacher, h ? h.sectionId : mySec()).map(x => `<option value="${x}" ${(h || dr).subject === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
     <div class="f"><label for="hw-c">વર્ગ</label><select id="hw-c" name="sectionId"><option value="${h ? h.sectionId : mySec()}">${secLabel(h ? h.sectionId : mySec())}</option></select></div>
     <div class="f span2"><label for="hw-t">શીર્ષક *</label><input id="hw-t" name="title" type="text" maxlength="80" required value="${esc(h ? h.title : dr.title || '')}"></div>
     <div class="f span2"><label for="hw-d">વિગત (૫૦૦ અક્ષર સુધી)</label><textarea id="hw-d" name="details" maxlength="500">${esc(h ? h.details : dr.details || '')}</textarea></div>
@@ -334,14 +335,14 @@ FORMS.hw = (form, d) => {
   const sec = d.id ? S.homework.find(x => x.id === d.id)?.sectionId : mySec();
   if (!hwMine({ sectionId: sec, subject: d.subject }) || (d.id && !hwMine(S.homework.find(x => x.id === d.id)))) return;
   clearErrs(form); if (!String(d.title || '').trim()) { fieldErr(form, 'title', 'શીર્ષક લખો.'); form.title.focus(); return; } if (!d.due || d.due < today()) { fieldErr(form, 'due', 'આજની કે પછીની તારીખ.'); return; } if (!isSchoolDay(d.due)) { fieldErr(form, 'due', L('આ દિવસે શાળા બંધ છે. શાળા ચાલુ હોય તે દિવસ લો.', 'School is closed that day. Pick a school day.')); return; }
-  if (d.id) { const h = S.homework.find(x => x.id === d.id); if (!commit(() => { Object.assign(h, { subject: d.subject, title: d.title.trim().slice(0, 80), details: String(d.details || '').slice(0, 500), due: d.due }); log('homework.edit', `ગૃહકાર્ય સુધાર્યું: ${h.title}`, h.id); })) return; closeDlg(); toast('સુધારો સચવાયો', 'ok'); return; }
+  if (d.id) { const h = S.homework.find(x => x.id === d.id); if (h.due < today()) { closeDlg(); toast(L('મુદત વીતી ગઈ છે. ફેરફાર સચવાયો નથી.', 'The due date has passed. Change not saved.'), 'bad'); return; } if (!commit(() => { Object.assign(h, { subject: d.subject, title: d.title.trim().slice(0, 80), details: String(d.details || '').slice(0, 500), due: d.due }); log('homework.edit', `ગૃહકાર્ય સુધાર્યું: ${h.title}`, h.id); })) return; closeDlg(); toast('સુધારો સચવાયો', 'ok'); return; }
   const id = 'HW-' + pad(S.meta.counters.hw + 1, 4);
-  if (!commit(() => { S.meta.counters.hw++; const h = { id, sectionId: sec, subject: d.subject, title: d.title.trim().slice(0, 80), details: String(d.details || '').slice(0, 500), assignedOn: today(), due: d.due, by: ME.teacher, done: {}, parentSeen: {} }; S.homework.push(h); if (sec === '5A') { notify('student', 'homework', id, `નવું ગૃહકાર્ય: ${h.subject} — ${h.title}`, '#/student/homework'); notify('parent', 'homework', id, `નવું ગૃહકાર્ય: ${h.subject} — ${h.title}`, '#/parent/homework'); } log('homework.post', `ગૃહકાર્ય આપ્યું: ${h.title}`, id); })) return;
+  if (!commit(() => { S.meta.counters.hw++; const h = { id, sectionId: sec, subject: d.subject, title: d.title.trim().slice(0, 80), details: String(d.details || '').slice(0, 500), assignedOn: today(), due: d.due, by: ME.teacher, ids: roster(sec).map(s => s.id), done: {}, parentSeen: {} }; S.homework.push(h); if (sec === '5A') { notify('student', 'homework', id, `નવું ગૃહકાર્ય: ${h.subject} — ${h.title}`, '#/student/homework'); notify('parent', 'homework', id, `નવું ગૃહકાર્ય: ${h.subject} — ${h.title}`, '#/parent/homework'); } log('homework.post', `ગૃહકાર્ય આપ્યું: ${h.title}`, id); })) return;
   UI.hwDraft = null; rerender();
   toast('ગૃહકાર્ય ' + secLabel(sec) + 'ના વિદ્યાર્થીઓ અને વાલીઓને પહોંચ્યું', 'ok');
 };
-ACT.hwEdit = el => { const h = S.homework.find(x => x.id === el.dataset.id); if (!hwMine(h)) return; openDlg('ગૃહકાર્ય સુધારો', hwForm(h).replace('class="card"', 'class=""')); };
-ACT.hwDel = el => hwMine(S.homework.find(h => h.id === el.dataset.id)) && confirmDlg('ગૃહકાર્ય કાઢી નાખવું?', 'વિદ્યાર્થીઓ અને વાલીઓની યાદીમાંથી પણ નીકળી જશે.', 'કાઢી નાખો', () => commit(() => { S.homework = S.homework.filter(h => h.id !== el.dataset.id); log('homework.delete', 'ગૃહકાર્ય કાઢ્યું', el.dataset.id); }), true);
+ACT.hwEdit = el => { const h = hwById(el.dataset.id); if (!h || h.due < today()) return; openDlg('ગૃહકાર્ય સુધારો', hwForm(h).replace('class="card"', 'class=""')); };
+ACT.hwDel = el => hwById(el.dataset.id)?.due >= today() && confirmDlg('ગૃહકાર્ય કાઢી નાખવું?', 'વિદ્યાર્થીઓ અને વાલીઓની યાદીમાંથી પણ નીકળી જશે.', 'કાઢી નાખો', () => hwById(el.dataset.id) && commit(() => { S.homework = S.homework.filter(h => h.id !== el.dataset.id); log('homework.delete', 'ગૃહકાર્ય કાઢ્યું', el.dataset.id); }), true);
 
 VIEWS['teacher/register'] = {
   title: 'વર્ગ રજિસ્ટર', en: 'Class register',
