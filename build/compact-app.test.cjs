@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const { compactClassic, compactHtml } = require('./compact-app.cjs');
+const { compactClassic, compactCss, compactHtml } = require('./compact-app.cjs');
 
 const fixtures = [
   // Gujarati identifiers, literal values, regular expressions and template raw
@@ -49,6 +49,9 @@ assert.throws(() => compactClassic('const x ='), SyntaxError);
 for (const newer of ['a ||= {};', 'a ??= 1;', 'class A { x = 1 }', 'class A { static {} }', 'x = 1_000;']) {
   assert.throws(() => compactClassic(newer), SyntaxError, newer);
 }
+// Styles lose comments and line breaks only; words, strings and url() survive.
+assert.equal(compactCss('/* a "b */\n.a\n.b,\n.c{\n  color:red; /* x */\n  margin:0 1px\n  2px\n}\n'), '.a .b,.c{color:red;margin:0 1px 2px}');
+assert.equal(compactCss('.a::before{content:"/* no */  x"}\n.b{background:url("data:image/svg+xml,%3Cg fill=\'(x)\'/%3E") 0 0}'), '.a::before{content:"/* no */  x"}.b{background:url("data:image/svg+xml,%3Cg fill=\'(x)\'/%3E") 0 0}');
 assert.throws(() => compactHtml('<script>1</script>'), /four inline classic scripts/);
 
 // Exercise the actual checked-in artifact. Compaction is deterministic and

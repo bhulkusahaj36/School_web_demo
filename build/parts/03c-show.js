@@ -20,7 +20,7 @@ function applyBrandToken() { const r = document.documentElement; if (BRAND) r.st
 let ALIAS = null;
 function aliasIndex() {
   if (ALIAS) return ALIAS; ALIAS = {};
-  const all = [].concat(S.students || [], S.newStudents || []).filter(s => s && s.id).sort((a, b) => (a.id === 'S507' ? -1 : b.id === 'S507' ? 1 : a.id < b.id ? -1 : 1));
+  const all = [].concat(S.students || [], S.newStudents || [], S.peers || []).filter(s => s && s.id).sort((a, b) => (a.id === 'S507' ? -1 : b.id === 'S507' ? 1 : a.id < b.id ? -1 : 1));
   all.forEach((s, i) => ALIAS[s.id] = i + 1); return ALIAS;
 }
 const aliasOf = s => gu((aliasIndex()[s.id]) || 0);
@@ -30,7 +30,7 @@ let PRESENT_RE = null, PRESENT_MAP = null;
 function presentTable() {
   if (PRESENT_RE) return; PRESENT_MAP = new Map(); ALIAS = null; const ix = aliasIndex();
   const add = (k, v) => { k = String(k || '').trim(); if (k.length >= 4 && !PRESENT_MAP.has(k)) PRESENT_MAP.set(k, v); };
-  [].concat(S.students || [], S.newStudents || []).forEach(s => {
+  [].concat(S.students || [], S.newStudents || [], S.peers || []).forEach(s => {
     if (!s || !ix[s.id]) return; const st = 'વિદ્યાર્થી ' + gu(ix[s.id]), pa = 'વાલી ' + gu(ix[s.id]);
     add([s.name, s.fatherName, s.surname].filter(Boolean).join(' '), st); add(s.name + ' ' + s.surname, st);
     if (s.motherName) { add(s.motherName + ' ' + s.surname, pa); }

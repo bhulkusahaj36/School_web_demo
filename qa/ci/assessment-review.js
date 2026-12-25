@@ -4,6 +4,7 @@ const read=f=>fs.readFileSync(path.join(__dirname,'../../build/parts',f),'utf8')
 const ap=read('07b-approvals.js'),txn=ap.slice(ap.indexOf('function principalWrite('),ap.indexOf('let UNDO='));
 const context=vm.createContext({assert,console,S:null,storeRaw:null,disk:null,fail:false,writes:0,SES:{role:'teacher'},LOCK:{locked:false},RESUME:false,ME:{teacher:'T05',principal:'T00'},UI:{},VIEWS:{},ACT:{},CHG:{},currentPath:'teacher/marks',route:()=>({path:context.currentPath}),today:()=> '2026-12-18',nowISO:()=> '2026-12-18T11:00:00',L:(_g,en)=>en,gu:String,toAscii:x=>x,esc:x=>String(x),toast:()=>{},rerender:()=>{},'$$':()=>[],'$':sel=>sel.startsWith('#as-return-')?{value:context.reason||''}:null,
   confirmDlg:(_a,_b,_c,cb)=>cb(),roster:()=>context.S.students.filter(s=>s.sectionId==='5A'&&!s.leftOn).sort((a,b)=>a.roll-b.roll),
+  hasRoster:x=>x==='5A',ctOf:x=>x==='5A'?'T05':undefined,tSubs:(t,x)=>t==='T05'&&x==='5A'?['G','M','E','EN','H']:[],mySec:()=>'5A',MY_SECTION:{teacher:'5A'},secLabel:x=>x,
   fnv1a32:s=>[...s].reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619)>>>0,2166136261),
   readStoreRaw:()=>context.disk,save:()=>{context.writes++;if(context.fail)return false;context.disk=context.storeRaw=JSON.stringify(context.S);return true;},
   audit:(...a)=>context.S.audit.push(a),notify:(...a)=>context.S.notify.push(a)

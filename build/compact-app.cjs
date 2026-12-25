@@ -1,5 +1,5 @@
 /* Build-only lexical compaction. Never rename identifiers, rewrite expressions,
-   alter literal/template tokens, change CSS or decode code in the browser. */
+   alter literal/template tokens, change CSS rules or decode code in the browser. */
 'use strict';
 const fs = require('node:fs');
 const acorn = require('acorn');
@@ -110,6 +110,16 @@ function compactClassic(source, anchors = []) {
   return compacted;
 }
 
+// Page styles: drop comments and line breaks only. Strings and url() stay as
+// they are, and a line break that separates two words becomes one space.
+function compactCss(css) {
+  return css.replace(/"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|url\((?:"[^"]*"|'[^']*'|[^)"']*)\)|\/\*[\s\S]*?\*\//g, m => m.startsWith('/*') ? '\n' : m.replace(/\n/g, '\0'))
+    .replace(/[ \t]*\n\s*/g, (m, at, all) => {
+      const before = all[at - 1], after = all[at + m.length];
+      return !before || !after || '{};,'.includes(before) || '{}'.includes(after) ? '' : ' ';
+    }).replace(/\0/g, '\n');
+}
+
 function compactHtml(html) {
   // Known classic script layout in the generated one-file page:
   // early data saver, dictionary, old-browser notice, main application. Fail rather than compact
@@ -122,6 +132,8 @@ function compactHtml(html) {
       !html.endsWith('</script>\n</body>\n</html>\n')) {
     throw new Error('Expected four inline classic scripts and the generated app footer');
   }
+  const css = html.indexOf('<style>') + '<style>'.length, cssEnd = html.indexOf('</style>');
+  if (css < '<style>'.length || cssEnd < css || cssEnd > scripts[1].index) throw new Error('Expected the page styles in the head');
   const start = scripts[3].index + '<script>'.length, end = ends[3].index;
   const body = html.indexOf('<body ');
   if (body < 0 || body < ends[1].index || scripts[2].index < body || end !== html.lastIndexOf('</script>')) {
@@ -131,7 +143,7 @@ function compactHtml(html) {
   for (let i = 0; i < 2; i++) parse(html.slice(scripts[i].index + '<script>'.length, ends[i].index));
   // The notice must run on browsers that cannot run the app itself.
   parse(html.slice(scripts[2].index + '<script>'.length, ends[2].index), 5);
-  return html.slice(0, start) + compactClassic(html.slice(start, end), ANDROID_ANCHORS) + html.slice(end);
+  return html.slice(0, css) + compactCss(html.slice(css, cssEnd)) + html.slice(cssEnd, start) + compactClassic(html.slice(start, end), ANDROID_ANCHORS) + html.slice(end);
 }
 
 if (require.main === module) {
@@ -145,4 +157,4 @@ if (require.main === module) {
   console.log('App compaction:', Buffer.byteLength(html), '→', Buffer.byteLength(compacted), 'bytes');
 }
 
-module.exports = { compactClassic, compactHtml };
+module.exports = { compactClassic, compactCss, compactHtml };

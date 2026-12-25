@@ -75,7 +75,7 @@ function stdForDob(dob, year) { const a = ageOn(dob, year + '-06-01'); const s =
 
 /* language (interface labels only) */
 /* session v:2 (V11-01): per-viewer presentation state; never shared data */
-const SES_DEFAULTS = () => ({ role: 'visitor', textScale: 'm', lang: 'gu', present: false, dataSaver: 'auto', tour: { active: false, step: 0, startedAt: null }, forecastWhatIf: { tuitionPct: 0, enrolPct: 0, rteDelay: 0, latePct: 20 }, lastActiveAt: null, locked: false, kpiPrev: {}, consentPrompted: {}, bytesSavedEst: 0 });
+const SES_DEFAULTS = () => ({ role: 'visitor', textScale: 'm', lang: 'gu', present: false, dataSaver: 'auto', tour: { active: false, step: 0, startedAt: null }, forecastWhatIf: { tuitionPct: 0, enrolPct: 0, rteDelay: 0, latePct: 20 }, lastActiveAt: null, locked: false, kpiPrev: {}, consentPrompted: {}, bytesSavedEst: 0, tid: 'T05', tsec: '' });
 let SES = SES_DEFAULTS();
 const L = (g, e) => (SES.lang === 'en' && e) ? e : g;
 
@@ -148,12 +148,12 @@ const ROLES = {
   visitor: { gu: 'મુલાકાતી', en: 'Visitor', who: 'રમેશભાઈ ચૌધરી', ic: 'gate', home: '' },
   student: { gu: 'વિદ્યાર્થી', en: 'Student', who: 'હેતવી પટેલ · ધો. ૫-અ', ic: 'slate', home: 'student' },
   parent: { gu: 'વાલી', en: 'Parent', who: 'ગીતાબેન પટેલ', ic: 'heart', home: 'parent' },
-  teacher: { gu: 'શિક્ષક', en: 'Teacher', who: 'નયનાબેન વ્યાસ · ૫-અ', ic: 'chalk', home: 'teacher' },
+  teacher: { gu: 'શિક્ષક', en: 'Teacher', get who() { return teacherWho(); }, ic: 'chalk', home: 'teacher' },
   principal: { gu: 'આચાર્ય', en: 'Principal', who: 'હસમુખભાઈ દેસાઈ', ic: 'bell', home: 'principal' },
   trustee: { gu: 'ટ્રસ્ટી', en: 'Trustee', who: 'કાંતિલાલ શાહ · મંત્રી', ic: 'leaf', home: 'trustee' },
   clerk: { gu: 'કારકુન', en: 'Clerk', who: 'મહેશભાઈ પંચાલ', ic: 'ledger', home: 'clerk' },
 };
-const ME = { student: 'S507', parent: 'P507', teacher: 'T05', principal: 'T00', clerk: 'C01', trustee: 'TR1', visitor: 'V1' };
+const ME = { student: 'S507', parent: 'P507', get teacher() { return SES.tid; }, principal: 'T00', clerk: 'C01', trustee: 'TR1', visitor: 'V1' };
 
 /* ---------- static school facts ---------- */
 const SUBJ5 = ['ગુજરાતી', 'ગણિત', 'પર્યાવરણ', 'અંગ્રેજી', 'હિન્દી'];
@@ -165,7 +165,6 @@ const DOCS = [
   ['prevLC', 'અગાઉની શાળાનું LC (ધો. ૨ થી)', ''],
   ['caste', 'જાતિનો દાખલો (લાગુ પડે તો)', ''],
 ];
-const ENQ_STEPS = [['submitted', 'અરજી મળી'], ['doc_check', 'દસ્તાવેજ ચકાસણી'], ['principal_review', 'આચાર્ય મંજૂરી'], ['final', 'પ્રવેશ નિશ્ચિત']];
 const ENQ_LABEL = { submitted: 'નવી', doc_check: 'દસ્તાવેજ ચકાસણી', principal_review: 'આચાર્ય પાસે', approved: 'મંજૂર', waitlisted: 'પ્રતીક્ષા યાદી', rejected: 'નામંજૂર', admitted: 'પ્રવેશ નિશ્ચિત' };
 const ENQ_CHIP = { submitted: 'info', doc_check: 'warn', principal_review: 'acc', approved: 'ok', waitlisted: 'warn', rejected: 'bad', admitted: 'ok' };
 const JOB_STEPS = [['new', 'નવી અરજી'], ['verify', 'ચકાસણી'], ['shortlist', 'પસંદગી યાદી'], ['interview', 'ડેમો લેસન / ઇન્ટરવ્યૂ'], ['trustee', 'ટ્રસ્ટી મંજૂરી'], ['offer', 'નિમણૂક પત્ર'], ['joined', 'જોડાયા']];

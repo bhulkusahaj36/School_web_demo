@@ -32,7 +32,9 @@ const ACCESS = {
   studentSearch: { teacher: 'C', principal: 'F', clerk: 'F' },
 };
 const level = (role, field) => (ACCESS[field] && ACCESS[field][role]) || '-';
-const MY_SECTION = { teacher: '5A' };
+/* the class this teacher is class teacher of (attendance, leave, register); a subject teacher sees names, homework and marks only */
+const MY_SECTION = { get teacher() { return S && S.sections.find(s => s.classTeacherId === ME.teacher && hasRoster(s.id))?.id; } };
+const SUBJECT_FIELDS = ['name', 'marks', 'homework', 'studentSearch'];
 function ownsRecord(role, rec) {
   if (!rec) return false;
   if (role === 'student' || role === 'parent') { const linked = (S.users[role] || {}).linkedStudentIds || []; return linked.includes(rec.id) || linked.includes(rec.studentId) || rec.userId === ME[role] || rec.to === (stu('S507') || {}).parentPhone; }
@@ -47,7 +49,7 @@ function can(role, field, rec) {
   if (l === 'A') return rec == null;
   if (l === 'S') return rec == null || (rec.status === 'trustee' || rec.status === 'offer' || rec.status === 'joined');
   if (l === 'O') return rec == null ? true : ownsRecord(role, rec);
-  if (l === 'C') { if (rec == null) return true; const sec = rec.sectionId || (stu(rec.studentId) || {}).sectionId; return sec === MY_SECTION[role]; }
+  if (l === 'C') { const own = MY_SECTION[role], sf = SUBJECT_FIELDS.includes(field); if (rec == null) return !!own || sf; const sec = rec.sectionId || (stu(rec.studentId) || {}).sectionId; return !!sec && (sec === own || (sf && tSubs(ME.teacher, sec).length > 0)); }
   return false;
 }
 const canMe = (field, rec) => can(SES.role, field, rec);

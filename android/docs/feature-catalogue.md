@@ -1,7 +1,7 @@
 # Bhulku — stakeholder feature catalogue
 
 **Purpose:** A plain-language guide to what the Android app does today, who benefits and what is coming next.  
-**Last reviewed:** 24 December 2026  
+**Last reviewed:** 25 December 2026  
 **Delivered APK:** v0.7.3 (debug demonstration build).  
 **Reviewed source:** [main at 2a84a9d](https://github.com/bhulkusahaj36/School_web_demo/commit/2a84a9dd78a706426e57587bbd7163f6cfafd785), including PRs #23, #24, #27, #29 and #32 to #35.
 
@@ -65,6 +65,7 @@ All features in these six tables are **available** in the v0.7.3 demo unless a d
 
 | Feature | What a teacher can do |
 |---|---|
+| Choose teacher and class (**Merged, next build** once this change is approved) | View the demo as one of four fictional teachers: the class teachers of 5A and 5B, a Gujarati subject teacher in 5A and an EVS subject teacher in 5B. Each sees only their own class and subjects, taken from the published timetable. Subject teachers get homework and marks for their own subject; attendance, student leave, the register and full reports stay with the class teacher. |
 | Class attendance | Mark present, absent or leave using a list or quick marking; review before submission. |
 | Roster search | Find learners by name or roll number, including Gujarati/English digits in the list view. |
 | Attendance drafts | Save unfinished work locally, resume or discard it, and retry a failed save. Unsubmitted correction reasons are not saved. |
@@ -78,7 +79,7 @@ All features in these six tables are **available** in the v0.7.3 demo unless a d
 | Explicit unmarked attendance and bulk confirmation | Start unmarked instead of assuming presence; confirm remaining present marks and block incomplete submission (PR #23). |
 | Preserve draft while approving leave | Keep other learners' marks, update affected learner, require review again and make failed decisions retryable (PR #24). |
 
-Current teacher workflows primarily demonstrate the seeded Class 5A assignment. They do not yet support arbitrary teacher/class/subject assignments, full historical correction requests or a complete teaching diary.
+In the delivered v0.7.3 APK teacher workflows cover Class 5A only. The next build adds Class 5B with 26 fictional learners and separate attendance, drafts, homework, marks and leave. Other classes still have totals only. The demo student and parent belong to 5A, so 5B has no linked family view. Teacher choice is a demo feature, not a login. Full historical correction requests and a complete teaching diary are not available.
 
 ### Principal — oversee school operations
 
@@ -87,7 +88,7 @@ Current teacher workflows primarily demonstrate the seeded Class 5A assignment. 
 | School overview | View attendance, admissions, fees and staff indicators from fictional school records. Enter non-detailed class attendance totals with correction reasons; dashboard rates use only recorded counts, not illustrative estimates. |
 | Approvals and admissions | Review a consolidated queue and process applicable admission/office requests. Guarded reviewed batches, undo only if the exact committed state is unchanged, and retry on failed local save. |
 | Notices | Prepare school notices and see demo readership/acknowledgements. |
-| Assessment review | Review complete 5A drafts, return with reason or publish a version. Legacy demo scores are not retroactively described as reviewed. |
+| Assessment review | Review complete 5A drafts (and 5B drafts in the next build), return with reason or publish a version. Legacy demo scores are not retroactively described as reviewed. |
 | Academic calendar and timetable | Manage school events, prepare a clash-checked timetable and publish or restore demo schedules. Published weekly template load, this week’s valid assigned and reported-taken substitutions, uncovered periods and unknown attendance. Alternative plans remain separate; not worked hours or a payroll record. |
 | Grades | Configure available grading bands. |
 | Staff management | Review staff information, attendance, leave and substitutions. |
@@ -138,6 +139,7 @@ All of these examples are on-device demonstrations, not communication between in
 
 | Release / change | Stakeholder-visible update | Delivery status |
 |---|---|---|
+| Several teachers and classes (25 December 2026) | Four demo teachers across 5A and 5B, chosen from "Change" at the top of teacher screens. Class and subject limits are checked when an action runs, not only by hiding buttons. 5B attendance, homework, marks review and leave are separate from 5A. Leave decisions, substitution duties and returned marks now reach only the teacher concerned. The principal sees 5B attendance from its teacher instead of typing a total, and sees which class teacher has leave requests waiting. The yearly fee table scrolls inside its card at large text sizes. Existing saved demo data gains 5B once and keeps its own records. | Awaiting director approval; not in a delivered APK. |
 | v0.7.3 (24 December 2026) | Opens on phones whose Android System WebView is version 80 or newer. Before this, 0.7.2 could not open below version 85, and marks, results and publishing a notice failed below version 93. Older versions now show a message asking for a WebView update instead of a blank page. | Debug demonstration APK. Tested in Chromium 74, 80, 83 and 91; not yet accepted on a physical phone. |
 | v0.7.2 (24 December 2026) | Delivers everything listed below down to PR #23: marks and results review, principal workload and coverage, explicit attendance marking, and the QA fixes. | Debug demonstration APK. Not yet accepted on a physical phone. |
 | [PR #34: QA high-priority fixes](https://github.com/bhulkusahaj36/School_web_demo/pull/34) (24 December 2026) | A failed save is undone and reported instead of showing success (consent, fees, admissions, leave, homework, timetable, certificates). Health notes leave the register export once consent is withdrawn. Restoring a snapshot or the tour keeps the latest consent, erasure, privacy requests and audit entries. The staff lock survives reload, role changes, sign-out and the tour. Approving staff leave warns about, and keeps, an existing check-in. | Director approved and merged; included in v0.7.2. The lock and roles remain demo features, not security. |
@@ -163,8 +165,8 @@ For detailed engineering and version information, see the [Android README](../RE
 |---|---|---|
 | Critical | Complete principal calendar/timetable, staff leave/attendance, remaining clerk/trustee transaction guards. | No unsupported assurance of all-action durability or production permissions. |
 | Critical | Reliable saves across remaining teacher workflows; truthful success/error messages and retry. | Avoid lost work and inaccurate records. |
-| Critical | Assessment review covers Class 5A only. Incomplete older demo results show no grade, but still show a percentage based only on the entered marks. Clearer totals, multi-class assessment data, full historical version archive and aggregate trends still require review. | Families receive more trustworthy academic information. |
-| Critical | Realistic synthetic teacher/class/subject assignments and action-level access checks. | Demonstrate correct scope for more than one teacher/class. |
+| Critical | Assessment review covers Classes 5A and 5B only (5B in the next build). Incomplete older demo results show no grade, but still show a percentage based only on the entered marks. Clearer totals, multi-class assessment data, full historical version archive and aggregate trends still require review. | Families receive more trustworthy academic information. |
+| Critical | Teacher/class/subject assignments beyond 5A and 5B. Four teachers in two classes are ready for the next build; real sign-in and server-side permission checks are still needed before real use. | Demonstrate correct scope for more than one teacher/class. |
 | High | Homework recipient tracking, feedback, review and reusable drafts. | Reduce repetitive work and support individual learners. |
 | High | Teaching diary, lesson planner, timetable integration and student progress view. | Make the teacher's daily work clearer. |
 | High | Unified teacher tasks, parent follow-up and clearer simulated communication status. | Prioritize outstanding work without implying external delivery. |

@@ -2,11 +2,24 @@
 /* =========================================================
    DOMAIN
    ========================================================= */
-const stu = id => S.students.find(s => s.id === id) || S.newStudents.find(s => s.id === id);
+const stu = id => S.students.find(s => s.id === id) || S.newStudents.find(s => s.id === id) || (S.peers || []).find(s => s.id === id);
 const fullName = s => s ? [s.name, s.fatherName, s.surname].filter(Boolean).join(' ') : '';
 const shortName = s => s ? s.name + ' ' + s.surname : '';
-const roster = sec => S.students.filter(s => s.sectionId === sec && !s.leftOn).sort((a, b) => a.roll - b.roll);
-const allRoster = sec => S.students.filter(s => s.sectionId === sec).sort((a, b) => a.roll - b.roll);
+/* S.peers: class lists used only for teaching (5-બ); the office and fee totals still use section totals */
+const allRoster = sec => S.students.concat(S.peers || []).filter(s => s.sectionId === sec).sort((a, b) => a.roll - b.roll);
+const roster = sec => allRoster(sec).filter(s => !s.leftOn);
+const hasRoster = sec => !!S.attendance?.[sec];
+/* Who teaches whom: the section's class teacher takes all five subjects, others only what the published timetable gives them. */
+const ctOf = sec => S.sections.find(s => s.id === sec)?.classTeacherId;
+function tSubs(tid, sec) {
+  if (!hasRoster(sec)) return []; if (ctOf(sec) === tid) return SUBJ5;
+  const days = Object.values(S.timetable?.grid?.[sec] || {});
+  return SUBJ5.filter(x => days.some(d => (d || []).some(c => c && c.teacherId === tid && c.subject === x)));
+}
+const teachOpts = () => Object.keys(S.attendance).flatMap(sec => teachers().filter(t => tSubs(t.id, sec).length).map(t => ({ t, sec, ct: ctOf(sec) === t.id })).sort((a, b) => b.ct - a.ct));
+const mySec = () => [SES.tsec, MY_SECTION.teacher].concat(Object.keys(S.attendance)).find(x => x && tSubs(ME.teacher, x).length);
+function teacherWho() { const t = S && staffBy(ME.teacher), sec = t && mySec(); return t ? t.name + (sec ? ' · ' + secLabel(sec) : '') : ''; }
+const nfMine = (n, role) => n.role === role && (role !== 'teacher' || !n.to || n.to === ME.teacher);
 const staffBy = id => S.staff.find(s => s.id === id);
 const teachers = () => S.staff.filter(s => s.role === 'teacher');
 function secCount(sec) { if (sec.detailed) return roster(sec.id).length; return sec.strength.boys + sec.strength.girls + S.students.filter(s => s.sectionId === sec.id && !s.leftOn).length; }
@@ -35,18 +48,19 @@ function migrateAttendance(d) {
   }
 }
 function recordMark(r,sid) { return r?.marks?.[attIds(r)?.indexOf(sid)] || null; }
-function markOf(sid, day) { return recordMark(S.attendance['5A']?.[day],sid); }
+function markOf(sid, day) { return recordMark(S.attendance[stu(sid)?.sectionId||'5A']?.[day],sid); }
 function approvedLeave(sid, day) { return S.leaves.find(l => l.studentId === sid && l.status === 'approved' && day >= l.from && day <= l.to) || null; }
 function attStats(sid, from, to) {
-  const recs = S.attendance['5A'] || {};
+  const recs = S.attendance[stu(sid)?.sectionId||'5A'] || {};
   let P = 0, A = 0, Lv = 0; Object.keys(recs).forEach(d => { if ((from && d < from) || (to && d > to)) return; const c = recordMark(recs[d],sid); if (c === 'P') P++; else if (c === 'A') A++; else if (c === 'L') Lv++; });
   const n = P + A + Lv; return { P, A, L: Lv, n, pct: n ? Math.round(P * 1000 / n) / 10 : 0 };
 }
 const aggregateToday = id => S.attendanceEntered?.[id]?.[today()];
 function sectionToday(secId) {
   const sec=S.sections.find(s=>s.id===secId); if(!sec || !isSchoolDay(today())) return null;
-  if(sec.detailed) {
-    const r=S.attendance[secId]?.[today()]; if(!attIds(r)) return null;
+  const r0=S.attendance[secId]?.[today()];
+  if(sec.detailed || attIds(r0)) {
+    const r=r0; if(!attIds(r)) return null;
     const P=(r.marks.match(/P/g)||[]).length,A=(r.marks.match(/A/g)||[]).length,L=(r.marks.match(/L/g)||[]).length,n=P+A+L;
     return {P,A,L,n,pct:n?P/n:null};
   }
@@ -112,14 +126,14 @@ function defaulters() {
 
 /* grades */
 function grade(p) { const b = S.settings.gradeBands.find(b => p >= b.min && p <= b.max + .999); return b ? b.grade : 'E'; }
-function resultOf(sid, exId) { return assessmentResult(sid,exId); }
+function resultOf(sid, exId) { return assessmentResult(sid,asKey(stu(sid)?.sectionId,exId)); }
 
 /* notices */
 function canSee(n, role) {
   if (role === 'principal') return true;
   if (!n.audience.includes(role)) return false;
   if (role === 'parent' || role === 'student') { const s = hetvi(); const sec = S.sections.find(x => x.id === s.sectionId); if (n.sections.length && !n.sections.includes(s.sectionId)) return false; if (n.stds.length && !n.stds.includes(sec.std)) return false; }
-  if (role === 'teacher' && n.sections.length && !n.sections.includes('5A') && n.audience.length === 1) return false;
+  if (role === 'teacher' && n.sections.length && n.audience.length === 1 && !n.sections.some(x => tSubs(ME.teacher, x).length)) return false;
   return true;
 }
 const sortNotices = a => a.slice().sort((x, y) => (y.pinned - x.pinned) || (y.publishedAt > x.publishedAt ? 1 : -1));
@@ -177,7 +191,6 @@ const NAV = {
 const NAV_GROUPS = { today: ['આજ', 'Today'], acad: ['શૈક્ષણિક', 'Academic'], office: ['ઓફિસ', 'Office'], staff: ['સ્ટાફ', 'Staff'], set: ['સેટિંગ', 'Settings'] };
 const NAV_PRIMARY = { student: ['student', 'student/homework', 'student/games', 'student/results'], parent: ['parent', 'parent/attendance', 'parent/fees', 'parent/homework'], teacher: ['teacher', 'teacher/homework', 'teacher/marks', 'teacher/timetable'], principal: ['principal', 'principal/approvals', 'principal/notices', 'principal/timetable'], trustee: ['trustee', 'trustee/forecast', 'trustee/defaulters', 'trustee/notices'], clerk: ['clerk', 'clerk/fees', 'clerk/receipts', 'clerk/register'] };
 function navGrouped(items, row) { let h = '', last = ''; items.forEach(it => { const g = it[4]; if (g && g !== last) { last = g; h += `<h5 class="navgrp">${esc(L(NAV_GROUPS[g][0], NAV_GROUPS[g][1]))}</h5>`; } h += row(it); }); return h; }
-const PUBLIC = NAV.visitor.map(x => x[0]).concat(['events']);
 const VIEWS = {}; // filled by view files: VIEWS[path] = {title, render, after}
 
 function route() { const raw = (location.hash || '#/').replace(/^#\/?/, ''); let h; try { h = decodeURIComponent(raw); } catch (e) { h = raw.replace(/%/g, ''); } const [p0, q] = h.split('?'); const [path, anchor] = p0.split('#'); return { path: path.replace(/\/$/, ''), q: new URLSearchParams(q || ''), anchor: anchor || '' }; }
@@ -367,7 +380,7 @@ function rolePicker() {
 
 /* notification bell */
 function openBell() {
-  const list = S.notifications.filter(n => n.role === SES.role).slice(0, 40); const dg = digestReady(SES.role);
+  const list = S.notifications.filter(n => nfMine(n, SES.role)).slice(0, 40); const dg = digestReady(SES.role);
   const dgLi = dg ? `<li class="dgbell"><span style="width:10px;height:10px;border-radius:50%;margin-top:8px;flex:none;background:${notifPref(ME.parent).seen === today() ? 'var(--rule-strong)' : 'var(--kumkum)'}" aria-hidden="true"></span><div class="grow"><button class="linkbtn" style="text-align:left;padding:0;font-weight:700" data-act="openDigest">${icon('sparkle')} આજનો સારાંશ તૈયાર</button><div class="meta">${gu(notifPref(ME.parent).digestAt)} · ${gu(list.filter(n => n.batched && !n.read).length)} વાત એકસાથે</div></div></li>` : '';
   const body = list.length || dg ? `<ul class="list">${dgLi}${list.map(n => `<li><span style="width:10px;height:10px;border-radius:50%;margin-top:8px;flex:none;background:${(n.read || n.batched) ? 'var(--rule-strong)' : 'var(--kumkum)'}" aria-hidden="true"></span><div class="grow"><button class="linkbtn" style="text-align:left;padding:0;${(n.read || n.batched) ? 'color:var(--ink-2)' : 'font-weight:700'}" data-act="openNotif" data-id="${n.id}">${esc(n.text)}</button><div class="meta">${fmtDT(n.at)}${n.read ? '' : n.batched ? ' · સારાંશમાં' : ' · <b>નવું</b>'}</div></div></li>`).join('')}</ul>` : `<div class="empty">${kolamEmpty()}<p>કોઈ સૂચના નથી.</p></div>`;
   openDlg('નવા સંદેશ (' + esc(ROLES[SES.role].gu) + ')', body, list.some(n => !n.read) ? `<button class="btn ghost" data-act="readAll">બધી વાંચી</button>` : '');
@@ -390,7 +403,7 @@ function palItems() {
   const addNav = (role, list) => list.forEach(([p, g, e, ic]) => items.push({ label: g, sub: role === 'visitor' ? 'જાહેર' : ROLES[role].gu, ic, href: '#/' + p, kw: e + ' ' + Object.entries(TRANSLIT).filter(([k]) => g.includes(k)).map(x => x[1]).join(' ') }));
   if (SES.role !== 'visitor') addNav(SES.role, NAV[SES.role]);
   addNav('visitor', NAV.visitor);
-  if (can(SES.role, 'studentSearch', null)) roster('5A').filter(s => can(SES.role, 'studentSearch', s)).forEach(s => items.push({ label: fullName(s), sub: 'GR ' + gu(s.gr) + ' · ૫-અ', ic: 'card', act: 'palStudent', id: s.id, kw: 'gr ' + s.gr + ' roll ' + s.roll + ' lc ' }));
+  if (can(SES.role, 'studentSearch', null)) roster(SES.role === 'teacher' ? mySec() : '5A').filter(s => can(SES.role, 'studentSearch', s)).forEach(s => items.push({ label: fullName(s), sub: 'GR ' + gu(s.gr) + ' · ' + secLabel(s.sectionId), ic: 'card', act: 'palStudent', id: s.id, kw: 'gr ' + s.gr + ' roll ' + s.roll + ' lc ' }));
   if (SES.role === 'student') items.push({ label: 'મદદ — વિશ્વાસુ વ્યક્તિ, ૧૦૯૮', sub: 'મદદ', ic: 'heart', href: '#/student', kw: 'help madad 1098' });
   items.push({ label: 'ભૂમિકા બદલો', sub: 'ડેમો', ic: 'users', act: 'rolePicker', kw: 'role login bhumika' });
   if (level(SES.role, 'sms') === 'F') items.push({ label: 'ડેમો SMS આઉટબોક્સ', sub: 'ડેમો', ic: 'sms', act: 'smsOutbox', kw: 'sms outbox' });
@@ -431,7 +444,7 @@ ACT.palGo = el => palGo(+el.dataset.i);
 INP.palq = el => palFilter(el.value);
 ACT.bell = () => openBell();
 ACT.openNotif = el => { const n = S.notifications.find(x => x.id === el.dataset.id); if (!n) return; n.read = true; save(); closeDlg(); if (n.href) { if (location.hash === n.href) rerender(); else location.hash = n.href; } else rerender(); };
-ACT.readAll = () => { S.notifications.forEach(n => { if (n.role === SES.role) n.read = true; }); save(); closeDlg(); rerender(); };
+ACT.readAll = () => { S.notifications.forEach(n => { if (nfMine(n, SES.role)) n.read = true; }); save(); closeDlg(); rerender(); };
 ACT.smsOutbox = () => smsOutbox();
 ACT.hdrMore = () => {
   const r = ROLES[SES.role];

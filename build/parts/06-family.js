@@ -80,7 +80,7 @@ function reportDoc(sid) {
   <p class="small">${esc(asSource(t1))} · ${esc(asCoverage(t1))} | ${esc(asSource(t2))} · ${esc(asCoverage(t2))}</p>
   <div class="sig"><div>વર્ગશિક્ષક</div><div>વાલીની સહી</div><div>આચાર્ય</div></div><p class="fine">ડેમો પ્રગતિ પત્રક — કાલ્પનિક</p></div>`;
 }
-const reportAccess=sid=>!(LOCK.locked&&isStaff())&&!RESUME&&({parent:'parent/results',student:'student/results',teacher:'teacher/marks',principal:'principal/grades'}[SES.role]===route().path)&&stu(sid)?.sectionId==='5A'&&canMe('marks',stu(sid));
+const reportAccess=sid=>!(LOCK.locked&&isStaff())&&!RESUME&&({parent:'parent/results',student:'student/results',teacher:'teacher/marks',principal:'principal/grades'}[SES.role]===route().path)&&hasRoster(stu(sid)?.sectionId)&&(SES.role!=='teacher'||stu(sid).sectionId===MY_SECTION.teacher)&&canMe('marks',stu(sid));
 ACT.report = el => { const sid=el.dataset.id;if(!reportAccess(sid))return;openDlg('પ્રગતિ પત્રક', `<div class="preview">${reportDoc(sid)}</div>`,`<button class="btn ghost" data-act="closeDlg">બંધ કરો</button><button class="btn pri" data-act="printReport" data-id="${esc(sid)}">${icon('print')} છાપો</button>`,{wide:true}); };
 ACT.printReport = el => { const sid=el.dataset.id,role=SES.role,path=route().path;if(!reportAccess(sid))return;const run=()=>{if(role===SES.role&&path===route().path&&reportAccess(sid))printDoc(reportDoc(sid));};if(role==='parent'||role==='student')run();else{closeDlg();guardedExport('પ્રગતિ પત્રક',run,{action:'print',entity:'reportCard',recordId:sid});} };
 
@@ -271,7 +271,7 @@ function leaveRequest(from, to, type, note) {
   return commit(() => {
     S.meta.counters.leave++;
     S.leaves.push({ id, studentId: 'S507', from: d.from, to: d.to, type: d.type || 'અન્ય', note: String(d.note || '').trim().slice(0, 200), status: 'pending', decidedBy: null, decidedAt: null, comment: '', createdAt: nowISO() });
-    notify('teacher', 'leave', id, `હેતવી પટેલ (૫-અ)ની રજા અરજી: ${fmtDate(d.from)} – ${fmtDate(d.to)}`, '#/teacher/leaves');
+    notify('teacher', 'leave', id, `હેતવી પટેલ (૫-અ)ની રજા અરજી: ${fmtDate(d.from)} – ${fmtDate(d.to)}`, '#/teacher/leaves', undefined, ctOf('5A'));
     log('leave.request', `રજા અરજી ${id} — હેતવી`, id);
   }) && id;
 }
@@ -296,7 +296,7 @@ VIEWS['parent/fees'] = {
     return pageHead(esc(fullName(s)) + ' · ' + gu(AYS()), 'ફી', '') + (free ? `<section class="card"><h2>ફી: માફ</h2><p class="mb0">સરકારી યોજના હેઠળ આ વર્ષે શાળાની કોઈ ફી ભરવાની નથી.</p></section>` : `
     <div class="g2" style="align-items:start"><section class="card"><h2>હપ્તા</h2><ul class="list">${l.installments.map(it => { const st = instStatus(it); const left = it.amount - it.paid; return `<li><div class="grow"><div class="row between"><b>હપ્તો ${gu(it.no)}</b>${instChip(it)}</div><div class="small muted">મુદત ${fmtDate(it.due)} · ${money(it.amount)}${it.paid && left > 0 ? ' · ભરેલ ' + money(it.paid) : ''}</div><div class="xs muted">${Object.entries(it.breakup).map(([h, v]) => `${HEAD_GU[h]} ${v < 0 ? '−' + money(-v) : money(v)}`).join(' · ')}</div>
       ${left > 0 ? `<button class="btn sm pri mt" data-act="upi" data-no="${it.no}" data-tour="pay-now">${icon('rupee')} હમણાં ફી ભરો ${money(left)} <span class="xs">(ડેમો UPI)</span></button>` : ''}</div></li>`; }).join('')}</ul></section>
-    <section class="card"><h2>ફીની વિગત (વાર્ષિક)</h2><table class="reg"><tbody>${heads.map(([h, v]) => `<tr><td>${HEAD_GU[h]}${h === 'van' ? ' (ઝોન ' + l.van + ')' : ''}</td><td class="num">${money(v)}</td></tr>`).join('')}${l.concession && l.concession.status === 'approved' ? `<tr><td>ફી રાહત</td><td class="num">− ${money(l.concession.amount)}</td></tr>` : ''}</tbody><tfoot><tr><td>કુલ</td><td class="num">${money(sum(l.installments.map(i => i.amount)))}</td></tr></tfoot></table><p class="xs muted mt mb0">${demo('FRC ડેમો')} ${esc(FRC_NOTE)}</p></section></div>`) +
+    <section class="card"><h2>ફીની વિગત (વાર્ષિક)</h2><div style="overflow-x:auto"><table class="reg"><tbody>${heads.map(([h, v]) => `<tr><td>${HEAD_GU[h]}${h === 'van' ? ' (ઝોન ' + l.van + ')' : ''}</td><td class="num">${money(v)}</td></tr>`).join('')}${l.concession && l.concession.status === 'approved' ? `<tr><td>ફી રાહત</td><td class="num">− ${money(l.concession.amount)}</td></tr>` : ''}</tbody><tfoot><tr><td>કુલ</td><td class="num">${money(sum(l.installments.map(i => i.amount)))}</td></tr></tfoot></table></div><p class="xs muted mt mb0">${demo('FRC ડેમો')} ${esc(FRC_NOTE)}</p></section></div>`) +
       `<section class="card mt"><div class="card-h"><h2>પાવતીઓ</h2><a class="small" href="#/verify">${icon('verify')} પાવતી ચકાસો</a></div>${pays.length ? `<div class="tw"><table class="reg"><thead><tr><th>પાવતી નં.</th><th>તારીખ</th><th class="num">રકમ</th><th>રીત</th><th></th></tr></thead><tbody>${pays.map(p => `<tr><td>${gu(esc(p.receiptNo))}</td><td>${fmtDate(p.at)}</td><td class="num">${money(p.amount)}</td><td>${MODE_GU[p.mode]} · ${p.channel === 'online' ? 'ઓનલાઈન' : 'કાઉન્ટર'}</td><td><button class="btn sm ghost" data-act="receipt" data-no="${esc(p.receiptNo)}">જુઓ / છાપો</button></td></tr>`).join('')}</tbody></table></div>` : `<div class="empty">${kolamEmpty()}<p>હજી કોઈ પાવતી નથી.</p></div>`}</section>`;
   }
 };

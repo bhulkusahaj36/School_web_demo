@@ -10,7 +10,7 @@ const hmNow = () => { const d = new Date(); return pad(d.getHours()) + ':' + pad
 function digestReady(role) { if (role !== 'parent' || !digestMode()) return false; const p = notifPref(ME.parent); return hmNow() >= p.digestAt; }
 function bellUnread(role) {
   if (role === 'visitor') return 0;
-  const n = S.notifications.filter(x => x.role === role && !x.read && !x.batched).length;
+  const n = S.notifications.filter(x => nfMine(x, role) && !x.read && !x.batched).length;
   return n + (digestReady(role) && notifPref(ME.parent).seen !== today() ? 1 : 0);
 }
 ACT.openDigest = () => { const p = S.prefs.notify[ME.parent] || (S.prefs.notify[ME.parent] = { mode: 'digest', digestAt: '18:00' }); p.seen = today(); S.notifications.forEach(n => { if (n.role === 'parent' && n.batched) n.read = true; }); save(); closeDlg(); if (route().path === 'parent') rerender(); else go('parent'); setTimeout(() => { const c = $('#digest'); if (c) c.scrollIntoView({ block: 'start' }); }, 0); };
@@ -78,9 +78,9 @@ function classMsg(secId, T) {
 }
 const smsSegments = t => { const n = Array.from(t).length; return n <= 70 ? 1 : Math.ceil(n / 67); }; /* Unicode SMS: 70 / 67 per part */
 function classMsgCard() {
-  const t = classMsg('5A', today());
+  if (!MY_SECTION.teacher) return ''; const t = classMsg(MY_SECTION.teacher, today());
   return `<section class="card mt" id="classmsg" aria-labelledby="cm-h"><div class="card-h"><h2 id="cm-h">${icon('msg')} આજનો વર્ગ સંદેશ</h2><span class="chip">${gu(smsSegments(t))} SMS ભાગ</span></div>
     <pre class="cmsg">${esc(t)}</pre><p class="xs muted">ફક્ત વર્ગની વાત — કોઈ બાળકનું નામ, ગેરહાજરી, ફી કે આરોગ્ય નહીં.</p>
     <div class="row"><a class="btn sm" href="${esc(waHref(t))}" target="_blank" rel="noopener">${icon('send')} WhatsApp પર મોકલો</a><button class="btn sm ghost" data-act="classMsgCopy">${icon('copy')} કોપી કરો</button></div></section>`;
 }
-ACT.classMsgCopy = () => copyText(classMsg('5A', today()));
+ACT.classMsgCopy = () => MY_SECTION.teacher && copyText(classMsg(MY_SECTION.teacher, today()));

@@ -11,7 +11,7 @@ const context = vm.createContext({ assert, console });
 vm.runInContext(core + teacher, Object.assign(context, {
   VIEWS:{}, ACT:{}, CHG:{}, INP:{}, UI:{}, S:null, SES:{role:'teacher'}, ME:{teacher:'T05'}, MY_SECTION:{teacher:'5A'}, can:()=>true, LOCK:{locked:false}, RESUME:false,
   today:()=>context.currentDay, currentDay:'2026-12-14', route:()=>({path:context.currentRoute}), currentRoute:'teacher', isSchoolDay:()=>true,
-  L:(gu,en)=>en, gu:String, nowISO:()=> '2026-12-14T10:00:00',
+  L:(gu,en)=>en, gu:String, secLabel:x=>x, nowISO:()=> '2026-12-14T10:00:00',
   fmtDate:String, fmtDT:String, esc:s=>String(s ?? '').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])),
   audit:(...args)=>context.S.audits.push(args), commit:fn=>{fn();context.save();}, notify:(...args)=>context.S.notifications.push(args), log:(...args)=>context.S.logs.push(args), toast:(...args)=>context.toasts.push(args),
   rerender:()=>{}, '$':sel=>sel.startsWith('#cm-') ? context.leaveInput : null, leaveInput:null, '$$':()=>[], confirmDlg:(title,msg,ok,fn)=>fn(), sendSms:(...args)=>context.S.sms.push(args), save:()=>{context.writes++;if(context.failSave)return false;context.disk=JSON.stringify(context.S);return true;}, writes:0, failSave:false, disk:null, toasts:[]

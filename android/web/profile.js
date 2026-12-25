@@ -117,7 +117,7 @@
       if (!atChooser()) return;
       try {
         if (op === 'save') {
-          const {attendanceDraft: omittedDraft,...records}=S; const data = JSON.stringify(records);
+          const {attendanceDraft: omittedDraft, attendanceDraft5B: omittedDraft5B, ...records}=S; const data = JSON.stringify(records);
           const raw = JSON.stringify({v:1, school:school.active.id, at:nowISO(), data, check:fnv1a32(data)});
           localStorage.setItem(backupKey, raw);
           if (localStorage.getItem(backupKey) !== raw) throw Error();
@@ -129,7 +129,7 @@
           if (b?.v !== 1 || b.school !== school.active.id || typeof b.data !== 'string' || fnv1a32(b.data) !== b.check) throw Error();
           const d = JSON.parse(b.data);
           if (d?.v !== STORE_V || !d.meta || !Array.isArray(d.students) || !d.students.length || !d.feeLedger) throw Error();
-          delete d.attendanceDraft; const raw=JSON.stringify(keepPrivacy(d, S));
+          delete d.attendanceDraft; delete d.attendanceDraft5B; const raw=JSON.stringify(keepPrivacy(d, S));
           localStorage.setItem(KEY, raw);
           if (localStorage.getItem(KEY) !== raw) throw Error();
           location.reload(); return;
@@ -311,6 +311,8 @@
       const greeting = main.querySelector('.app-campus-greeting');
       if (head.previousElementSibling !== greeting) greeting.after(head);
       if (role === 'teacher') {
+        const bar = $('#tbar');
+        if (bar) main.prepend(bar); // who is teaching stays above the greeting
         addRosterSearch(main);
         if (main.querySelector('[role="status"]') && Array.isArray(UI.att?.marks)) {
           head.insertAdjacentHTML('beforeend', `<div class="app-campus-att-stats">${[['P','હાજર','Present','ok','check'], ['A','ગેરહાજર','Absent','bad','alert'], ['L','રજા','Leave','warn','door'], ['U','બાકી','Unmarked','pending','clock']].map(([code, guText, enText, tone, ic]) => `<div class="app-campus-att-stat ${tone}"><span>${icon(ic)} ${L(guText, enText)}</span><strong data-campus-count="${code}"></strong></div>`).join('')}</div>`);
