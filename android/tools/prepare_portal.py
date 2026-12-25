@@ -105,8 +105,7 @@ def scope_storage(text):
         text = replace_once(text, marker, f"{name} = BhulkuSchool.key('{base}')")
     for method, base in (("setItem", "av.saver"), ("getItem", "av.saver"),
                          ("removeItem", "av.saver"), ("getItem", "av.tab"),
-                         ("setItem", "av.tab"), ("getItem", "anandvan.drawn"),
-                         ("setItem", "anandvan.drawn")):
+                         ("setItem", "av.tab")):
         marker = f"sessionStorage.{method}('{base}'"
         text = replace_once(text, marker, f"sessionStorage.{method}(BhulkuSchool.key('{base}')")
 
@@ -129,8 +128,7 @@ def scope_storage(text):
     }
     for method, base in (("setItem", "av.saver"), ("getItem", "av.saver"),
                          ("removeItem", "av.saver"), ("getItem", "av.tab"),
-                         ("setItem", "av.tab"), ("getItem", "anandvan.drawn"),
-                         ("setItem", "anandvan.drawn")):
+                         ("setItem", "av.tab")):
         expected[("sessionStorage", method, f"BhulkuSchool.key('{base}')")] = 1
     actual = {}
     for store, method, key in re.findall(

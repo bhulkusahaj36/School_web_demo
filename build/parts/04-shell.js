@@ -369,7 +369,6 @@ function reveal() {
   if (!revealObs) revealObs = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); revealObs.unobserve(en.target); } }), { rootMargin: '0px 0px -40px 0px' });
   els.forEach(e => revealObs.observe(e));
 }
-function drawOnce(el) { let seen = false; try { seen = sessionStorage.getItem('anandvan.drawn') === '1'; sessionStorage.setItem('anandvan.drawn', '1'); } catch (e) { seen = false; } if (seen && el) el.classList.add('drawn'); }
 
 /* role picker */
 function rolePicker() {
@@ -438,7 +437,7 @@ ACT.setRole = el => {
   toast(nowAs(`${ROLES[r].gu} (${ROLES[r].who})`) + (unread ? ` · ${gu(unread)} ${L('નવા સંદેશ', 'new alerts')}` : ''), 'ok');
   if (el.dataset.stay) rerender(); else go(ROLES[r].home);
 };
-ACT.reset = () => confirmDlg('ડેમો ડેટા રીસેટ કરો?', 'બધા ફેરફારો ભૂંસાઈ જશે અને મૂળ ડેમો ડેટા ફરી આવશે. આપની ભૂમિકા યથાવત્ રહેશે.', 'હા, રીસેટ કરો', () => { if (!resetData()) return toast(L('રીસેટ થયું નથી. ફરી પ્રયાસ કરો.', 'Not reset. Try again.'), 'bad'); try { fcCashNow(); kpiPrime(true); } catch (e) {} UI.counterSid = null; UI.game = null; toast('ડેમો ડેટા ફરી શરૂ થયો', 'ok'); rerender(); }, true);
+ACT.reset = () => confirmDlg(L('ડેમો ડેટા રીસેટ કરો?', 'Reset demo data?'), L('બધા ફેરફારો ભૂંસાઈ જશે અને મૂળ ડેમો ડેટા ફરી આવશે. આપની ભૂમિકા યથાવત્ રહેશે.', 'All changes will be erased and the original demo data restored. Your role stays the same.'), L('હા, રીસેટ કરો', 'Yes, reset'), () => { if (!resetData()) return toast(L('રીસેટ થયું નથી. ફરી પ્રયાસ કરો.', 'Not reset. Try again.'), 'bad'); try { fcCashNow(); kpiPrime(true); } catch (e) {} UI.counterSid = null; UI.game = null; toast(L('ડેમો ડેટા ફરી શરૂ થયો', 'Demo data reset'), 'ok'); rerender(); }, true);
 ACT.scale = el => { SES.textScale = el.dataset.v; saveSession(); rerender(); };
 ACT.lang = el => { SES.lang = el.dataset.v; saveSession(); document.documentElement.lang = SES.lang === 'en' ? 'en' : 'gu'; rerender(); I18N.sync(); };
 ACT.palette = () => openPalette();

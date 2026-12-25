@@ -150,7 +150,7 @@ ACT.tourDo = () => tourDo();
 ACT.tourRedo = () => tourRedo();
 ACT.tourClose = () => tourClose();
 ACT.tourRestore = () => { if(attHasDraft()){toast(L('પહેલાં હાજરી ડ્રાફ્ટ પૂરો કરો અથવા કાઢો.','Finish or discard the attendance draft first.'),'bad');return;} if (tourRestore()) { SES.tour = { active: false, step: 0, startedAt: null }; saveSession(); rerender(); toast(L('પ્રવાસની શરૂઆતની સ્થિતિ પાછી આવી', 'Tour start state restored'), 'ok'); } };
-ACT.tourFresh = () => confirmDlg('બધું શરૂઆતથી?', 'ડેમો ડેટા, શાળાનું નામ (પૂર્વદર્શન) અને પ્રવાસ — બધું મૂળ સ્થિતિમાં.', 'હા, શરૂઆતથી', () => {
+ACT.tourFresh = () => confirmDlg(L('બધું શરૂઆતથી?', 'Start over?'), L('ડેમો ડેટા, શાળાનું નામ (પૂર્વદર્શન) અને પ્રવાસ — બધું મૂળ સ્થિતિમાં.', 'Demo data, school name and tour will all be reset.'), L('હા, શરૂઆતથી', 'Yes, start over'), () => {
   S = seed(); save(); tourSnapDrop(); saveBrand(null); UI.brand = null; UI.att = null; UI.attDraftSaved=true; setPresent(false);
   SES.tour = { active: false, step: 0, startedAt: null }; SES.forecastWhatIf = fcWhatIf(true); kpiPrime(true); go('tour'); toast('બધું શરૂઆતથી', 'ok');
 });
