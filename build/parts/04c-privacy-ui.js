@@ -9,7 +9,7 @@ function erg(n) { n = String(n || '').trim(); const c = n.charCodeAt(n.length - 
 function auActor(a) { const r = ROLES[a.role] || { gu: a.role, who: '' }; const st = staffBy(a.userId); const nm = (a.userId === ME[a.role] ? r.who : st && st.name || '').split(' · ')[0]; return a.role === 'system' ? 'સિસ્ટમે' : r.gu + (nm ? ' ' + erg(nm) : 'એ'); }
 function auSubj(a) {
   const s = a.recordId && stu(a.recordId); if (s) return `${esc(shortName(s))} (GR ${gu(s.gr)})`;
-  if (a.entity === 'enquiry') return 'પ્રવેશ અરજી ' + gu(esc(a.recordId)); if (a.entity === 'dpr') return 'ગોપનીયતા વિનંતી ' + gu(esc(a.recordId)); return '';
+  if (a.entity === 'enquiry') return 'પ્રવેશ અરજી ' + gu(esc(a.recordId)); if (a.entity === 'inspection') { const x = INS.find(i => i[0] === a.recordId) || []; return L('તપાસની તૈયારી: ', 'Inspection readiness: ') + L(x[1], x[2]) + ' '; } if (a.entity === 'dpr') return 'ગોપનીયતા વિનંતી ' + gu(esc(a.recordId)); return '';
 }
 function auSentence(a) {
   const who = auActor(a), sub = auSubj(a), f = (a.fields || [])[0]; const fl = AU_FIELD[f] || AU_FIELD[a.entity] || ''; const pur = a.purpose ? ` <span class="muted">(હેતુ: ${esc(a.purpose)})</span>` : '';

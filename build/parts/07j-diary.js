@@ -20,9 +20,9 @@ function diaNext(d, r) {
   return null;
 }
 /* school days of this month so far: periods this teacher taught, and what was written about them */
-function diaMonth() {
+function diaMonth(tid = ME.teacher) {
   const T = today(), out = {};
-  for (let d = monthRange(0)[0]; d <= T; d = addDays(d, 1)) if (isSchoolDay(d)) dayPeriods(ME.teacher, d).forEach(r => {
+  for (let d = monthRange(0)[0]; d <= T; d = addDays(d, 1)) if (isSchoolDay(d)) dayPeriods(tid, d).forEach(r => {
     if (!r.sec || r.duty || r.cover) return;
     const o = out[r.sec + '|' + r.subject] || (out[r.sec + '|' + r.subject] = { r, n: 0, done: 0, carry: 0, fin: [] }), e = diaGet(d, r);
     o.n++; if (e && e.s !== 'plan') { o[e.s]++; if (e.fin && !o.fin.includes(e.n)) o.fin.push(e.n); }
@@ -31,23 +31,22 @@ function diaMonth() {
 }
 const diaTitle = e => (e.n ? L(`પાઠ ${gu(e.n)}`, `Lesson ${e.n}`) + ' · ' : '') + esc(e.t);
 
-VIEWS['teacher/diary'] = {
-  title: 'શિક્ષણ ડાયરી', en: 'Teaching diary',
-  render() {
-    const d = diaDay(), T = today(), all = dayPeriods(ME.teacher, d), rows = all.filter(r => r.sec), nx = nextSchoolDay(d); let pv = addDays(d, -1); while (!isSchoolDay(pv)) pv = addDays(pv, -1);
-    const go = (x, t) => diaOk(x) ? `<a class="btn sm" href="#/teacher/diary?d=${x}">${t}</a>` : '';
+/* the teacher's own page; `ro` is the principal's read-only copy, without private notes or actions */
+function diaPage(tid, ro) {
+    const d = diaDay(), T = today(), rows = dayPeriods(tid, d).filter(r => r.sec), nx = nextSchoolDay(d); let pv = addDays(d, -1); while (!isSchoolDay(pv)) pv = addDays(pv, -1);
+    const go = (x, t) => diaOk(x) ? `<a class="btn sm" href="#/${ro ? 'principal/diary?t=' + tid + '&' : 'teacher/diary?'}d=${x}">${t}</a>` : '';
     const row = r => {
       const e = diaGet(d, r), mine = r.duty || !r.cover, b = (a, t, o = '') => `<button class="btn sm ${o}" data-act="${a}" data-d="${d}" data-p="${r.p}" aria-label="${t}: ${L('તાસ', 'Period')} ${gu(r.p)}">${t}</button>`;
-      return `<li><span class="tdt" style="flex-basis:4.8em">${gu(r.p)} · ${gu(hm12(r.start).t)}</span><div class="grow"><b>${secLabel(r.sec)}</b> · ${esc(subL(r.subject))} ${r.duty ? `<span class="chip warn">${L('અવેજી', 'Substitute')}</span>` : ''}${mine ? '' : `<span class="chip">${L('બીજા શિક્ષકે લીધો', 'Taken by another teacher')}</span>`}${e ? ` <span class="chip ${DIA_ST[e.s][2]}">${L(DIA_ST[e.s][0], DIA_ST[e.s][1])}</span>${e.fin ? ` <span class="chip ok">${L('પાઠ પૂરો', 'Lesson finished')}</span>` : ''}<div>${diaTitle(e)}</div>${e.w ? `<div class="small muted" style="white-space:pre-line">${esc(e.w)}</div>` : ''}${e.by !== ME.teacher ? `<div class="xs muted">${L('લખનાર', 'Written by')}: ${esc((staffBy(e.by) || {}).name || '')}</div>` : ''}${e.to ? `<div class="xs muted">${L('નવી તારીખ', 'Moved to')}: ${fmtDate(e.to.slice(0, 10))}</div>` : ''}${(e.priv || {})[ME.teacher] ? `<div class="small">${icon('lock')} ${esc(e.priv[ME.teacher])}</div>` : ''}` : ''}
-      ${mine ? `<div class="row mt">${!e ? b('diaEdit', d > T ? L('આયોજન લખો', 'Plan lesson') : L('ડાયરી લખો', 'Write diary')) : e.s === 'carry' ? b('diaUndo', L('પાછું લો', 'Undo'), 'ghost') : (e.s === 'plan' && d <= T ? b('diaDone', L('ભણાવ્યું', 'Mark taught'), 'ok') : '') + (e.s === 'plan' && !r.duty ? b('diaCarry', L('આગળ લઈ જાઓ', 'Carry forward')) : '') + b('diaEdit', L('સુધારો', 'Edit'), 'ghost')}${e && e.s !== 'carry' && !r.duty && r.sec === mySec() ? b('diaHw', L('ગૃહકાર્ય આપો', 'Give homework'), 'ghost') : ''}</div>` : ''}</div></li>`;
+      return `<li><span class="tdt" style="flex-basis:4.8em">${gu(r.p)} · ${gu(hm12(r.start).t)}</span><div class="grow"><b>${secLabel(r.sec)}</b> · ${esc(subL(r.subject))} ${r.duty ? `<span class="chip warn">${L('અવેજી', 'Substitute')}</span>` : ''}${mine ? '' : `<span class="chip">${L('બીજા શિક્ષકે લીધો', 'Taken by another teacher')}</span>`}${e ? ` <span class="chip ${DIA_ST[e.s][2]}">${L(DIA_ST[e.s][0], DIA_ST[e.s][1])}</span>${e.fin ? ` <span class="chip ok">${L('પાઠ પૂરો', 'Lesson finished')}</span>` : ''}<div>${diaTitle(e)}</div>${e.w ? `<div class="small muted" style="white-space:pre-line">${esc(e.w)}</div>` : ''}${e.by !== tid ? `<div class="xs muted">${L('લખનાર', 'Written by')}: ${esc((staffBy(e.by) || {}).name || '')}</div>` : ''}${e.to ? `<div class="xs muted">${L('નવી તારીખ', 'Moved to')}: ${fmtDate(e.to.slice(0, 10))}</div>` : ''}${!ro && (e.priv || {})[tid] ? `<div class="small">${icon('lock')} ${esc(e.priv[tid])}</div>` : ''}` : ro ? `<div class="small muted">${L('હજી કંઈ લખ્યું નથી', 'Nothing written yet')}</div>` : ''}
+      ${mine && !ro ? `<div class="row mt">${!e ? b('diaEdit', d > T ? L('આયોજન લખો', 'Plan lesson') : L('ડાયરી લખો', 'Write diary')) : e.s === 'carry' ? b('diaUndo', L('પાછું લો', 'Undo'), 'ghost') : (e.s === 'plan' && d <= T ? b('diaDone', L('ભણાવ્યું', 'Mark taught'), 'ok') : '') + (e.s === 'plan' && !r.duty ? b('diaCarry', L('આગળ લઈ જાઓ', 'Carry forward')) : '') + b('diaEdit', L('સુધારો', 'Edit'), 'ghost')}${e && e.s !== 'carry' && !r.duty && r.sec === mySec() ? b('diaHw', L('ગૃહકાર્ય આપો', 'Give homework'), 'ghost') : ''}</div>` : ''}</div></li>`;
     };
-    const m = diaMonth();
-    return pageHead(L('શિક્ષક', 'Teacher'), L('શિક્ષણ ડાયરી', 'Teaching diary'), fmtLong(d)) + `<div class="g2" style="align-items:start"><section class="card" data-testid="diary"><div class="row between">${go(pv, '← ' + fmtDate(pv))}${d !== T && diaOk(T) ? go(T, L('આજે', 'Today')) : ''}${go(nx, fmtDate(nx) + ' →')}</div>
-    ${rows.length ? `<ul class="list tday">${rows.map(row).join('')}</ul>` : `<p class="muted mt">${L('આ દિવસે આપનો કોઈ તાસ નથી.', 'You have no periods on this day.')}</p>`}</section>
-    <section class="card" data-testid="diary-month"><div class="card-h"><h2>${L('આ મહિને', 'This month')}</h2><button class="btn sm" data-act="diaPrint">${icon('print')} ${L('અઠવાડિયું છાપો', 'Print week')}</button></div>${m.length ? `<ul class="list">${m.map(o => `<li><div class="grow"><b>${secLabel(o.r.sec)}</b> · ${esc(subL(o.r.subject))}<div class="small">${L('ભણાવ્યું', 'Taught')}: <b>${gu(o.done)}/${gu(o.n)}</b> ${L('તાસ', 'periods')} · ${L('આગળ લઈ ગયા', 'Carried forward')}: <b>${gu(o.carry)}</b></div>${o.fin.length ? `<div class="small">${L('પૂરા થયેલા પાઠ', 'Lessons finished')}: <b>${o.fin.sort((a, b) => a - b).map(gu).join(', ')}</b></div>` : ''}${bdots(o.done * 100 / o.n, 'ok')}</div></li>`).join('')}</ul>` : `<p class="muted">${L('આ મહિને હજી કોઈ તાસ નથી.', 'No periods yet this month.')}</p>`}
-    <p class="xs muted mb0">${L('ફક્ત આપના સમયપત્રકના તાસ ગણાય છે. ન લખેલા તાસ ભણાવેલા ગણાતા નથી.', 'Only your timetable periods are counted. A period with nothing written is not counted as taught.')}</p></section></div>`;
-  }
-};
+    const m = diaMonth(tid);
+    return pageHead(ro ? esc(sName(tid)) : L('શિક્ષક', 'Teacher'), L('શિક્ષણ ડાયરી', 'Teaching diary'), fmtLong(d)) + `<div class="g2" style="align-items:start"><section class="card" data-testid="diary"><div class="row between">${go(pv, '← ' + fmtDate(pv))}${d !== T && diaOk(T) ? go(T, L('આજે', 'Today')) : ''}${go(nx, fmtDate(nx) + ' →')}</div>
+    ${rows.length ? `<ul class="list tday">${rows.map(row).join('')}</ul>` : `<p class="muted mt">${L('આ દિવસે કોઈ તાસ નથી.', 'No periods on this day.')}</p>`}</section>
+    <section class="card" data-testid="diary-month"><div class="card-h"><h2>${L('આ મહિને', 'This month')}</h2>${ro ? '' : `<button class="btn sm" data-act="diaPrint">${icon('print')} ${L('અઠવાડિયું છાપો', 'Print week')}</button>`}</div>${m.length ? `<ul class="list">${m.map(o => `<li><div class="grow"><b>${secLabel(o.r.sec)}</b> · ${esc(subL(o.r.subject))}<div class="small">${L('ભણાવ્યું', 'Taught')}: <b>${gu(o.done)}/${gu(o.n)}</b> ${L('તાસ', 'periods')} · ${L('આગળ લઈ ગયા', 'Carried forward')}: <b>${gu(o.carry)}</b></div>${o.fin.length ? `<div class="small">${L('પૂરા થયેલા પાઠ', 'Lessons finished')}: <b>${o.fin.sort((a, b) => a - b).map(gu).join(', ')}</b></div>` : ''}${bdots(o.done * 100 / o.n, 'ok')}</div></li>`).join('')}</ul>` : `<p class="muted">${L('આ મહિને હજી કોઈ તાસ નથી.', 'No periods yet this month.')}</p>`}
+    <p class="xs muted mb0">${L('ફક્ત સમયપત્રકના તાસ ગણાય છે. ન લખેલા તાસ ભણાવેલા ગણાતા નથી. આચાર્ય ડાયરી જોઈ શકે છે, ખાનગી નોંધ નહીં.', 'Only timetable periods are counted. A period with nothing written is not counted as taught. The principal can see the diary, but not private notes.')}</p></section></div>`;
+}
+VIEWS['teacher/diary'] = { title: 'શિક્ષણ ડાયરી', en: 'Teaching diary', render: () => diaPage(ME.teacher) };
 const diaAt = el => { const { d, p } = el.dataset, r = diaRow(d, p); return r ? { d, r, e: diaGet(d, r) } : null; };
 const diaFocus = p => $(`[data-testid=diary] [data-p="${p}"]`)?.focus({ preventScroll: true });
 ACT.diaEdit = el => {
