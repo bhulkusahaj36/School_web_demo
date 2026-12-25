@@ -2,8 +2,8 @@
 
 **Purpose:** A plain-language guide to what the Android app does today, who benefits and what is coming next.  
 **Last reviewed:** 25 December 2026  
-**Delivered APK:** v0.8.1 (debug demonstration build).  
-**Reviewed source:** [main at ada3bcb](https://github.com/bhulkusahaj36/School_web_demo/commit/ada3bcb), including PRs #23, #24, #27, #29, #32 to #35 and #37 to #43.
+**Delivered APK:** v0.8.2 (debug demonstration build).  
+**Reviewed source:** [main at c76c65e](https://github.com/bhulkusahaj36/School_web_demo/commit/c76c65e), including PRs #23, #24, #27, #29, #32 to #35 and #37 to #44.
 
 ## 1. What is Bhulku?
 
@@ -15,8 +15,8 @@ Bhulku brings everyday school work into one Android app. A teacher records atten
 
 | Status | Meaning |
 |---|---|
-| Available | Present in the delivered v0.8.1 APK. |
-| Merged, next build | Approved in the source code after v0.8.1 delivery; not yet included in a newly delivered APK. |
+| Available | Present in the delivered v0.8.2 APK. |
+| Merged, next build | Approved in the source code after v0.8.2 delivery; not yet included in a newly delivered APK. |
 | Awaiting approval | Implemented in a separate pull request; not in the approved main source. |
 | Planned | Proposed work, not an existing app feature. |
 | Demo only | A feature can be tried with fictional records, but does not connect to real services. |
@@ -36,7 +36,7 @@ Bhulku brings everyday school work into one Android app. A teacher records atten
 
 ## 3. Features by stakeholder
 
-All features in these six tables are **available** in the v0.8.1 demo unless a different status is shown. Benefits describe the intended value, not measured time or cost savings.
+All features in these six tables are **available** in the v0.8.2 demo unless a different status is shown. Benefits describe the intended value, not measured time or cost savings.
 
 ### Parent — understand my child's school day
 
@@ -141,7 +141,8 @@ All of these examples are on-device demonstrations, not communication between in
 
 | Release / change | Stakeholder-visible update | Delivery status |
 |---|---|---|
-| Homework follow-up (25 December 2026; not yet in an APK) | Teachers can open a homework and see each learner's status, check work, send it back with a note, record a reminder and reuse old homework. Today counts work to check as well as work not done. The class is fixed on the day homework is given, so learners who leave or join later do not distort the count. Edit and delete are refused after the due date even from an old screen. Fixes: homework could not be published while English was on, dates in the teacher's list said "Paid" instead of "Due", and the form ran off narrow phones with very large text. To make room, the page stores its English dictionary more compactly and the build drops optional semicolons. | Demo data only. No photos, files or real messages. Not tested on a physical phone. |
+| v0.8.2 (25 December 2026) | Delivers the homework follow-up change below. | Debug demonstration APK. Not yet accepted on a physical phone. |
+| [PR #44: homework follow-up](https://github.com/bhulkusahaj36/School_web_demo/pull/44) (25 December 2026) | Teachers can open a homework and see each learner's status, check work, send it back with a note, record a reminder and reuse old homework. Today counts work to check as well as work not done. The class is fixed on the day homework is given, so learners who leave or join later do not distort the count. Edit and delete are refused after the due date even from an old screen. Fixes: homework could not be published while English was on, dates in the teacher's list said "Paid" instead of "Due", and the form ran off narrow phones with very large text. To make room, the page stores its English dictionary more compactly and the build drops optional semicolons. | Director approved and merged; included in v0.8.2. Demo data only: no photos, files or real messages. |
 | v0.8.1 (25 December 2026) | Fixes a start-up fault in v0.8.0. While the Class 5B demo attendance was being created, a loop could run forever if the random draws repeated, and the app stayed on the loading screen. This was seen on a software-emulated Android 11 device, not on a real phone. The loop now always ends. | Debug demonstration APK. Replaces v0.8.0. Not yet accepted on a physical phone. |
 | v0.8.0 (25 December 2026) | Delivers the two changes below: the teacher Today screen, and several teachers and classes. | Debug demonstration APK. Not yet accepted on a physical phone. |
 | [PR #41: teacher Today screen](https://github.com/bhulkusahaj36/School_web_demo/pull/41) (25 December 2026) | Teachers now start on "Today" instead of attendance. Attendance is one tap away on the same screen and in the bottom bar; Timetable moved under More. The check-in bar moved from attendance to Today. The current period updates while the page is open. Holiday names now appear in English when English is chosen. | Director approved and merged; included in v0.8.0. |
