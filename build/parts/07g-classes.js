@@ -17,7 +17,7 @@ ACT.teacherSet = el => {
   if (SES.role !== 'teacher' || LOCK.locked || RESUME || !teachOpts().some(o => o.t.id === t && o.sec === sec)) return;
   SES.tid = t; SES.tsec = sec; UI.att = null; UI.attDraftSaved = true; UI.hwDraft = null; UI.marksOne = ''; UI.sa && (UI.sa.edit = null);
   saveSession(); closeDlg(); clearPrint(); rerender();
-  toast(L('હવે આપ ', 'Now viewing as ') + ROLES.teacher.who + L(' તરીકે છો', ''), 'ok');
+  toast(nowAs(ROLES.teacher.who), 'ok');
 };
 function noClassPage(g, e) {
   const sec = mySec();

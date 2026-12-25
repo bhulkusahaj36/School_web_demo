@@ -221,7 +221,7 @@ ACT.addStudent = () => openDlg(L('નવો વિદ્યાર્થી ઉ�
   <button class="btn pri block mt" type="submit">${icon('plus')} ઉમેરો અને GR આપો (આગામી: ${gu(S.meta.counters.gr + 1)})</button></form>`);
 FORMS.addStudent = (form, d) => {
   clearErrs(form); let bad = null; const err = (n, m) => { fieldErr(form, n, m); bad = bad || n; };
-  ['name', 'fatherName', 'surname'].forEach(k => { if (!String(d[k] || '').trim()) err(k, 'જરૂરી.'); }); if (!d.dob) err('dob', 'જરૂરી.'); else if (!childDobOK(d.dob)) err('dob', L('જન્મ તારીખ તપાસો (ઉંમર ૩ થી ૨૦ વર્ષ).', 'Check the date of birth (age 3 to 20).')); if (!validMobile(d.parentPhone || '')) err('parentPhone', 'સાચો ૧૦ અંકનો નંબર.');
+  ['name', 'fatherName', 'surname'].forEach(k => { if (!String(d[k] || '').trim()) err(k, L('જરૂરી.', 'Required.')); }); if (!d.dob) err('dob', L('જરૂરી.', 'Required.')); else if (!childDobOK(d.dob)) err('dob', L('જન્મ તારીખ તપાસો (ઉંમર ૩ થી ૨૦ વર્ષ).', 'Check the date of birth (age 3 to 20).')); if (!validMobile(d.parentPhone || '')) err('parentPhone', L('સાચો ૧૦ અંકનો નંબર.', 'Enter a valid 10-digit number.'));
   const ad = toAscii(d.aadhaar || '').replace(/\D/g, ''); if (ad && ad.length !== 12) err('aadhaar', '૧૨ અંક લખો (અથવા ખાલી રાખો).');
   if (bad) { form.querySelector(`[name="${bad}"]`).focus(); return; }
   const sec = S.sections.find(s => s.id === d.sectionId); const gr = S.meta.counters.gr + 1; const roll = Math.max(0, ...allRoster(sec.id).map(s => s.roll)) + 1;
@@ -324,7 +324,7 @@ VIEWS['clerk/concessions'] = {
 };
 CHG.concType = el => { const t = S.settings.concessionTypes.find(x => x.key === el.value); const f = feeFor(5); $('#cc-a').value = gu(t.kind === 'pct' ? Math.round(f.tuition * t.value / 100) : 1000); };
 FORMS.conc = (form, d) => {
-  clearErrs(form); const rawAmt = toAscii(d.amount || '').replace(/[\s,₹]/g, ''); const amt = /^\d+$/.test(rawAmt) ? +rawAmt : 0; if (!amt || amt > feeFor(5).tuition) { fieldErr(form, 'amount', 'યોગ્ય રકમ (શિક્ષણ ફી સુધી).'); return; } if (!String(d.reason || '').trim()) { fieldErr(form, 'reason', 'કારણ લખો.'); form.reason.focus(); return; }
+  clearErrs(form); const rawAmt = toAscii(d.amount || '').replace(/[\s,₹]/g, ''); const amt = /^\d+$/.test(rawAmt) ? +rawAmt : 0; if (!amt || amt > feeFor(5).tuition) { fieldErr(form, 'amount', 'યોગ્ય રકમ (શિક્ષણ ફી સુધી).'); return; } if (!String(d.reason || '').trim()) { fieldErr(form, 'reason', L('કારણ લખો.', 'Enter a reason.')); form.reason.focus(); return; }
   const id = 'CN-' + pad(S.meta.counters.conc + 1, 4); const s = stu(d.sid);
   if (commit(() => { S.meta.counters.conc++; S.concessions.push({ id, studentId: d.sid, type: d.type, amount: amt, reason: d.reason.trim().slice(0, 200), status: 'pending', by: 'C01', at: nowISO(), decidedAt: null, note: '' }); notify('principal', 'concession', id, `ફી રાહત મંજૂરી માટે: ${shortName(s)} ${money(amt)}`, '#/principal/approvals'); log('concession.apply', `ફી રાહત અરજી — ${shortName(s)} ${money(amt)}`, id); })) toast('આચાર્યને મંજૂરી માટે મોકલી', 'ok');
 };

@@ -256,7 +256,7 @@ FORMS.enquiry = (form, d) => {
   clearErrs(form); const b1 = enqStep1Errors(form); if (b1) { enqShow(1); form.querySelector(`[name="${b1}"]`).focus(); return; }
   let bad = null; const err = (n, m) => { fieldErr(form, n, m); bad = bad || n; };
   if (!String(d.parentName || '').trim()) err('parentName', 'વાલીનું નામ લખો.');
-  if (!validMobile(d.mobile || '')) err('mobile', 'સાચો ૧૦ અંકનો મોબાઇલ નંબર લખો (૬–૯ થી શરૂ).');
+  if (!validMobile(d.mobile || '')) err('mobile', L('સાચો ૧૦ અંકનો મોબાઇલ નંબર લખો.', 'Enter a valid 10-digit mobile number.'));
   if (!String(d.village || '').trim()) err('village', 'ગામ / વિસ્તાર લખો.');
   if (!d.consent) err('consent', 'આગળ વધવા સંમતિ જરૂરી છે.');
   if (bad) { const el = form.querySelector(`[name="${bad}"]`); el && el.focus(); return; }
@@ -358,10 +358,10 @@ VIEWS.careers = {
 ACT.jobPick = el => { UI.jobVac = el.dataset.v; const s = $('#jb-v'); if (s) { s.value = el.dataset.v; $('#jobform').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); $('#jb-n').focus({ preventScroll: true }); } };
 FORMS.job = (form, d) => {
   clearErrs(form); let bad = null; const err = (n, m) => { fieldErr(form, n, m); bad = bad || n; };
-  ['name', 'qualification', 'subject', 'resume'].forEach(k => { if (!String(d[k] || '').trim()) err(k, 'આ માહિતી જરૂરી છે.'); });
+  ['name', 'qualification', 'subject', 'resume'].forEach(k => { if (!String(d[k] || '').trim()) err(k, L('આ માહિતી જરૂરી છે.', 'This is required.')); });
   if (!d.tet) err('tet', 'પસંદ કરો.');
-  const ex = toAscii(d.exp || '').trim(); if (!/^\d{1,2}$/.test(ex)) err('exp', 'અનુભવ વર્ષમાં લખો (૦ ચાલશે).');
-  if (!validMobile(d.mobile || '')) err('mobile', 'સાચો ૧૦ અંકનો મોબાઇલ નંબર લખો.');
+  const ex = toAscii(d.exp || '').trim(); if (!/^\d{1,2}$/.test(ex)) err('exp', L('અનુભવ વર્ષમાં લખો (૦ ચાલશે).', 'Enter years of experience (0 is fine).'));
+  if (!validMobile(d.mobile || '')) err('mobile', L('સાચો ૧૦ અંકનો મોબાઇલ નંબર લખો.', 'Enter a valid 10-digit mobile number.'));
   if (bad) { form.querySelector(`[name="${bad}"]`).focus(); return; }
   if (S.applications.some(a => a.vacancyId === d.vacancyId && normMobile(a.mobile) === normMobile(d.mobile) && a.status !== 'rejected')) { fieldErr(form, 'mobile', L('આ જગ્યા માટે આ મોબાઇલથી અરજી મળી ગઈ છે.', 'An application for this post from this mobile is already received.')); form.querySelector('[name=mobile]').focus(); return; }
   const jno = S.meta.counters.job + 1; const id = 'ANV-JOB-' + pad(jno, 4);
