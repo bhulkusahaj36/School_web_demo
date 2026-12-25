@@ -39,6 +39,10 @@ function todayTasks() {
   if (nn.length) add('bell', L('વાંચવાની સૂચના', 'Notices to read') + ' · ' + gu(nn.length), esc(nn[0].title), 'teacher/notices', L('વાંચો', 'Read'));
   return out;
 }
+function taskCard(tasks, more = '') {
+  const wait = tasks.filter(t => t.k !== 'ok').length;
+  return `<section class="card" data-testid="today-tasks"><div class="card-h"><h2>${L('કરવાનાં કામ', 'To do')}</h2><span class="chip ${wait ? 'warn' : 'ok'}">${gu(wait)}</span></div>${tasks.length ? `<ul class="list tday">${tasks.map(t => `<li>${icon(t.k === 'ok' ? 'check' : t.ic)}<div class="grow"><b>${t.t}</b><div class="small ${t.k === 'late' ? 'late' : 'muted'}">${t.s}</div></div><a class="btn sm ${t.k === 'pri' ? 'pri' : ''}" href="#/${t.href}" aria-label="${t.act}: ${t.t}">${t.act}</a></li>`).join('')}</ul>` : ''}${wait ? '' : `<p class="muted mb0">${L('હમણાં કંઈ બાકી નથી.', 'Nothing is waiting for you.')}</p>`}${more}</section>`;
+}
 const nowPeriod = rows => { const h = hmNow(), i = rows.findIndex(r => r.end > h); return i < 0 ? null : { i, on: rows[i].start <= h }; };
 function periodRow(r, i, np, d) {
   const e = r.sec && diaGet(d, r);
@@ -50,11 +54,11 @@ VIEWS['teacher/today'] = {
   title: 'આજે', en: 'Today',
   render() {
     const T = today(), open = isSchoolDay(T), d = open ? T : nextSchoolDay(T), rows = dayPeriods(ME.teacher, d), np = open ? nowPeriod(rows) : null;
-    const tasks = todayTasks(), wait = tasks.filter(t => t.k !== 'ok').length, sat = satState(ME.teacher), off = open && sat && sat.status === 'L';
+    const tasks = todayTasks(), sat = satState(ME.teacher), off = open && sat && sat.status === 'L';
     const at = np ? rows[np.i] : {}, left = np ? rows.slice(np.i).filter(r => r.sec && !r.cover).length : 0;
     const sub = !open ? esc(dayKind(T).t) : off ? L('આજે આપની મંજૂર રજા છે.', 'You are on approved leave today.') : left ? `${at.sec ? `<b>${np.on ? L('હમણાં', 'Now') : L('હવે પછી', 'Next')}: ${secLabel(at.sec)} · ${esc(subL(at.subject))}</b> · ` : ''}${L(`હજી ${gu(left)} તાસ બાકી`, `${left} ${left === 1 ? 'period' : 'periods'} left today`)}` : L('આજના તાસ પૂરા.', 'No more periods today.');
     return pageHead(fmtLong(T), L('આજે', 'Today'), sub) + (open ? checkinBar() : '') +
-      `<div class="g2 mt" style="align-items:start"><section class="card" data-testid="today-tasks"><div class="card-h"><h2>${L('કરવાનાં કામ', 'To do')}</h2><span class="chip ${wait ? 'warn' : 'ok'}">${gu(wait)}</span></div>${tasks.length ? `<ul class="list tday">${tasks.map(t => `<li>${icon(t.k === 'ok' ? 'check' : t.ic)}<div class="grow"><b>${t.t}</b><div class="small ${t.k === 'late' ? 'late' : 'muted'}">${t.s}</div></div><a class="btn sm ${t.k === 'pri' ? 'pri' : ''}" href="#/${t.href}" aria-label="${t.act}: ${t.t}">${t.act}</a></li>`).join('')}</ul>` : ''}${wait ? '' : `<p class="muted mb0">${L('હમણાં કંઈ બાકી નથી.', 'Nothing is waiting for you.')}</p>`}</section>
+      `<div class="g2 mt" style="align-items:start">${taskCard(tasks)}
       <section class="card" data-testid="today-periods"><div class="card-h"><h2>${open ? L('આજના તાસ', 'Periods today') : L('હવે પછીનો શાળા દિવસ', 'Next school day') + ' · ' + fmtDate(d)}</h2><span class="row small"><a href="#/teacher/diary?d=${d}">${L('ડાયરી', 'Diary')}</a><a href="#/teacher/timetable">${L('અઠવાડિયું', 'Full week')}</a></span></div>${off ? `<p class="note">${L('રજા મંજૂર છે; તાસની વ્યવસ્થા આચાર્ય કરે છે.', 'Your leave is approved; the principal arranges cover.')}</p>` : ''}<ul class="list tday">${rows.map((r, i) => periodRow(r, i, np, d)).join('')}</ul></section></div>`;
   },
   /* move "now" and "next" on while the page stays open */
