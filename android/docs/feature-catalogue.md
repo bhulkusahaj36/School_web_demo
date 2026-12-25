@@ -2,8 +2,8 @@
 
 **Purpose:** A plain-language guide to what the Android app does today, who benefits and what is coming next.  
 **Last reviewed:** 25 December 2026  
-**Delivered APK:** v0.8.4 (debug demonstration build).  
-**Reviewed source:** [main at 27643fa](https://github.com/bhulkusahaj36/School_web_demo/commit/27643fa), including PRs #23, #24, #27, #29, #32 to #35, #37 to #46 and #48.
+**Delivered APK:** v0.9.0 (demonstration build).  
+**Reviewed source:** [main at ed3a7c3](https://github.com/bhulkusahaj36/School_web_demo/commit/ed3a7c3), including PRs #23, #24, #27, #29, #32 to #35, #37 to #46, #48 and #50.
 
 ## 1. What is Bhulku?
 
@@ -15,8 +15,8 @@ Bhulku brings everyday school work into one Android app. A teacher records atten
 
 | Status | Meaning |
 |---|---|
-| Available | Present in the delivered v0.8.4 APK. |
-| Merged, next build | Approved in the source code after v0.8.4 delivery; not yet included in a newly delivered APK. |
+| Available | Present in the delivered v0.9.0 APK. |
+| Merged, next build | Approved in the source code after v0.9.0 delivery; not yet included in a newly delivered APK. |
 | Awaiting approval | Implemented in a separate pull request; not in the approved main source. |
 | Planned | Proposed work, not an existing app feature. |
 | Demo only | A feature can be tried with fictional records, but does not connect to real services. |
@@ -37,7 +37,7 @@ Bhulku brings everyday school work into one Android app. A teacher records atten
 
 ## 3. Features by stakeholder
 
-All features in these six tables are **available** in the v0.8.4 demo unless a different status is shown. Benefits describe the intended value, not measured time or cost savings.
+All features in these six tables are **available** in the v0.9.0 demo unless a different status is shown. Benefits describe the intended value, not measured time or cost savings.
 
 ### Parent — understand my child's school day
 
@@ -82,7 +82,7 @@ All features in these six tables are **available** in the v0.8.4 demo unless a d
 | Explicit unmarked attendance and bulk confirmation | Start unmarked instead of assuming presence; confirm remaining present marks and block incomplete submission (PR #23). |
 | Preserve draft while approving leave | Keep other learners' marks, update affected learner, require review again and make failed decisions retryable (PR #24). |
 
-Teacher workflows cover Class 5A and, from v0.8.0, Class 5B with 26 fictional learners and separate attendance, drafts, homework, marks and leave. Other classes still have totals only. The demo student and parent belong to 5A, so 5B has no linked family view. Teacher choice is a demo feature, not a login. Full historical correction requests are not available. The diary starts empty and has no ready-made syllabus or whole-year plan. In v0.8.4 the principal cannot see it; the principal tools change below adds a read-only view.
+Teacher workflows cover Class 5A and, from v0.8.0, Class 5B with 26 fictional learners and separate attendance, drafts, homework, marks and leave. Other classes still have totals only. The demo student and parent belong to 5A, so 5B has no linked family view. Teacher choice is a demo feature, not a login. Full historical correction requests are not available. The diary starts empty and has no ready-made syllabus or whole-year plan. From v0.9.0 the principal can read it, except private notes.
 
 ### Principal — oversee school operations
 
@@ -97,9 +97,9 @@ Teacher workflows cover Class 5A and, from v0.8.0, Class 5B with 26 fictional le
 | Staff management | Review staff information, attendance, leave and substitutions. |
 | Finance forecast | Review illustrative financial forecasts, not live bank or accounting data. |
 | SMS and audit logs | Review simulated message records and locally logged actions. |
-| To-do list (awaiting approval) | The home page starts with everything waiting for a decision, counted from the saved records: substitutes to arrange, class attendance to record, staff leave, marks to review, admissions, fee relief, recruitment, privacy requests and overdue checklist items. Late work comes first and each row opens the page where it is done. |
-| Teaching diary view (awaiting approval) | See, read-only, how many periods each demo teacher marked as taught or carried forward this month, and open any day. Teachers' private notes are never shown on the principal's screens. |
-| Inspection readiness (awaiting approval) | A six-item checklist with a responsible role, due date, status and a note of what was checked. It is the principal's own record, not an official certificate, and holds no documents. |
+| To-do list | The home page starts with everything waiting for a decision, counted from the saved records: substitutes to arrange, class attendance to record, staff leave, marks to review, admissions, fee relief, recruitment, privacy requests and overdue checklist items. Late work comes first and each row opens the page where it is done. |
+| Teaching diary view | See, read-only, how many periods each demo teacher marked as taught or carried forward this month, and open any day. Teachers' private notes are never shown on the principal's screens. |
+| Inspection readiness | A six-item checklist with a responsible role, due date, status and a note of what was checked. It is the principal's own record, not an official certificate, and holds no documents. |
 
 ### Trustee — understand financial and governance performance
 
@@ -146,7 +146,8 @@ All of these examples are on-device demonstrations, not communication between in
 
 | Release / change | Stakeholder-visible update | Delivery status |
 |---|---|---|
-| [PR #50: principal tools](https://github.com/bhulkusahaj36/School_web_demo/pull/50) (25 December 2026) | Adds the to-do list, teaching diary view and inspection readiness checklist described in the principal table. The to-do list replaces the shorter approvals list on the principal's home page. Teachers are told in their diary that the principal can see it, except private notes. The “Fees today” tile no longer links to the page it is on. To make room, similar dictionary entries are stored next to each other; no translation changed. | Awaiting approval; not in a delivered APK. Demo data only. Roles are demo choices, not secure logins, so private notes are hidden on screen but not encrypted on the device. |
+| v0.9.0 (25 December 2026) | Delivers the principal tools change below. The app gets its permanent ID, `in.bhulku.app`. **Phones treat it as a new app:** it installs beside the old Bhulku, starts with fresh demo data, and the old one can be deleted. The project can now build a signed APK with a key that only the owner holds. | Demonstration APK. Not on Google Play. Not yet accepted on a physical phone. |
+| [PR #50: principal tools](https://github.com/bhulkusahaj36/School_web_demo/pull/50) (25 December 2026) | Adds the to-do list, teaching diary view and inspection readiness checklist described in the principal table. The to-do list replaces the shorter approvals list on the principal's home page. Teachers are told in their diary that the principal can see it, except private notes. The “Fees today” tile no longer links to the page it is on. To make room, similar dictionary entries are stored next to each other; no translation changed. | Director approved and merged; included in v0.9.0. Demo data only. Roles are demo choices, not secure logins, so private notes are hidden on screen but not encrypted on the device. |
 | v0.8.4 (25 December 2026) | Replaces Android's plain pop-ups with app-styled pickers for every drop-down, date and time field: a list with search when it is long, a calendar that marks school holidays and jumps by month or year, and a clock. Dates in fields read day/month/year on every phone. Also shows the app version in small text at the bottom of Settings (gear button), taken from the APK's own version number. The website keeps the browser's own pickers. | Debug demonstration APK. Not yet accepted on a physical phone. |
 | v0.8.3 (25 December 2026) | Delivers the teaching diary change below. | Debug demonstration APK. Not yet accepted on a physical phone. |
 | [PR #46: teaching diary](https://github.com/bhulkusahaj36/School_web_demo/pull/46) (25 December 2026) | Adds the teaching diary described in the teacher table, with the lesson topic shown on Today. Student and parent home pages now fit a 320 px screen with very large text, icons and labels keep their spacing on Android System WebView 80 to 83, and the bottom "Homework" label stays on one line. To make room, translations used once are stored beside their text and redundant dictionary entries are removed; the wording was compared before and after. | Director approved and merged; included in v0.8.3. Demo data only; kept on the device. |

@@ -1,0 +1,61 @@
+name: Signed release APK
+# Started by hand from the Actions tab, on main only. It builds and signs the APK
+# with the owner's key; it does not publish anything. Setup: android/docs/release-signing.md
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Build and verify signed APK
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+      - name: Verify Gradle wrapper
+        run: echo '81a82aaea5abcc8ff68b3dfcb58b3c3c429378efd98e7433460610fecd7ae45f  android/gradle/wrapper/gradle-wrapper.jar' | sha256sum -c -
+      - name: Lint and tests, without the key
+        working-directory: android
+        run: ./gradlew --no-daemon :app:lintRelease :app:testReleaseUnitTest
+      - name: Build with the owner's key
+        env:
+          KEY_BASE64: ${{ secrets.BHULKU_KEYSTORE_BASE64 }}
+          BHULKU_STORE_PASSWORD: ${{ secrets.BHULKU_STORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$KEY_BASE64" || -z "$BHULKU_STORE_PASSWORD" ]]; then
+            echo '::error::Add the BHULKU_KEYSTORE_BASE64 and BHULKU_STORE_PASSWORD secrets first. See android/docs/release-signing.md'
+            exit 1
+          fi
+          export BHULKU_KEYSTORE="$RUNNER_TEMP/bhulku-release.jks"
+          trap 'rm -f "$BHULKU_KEYSTORE"' EXIT
+          (umask 077; base64 --decode <<< "$KEY_BASE64" > "$BHULKU_KEYSTORE")
+          unset KEY_BASE64
+          cd android
+          ./gradlew --no-daemon --no-configuration-cache :app:assembleRelease
+      - name: Validate signature, contents and permissions
+        run: |
+          bash android/tools/validate_apk.sh release apk-out
+          {
+            echo '### Signed APK'
+            cat apk-out/SHA256SUMS.txt
+            "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs apk-out/Bhulku-*.apk | grep 'certificate SHA-256'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: Bhulku-signed
+          path: apk-out/
+          if-no-files-found: error
+          retention-days: 14

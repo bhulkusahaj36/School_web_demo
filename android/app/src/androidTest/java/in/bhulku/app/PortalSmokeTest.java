@@ -1,4 +1,4 @@
-package com.anandvan.schooldemo;
+package in.bhulku.app;
 
 import android.Manifest;
 import android.content.pm.PackageInfo;

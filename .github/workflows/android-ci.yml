@@ -95,47 +95,7 @@ jobs:
         run: |
           find android/app/build -name 'lint-results-debug.txt' -exec cat {} \;
       - name: Validate APK signature, contents and permissions
-        run: |
-          set -euxo pipefail
-          apk=android/app/build/outputs/apk/debug/app-debug.apk
-          test -s "$apk"
-          unzip -t "$apk"
-          sdk="$ANDROID_HOME/build-tools/36.0.0"
-          "$sdk/apksigner" verify --verbose "$apk"
-          "$sdk/aapt" dump badging "$apk" | tee /tmp/bhulku-badging.txt
-          grep -Fx "application-label:'Bhulku'" /tmp/bhulku-badging.txt
-          grep -F "name='com.anandvan.schooldemo'" /tmp/bhulku-badging.txt | grep -F "versionName='0.8.4'"
-          "$sdk/aapt" dump permissions "$apk" | tee /tmp/permissions.txt
-          # AndroidX may declare its own package-scoped signature permission.
-          # Reject all other permissions, including INTERNET and device access.
-          if grep 'uses-permission' /tmp/permissions.txt | grep -v 'com.anandvan.schooldemo.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'; then
-            echo "Unexpected permission in APK" >&2
-            exit 1
-          fi
-          unzip -p "$apk" assets/index.html | cmp - android/app/build/generated/portalAssets/index.html
-          unzip -p "$apk" assets/profile.css | cmp - android/app/build/generated/portalAssets/profile.css
-          test -s android/app/build/generated/portalAssets/profile.css
-          test "$(wc -c < android/app/build/generated/portalAssets/profile.css)" -le 50000
-          unzip -p "$apk" assets/fonts/NotoSansGujarati.woff2 | cmp - android/web/fonts/NotoSansGujarati.woff2
-          unzip -p "$apk" assets/fonts/OFL.txt | cmp - android/web/fonts/OFL.txt
-          unzip -p "$apk" assets/art/school-welcome.webp | cmp - android/web/art/school-welcome.webp
-          unzip -p "$apk" assets/art/campus-roles.webp | cmp - android/web/art/campus-roles.webp
-          unzip -p "$apk" assets/art/campus-scenes.webp | cmp - android/web/art/campus-scenes.webp
-          test "$(wc -c < android/web/art/school-welcome.webp)" -le 85000
-          test "$(wc -c < android/web/art/campus-roles.webp)" -le 100000
-          test "$(wc -c < android/web/art/campus-scenes.webp)" -le 100000
-          test "$(cat android/web/art/school-welcome.webp android/web/art/campus-roles.webp android/web/art/campus-scenes.webp | wc -c)" -le 250000
-          # Exact package manifest: reject extra assets (including the TTF) and
-          # missing or duplicate entries, rather than silently bundling them.
-          unzip -Z1 "$apk" | LC_ALL=C sort | sed -n '/^assets\//p' > /tmp/portal-apk-assets.txt
-          printf '%s\n' assets/art/campus-roles.webp assets/art/campus-scenes.webp assets/art/school-welcome.webp assets/fonts/NotoSansGujarati.woff2 assets/fonts/OFL.txt assets/index.html assets/profile.css | LC_ALL=C sort > /tmp/portal-expected-assets.txt
-          diff -u /tmp/portal-expected-assets.txt /tmp/portal-apk-assets.txt
-          test "$(wc -c < android/web/fonts/NotoSansGujarati.woff2)" -le 300000
-          test "$(wc -c < android/app/build/generated/portalAssets/index.html)" -le 1000000
-          test "$(wc -c < "$apk")" -le 5242880
-          mkdir -p apk-out
-          cp "$apk" apk-out/Bhulku-debug.apk
-          (cd apk-out && sha256sum Bhulku-debug.apk > SHA256SUMS.txt)
+        run: bash android/tools/validate_apk.sh debug apk-out
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: Bhulku-debug
