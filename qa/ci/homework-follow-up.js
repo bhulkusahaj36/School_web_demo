@@ -114,7 +114,10 @@ for (const lang of ['gu', 'en']) T('HW-15-' + lang, `No overflow or missing tran
   await t.ev(v => ACT.lang({ dataset: { v } }), lang); const over = () => t.ev(() => Math.max(document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll('#main form *,#main [data-testid=hw-follow] *')].map(e => Math.round(e.getBoundingClientRect().right - innerWidth))));
   await t.follow(); await t.ev(id => commit(() => { S.homework.find(h => h.id === id).rev = { S507: { s: 'redo', note: 'Write it neatly' } }; S.homework.find(h => h.id === id).done.S507 = nowISO(); }), t.id);
   for (const h of ['teacher/homework', 'teacher/homework?h=' + t.id, 'student/homework', 'parent/homework']) {
-    await t.go(h.split('/')[0], h); for (const z of ['', '200%']) for (const w of z ? [320, 390] : [320, 360, 768, 1440]) { await t.p.setViewportSize({ width: w, height: 844 }); await t.ev(z => { document.documentElement.style.fontSize = z; }, z); assert.ok(await over() <= 0, `${h} ${w} ${z}`); } await t.ev(() => { document.documentElement.style.fontSize = ''; });
+    await t.go(h.split('/')[0], h); for (const z of ['', '200%']) for (const w of z ? [320, 390] : [320, 360, 768, 1440]) { await t.p.setViewportSize({ width: w, height: 844 }); await t.ev(z => { document.documentElement.style.fontSize = z; }, z); assert.ok(await over() <= 0, `${h} ${w} ${z}`); }
+    /* phones and computers fall back to wider letters than the bundled font */
+    await t.p.setViewportSize({ width: 320, height: 844 }); await t.ev(() => { const s = document.createElement('style'); s.id = 'wide'; s.textContent = '*{font-family:"DejaVu Sans",Verdana,sans-serif!important}'; document.head.append(s); }); assert.ok(await over() <= 0, `${h} wide letters`); await t.ev(() => document.querySelector('#wide').remove());
+    await t.ev(() => { document.documentElement.style.fontSize = ''; });
     if (lang === 'en') for (const k of h.includes('?') ? ['done', 'left', 'redo', 'ok'] : ['']) { if (k) await t.tab(k); assert.deepEqual(await t.ev(() => { const n = new Set(allRoster('5A').flatMap(s => fullName(s).split(' '))); return document.querySelector('#main').innerText.match(/[\u0a80-\u0aff]+/g)?.filter(x => !n.has(x)) || []; }), [], h + k); }
   }
 });

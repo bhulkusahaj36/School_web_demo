@@ -250,7 +250,7 @@ main{padding:18px var(--gutter) 110px;min-width:0}
 [data-saver=on] .tile svg{display:none}[data-saver=on] .tile span{padding:28px 12px;min-height:96px;display:flex;align-items:center;justify-content:center;text-align:center;background:var(--paper-2)}
 [data-saver=on] .draw .d{animation:none!important;stroke-dashoffset:0!important}
 [data-saver=on] body *:not(#toasts):not(.toast):not(.toast *),[data-saver=on] body *::before,[data-saver=on] body *::after{transition-duration:0s!important;animation-duration:0s!important;animation-delay:0s!important}
-.saverbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:var(--fs-s)}
+.saverbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:var(--fs-s)}.saverbar .chip{white-space:normal}
 .hform .fgrid{grid-template-columns:minmax(0,1fr)}.hform input,.au-grid input,.au-grid select{min-width:0;width:100%;box-sizing:border-box}
 @media (max-width:440px){.fgrid.au-grid>.f:nth-child(-n+2){grid-column:1/-1}}
 .chip.soft{background:var(--paper-2,#F3ECDD);color:var(--ink-2);border-color:var(--rule)}
@@ -536,7 +536,7 @@ input[type=checkbox],input[type=radio]{width:24px;height:24px;flex:none}
 /* footer */
 footer.ft{border-top:1px solid var(--rule);margin-top:30px;padding:22px var(--gutter) 110px;background:linear-gradient(var(--paper-2),var(--paper));font-size:var(--fs-s);color:var(--ink-2)}
 @media (min-width:900px){footer.ft{padding-bottom:28px}}
-footer .in{max-width:1320px;margin:0 auto;display:grid;gap:10px}
+footer .in{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .storage-warn{background:var(--kumkum-wash);color:#7A1A1F;text-align:center;font-size:var(--fs-xs);padding:4px 10px}
 
 /* reveal */
