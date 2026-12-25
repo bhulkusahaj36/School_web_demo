@@ -60,7 +60,7 @@ const X = n => `<img src=x onerror="window.__xss=(window.__xss||[]).concat('${n}
     check(A, 'Leave: > 15 days rejected', await page.locator('#lv-t[aria-invalid="true"]').count() === 1);
     await page.fill('#lv-f', ''); await page.fill('#lv-t', ''); await click(page, 'form[data-form="leave"] [type="submit"]');
     check(A, 'Leave: empty dates rejected', await page.locator('[aria-invalid="true"]').count() >= 1);
-    check(A, 'No leave stored after invalid submits', (await st(page)).leaves.length === 3, (await st(page)).leaves.length);
+    check(A, 'No leave stored after invalid submits', (await st(page)).leaves.filter(l => l.id.startsWith('LV-')).length === 3, (await st(page)).leaves.length);
     // homework empty
     await L.nav(page, 'teacher', 'teacher/homework');
     await click(page, 'form[data-form="hw"] [type="submit"]');

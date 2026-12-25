@@ -56,7 +56,6 @@ let CALCTX = null;
 const schoolDaysBetween = (a, b) => { let n = 0, x = a; while (x <= b) { if (isSchoolDay(x)) n++; x = addDays(x, 1); } return n; };
 const schoolDayList = (a, b) => { const o = []; let x = a; while (x <= b) { if (isSchoolDay(x)) o.push(x); x = addDays(x, 1); } return o; };
 const prevSchoolDay = d => { let x = d; do { x = addDays(x, -1); } while (!isSchoolDay(x)); return x; };
-const periodsFor = (d, D = S) => dayKeyOf(d) === 'sat' ? D.periods.sat : D.periods.wk;
 
 /* ---------- v1.2 seed (adds keys only; never overwrites) ---------- */
 (() => {
@@ -95,7 +94,7 @@ function seedV12(d) {
       }
     }
     if (!d.payrollSettings) d.payrollSettings = { attendance: { lateAfter: { wk: '10:40', sat: '07:40' }, earlyBefore: { wk: '16:45', sat: '11:15' }, cutoff: { wk: '10:45', sat: '07:45' } } };
-    seedStaffV12(d);
+    seedStaffV12(d); seedClass5B(d);
   } finally { CALCTX = null; }
 }
 

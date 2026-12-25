@@ -109,7 +109,7 @@ async function tourEnter(i, opts) {
   opts = opts || {}; i = clamp(i, 0, TOUR.length - 1); const st = TOUR[i];
   SES.tour = Object.assign({}, SES.tour, { active: true, step: i }); rippleClearStep();
   if (typeof LOCK !== 'undefined') { LOCK.warnLeft = 0; LOCK.last = Date.now(); LOCK.staffAt = Date.now(); } RESUME = false;
-  if (SES.role !== st.role) SES.role = st.role; saveSession(); closeDlg(); clearPrint();
+  if (SES.role !== st.role) SES.role = st.role; SES.tid = 'T05'; SES.tsec = ''; saveSession(); closeDlg(); clearPrint();
   S.demo.tourEvents.push({ at: nowISO(), k: 'step', i }); if (S.demo.tourEvents.length > 200) S.demo.tourEvents.splice(0, 100); save();
   await tourNav(st.route); tourRail(true);
 }
@@ -126,7 +126,7 @@ function tourSnapDrop() { try { localStorage.removeItem(TOUR_SNAP); } catch (e) 
 function tourRestore() {
   let snap = null; try { snap = localStorage.getItem(TOUR_SNAP); } catch (e) { }
   if (!snap) return false; const live = S;
-  try { S = keepPrivacy(JSON.parse(snap), live); delete S.attendanceDraft; migrateAttendance(S); if (!save()) throw Error(); } catch (e) { S = live; return false; }
+  try { S = keepPrivacy(JSON.parse(snap), live); delete S.attendanceDraft; delete S.attendanceDraft5B; migrateAttendance(S); if (!save()) throw Error(); } catch (e) { S = live; return false; }
   UI.att = null; UI.attDraftSaved=true; UI.certDraft = null; presentInvalidate(); kpiPrime(true); return true;
 }
 async function tourRedo() {
@@ -149,7 +149,6 @@ ACT.tourPrev = () => { if (TOUR_BUSY || SES.tour.step <= 0) return; tourEnter(SE
 ACT.tourDo = () => tourDo();
 ACT.tourRedo = () => tourRedo();
 ACT.tourClose = () => tourClose();
-ACT.tourResume = () => tourEnter(SES.tour.step || 0);
 ACT.tourRestore = () => { if(attHasDraft()){toast(L('પહેલાં હાજરી ડ્રાફ્ટ પૂરો કરો અથવા કાઢો.','Finish or discard the attendance draft first.'),'bad');return;} if (tourRestore()) { SES.tour = { active: false, step: 0, startedAt: null }; saveSession(); rerender(); toast('પ્રવાસની શરૂઆતની સ્થિતિ પાછી આવી', 'ok'); } };
 ACT.tourFresh = () => confirmDlg('બધું શરૂઆતથી?', 'ડેમો ડેટા, શાળાનું નામ (પૂર્વદર્શન) અને પ્રવાસ — બધું મૂળ સ્થિતિમાં.', 'હા, શરૂઆતથી', () => {
   S = seed(); save(); tourSnapDrop(); saveBrand(null); UI.brand = null; UI.att = null; UI.attDraftSaved=true; setPresent(false);

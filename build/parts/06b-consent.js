@@ -50,7 +50,7 @@ ACT.cWithdrawAll = () => {
 ACT.cWithdrawGo = () => { const s = hetvi(); const c = consentOf(s.id); closeDlg(); if (commit(() => CONSENT_KEYS.filter(k => c.items[k].granted).forEach(k => setConsent(s.id, k, false)))) toast('બધી વૈકલ્પિક મંજૂરી પાછી ખેંચી', 'ok'); };
 FORMS.health = (form, d) => {
   const sid = hetvi().id; if (!consentOn(sid, 'health')) return;
-  if (!commit(() => { if (!S.health) S.health = {}; S.health[sid] = { allergy: String(d.allergy || '').trim().slice(0, 60), medicine: String(d.medicine || '').trim().slice(0, 60), note: String(d.note || '').trim().slice(0, 120), updatedAt: nowISO(), by: 'P507', ackBy: null }; audit('edit', 'health', sid, { fields: ['allergy', 'medicine', 'note'] }); notify('teacher', 'health', sid, `${stu(sid).name}ની આરોગ્ય નોંધ બદલાઈ — જુઓ`, '#/teacher'); })) return;
+  if (!commit(() => { if (!S.health) S.health = {}; S.health[sid] = { allergy: String(d.allergy || '').trim().slice(0, 60), medicine: String(d.medicine || '').trim().slice(0, 60), note: String(d.note || '').trim().slice(0, 120), updatedAt: nowISO(), by: 'P507', ackBy: null }; audit('edit', 'health', sid, { fields: ['allergy', 'medicine', 'note'] }); notify('teacher', 'health', sid, `${stu(sid).name}ની આરોગ્ય નોંધ બદલાઈ — જુઓ`, '#/teacher', undefined, ctOf(stu(sid).sectionId)); })) return;
   toast('આરોગ્ય નોંધ સચવાઈ — વર્ગશિક્ષકને "નવું" તરીકે દેખાશે', 'ok');
 };
 /* teacher roll chip (D7: "નવું" until the teacher taps "જોયું") */
