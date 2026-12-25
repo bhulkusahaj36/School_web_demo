@@ -903,9 +903,13 @@ html[data-android-portal] input[data-show]::before { content: attr(data-show); f
 html[data-android-portal] input.pk-empty::before { color: var(--ink-2); }
 html[data-android-portal] input[data-show]::-webkit-date-and-time-value { display: none; }
 html[data-android-portal] input[data-show]::-webkit-datetime-edit { display: none; }
+/* Before version 86, WebView placed dialogs on the page itself, so they moved with it. */
+html[data-android-portal] dialog { position: fixed; top: 0; right: 0; bottom: 0; left: 0; height: -webkit-fit-content; height: fit-content; }
 html[data-android-portal] #app-pick { background: var(--app-elevated); border: 1px solid var(--app-outline); }
 @media (min-width: 600px) { html[data-android-portal] #app-pick { width: 440px; } }
 #app-pick .dlg-h, #app-pick .dlg-f { background: var(--app-elevated); border-color: var(--app-outline); }
+#app-pick .dlg-f { grid-gap: 0; gap: 0; }
+#app-pick .dlg-f .btn { margin: 0 0 0 10px; }
 #app-pick .dlg-h h2 { min-width: 0; overflow-wrap: anywhere; }
 #app-pick .dlg-b { padding: 12px 14px 18px; }
 #app-pick .dlg-b button { font: inherit; color: var(--ink); cursor: pointer; }
