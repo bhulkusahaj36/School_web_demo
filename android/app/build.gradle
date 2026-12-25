@@ -9,6 +9,7 @@ def generatedPortal = layout.buildDirectory.dir('generated/portalAssets')
 def preparePortal = tasks.register('preparePortal', Exec) {
     inputs.file(portalSource)
     inputs.file(generator)
+    inputs.file(buildFile)
     inputs.dir(profileDir)
     outputs.dir(generatedPortal)
     workingDir(rootProject.projectDir)
@@ -24,8 +25,8 @@ android {
         applicationId 'com.anandvan.schooldemo'
         minSdk 26
         targetSdk 36
-        versionCode 14
-        versionName '0.8.2'
+        versionCode 16
+        versionName '0.8.4'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
     sourceSets {

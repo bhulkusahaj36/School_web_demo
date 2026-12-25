@@ -30,7 +30,9 @@ jobs:
           python3 android/qa/prepare-portal-test.py
           python3 android/tools/prepare_portal.py --source index.html --out /tmp/android-portal
           node --check android/web/profile.js
+          node --check android/web/picker.js
           node --check android/qa/profile-smoke.cjs
+          node --check android/qa/picker-smoke.cjs
           node --check android/qa/website-smoke.cjs
           git diff --exit-code -- index.html build/parts
       - name: Install browser
@@ -57,6 +59,9 @@ jobs:
         env:
           SCHOOL_SMOKE_SCREENSHOTS: qa-results/android
         run: node android/qa/profile-smoke.cjs /tmp/android-portal/index.html
+      - name: App drop-down, date and time pickers
+        if: ${{ !cancelled() }}
+        run: node android/qa/picker-smoke.cjs /tmp/android-portal/index.html
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
@@ -99,7 +104,7 @@ jobs:
           "$sdk/apksigner" verify --verbose "$apk"
           "$sdk/aapt" dump badging "$apk" | tee /tmp/bhulku-badging.txt
           grep -Fx "application-label:'Bhulku'" /tmp/bhulku-badging.txt
-          grep -F "name='com.anandvan.schooldemo'" /tmp/bhulku-badging.txt | grep -F "versionName='0.8.2'"
+          grep -F "name='com.anandvan.schooldemo'" /tmp/bhulku-badging.txt | grep -F "versionName='0.8.4'"
           "$sdk/aapt" dump permissions "$apk" | tee /tmp/permissions.txt
           # AndroidX may declare its own package-scoped signature permission.
           # Reject all other permissions, including INTERNET and device access.

@@ -22,6 +22,15 @@ ART_TOTAL_LIMIT = 250_000
 PROFILE_CSS_LIMIT = 50_000
 
 
+def app_version():
+    """The one version number, as declared for the APK itself."""
+    found = re.findall(r"^\s*versionName '([0-9A-Za-z.\-]+)'$",
+                       (ANDROID / "app" / "build.gradle").read_text(encoding="utf-8"), re.M)
+    if len(found) != 1:
+        raise ValueError("Expected one versionName in app/build.gradle")
+    return found[0]
+
+
 def portal_assets():
     """Read only assets in the package manifest, validating before writing."""
     assets = {}
@@ -148,7 +157,8 @@ def prepare(source: Path, out: Path):
     start, end = text.index("<style>")+7, text.index("</style>")
     text = text[:start] + compact_profile_css(text[start:end]) + text[end:]
     enterprise_js = (WEB / "enterprise.js").read_text(encoding="utf-8")
-    profile_js = (WEB / "profile.js").read_text(encoding="utf-8")
+    profile_js = replace_once((WEB / "profile.js").read_text(encoding="utf-8"), "__APP_VERSION__", app_version())
+    picker_js = (WEB / "picker.js").read_text(encoding="utf-8")
     profile_css = compact_profile_css((WEB / "profile.css").read_text(encoding="utf-8")).encode("utf-8")
     if not profile_css.strip() or len(profile_css) > PROFILE_CSS_LIMIT:
         raise ValueError(f"Android CSS must be nonempty and at most {PROFILE_CSS_LIMIT:,} bytes")
@@ -165,7 +175,7 @@ def prepare(source: Path, out: Path):
     end = text.index("</script>", begin) + len("</script>")
     text = text[:begin] + text[end:]
     text = scope_storage(text)
-    text = replace_once(text, boot, profile_js + "\n" + boot)
+    text = replace_once(text, boot, profile_js + "\n" + picker_js + "\n" + boot)
 
     # School-specific default identity and receipt checks. Preserve Anandvan
     # defaults and check-code salt exactly for existing installations.

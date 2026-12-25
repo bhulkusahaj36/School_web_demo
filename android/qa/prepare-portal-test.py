@@ -35,6 +35,8 @@ class PortalPackagingTest(unittest.TestCase):
             self.assertEqual(set(files), self.expected)
             self.assertEqual(files, self.snapshot(b))
             html = files["index.html"]
+            self.assertIn(generator.app_version().encode() + b"</p>", html)
+            self.assertNotIn(b"__APP_VERSION__", html)
             css = files["profile.css"]
             expected_css = generator.compact_profile_css(
                 (generator.WEB / "profile.css").read_text(encoding="utf-8")
