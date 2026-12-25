@@ -11,8 +11,10 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.AnandvanDemo"
         android:usesCleartextTraffic="false">
+        <!-- Turning or resizing the screen must not reload the page and lose unsaved typing. -->
         <activity
             android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>

@@ -120,6 +120,21 @@ T('TD-16', 'Taking and correcting attendance shows whole English sentences, neve
   }
   await t.ev(() => ACT.lang({ dataset: { v: 'gu' } })); await t.as('T05', '5A', 'teacher'); assert.match(await t.p.locator('#main').innerText(), /આજની હાજરી પૂરી[\s\S]*વાગ્યે પૂરી\.[\s\S]*વાલીઓને \(દરેક બાળક દીઠ દિવસમાં એક જ\)\. આચાર્યની "આજની ઝલક"માં ૫-અ હવે દેખાય છે\./);
 });
+T('TD-17', 'Reset, start over, lock, presentation and sign-out messages are whole sentences in both languages', async t => {
+  await t.as('T05', '5A'); const seen = {};
+  for (const lang of ['en', 'gu']) {
+    await t.ev(l => ACT.lang({ dataset: { v: l } }), lang); const got = seen[lang] = [];
+    const take = async q => got.push((await t.p.locator(q).last().innerText()).replace(/\s+/g, ' ').trim());
+    const clear = () => t.ev(() => { closeDlg(); document.querySelectorAll('.toast').forEach(e => e.remove()); });
+    for (const a of ['reset', 'tourFresh']) { await clear(); await t.ev(a => ACT[a](), a); await take('#dlg'); }
+    for (const x of [1, 2]) { await clear(); await t.ev(() => ACT.presentToggle()); await take('.toast'); }
+    await clear(); await t.ev(() => ACT.lockNow()); await take('.lockcard'); await t.p.fill('#lk-pin', '9'); await t.p.locator('.lockcard [type=submit]').click(); await take('#lk-err');
+    await t.p.fill('#lk-pin', '1234'); await t.p.locator('.lockcard [type=submit]').click(); await take('.toast');
+    await clear(); await t.ev(() => ACT.reset()); await t.p.locator('#dlg [data-act=confirmOk]').click(); await take('.toast');
+  }
+  assert.deepEqual(seen.en.filter(x => /[\u0a80-\u0aff]/.test(x)), []); assert.match(seen.en[0], /^Reset demo data\? .*All changes will be erased.*Yes, reset/);
+  assert.equal(seen.gu.length, 8); assert.ok(seen.gu.every(x => /[\u0a80-\u0aff]/.test(x))); assert.match(seen.gu[0], /બધા ફેરફારો ભૂંસાઈ જશે અને મૂળ ડેમો ડેટા ફરી આવશે/);
+});
 
 (async () => {
   const b = await chromium.launch(); let bad = 0; const queue = cases.slice(), out = {};
