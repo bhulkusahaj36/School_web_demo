@@ -37,21 +37,21 @@ ACT.lockNow = () => doLock('manual');
 function lockScreen(resume) {
   const r = ROLES[SES.role]; const staff = isStaff();
   return `<div class="lockov" role="dialog" aria-modal="true" aria-labelledby="lk-h"><div class="lockcard">${emblem(56)}
-    <h1 id="lk-h">${resume ? `આપ ${esc(r.who.split(' · ')[0])} (${esc(r.gu)}) તરીકે ચાલુ રાખો છો?` : icon('lock') + ' સ્ક્રીન લૉક છે'}</h1>
-    ${resume ? `<p class="small muted">આ ઉપકરણ પર છેલ્લે આ ભૂમિકા વપરાઈ હતી. બીજું કોઈ ફોન વાપરે છે? તો "બીજી ભૂમિકા" કે "બહાર નીકળો" પસંદ કરો.</p>` : `<p class="small muted">સુરક્ષા માટે પાનું છુપાવ્યું છે. ${esc(r.gu)} તરીકે ચાલુ રાખવા PIN લખો.</p>`}
-    ${staff ? `<form data-form="unlock" novalidate class="mt"><div class="f"><label for="lk-pin">PIN <span class="demo-chip">ડેમો PIN: ૧૨૩૪</span></label><input id="lk-pin" name="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-describedby="lk-err"><div id="lk-err" class="ferr" aria-live="assertive">${esc(LOCK.err)}</div></div><button class="btn pri block" type="submit">${resume ? 'હા, ચાલુ રાખો' : icon('lock') + ' ખોલો'}</button></form>`
-      : `<button class="btn pri block mt" data-act="resumeYes">હા, ચાલુ રાખો</button>`}
-    <div class="row mt" style="justify-content:center"><button class="btn ghost" data-act="rolePicker">બીજી ભૂમિકા</button>${resume ? `<button class="btn ghost" data-act="logout">${icon('door')} બહાર નીકળો</button>` : ''}</div></div></div>`;
+    <h1 id="lk-h">${resume ? (w => L(`આપ ${w} તરીકે ચાલુ રાખો છો?`, `Continue as ${w}?`))(`${esc(r.who.split(' · ')[0])} (${esc(r.gu)})`) : icon('lock') + L(' સ્ક્રીન લૉક છે', ' Screen locked')}</h1>
+    ${resume ? `<p class="small muted">${L('આ ઉપકરણ પર છેલ્લે આ ભૂમિકા વપરાઈ હતી. બીજું કોઈ ફોન વાપરે છે? તો "બીજી ભૂમિકા" કે "બહાર નીકળો" પસંદ કરો.', 'This role was last used on this device. Someone else using it? Choose another role or sign out.')}</p>` : `<p class="small muted">${L(`સુરક્ષા માટે પાનું છુપાવ્યું છે. ${esc(r.gu)} તરીકે ચાલુ રાખવા PIN લખો.`, 'The page is hidden for safety. Enter the PIN to continue.')}</p>`}
+    ${staff ? `<form data-form="unlock" novalidate class="mt"><div class="f"><label for="lk-pin">PIN <span class="demo-chip">ડેમો PIN: ૧૨૩૪</span></label><input id="lk-pin" name="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-describedby="lk-err"><div id="lk-err" class="ferr" aria-live="assertive">${esc(LOCK.err)}</div></div><button class="btn pri block" type="submit">${resume ? L('હા, ચાલુ રાખો', 'Yes, continue') : icon('lock') + L(' ખોલો', ' Unlock')}</button></form>`
+      : `<button class="btn pri block mt" data-act="resumeYes">${L('હા, ચાલુ રાખો', 'Yes, continue')}</button>`}
+    <div class="row mt" style="justify-content:center"><button class="btn ghost" data-act="rolePicker">${L('બીજી ભૂમિકા', 'Another role')}</button>${resume ? `<button class="btn ghost" data-act="logout">${icon('door')} ${L('બહાર નીકળો', 'Sign out')}</button>` : ''}</div></div></div>`;
 }
 FORMS.unlock = (form, d) => {
-  if (toAscii(d.pin || '').replace(/\D/g, '') !== '1234') { LOCK.err = 'PIN ખોટો છે — ફરી પ્રયત્ન કરો.'; const e = $('#lk-err'); if (e) e.textContent = LOCK.err; const i = $('#lk-pin'); i.setAttribute('aria-invalid', 'true'); i.value = ''; i.focus(); return; }
+  if (toAscii(d.pin || '').replace(/\D/g, '') !== '1234') { LOCK.err = L('PIN ખોટો છે — ફરી પ્રયત્ન કરો.', 'Wrong PIN. Try again.'); const e = $('#lk-err'); if (e) e.textContent = LOCK.err; const i = $('#lk-pin'); i.setAttribute('aria-invalid', 'true'); i.value = ''; i.focus(); return; }
   const wasResume = RESUME; LOCK.err = ''; setLock(false); RESUME = false; LOCK.pinOk = true; touchActive(); LOCK.staffAt = Date.now();
   audit('unlock', 'session', ME[SES.role], { note: wasResume ? 'ફરી ખોલ્યું (resume)' : '' }); save();
   if (LOCK.hash && location.hash !== LOCK.hash && !wasResume) location.hash = LOCK.hash; else render();
-  toast('ફરી ખોલ્યું', 'ok');
+  toast(L('ફરી ખોલ્યું', 'Unlocked'), 'ok');
 };
 ACT.resumeYes = () => { RESUME = false; touchActive(); render(); };
-ACT.logout = () => { principalInvalidate(); UI.att = null; RESUME = false; SES.role = 'visitor'; saveSession(); closeDlg(); clearPrint(); go(''); toast('બહાર નીકળ્યા — ફોન બીજાને આપી શકો', 'ok'); };
+ACT.logout = () => { principalInvalidate(); UI.att = null; RESUME = false; SES.role = 'visitor'; saveSession(); closeDlg(); clearPrint(); go(''); toast(L('બહાર નીકળ્યા — ફોન બીજાને આપી શકો', 'Signed out'), 'ok'); };
 /* render guard: locked or resume → no portal data in the DOM */
 const renderRaw = render;
 render = function () {

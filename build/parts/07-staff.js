@@ -126,15 +126,15 @@ VIEWS.teacher = {
     const summary = `<div class="row" role="status" aria-live="polite">${attSummary()}</div>`;
     if (UI.att.step === 'done' && rec) {
       const abs = all.filter(s => recordMark(rec,s.id) === 'A');
-      return head + leaveBanner() + `<section class="card"><div class="card-h"><h2 id="att-done-title" tabindex="-1">${icon('check')} આજની હાજરી પૂરી ${rec.edited ? '<span class="chip warn">સુધારેલ</span>' : ''}</h2><button class="btn sm" data-act="attEdit">${icon('pen')} સુધારો (આજે જ)</button></div>
-      <p>હાજર ${gu((rec.marks.match(/P/g) || []).length)} · ગેરહાજર ${gu((rec.marks.match(/A/g) || []).length)} · રજા ${gu((rec.marks.match(/L/g) || []).length)} — ${fmtTime12(rec.submittedAt || rec.at)} વાગ્યે પૂરી.</p>
-      ${abs.length ? `<p class="small"><b>ગેરહાજર:</b> ${abs.map(s => esc(shortName(s))).join(', ')}</p>` : ''}<p class="small muted mb0">ડેમો SMS: ${gu((rec.sms || []).length)} વાલીઓને (દરેક બાળક દીઠ દિવસમાં એક જ). આચાર્યની "આજની ઝલક"માં ${secLabel(MY_SECTION.teacher)} હવે દેખાય છે.</p>${attHistory(rec)}</section>`;
+      return head + leaveBanner() + `<section class="card"><div class="card-h"><h2 id="att-done-title" tabindex="-1">${icon('check')} ${L('આજની હાજરી પૂરી', 'Attendance done for today')} ${rec.edited ? '<span class="chip warn">સુધારેલ</span>' : ''}</h2><button class="btn sm" data-act="attEdit">${icon('pen')} ${L('સુધારો (આજે જ)', 'Correct (today only)')}</button></div>
+      <p>હાજર ${gu((rec.marks.match(/P/g) || []).length)} · ગેરહાજર ${gu((rec.marks.match(/A/g) || []).length)} · રજા ${gu((rec.marks.match(/L/g) || []).length)} — ${(t => L(t + ' વાગ્યે પૂરી', 'done at ' + t))(fmtTime12(rec.submittedAt || rec.at))}.</p>
+      ${abs.length ? `<p class="small"><b>ગેરહાજર:</b> ${abs.map(s => esc(shortName(s))).join(', ')}</p>` : ''}<p class="small muted mb0">${L('ડેમો SMS', 'Demo SMS')}: ${gu((rec.sms || []).length)}${(c => L(` વાલીઓને (દરેક બાળક દીઠ દિવસમાં એક જ). આચાર્યની "આજની ઝલક"માં ${c} હવે દેખાય છે`, ' (one a day for each child). The principal now sees ' + c))(secLabel(MY_SECTION.teacher))}.</p>${attHistory(rec)}</section>`;
     }
     if (UI.att.step === 'review') {
       const abs = all.filter((s, i) => m[i] === 'A'); const sent = new Set((rec && rec.sms) || []); const toSend = abs.filter(s => !sent.has(s.id) && recordMark(rec,s.id) !== 'A');
       return head + `<section class="card"><h2>${L('સમીક્ષા — SMS જતાં પહેલાં', 'Review — before SMS goes out')}</h2>${summary}${attDraftStatus()}
-      ${abs.length ? `<p class="mt">આ ${gu(abs.length)} બાળકો ગેરહાજર છે:</p><ul class="list">${abs.map(s => `<li><span class="rn" style="width:30px">${gu(s.roll)}</span><span class="grow">${esc(fullName(s))}</span><span class="chip ${toSend.includes(s) ? 'warn' : ''}">${sent.has(s.id) ? 'SMS આજે ગયો છે' : recordMark(rec,s.id) === 'A' ? L('ફેરફાર નથી — SMS નહીં જાય','Unchanged — no SMS') : 'ડેમો SMS જશે'}</span></li>`).join('')}</ul>` : '<p class="mt">' + icon('sparkle') + ` ${L('કોઈ ગેરહાજર નથી — કોઈ SMS નહીં જાય.', 'No one is absent — no SMS will be sent.')}</p>`}
-      ${all.some((s, i) => m[i] === 'L') ? `<p class="small muted">રજા (મંજૂર): ${all.filter((s, i) => m[i] === 'L').map(s => esc(shortName(s))).join(', ')} — SMS નહીં જાય.</p>` : ''}
+      ${abs.length ? `<p class="mt">${L('આ ' + gu(abs.length) + ' બાળકો ગેરહાજર છે', 'Absent: ' + abs.length)}:</p><ul class="list">${abs.map(s => `<li><span class="rn" style="width:30px">${gu(s.roll)}</span><span class="grow">${esc(fullName(s))}</span><span class="chip ${toSend.includes(s) ? 'warn' : ''}">${sent.has(s.id) ? L('SMS આજે ગયો છે', 'SMS already sent today') : recordMark(rec,s.id) === 'A' ? L('ફેરફાર નથી — SMS નહીં જાય','Unchanged — no SMS') : L('ડેમો SMS જશે', 'Demo SMS will go')}</span></li>`).join('')}</ul>` : '<p class="mt">' + icon('sparkle') + ` ${L('કોઈ ગેરહાજર નથી — કોઈ SMS નહીં જાય.', 'No one is absent — no SMS will be sent.')}</p>`}
+      ${all.some((s, i) => m[i] === 'L') ? `<p class="small muted">રજા (મંજૂર): ${all.filter((s, i) => m[i] === 'L').map(s => esc(shortName(s))).join(', ')} — ${L('SMS નહીં જાય', 'no SMS')}.</p>` : ''}
       ${rec ? attReasonField() : ''}<div class="row mt"><button class="btn ghost" data-act="attUndo">${L('← પાછા જાઓ', '← Go back')}</button><button class="btn pri" data-act="attSubmit">${icon('check')} ${rec ? L('સુધારો સાચવો','Save correction') : L('હાજરી સાચવો', 'Save attendance')}${toSend.length ? ` · ${gu(toSend.length)} SMS` : ''}</button></div></section>`;
     }
     const quick = !!UI.attQuick;
@@ -161,7 +161,7 @@ CHG.attQuick = el => { UI.attQuick = el.checked; rerender(); };
 /* V11-03 pending-leave banner (teacher home + attendance) */
 function leaveBanner() {
   const pend = S.leaves.filter(l => l.status === 'pending' && can('teacher', 'leaveReason', l)); if (!pend.length) return '';
-  return `<section class="lvbanner" data-tour="leave-banner" aria-label="બાકી રજા અરજીઓ">${pend.slice(0, 3).map(l => { const s = stu(l.studentId); return `<div class="row"><span class="grow">${icon('door')} <b>${esc(s.name)}ની રજા અરજી</b> <span class="small">· ${fmtDate(l.from)}${l.to !== l.from ? '–' + fmtDate(l.to) : ''} · ${esc(l.type)}</span></span><button class="btn sm ok" data-act="leaveDecide" data-id="${l.id}" data-v="approved">${icon('check')} મંજૂર</button><a class="btn sm ghost" href="#/teacher/leaves">${icon('x')} નામંજૂર</a></div>`; }).join('')}${pend.length > 3 ? `<a class="small" href="#/teacher/leaves">બધી ${gu(pend.length)} અરજીઓ જુઓ</a>` : ''}</section>`;
+  return `<section class="lvbanner" data-tour="leave-banner" aria-label="બાકી રજા અરજીઓ">${pend.slice(0, 3).map(l => { const s = stu(l.studentId); return `<div class="row"><span class="grow">${icon('door')} <b>${esc(s.name)}${L('ની રજા અરજી', '’s leave request')}</b> <span class="small">· ${fmtDate(l.from)}${l.to !== l.from ? '–' + fmtDate(l.to) : ''} · ${esc(l.type)}</span></span><button class="btn sm ok" data-act="leaveDecide" data-id="${l.id}" data-v="approved">${icon('check')} મંજૂર</button><a class="btn sm ghost" href="#/teacher/leaves">${icon('x')} નામંજૂર</a></div>`; }).join('')}${pend.length > 3 ? `<a class="small" href="#/teacher/leaves">બધી ${gu(pend.length)} અરજીઓ જુઓ</a>` : ''}</section>`;
 }
 function attFillUnmarked() { UI.att.marks=UI.att.marks.map((m,i)=>m==='U' && UI.att.flags[i]==='*'?'P':m); }
 ACT.attAllP = () => {
@@ -334,8 +334,8 @@ function hwForm(h) {
 FORMS.hw = (form, d) => {
   const sec = d.id ? S.homework.find(x => x.id === d.id)?.sectionId : mySec();
   if (!hwMine({ sectionId: sec, subject: d.subject }) || (d.id && !hwMine(S.homework.find(x => x.id === d.id)))) return;
-  clearErrs(form); if (!String(d.title || '').trim()) { fieldErr(form, 'title', 'શીર્ષક લખો.'); form.title.focus(); return; } if (!d.due || d.due < today()) { fieldErr(form, 'due', 'આજની કે પછીની તારીખ.'); return; } if (!isSchoolDay(d.due)) { fieldErr(form, 'due', L('આ દિવસે શાળા બંધ છે. શાળા ચાલુ હોય તે દિવસ લો.', 'School is closed that day. Pick a school day.')); return; }
-  if (d.id) { const h = S.homework.find(x => x.id === d.id); if (h.due < today()) { closeDlg(); toast(L('મુદત વીતી ગઈ છે. ફેરફાર સચવાયો નથી.', 'The due date has passed. Change not saved.'), 'bad'); return; } if (!commit(() => { Object.assign(h, { subject: d.subject, title: d.title.trim().slice(0, 80), details: String(d.details || '').slice(0, 500), due: d.due }); log('homework.edit', `ગૃહકાર્ય સુધાર્યું: ${h.title}`, h.id); })) return; closeDlg(); toast('સુધારો સચવાયો', 'ok'); return; }
+  clearErrs(form); if (!String(d.title || '').trim()) { fieldErr(form, 'title', L('શીર્ષક લખો.', 'Enter a title.')); form.title.focus(); return; } if (!d.due || d.due < today()) { fieldErr(form, 'due', 'આજની કે પછીની તારીખ.'); return; } if (!isSchoolDay(d.due)) { fieldErr(form, 'due', L('આ દિવસે શાળા બંધ છે. શાળા ચાલુ હોય તે દિવસ લો.', 'School is closed that day. Pick a school day.')); return; }
+  if (d.id) { const h = S.homework.find(x => x.id === d.id); if (h.due < today()) { closeDlg(); toast(L('મુદત વીતી ગઈ છે. ફેરફાર સચવાયો નથી.', 'The due date has passed. Change not saved.'), 'bad'); return; } if (!commit(() => { Object.assign(h, { subject: d.subject, title: d.title.trim().slice(0, 80), details: String(d.details || '').slice(0, 500), due: d.due }); log('homework.edit', `ગૃહકાર્ય સુધાર્યું: ${h.title}`, h.id); })) return; closeDlg(); toast(L('સુધારો સચવાયો', 'Changes saved'), 'ok'); return; }
   const id = 'HW-' + pad(S.meta.counters.hw + 1, 4);
   if (!commit(() => { S.meta.counters.hw++; const h = { id, sectionId: sec, subject: d.subject, title: d.title.trim().slice(0, 80), details: String(d.details || '').slice(0, 500), assignedOn: today(), due: d.due, by: ME.teacher, ids: roster(sec).map(s => s.id), done: {}, parentSeen: {} }; S.homework.push(h); if (sec === '5A') { notify('student', 'homework', id, `નવું ગૃહકાર્ય: ${h.subject} — ${h.title}`, '#/student/homework'); notify('parent', 'homework', id, `નવું ગૃહકાર્ય: ${h.subject} — ${h.title}`, '#/parent/homework'); } log('homework.post', `ગૃહકાર્ય આપ્યું: ${h.title}`, id); })) return;
   UI.hwDraft = null; rerender();
@@ -402,15 +402,15 @@ VIEWS.principal = {
     const smsToday = S.sms.filter(m => m.at.slice(0, 10) === T).length;
     const [a] = monthRange(0); const lowKids = Object.keys(S.attendance).flatMap(roster).map(s => ({ s, st: attStats(s.id, a) })).filter(x => x.st.n && x.st.pct < 75);
     const lowSecs = S.sections.map(s => ({ s, t: sectionToday(s.id) })).filter(x => x.t && x.t.n>0 && x.t.pct < .88);
-    const concP = S.concessions.filter(c => c.status === 'pending'); const jobsP = S.applications.filter(x => ['shortlist', 'interview', 'offer'].includes(x.status));
-    return pageHead(fmtLong(T), 'આજની ઝલક', L('શાળા એક નજરે — દરેક ટાઇલ પર ટૅપ કરી વિગત જુઓ.', 'School at a glance — tap each tile to see details.'), `<button class="btn ghost" data-act="regCsv">${icon('download')} રજિસ્ટર CSV</button>`) + `
+    const jobsP = S.applications.filter(x => ['shortlist', 'interview', 'offer'].includes(x.status));
+    return pageHead(fmtLong(T), 'આજની ઝલક', L('શાળા એક નજરે — દરેક ટાઇલ પર ટૅપ કરી વિગત જુઓ.', 'School at a glance — tap each tile to see details.'), `<button class="btn ghost" data-act="regCsv">${icon('download')} રજિસ્ટર CSV</button>`) + prTodo() + `
     <div class="kpis">
       <a class="kpi ok" href="#/principal#section-attendance"><div class="k">${L('નોંધાયેલી હાજરી','Recorded attendance')}</div><div class="v" data-track="pr.att.school">${open && sc.n ? gu(Math.round(sc.pct * 100)) + '%' : '—'}</div>${sc.n?bdots(sc.pct*100,'ok'):''}<div class="s">${gu(sc.P)} / ${gu(sc.n)} · ${gu(sc.marked)}/${gu(sc.total)} વર્ગ</div></a>
       <a class="kpi ${notMarked.length && late ? 'bad' : 'warn'}" href="#/principal#section-attendance"><div class="k">${L('હાજરી બાકી વર્ગો', 'Classes with attendance pending')}</div><div class="v">${gu(open ? notMarked.length : 0)}</div><div class="s">${open ? (notMarked.map(s => secLabel(s.id)).join(', ') || icon('check') + ' બધા ભરાયા') + (late && notMarked.length ? ' · ' + L('૧૧ વાગી ગયા', 'past 11:00') : '') : 'આજે રજા'}</div></a>
       <a class="kpi acc" href="#/principal/approvals"><div class="k">મંજૂરી બાકી</div><div class="v" data-track="pr.approvals" data-tour="approvals-badge">${gu(apprCount())}</div><div class="s">પ્રવેશ · ફી રાહત · ભરતી · ગોપનીયતા</div></a>
       <a class="kpi" href="#/principal/admissions"><div class="k">પ્રવેશ મંજૂરી બાકી</div><div class="v">${gu(pendAdm.length)}</div><div class="s">આચાર્ય પાસે</div></a>
       <a class="kpi" href="#/principal#leave-waiting"><div class="k">રજા અરજી બાકી</div><div class="v">${gu(pendLv.length)}</div><div class="s">વર્ગશિક્ષક પાસે</div></a>
-      <a class="kpi ok" href="#/principal"><div class="k">${L('આજે ફી જમા', 'Fees collected today')}</div><div class="v">${money(ft)}</div><div class="s">${gu(feesToday.length)} પાવતી · રોકડ ${money(sum(feesToday.filter(p => p.mode === 'cash').map(p => p.amount)))} · UPI ${money(sum(feesToday.filter(p => p.mode === 'upi').map(p => p.amount)))}</div></a>
+      <div class="kpi ok"><div class="k">${L('આજે ફી જમા', 'Fees collected today')}</div><div class="v">${money(ft)}</div><div class="s">${gu(feesToday.length)} પાવતી · રોકડ ${money(sum(feesToday.filter(p => p.mode === 'cash').map(p => p.amount)))} · UPI ${money(sum(feesToday.filter(p => p.mode === 'upi').map(p => p.amount)))}</div></div>
       <a class="kpi warn" href="#/principal/notices"><div class="k">${L('છેલ્લી સૂચના વાંચી', 'Read the last notice')}</div><div class="v">${gu(akR)}<span class="small muted">/${gu(akT)}</span></div><div class="s">${ln ? esc(ln.title.slice(0, 30)) : '—'}</div></a>
       <a class="kpi" href="#/principal/sms"><div class="k">${L('આજના ડેમો SMS', 'Today\'s demo SMS')}</div><div class="v">${gu(smsToday)}</div><div class="s">કોઈ સાચો SMS નહીં</div></a>
       ${savedTile()}<a class="kpi" href="#/principal/staff"><div class="k">${L('ભરતી — મારી કાર્યવાહી', 'Recruitment — my actions')}</div><div class="v">${gu(jobsP.length)}</div><div class="s">${L('શોર્ટલિસ્ટ / ઇન્ટરવ્યૂ / ઓફર', 'Shortlist / interview / offer')}</div></a>
@@ -420,12 +420,6 @@ VIEWS.principal = {
       <div class="stack">
       <section class="card" id="leave-waiting"><h2>${L('વર્ગશિક્ષક પાસે બાકી રજા','Leave waiting with class teachers')}</h2>${pendLv.length ? `<ul class="list">${Object.keys(S.attendance).map(x => [x, pendLv.filter(l => stu(l.studentId)?.sectionId === x).length]).filter(x => x[1]).map(([x, n]) => `<li><div class="grow"><b>${secLabel(x)}</b> · ${esc(staffBy(ctOf(x))?.name || '')}</div><span class="chip warn">${gu(n)}</span></li>`).join('')}</ul>` : `<p class="muted mb0">${L('કોઈ અરજી બાકી નથી.','No requests waiting.')}</p>`}</section>
       <section class="card"><h2>ધ્યાન આપો</h2>${lowKids.length || lowSecs.length ? `<ul class="list">${lowKids.map(x => `<li><span class="chip bad">!</span><div class="grow"><b>${esc(shortName(x.s))}</b> (${secLabel(x.s.sectionId)}) — આ મહિને ${gu(x.st.pct)}% હાજરી</div></li>`).join('')}${lowSecs.map(x => `<li><span class="chip warn">!</span><div class="grow">ધો. ${secLabel(x.s.id)} — આજે ${gu(Math.round(x.t.pct * 100))}%</div></li>`).join('')}</ul>` : `<div class="empty">${kolamEmpty()}<p>${L('કોઈ ચેતવણી નથી.', 'No warnings.')}</p></div>`}</section>
-      <section class="card"><h2>મંજૂરીઓ</h2><ul class="list">
-        ${pendAdm.map(e => `<li>${icon('form')}<div class="grow"><a href="#/principal/admissions">${esc(e.childName)}</a> — ધો. ${gu(e.stdSought)} પ્રવેશ</div></li>`).join('')}
-        ${concP.map(c => `<li>${icon('rupee')}<div class="grow"><a href="#/principal/approvals?k=conc">ફી રાહત: ${esc(shortName(stu(c.studentId)))}</a> — ${money(c.amount)}</div></li>`).join('')}
-        ${jobsP.map(j => `<li>${icon('brief')}<div class="grow"><a href="#/principal/staff">${esc(j.name)}</a> — ${JOB_LABEL[j.status]}</div></li>`).join('')}
-        ${(S.dataRequests||[]).some(r=>DPR_OPEN.includes(r.status))?`<li><a href="#/principal/approvals?k=priv">${L('ગોપનીયતા વિનંતીઓ','Privacy requests')}: ${gu(S.dataRequests.filter(r=>DPR_OPEN.includes(r.status)).length)}</a></li>`:''}
-        ${!apprCount() && !jobsP.length ? `<li class="empty" style="display:block">${kolamEmpty()}${icon('check')} બધું પૂર્ણ</li>` : ''}</ul></section>
       <section class="card" style="background:var(--paper-2)"><h2>${L('બાળ સુરક્ષા', 'Child protection')} ${demo()}</h2><p class="small mb0">સમિતિ: આચાર્ય, ${esc(staffBy('T08').name)}, ${esc(staffBy('T14').name)}, વાલી પ્રતિનિધિ (કાલ્પનિક). POCSO કલમ ૧૯: બાળ શોષણની જાણ થાય તો તરત પોલીસને જણાવવું ફરજિયાત. સ્ટાફ પોલીસ વેરિફિકેશન: ${gu(S.staff.length)}/${gu(S.staff.length)} (ડેમો). ચાઇલ્ડલાઇન ૧૦૯૮.</p></section>
       </div></div>`;
   }
@@ -488,8 +482,8 @@ INP.ntPrev = ntPreview;
 FORMS.notice = (form, d) => {
   if(!principalScope('principal/notices')) return;
   clearErrs(form); const aud = [...new Set([].concat(d.audience || []))]; let bad = null;
-  if (!String(d.title || '').trim()) { fieldErr(form, 'title', 'શીર્ષક લખો.'); bad = bad || 'title'; }
-  if (!String(d.body || '').trim()) { fieldErr(form, 'body', 'વિગત લખો.'); bad = bad || 'body'; }
+  if (!String(d.title || '').trim()) { fieldErr(form, 'title', L('શીર્ષક લખો.', 'Enter a title.')); bad = bad || 'title'; }
+  if (!String(d.body || '').trim()) { fieldErr(form, 'body', L('વિગત લખો.', 'Enter the details.')); bad = bad || 'body'; }
   if (!aud.length || aud.some(a=>!hasOwn(AUD,a)) || !hasOwn(NOTICE_CAT,d.category) || [].concat(d.stds||[]).some(n=>!['1','2','3','4','5','6','7','8'].includes(String(n)))) { toast('ઓછામાં ઓછું એક જૂથ પસંદ કરો', 'bad'); bad = bad || 'audience'; }
   if (bad) { const el = form.querySelector(`[name="${bad}"]`); el && el.focus(); return; }
   if(!principalWrite(() => {

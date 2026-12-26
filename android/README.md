@@ -1,4 +1,4 @@
-# Anandvan School Demo – Android Phase 1
+# Bhulku – offline Android demo
 
 This is an offline Android companion to the fictional Gujarati-first school portal.
 It has six demo roles: Parent, Student, Teacher, Principal, Trustee, and Clerk.
@@ -6,7 +6,15 @@ Public visitor pages remain on the website, not in this app.
 
 **For school leaders, teachers, families and other stakeholders:** read the [Bhulku feature catalogue](docs/feature-catalogue.md) for plain-language capabilities, release status, limits and planned enhancements.
 
-## Build (debug only)
+## App identity and signing
+
+From v0.9.0 the application ID is `in.bhulku.app` (earlier builds used
+`com.anandvan.schooldemo`). Android treats it as a different app: it installs
+beside the old one and does not carry over its demo data. The ID must not change
+again after the app is published. Signed builds use a key that only the owner
+holds; see [release signing](docs/release-signing.md).
+
+## Build (debug)
 
 Prerequisites: JDK 17, Android SDK platform 36, SDK build tools, Python 3, and an
 Android System WebView 80 or newer on devices (Android 8.0/API 26 or newer).
@@ -63,7 +71,8 @@ records, passwords, payment processing, cloud synchronization, or production
 identity service. Demo data changes are stored on the device. The Android
 wrapper restricts loading to local packaged assets and has no internet
 permission or native JavaScript bridge. Use an updated WebView for this demo.
-The first deliverable is a debug-signed APK for testing, not a Play Store release.
+Debug APKs are for testing. A signed APK can be built by hand for demonstrations;
+neither is a Play Store release.
 
 Gradle wrapper 8.13 comes from the official Gradle release and uses the
 published distribution SHA-256. Bundled Noto Sans Gujarati is distributed under
@@ -74,8 +83,8 @@ SIL Open Font License 1.1 (see web/fonts/OFL.txt). Its upstream blob is
 ## Backlog (not part of Phase 1)
 
 Native screens, real identity and backend services, push notifications, online
-sync, native document sharing/printing, physical-device acceptance, production
-release signing and Play Store publication require separate review and approval.
+sync, native document sharing/printing, physical-device acceptance
+and Play Store publication require separate review and approval.
 
 ## v0.2.0 enhancement
 
@@ -135,7 +144,7 @@ loading, role isolation, navigation and failure/retry paths.
 ## v0.5.0 — Bhulku, Illustrated Campus
 
 The displayed Android app name is **Bhulku** in both locales. Anandvan remains
-its fictional school identity. The application ID `com.anandvan.schooldemo`
+its fictional school identity. The application ID `com.anandvan.schooldemo` (changed in v0.9.0)
 and the local demo storage schema are unchanged; version code 6 replaces 5.
 An update still requires the same signing certificate.
 

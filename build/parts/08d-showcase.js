@@ -46,7 +46,7 @@ const demoDayChip = () => S && S.demo && S.demo.openDay === today() ? `<span cla
 
 /* ---------- presentation mode ---------- */
 function setPresent(on) { SES.present = !!on; saveSession(); presentInvalidate(); document.documentElement.toggleAttribute('data-present', SES.present); }
-ACT.presentToggle = () => { setPresent(!SES.present); closeDlg(); rerender(); if (typeof tourRail === 'function') tourRail(); toast(SES.present ? 'પ્રસ્તુતિ ચાલુ — બાળકોનાં નામ છુપાં, અક્ષર મોટા' : 'પ્રસ્તુતિ બંધ', 'ok'); };
+ACT.presentToggle = () => { setPresent(!SES.present); closeDlg(); rerender(); if (typeof tourRail === 'function') tourRail(); toast(SES.present ? L('પ્રસ્તુતિ ચાલુ — બાળકોનાં નામ છુપાં, અક્ષર મોટા', 'Presentation on: names hidden, larger text') : L('પ્રસ્તુતિ બંધ', 'Presentation off'), 'ok'); };
 const presentChip = () => SES.present ? `<button class="chip acc prchip" data-act="presentToggle" aria-pressed="true" title="પ્રસ્તુતિ બંધ કરો (p)">${icon('play')} પ્રસ્તુતિ</button>` : '';
 /* projector cursor halo */
 (() => { let halo = null; document.addEventListener('pointermove', e => { if (!SES.present || e.pointerType !== 'mouse') { if (halo) halo.hidden = true; return; } if (!halo) { halo = document.createElement('div'); halo.className = 'halo'; halo.setAttribute('aria-hidden', 'true'); document.body.appendChild(halo); } halo.hidden = false; halo.style.transform = `translate(${e.clientX - 22}px,${e.clientY - 22}px)`; }, { passive: true }); })();

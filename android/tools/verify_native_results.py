@@ -4,7 +4,7 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-EXPECTED_CLASS = "com.anandvan.schooldemo.PortalSmokeTest"
+EXPECTED_CLASS = "in.bhulku.app.PortalSmokeTest"
 EXPECTED_TESTS = {
     "chooseRoleRejectVisitorAndReturnWithBack",
     "permissionlessShellRejectsExternalAndNonApprovedRequests",

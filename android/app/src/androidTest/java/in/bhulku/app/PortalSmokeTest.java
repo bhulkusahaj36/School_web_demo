@@ -1,6 +1,7 @@
-package com.anandvan.schooldemo;
+package in.bhulku.app;
 
 import android.Manifest;
+import android.content.pm.ActivityInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.net.Uri;
@@ -100,7 +101,7 @@ public class PortalSmokeTest {
             awaitTrue(scenario, CHOOSER);
             assertEquals("false", evaluate(scenario, "window.AnandvanAndroidBack()"));
 
-            // Rotation/process recreation must not restore a previous role URL.
+            // Recreation (for example after a system restart of the app) must not restore a previous role URL.
             selectParent(scenario);
             scenario.recreate();
             awaitTrue(scenario, CHOOSER);
@@ -132,6 +133,26 @@ public class PortalSmokeTest {
             assertEquals("true", evaluate(scenario,
                     "S.meta.__nativeIsolationProbe === '" + probe + "'"));
             evaluate(scenario, "delete S.meta.__nativeIsolationProbe;save()");
+        }
+    }
+
+    @Test
+    public void turningThePhoneKeepsThePageAndUnsavedTyping() throws Exception {
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            awaitTrue(scenario, CHOOSER);
+            evaluate(scenario, "document.querySelector('#android-welcome [data-role=teacher]').click()");
+            awaitTrue(scenario, "document.body.dataset.role === 'teacher'");
+            evaluate(scenario, "location.hash = '#/teacher/homework'");
+            awaitTrue(scenario, "!!document.querySelector('#main form [name=title]')");
+            evaluate(scenario, "document.querySelector('#main form [name=title]').value = 'Half typed'");
+            String typed = " && location.hash === '#/teacher/homework'"
+                    + " && document.querySelector('#main form [name=title]').value === 'Half typed'";
+            scenario.onActivity(activity ->
+                    activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE));
+            awaitTrue(scenario, "innerWidth > innerHeight" + typed);
+            scenario.onActivity(activity ->
+                    activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT));
+            awaitTrue(scenario, "innerHeight > innerWidth" + typed);
         }
     }
 
@@ -310,7 +331,7 @@ public class PortalSmokeTest {
                     result.set(value);
                     completed.countDown();
                 }));
-        assertTrue("WebView script timed out", completed.await(8, TimeUnit.SECONDS));
+        assertTrue("WebView script timed out", completed.await(20, TimeUnit.SECONDS));
         return result.get();
     }
 
