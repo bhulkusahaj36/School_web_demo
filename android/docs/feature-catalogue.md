@@ -1,9 +1,9 @@
 # Bhulku — stakeholder feature catalogue
 
 **Purpose:** A plain-language guide to what the Android app does today, who benefits and what is coming next.  
-**Last reviewed:** 25 December 2026  
-**Delivered APK:** v0.9.0 (demonstration build).  
-**Reviewed source:** [main at ed3a7c3](https://github.com/bhulkusahaj36/School_web_demo/commit/ed3a7c3), including PRs #23, #24, #27, #29, #32 to #35, #37 to #46, #48 and #50.
+**Last reviewed:** 26 December 2026  
+**Current demo version:** v0.9.0 (version code 17, permanent app ID `in.bhulku.app`). The debug APK from PR #53 passed CI; an owner-signed delivery has not been independently verified in this review.  
+**Reviewed source:** [main at 1d6bff4](https://github.com/bhulkusahaj36/School_web_demo/commit/1d6bff4c3a724c0aa8d21447d56e58700baf383f), including PRs #23, #24, #27, #29, #32 to #35, #37 to #46, #48 and #50 to #53.
 
 ## 1. What is Bhulku?
 
@@ -15,8 +15,8 @@ Bhulku brings everyday school work into one Android app. A teacher records atten
 
 | Status | Meaning |
 |---|---|
-| Available | Present in the delivered v0.9.0 APK. |
-| Merged, next build | Approved in the source code after v0.9.0 delivery; not yet included in a newly delivered APK. |
+| Available | Present in the v0.9.0 demo scope. Verify the exact build when demonstrating a recent change. |
+| Merged, next build | Present in main; inclusion in a separately delivered owner-signed build has not been verified. |
 | Awaiting approval | Implemented in a separate pull request; not in the approved main source. |
 | Planned | Proposed work, not an existing app feature. |
 | Demo only | A feature can be tried with fictional records, but does not connect to real services. |
@@ -74,7 +74,7 @@ All features in these six tables are **available** in the v0.9.0 demo unless a d
 | Attendance history and same-day correction | Preserve historic marks by learner identity; correct today's submitted attendance with a reason and review correction history. Earlier ambiguous legacy records are not guessed. |
 | Student leave | Review student requests, approve with optional comment or reject with required comment. Approved leave affects attendance and simulated family notices. |
 | Homework | Create, edit or delete assignments until the due date; see completion and parent-seen counts. Open one homework to see who still has to be checked, who has not done it, who must do it again and who is finished. Mark one learner or all finished work as checked, undo a check, send work back with a short note, and record one reminder a day. "Use again" copies an old homework into the form; nothing is published until the teacher presses Publish. Reminders and notes stay inside the demo; no real message is sent. |
-| Teaching diary | Open any school day and write a lesson plan or diary note for each of the teacher's own timetable periods: topic, lesson number, activity and notes, and a private note shown only to the writer. Mark a period taught, mark a lesson finished, or carry an unfinished plan forward to the next free period of the same class and subject; Undo brings it back. A substitute sees the plan and can record the period. This month shows periods taught out of the teacher's timetable periods; a period with nothing written is not counted as taught. The week can be printed without private notes, and a topic can be copied into the homework form. |
+| Teaching diary | Open any school day and write a lesson plan or diary note for each of the teacher's own timetable periods: topic, lesson number, activity and notes, and a private note shown only to the writer. Mark a period taught, mark a lesson finished, or carry an unfinished plan forward to the next free period of the same class and subject; Undo brings it back. A substitute sees the plan and can record the period. This month shows periods taught out of the teacher's timetable periods; a period with nothing written is not counted as taught. A topic can be copied into the homework form. In the web demo, teachers can print the week without private notes. The Android app cannot print or export diary entries; it does not sync them to the website. |
 | Marks and class register | Enter marks, paste single-subject entries, view class register and results. 5A assessment drafts save separately from published results, with explicit absence/excused/missing status and validation. |
 | Timetable and notices | See teaching periods, substitutions, notice inbox and calendar. |
 | Personal attendance and leave | Check in/out, see recent attendance and request staff leave; view substitution information. |
@@ -127,7 +127,7 @@ Teacher workflows cover Class 5A and, from v0.8.0, Class 5B with 26 fictional le
 | Staff attendance | Review office-side employee attendance records. |
 | Privacy requests and calendar | Process supported demo data requests and review school events. |
 
-Native file sharing, printing and external export are not verified as complete Android workflows; the existence of a report or document screen does not imply that a real document can be issued or submitted.
+Printing and saving files are unavailable in the Android demo. The web demo has print options for its own local records; it cannot access records entered only in the app. Native file sharing and other external export workflows are not verified. A report or document screen does not imply that a real document can be issued or submitted.
 
 ## 4. How information connects
 
@@ -146,9 +146,9 @@ All of these examples are on-device demonstrations, not communication between in
 
 | Release / change | Stakeholder-visible update | Delivery status |
 |---|---|---|
-| Turning the phone, and more English wording (25 December 2026) | The Android app keeps the open page and unsaved typing when the phone is turned sideways; before, it returned to the role page. With English chosen, the reset, start over, screen lock, sign-out and presentation messages are full English sentences. No Gujarati wording changed. | Awaiting approval; planned for the signed v0.9.0 build. |
-| English wording fixes (25 December 2026) | With English chosen, the attendance pages, role-change message, quick leave request, some approvals and several form errors no longer mix in Gujarati words. School certificates, amounts in words, typed notes and names stay in Gujarati, and some activity-log lines are still mixed. No Gujarati wording changed. | Merged in #52; planned for the signed v0.9.0 build. |
-| v0.9.0 (25 December 2026) | Delivers the principal tools change below. The app gets its permanent ID, `in.bhulku.app`. **Phones treat it as a new app:** it installs beside the old Bhulku, starts with fresh demo data, and the old one can be deleted. The project can now build a signed APK with a key that only the owner holds. | Demonstration APK. Not on Google Play. Not yet accepted on a physical phone. |
+| [PR #53: turning the phone and more English wording](https://github.com/bhulkusahaj36/School_web_demo/pull/53) (25 December 2026) | The Android app keeps the open page and unsaved typing when the phone is turned sideways; before, it returned to the role page. This does not preserve unsaved typing if Android restarts the app process. With English chosen, the reset, start over, screen lock, sign-out and presentation messages are full English sentences. No Gujarati wording changed. | Merged; included in the tested #53 CI debug APK. Owner-signed delivery not independently confirmed. |
+| English wording fixes (25 December 2026) | With English chosen, the attendance pages, role-change message, quick leave request, some approvals and several form errors no longer mix in Gujarati words. School certificates, amounts in words, typed notes and names stay in Gujarati, and some activity-log lines are still mixed. No Gujarati wording changed. | Merged in #52; included in the tested #53 CI debug APK. Owner-signed delivery not independently confirmed. |
+| v0.9.0 (25 December 2026) | Delivers the principal tools change below. The app gets its permanent ID, `in.bhulku.app`. **Phones treat it as a new app:** it installs beside the old Bhulku, starts with fresh demo data, and records are not migrated. Keep the previous installation if you need its local records. The project's v0.9.0 debug and owner-signed APKs share the new app ID; they cannot update each other if their signing certificates differ. Use a spare phone for signed testing without an existing new-ID debug copy. The project can now build a signed APK with a key that only the owner holds. | Demo source and CI debug build; owner-signed delivery not independently confirmed. Not on Google Play or yet accepted on a physical phone. |
 | [PR #50: principal tools](https://github.com/bhulkusahaj36/School_web_demo/pull/50) (25 December 2026) | Adds the to-do list, teaching diary view and inspection readiness checklist described in the principal table. The to-do list replaces the shorter approvals list on the principal's home page. Teachers are told in their diary that the principal can see it, except private notes. The “Fees today” tile no longer links to the page it is on. To make room, similar dictionary entries are stored next to each other; no translation changed. | Director approved and merged; included in v0.9.0. Demo data only. Roles are demo choices, not secure logins, so private notes are hidden on screen but not encrypted on the device. |
 | v0.8.4 (25 December 2026) | Replaces Android's plain pop-ups with app-styled pickers for every drop-down, date and time field: a list with search when it is long, a calendar that marks school holidays and jumps by month or year, and a clock. Dates in fields read day/month/year on every phone. Also shows the app version in small text at the bottom of Settings (gear button), taken from the APK's own version number. The website keeps the browser's own pickers. | Debug demonstration APK. Not yet accepted on a physical phone. |
 | v0.8.3 (25 December 2026) | Delivers the teaching diary change below. | Debug demonstration APK. Not yet accepted on a physical phone. |
@@ -200,7 +200,7 @@ This catalogue is the stakeholder-facing source of truth in GitHub. The coordina
 - For every app feature, behavior, role, privacy or release change, update the relevant feature table, status, change register and reviewed date **in the same pull request**. For a change with no stakeholder impact, record that explicitly in the PR checklist.
 - Describe the user's action and benefit in plain language. Identify demo-only or unavailable capabilities and any substantial limits. Do not list a proposal as available.
 - While a PR is not merged, describe it as awaiting approval in the relevant review copy or change entry. On approved merge, reconcile the main catalogue to “Merged, next build”; only label it “Available” after a specifically identified APK has been built, validated and delivered.
-- For each APK delivery, record the version, source commit or PR, validation status and what changed; reconcile older statuses. Note skipped or unverified tests and optional physical-device acceptance separately.
+- For each APK delivery, record the version, source commit or PR, debug or owner-signed channel, SHA-256 checksum, validation status and what changed; reconcile older statuses. Note skipped or unverified tests and optional physical-device acceptance separately.
 - Link the relevant PR or release evidence. Keep the same document path; do not create a new catalogue for every sprint. Use Git history for earlier revisions.
 - The director approves changes before merge. The coordinator checks the feature catalogue in PR review and release handover.
 
