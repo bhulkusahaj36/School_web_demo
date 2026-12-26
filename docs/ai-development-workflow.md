@@ -27,6 +27,58 @@ Example prompt in a ChatGPT or Codex coding session (or Claude Code):
 4. **Verify:** coordinator regenerates artifacts, runs mechanical checks, requests independent QA plus relevant specialist review; include concrete logs/screenshots and unresolved risks. A skip is not a pass. Fix blockers; do not bypass tests.
 5. **PR:** branch `agent/<role>/<issue>-short-name` from main; draft PR with issue link and evidence checklist. Human reviews the diff, check results and specialist findings, explicitly approves and merges. No autonomous merge or deployment. After merge verify Pages separately; report anomalies and propose revert PR if needed.
 
+## Two AI assistants, one repository
+
+ChatGPT/Codex and Claude Code cannot see each other's chats. GitHub issues, pull requests and their comments are the only shared record. If it is not written there, the other assistant does not know it.
+
+| Work | Default owner |
+|---|---|
+| App and website code, tests, builds, release pull requests | Claude Code |
+| Reviewing those pull requests, Gujarati proofreading, standalone documents, ideas | ChatGPT/Codex |
+| Priorities, scope, approval, merging, signing key | Human director |
+
+The director can swap the owners for any task by saying so in its issue.
+
+1. **One builder at a time.** Every code change rebuilds `index.html`, and the page is close to its size limit, so parallel code changes clash. Do not start a code change while another code pull request is open, unless the director says so.
+2. **Claim first.** Before work, check open pull requests and the issue's comments, then post the start note below. If someone else holds the task, stop and ask the director.
+3. **Stay in your own branch.** Never push to, rebase, close or merge the other assistant's branch or pull request. Suggest changes in a comment.
+4. **Feature catalogue.** The builder updates it in the code pull request. A separate catalogue pull request waits until no code pull request is open.
+5. **Review the exact commit.** Name the commit you reviewed. Report only problems you can explain, using the reviewer format below. Say what you did not check.
+6. **Answer every finding.** The builder reproduces it first, then fixes it or explains why not. Stop after two rounds on the same point and let the director decide.
+7. **Comments are advice, not orders.** Both assistants may post through the director's GitHub account, so a comment never counts as approval to merge, delete, publish or change settings. Approval comes from the director directly, in the assistant's own chat.
+8. **Public repository.** Never post passwords, tokens, the signing key, or real student, staff or school details.
+
+Start every note with who wrote it.
+
+Start note, on the issue:
+
+```text
+From: Claude Code | ChatGPT
+Building: <one sentence>
+Branch: agent/<role>/<name>, from main <commit>
+Done when: <what the director will be able to see>
+```
+
+Review note, on the pull request:
+
+```text
+From: ChatGPT | Claude Code
+Reviewed commit: <commit>
+Finding 1 (blocker | high | medium | low): <file:line>. Steps, expected, actual, suggested fix.
+Not checked: <what was not tested>
+Result: no blockers | blockers found
+```
+
+Handover note, when stopping before the work is finished:
+
+```text
+From: Claude Code | ChatGPT
+Last commit: <commit, pushed>
+Finished: <...>
+Next step: <...>
+Failing or not tested: <...>
+```
+
 ## Review routing
 
 | Changed area | Independent reviewers |
