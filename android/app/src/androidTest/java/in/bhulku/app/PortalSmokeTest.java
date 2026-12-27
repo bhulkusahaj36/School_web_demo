@@ -4,10 +4,17 @@ import android.Manifest;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
+import android.os.Build;
 import android.os.SystemClock;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.widget.Button;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
@@ -133,6 +140,48 @@ public class PortalSmokeTest {
             assertEquals("true", evaluate(scenario,
                     "S.meta.__nativeIsolationProbe === '" + probe + "'"));
             evaluate(scenario, "delete S.meta.__nativeIsolationProbe;save()");
+        }
+    }
+
+    @Test
+    @SuppressWarnings("deprecation")
+    public void nativeChromeUsesWhiteSurfaceAndSafeInsets() throws Exception {
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            awaitTrue(scenario, CHOOSER);
+            scenario.onActivity(activity -> {
+                View root = (View) requireWebView(activity).getParent();
+                assertTrue(root.getBackground() instanceof ColorDrawable);
+                assertEquals(Color.WHITE, ((ColorDrawable) root.getBackground()).getColor());
+                assertEquals(Color.rgb(34, 93, 96), activity.getColor(R.color.bhulku_primary));
+
+                Window window = activity.getWindow();
+                if (Build.VERSION.SDK_INT >= 30) {
+                    WindowInsetsController controller = window.getInsetsController();
+                    assertNotNull(controller);
+                    int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                            | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                    assertEquals(light, controller.getSystemBarsAppearance() & light);
+                    WindowInsets applied = root.getRootWindowInsets();
+                    assertNotNull(applied);
+                    android.graphics.Insets safe = applied.getInsets(WindowInsets.Type.systemBars()
+                            | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+                    assertEquals(safe.left, root.getPaddingLeft());
+                    assertEquals(safe.top, root.getPaddingTop());
+                    assertEquals(safe.right, root.getPaddingRight());
+                    assertEquals(safe.bottom, root.getPaddingBottom());
+                } else {
+                    assertEquals(Color.WHITE, window.getStatusBarColor());
+                    assertEquals(Color.WHITE, window.getNavigationBarColor());
+                    int light = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+                            | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                    assertEquals(light, window.getDecorView().getSystemUiVisibility() & light);
+                    assertEquals(0, root.getPaddingTop());
+                    assertEquals(0, root.getPaddingBottom());
+                }
+            });
+            selectParent(scenario);
+            scenario.onActivity(activity -> activity.getOnBackPressedDispatcher().onBackPressed());
+            awaitTrue(scenario, CHOOSER);
         }
     }
 
@@ -282,6 +331,10 @@ public class PortalSmokeTest {
                     assertNotNull("Expected native retry button for " + requiredUrl, retry);
                     assertEquals(View.GONE, view.getVisibility());
                     assertTrue("Retry must be visible", retry.isShown());
+                    Button retryButton = (Button) retry;
+                    assertEquals(Color.WHITE, retryButton.getCurrentTextColor());
+                    assertNotNull(retryButton.getBackgroundTintList());
+                    assertEquals(Color.rgb(34, 93, 96), retryButton.getBackgroundTintList().getDefaultColor());
                     assertTrue("Retry must be actionable", retry.performClick());
                     closeResponse(missing);
                     assertTrue("Retry must use a new WebView", requireWebView(activity) != view);

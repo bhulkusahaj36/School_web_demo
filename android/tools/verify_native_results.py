@@ -9,6 +9,8 @@ EXPECTED_TESTS = {
     "chooseRoleRejectVisitorAndReturnWithBack",
     "permissionlessShellRejectsExternalAndNonApprovedRequests",
     "nativeLocalAssetFailureCanRetryWithoutRestoringRole",
+    "nativeChromeUsesWhiteSurfaceAndSafeInsets",
+    "turningThePhoneKeepsThePageAndUnsavedTyping",
 }
 
 

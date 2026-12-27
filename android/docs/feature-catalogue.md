@@ -1,7 +1,7 @@
 # Bhulku — stakeholder feature catalogue
 
 **Purpose:** A plain-language guide to what the Android app does today, who benefits and what is coming next.  
-**Last reviewed:** 26 December 2026  
+**Last reviewed:** 27 December 2026  
 **Current demo version:** v0.9.0 (version code 17, permanent app ID `in.bhulku.app`). The debug APK from PR #53 passed CI; an owner-signed delivery has not been independently verified in this review.  
 **Reviewed source:** [main at 1d6bff4](https://github.com/bhulkusahaj36/School_web_demo/commit/1d6bff4c3a724c0aa8d21447d56e58700baf383f), including PRs #23, #24, #27, #29, #32 to #35, #37 to #46, #48 and #50 to #53.
 
@@ -207,14 +207,20 @@ This catalogue is the stakeholder-facing source of truth in GitHub. The coordina
 **Evidence and limits:** This inventory is based on the verified Android role navigation and demo views, the [Android README](../README.md), the [repository README](../../README.md), and the linked PR history. The v0.7.2 version change (PR #37) passed [School PR quality](https://github.com/bhulkusahaj36/School_web_demo/actions/runs/51624885479) and [Android demo CI](https://github.com/bhulkusahaj36/School_web_demo/actions/runs/51624885394), including APK packaging and Android emulator tests. This is a feature inventory, not independent physical-device acceptance or a security/compliance certification.
 
 
-## Future-interface preview — pending review (27 December 2026)
+## Future-interface preview — merged, standalone (27 December 2026)
 
-**Awaiting approval; demo only.** An isolated interactive UI implementation preview under `ui-preview/` illustrates the future School Gateway sign-in and four pilot role patterns (teacher, principal, guardian and school office). It uses made-up records and in-memory interactions only. It has no real authentication, API, school data, message delivery, durable attendance storage or actual server receipt. It is not integrated into the existing six-role APK or website portal and is not a released app feature. Existing roles and capabilities above remain unchanged. Track [draft PR #58](https://github.com/bhulkusahaj36/School_web_demo/pull/58) and issue [#57](https://github.com/bhulkusahaj36/School_web_demo/issues/57) and the [UI guide](../../docs/Bhulku-UI-Guidelines.md). Browser/device visual verification and production implementation remain pending.
+**Merged; demo only.** An isolated interactive UI implementation preview under `ui-preview/` illustrates the future School Gateway sign-in and four pilot role patterns (teacher, principal, guardian and school office). It uses made-up records and in-memory interactions only. It has no real authentication, API, school data, message delivery, durable attendance storage or actual server receipt. It is not integrated into the existing six-role APK or website portal and is not a released app feature. Existing roles and capabilities above remain unchanged. Track [draft PR #58](https://github.com/bhulkusahaj36/School_web_demo/pull/58) and issue [#57](https://github.com/bhulkusahaj36/School_web_demo/issues/57) and the [UI guide](../../docs/Bhulku-UI-Guidelines.md). Browser/device visual verification and production implementation remain pending.
 
 **QA continuation:** large-text control reflow, focus handling and Gujarati number formatting refined in the isolated preview; browser test expanded and connected to the existing PR smoke workflow. No APK, role, feature or production status changed. Earlier preview source `388ef76` passed 553 browser assertions across both languages and three widths; [139 screenshots](https://github.com/bhulkusahaj36/School_web_demo/actions/runs/52066806036/artifacts/17959071799). A manual screenshot sample revealed large-text navigation word splitting; a refinement and targeted regression check are now submitted, with fresh evidence pending. No released feature or APK change.
 
 **Preview status update (27 December 2026):** PR #58 merged at `cd11b2f` after approval and both final CI workflows passed; 625 preview browser checks passed. It remains a separate synthetic preview, not part of an APK or a deployed production service.
 
-## Android visual foundation — awaiting review (27 December 2026)
+## Android visual foundation — merged (27 December 2026)
 
-A separate Android-only styling change ([issue #59](https://github.com/bhulkusahaj36/School_web_demo/issues/59)) proposes white surfaces, teal controls, blue selection highlights, flatter layouts and clearer local typography for all six existing demo roles. The school/role chooser and role capabilities remain the same; no production sign-in, additional feature, data handling or website behavior is introduced. Packaging tests passed locally, but browser rendering and native device tests for this change are pending. Existing released APK remains unchanged. Follow the [UI guideline](../../docs/Bhulku-UI-Guidelines.md).
+A separate Android-only styling change ([issue #59](https://github.com/bhulkusahaj36/School_web_demo/issues/59)) introduced white surfaces, teal controls, blue selection highlights, flatter layouts and clearer local typography for all six existing demo roles. The school/role chooser and role capabilities remain the same; no production sign-in, additional feature, data handling or website behavior is introduced. Packaging, Android browser and API 35 native tests passed. Existing released APK remains unchanged. Follow the [UI guideline](../../docs/Bhulku-UI-Guidelines.md).
+
+**Source status (27 December 2026):** PR #60 merged at `9d72885` after both workflows passed, including the Android browser checks and API 35 instrumentation. The debug APK artifact was built and verified, not an owner-signed release. The visual foundation is **Merged, next build**; the six roles and features remain unchanged.
+
+## Native Android window and recovery design — awaiting approval
+
+[Issue #61](https://github.com/bhulkusahaj36/School_web_demo/issues/61) aligns the status/navigation area, loading background and native error recovery with the white and teal visual direction. Existing Back behavior, safe areas, keyboard resizing, school selection and role routes are retained. This is a cosmetic consistency improvement, not a new account or navigation workflow. Native validation is pending; physical-phone and older Android testing are not yet verified. No production release.
