@@ -44,26 +44,7 @@ test "$(wc -c < android/web/art/campus-roles.webp)" -le 100000
 test "$(wc -c < android/web/art/campus-scenes.webp)" -le 100000
 brand=android/app/src/main/res/drawable-nodpi/bhulku_logo.webp
 unzip -p "$apk" assets/art/bhulku-logo.webp | cmp - "$brand"
-native_logo="$(unzip -Z1 "$apk" | grep -E '^res/drawable-nodpi(-v4)?/bhulku_logo\.webp
-test "$(wc -c < "$brand")" -le 20000
-test "$(cat android/web/art/school-welcome.webp android/web/art/campus-roles.webp android/web/art/campus-scenes.webp "$brand" | wc -c)" -le 250000
-# Exact package manifest: reject extra assets (including the TTF) and
-# missing or duplicate entries, rather than silently bundling them.
-# Release builds also carry AndroidX start-up profiles (not app content).
-profiles=()
-[[ "$kind" == release ]] && profiles=(assets/dexopt/baseline.prof assets/dexopt/baseline.profm)
-unzip -Z1 "$apk" | LC_ALL=C sort | sed -n '/^assets\//p' > "$tmp/apk-assets.txt"
-printf '%s\n' assets/art/bhulku-logo.webp assets/art/campus-roles.webp assets/art/campus-scenes.webp assets/art/school-welcome.webp assets/fonts/NotoSansGujarati.woff2 assets/fonts/OFL.txt assets/index.html assets/profile.css "${profiles[@]}" | LC_ALL=C sort > "$tmp/expected-assets.txt"
-diff -u "$tmp/expected-assets.txt" "$tmp/apk-assets.txt"
-test "$(wc -c < android/web/fonts/NotoSansGujarati.woff2)" -le 300000
-test "$(wc -c < android/app/build/generated/portalAssets/index.html)" -le 1000000
-test "$(wc -c < "$apk")" -le 5242880
-name="Bhulku-$version.apk"
-[[ "$kind" == debug ]] && name="Bhulku-debug.apk"
-mkdir -p "$out"
-cp "$apk" "$out/$name"
-(cd "$out" && sha256sum "$name" > SHA256SUMS.txt)
-)"
+native_logo="$(unzip -Z1 "$apk" | grep -E '^res/drawable-nodpi(-v4)?/bhulku_logo\.webp$')"
 unzip -p "$apk" "$native_logo" | cmp - "$brand"
 test "$(wc -c < "$brand")" -le 20000
 test "$(cat android/web/art/school-welcome.webp android/web/art/campus-roles.webp android/web/art/campus-scenes.webp "$brand" | wc -c)" -le 250000
