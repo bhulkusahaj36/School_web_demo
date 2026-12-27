@@ -13,7 +13,9 @@ ANDROID = Path(__file__).resolve().parents[1]
 WEB = ANDROID / "web"
 FONT_FILES = ("NotoSansGujarati.woff2", "OFL.txt")
 # Decimal byte limits, shared with the APK verification step in android-ci.yml.
+BRAND_LOGO = ANDROID / "app/src/main/res/drawable-nodpi/bhulku_logo.webp"
 ART_LIMITS = {
+    "bhulku-logo.webp": 20_000,
     "school-welcome.webp": 85_000,
     "campus-roles.webp": 100_000,
     "campus-scenes.webp": 100_000,
@@ -45,7 +47,7 @@ def portal_assets():
     total = 0
     for filename, limit in ART_LIMITS.items():
         rel = f"art/{filename}"
-        data = (WEB / rel).read_bytes()
+        data = (BRAND_LOGO if filename == "bhulku-logo.webp" else WEB / rel).read_bytes()
         if len(data) < 12 or data[:4] != b"RIFF" or data[8:12] != b"WEBP":
             raise ValueError(f"Invalid WebP container: {rel}")
         if int.from_bytes(data[4:8], "little") != len(data) - 8:

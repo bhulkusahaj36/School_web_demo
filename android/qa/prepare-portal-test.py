@@ -18,7 +18,7 @@ class PortalPackagingTest(unittest.TestCase):
     expected = {
         "index.html", "profile.css", "fonts/NotoSansGujarati.woff2",
         "fonts/OFL.txt", "art/school-welcome.webp", "art/campus-roles.webp",
-        "art/campus-scenes.webp",
+        "art/campus-scenes.webp", "art/bhulku-logo.webp",
     }
 
     def snapshot(self, directory):
@@ -33,6 +33,7 @@ class PortalPackagingTest(unittest.TestCase):
             generator.prepare(self.source, b)
             files = self.snapshot(a)
             self.assertEqual(set(files), self.expected)
+            self.assertEqual(files["art/bhulku-logo.webp"], generator.BRAND_LOGO.read_bytes())
             self.assertEqual(files, self.snapshot(b))
             html = files["index.html"]
             self.assertIn(generator.app_version().encode() + b"</p>", html)

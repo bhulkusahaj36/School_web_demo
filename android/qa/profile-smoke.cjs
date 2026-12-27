@@ -21,7 +21,7 @@ const appUrl = origin + assetPrefix + 'index.html';
 const roleAtlas = 'art/campus-roles.webp';
 const sceneAtlas = 'art/campus-scenes.webp';
 const profileStylesheet = 'profile.css';
-const allowedAssets = new Set(['index.html', profileStylesheet, 'fonts/NotoSansGujarati.woff2', 'art/school-welcome.webp', roleAtlas, sceneAtlas]);
+const allowedAssets = new Set(['index.html', profileStylesheet, 'fonts/NotoSansGujarati.woff2', 'art/school-welcome.webp', 'art/bhulku-logo.webp', roleAtlas, sceneAtlas]);
 const roles = ['parent', 'student', 'teacher', 'principal', 'trustee', 'clerk'];
 const allowed = [...roles].sort();
 const schoolNames = {
@@ -67,6 +67,8 @@ function verifyAssetBudget() {
   const artBytes = fs.statSync(path.join(assetRoot, 'art', 'school-welcome.webp')).size;
   const roleArtBytes = fs.statSync(path.join(assetRoot, roleAtlas)).size;
   const sceneArtBytes = fs.statSync(path.join(assetRoot, sceneAtlas)).size;
+  const logoBytes = fs.statSync(path.join(assetRoot, 'art/bhulku-logo.webp')).size;
+  assert.ok(logoBytes > 0 && logoBytes <= 20000, 'Bhulku logo must fit 20 KB');
   const bundledBytes = (function treeSize(dir) {
     return fs.readdirSync(dir, { withFileTypes: true }).reduce((total, entry) => {
       const file = path.join(dir, entry.name);
@@ -80,9 +82,9 @@ function verifyAssetBudget() {
   assert.ok(fontBytes <= 300000, 'Gujarati WOFF2 font exceeds 300,000-byte budget');
   assert.ok(artBytes > 0 && artBytes <= 85000, 'School welcome WebP exceeds 85 KB budget or is empty');
   assert.ok(roleArtBytes > 0 && roleArtBytes <= 100000 && sceneArtBytes > 0 && sceneArtBytes <= 100000, 'Campus sprite atlases must be present and each fit 100 KB');
-  assert.ok(artBytes + roleArtBytes + sceneArtBytes <= 250000, 'Total bundled artwork exceeds 250 KB');
+  assert.ok(artBytes + roleArtBytes + sceneArtBytes + logoBytes <= 250000, 'Total bundled artwork exceeds 250 KB');
   assert.ok(bundledBytes <= 2 * 1024 * 1024, 'Bundle exceeds 2 MiB raw asset budget');
-  console.log('Android asset budget PASS: ' + htmlBytes + ' HTML bytes, ' + cssBytes + ' CSS bytes, ' + (gzipBytes + cssGzipBytes) + ' combined gzip-9 text bytes, ' + fontBytes + ' local font bytes, ' + (artBytes + roleArtBytes + sceneArtBytes) + ' local WebP bytes, ' + bundledBytes + ' total asset bytes');
+  console.log('Android asset budget PASS: ' + htmlBytes + ' HTML bytes, ' + cssBytes + ' CSS bytes, ' + (gzipBytes + cssGzipBytes) + ' combined gzip-9 text bytes, ' + fontBytes + ' local font bytes, ' + (artBytes + roleArtBytes + sceneArtBytes + logoBytes) + ' local WebP bytes, ' + bundledBytes + ' total asset bytes');
 }
 
 async function fresh(browser, width, seededSession = null) {
@@ -283,12 +285,26 @@ async function verifyBhulkuTheme(page) {
   assert.match(actual.font, /Anandvan Gujarati/, 'offline Gujarati font must remain available');
 }
 
+async function verifyBrandLogo(page) {
+  const logo = page.locator('#hdr .brand img.app-brand-logo');
+  assert.equal(await logo.count(), 1, 'expected one Bhulku brand mark');
+  assert.equal(await logo.getAttribute('alt'), '', 'decorative mark must not repeat the brand name');
+  const info = await logo.evaluate(async img => {
+    await img.decode();
+    return { source: img.currentSrc, size: img.naturalWidth, width: img.getBoundingClientRect().width };
+  });
+  assert.equal(info.source, origin + assetPrefix + 'art/bhulku-logo.webp', 'logo must load from the packaged origin');
+  assert.equal(info.size, 432, 'logo must preserve source resolution');
+  assert.ok(info.width >= 32 && info.width <= 42, 'logo must fit the app header');
+}
+
 async function verifyChooser(page) {
   await page.waitForFunction(() => location.hash === '#/app-welcome' && document.body.dataset.role === 'chooser' &&
     !!document.querySelector('#android-welcome'));
   await page.locator('#android-welcome').waitFor({ state: 'visible' });
   await fontsReady(page);
   assert.equal((await page.locator('#hdr .brand b').innerText()).trim(), 'Bhulku', 'Bhulku app brand missing from chooser');
+  await verifyBrandLogo(page);
   await verifySchoolSelector(page);
   const hero = page.locator('#android-welcome img[src="art/school-welcome.webp"]');
   assert.equal(await hero.count(), 1, 'chooser must contain one dedicated local welcome image');
@@ -412,6 +428,7 @@ async function verifyCampusHome(page, role, lang) {
   const main = page.locator('#main[data-campus-role="' + role + '"]');
   await main.waitFor({ state: 'visible' });
   assert.equal((await page.locator('#hdr .brand b').innerText()).trim(), 'Bhulku', 'Bhulku app brand missing from member header');
+  await verifyBrandLogo(page);
   await verifySchoolContext(page);
   assert.equal(await page.locator('#hdr .app-campus-context-change[data-act="rolePicker"]').count(), 1, 'member school switch missing');
   for (const section of ['greeting', 'hero', 'actions']) {
