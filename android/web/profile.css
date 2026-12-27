@@ -709,16 +709,16 @@ html[data-android-portal] #main .app-campus-att-stat.pending { border-inline-sta
 html[data-android-portal] #main .app-campus-att-stat.warn { border-inline-start-color: #9B7426; color: #705118; }
 html[data-android-portal] #main .app-campus-att-stat span { display: flex; align-items: center; flex-wrap: wrap; gap: 3px; font-size: var(--fs-xs); line-height: 1.35; overflow-wrap: anywhere; }
 html[data-android-portal] #main .app-campus-att-stat strong { display: block; line-height: 1.2; font-size: 1.55rem; font-variant-numeric: tabular-nums; margin-top: 4px; }
-html[data-android-portal] #main[data-campus-role="teacher"] .roll li {
+html[data-android-portal] body[data-role=teacher] #main .roll li {
   border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; padding: 10px 4px; margin: 0;
   background: var(--app-elevated);
   display: grid; grid-template-columns: 30px minmax(0,1fr); align-items: start;
 }
-html[data-android-portal] #main[data-campus-role="teacher"] .roll .nm { min-width: 0; overflow-wrap: anywhere; }
-html[data-android-portal] #main[data-campus-role="teacher"] .roll li .seg { grid-column: 2; justify-self: start; }
-html[data-android-portal] #main[data-campus-role="teacher"] .seg button { min-width: 48px; min-height: 48px; }
-html[data-android-portal] #main[data-campus-role="teacher"] .rollgrid button { min-height: 48px; }
-html[data-android-portal] #main[data-campus-role="teacher"] .act-bar { background: var(--app-elevated); border-color: var(--app-outline); }
+html[data-android-portal] body[data-role=teacher] #main .roll .nm { min-width: 0; overflow-wrap: anywhere; }
+html[data-android-portal] body[data-role=teacher] #main .roll li .seg { grid-column: 2; justify-self: start; }
+html[data-android-portal] body[data-role=teacher] #main .seg button { min-width: 48px; min-height: 48px; }
+html[data-android-portal] body[data-role=teacher] #main .rollgrid button { min-height: 48px; }
+html[data-android-portal] body[data-role=teacher] #main .act-bar { background: var(--app-elevated); border-color: var(--app-outline); }
 /* Teacher daybook: retain existing real task and period rows. */
 html[data-android-portal] body[data-role=teacher] .tday li { border-radius: 0; padding-block: 10px; }
 html[data-android-portal] body[data-role=teacher] .tday .tdt { font-variant-numeric: tabular-nums; color: var(--ink-2); }

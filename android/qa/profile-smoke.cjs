@@ -462,7 +462,7 @@ async function verifyTeacherRosterLayout(page, lang, width, suffix = '') {
       marks: rows.every(row => ['P','A','L','U'].includes(row.dataset.status)
         && !!row.querySelector('[data-att-status]')?.textContent.trim()),
       fitted: rects.every(r => r.width >= 47 && r.height >= 47 && r.left >= -1 && r.right <= innerWidth + 1),
-      viewport: innerWidth,
+      viewport: innerWidth, role: document.body.dataset.role, campusRole: document.querySelector('#main')?.dataset.campusRole,
       badRects: rects.flatMap((r, i) => {
         if (r.width >= 47 && r.height >= 47 && r.left >= -1 && r.right <= innerWidth + 1) return [];
         const el = buttons[i], css = getComputedStyle(el), row = el.closest('li');
