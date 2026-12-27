@@ -462,6 +462,12 @@ async function verifyTeacherRosterLayout(page, lang, width, suffix = '') {
       marks: rows.every(row => ['P','A','L','U'].includes(row.dataset.status)
         && !!row.querySelector('[data-att-status]')?.textContent.trim()),
       fitted: rects.every(r => r.width >= 47 && r.height >= 47 && r.left >= -1 && r.right <= innerWidth + 1),
+      viewport: innerWidth,
+      badRects: rects.flatMap((r, i) => {
+        if (r.width >= 47 && r.height >= 47 && r.left >= -1 && r.right <= innerWidth + 1) return [];
+        const el = buttons[i], css = getComputedStyle(el), row = el.closest('li');
+        return [{x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,minWidth:css.minWidth,minHeight:css.minHeight,rowWidth:row?.clientWidth,rowScroll:row?.scrollWidth}];
+      }).slice(0, 3),
       nonOverlapping: rects.every((a,i) => rects.every((b,j) => i === j || a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1)),
       summary: [...document.querySelectorAll('.app-campus-att-stat')].map(el => ({
         text: el.innerText.trim(), background: getComputedStyle(el).backgroundColor,

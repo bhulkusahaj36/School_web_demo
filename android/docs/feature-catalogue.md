@@ -232,3 +232,5 @@ A separate Android-only styling change ([issue #59](https://github.com/bhulkusah
 ## Teacher daybook — awaiting approval
 
 [Issue #63](https://github.com/bhulkusahaj36/School_web_demo/issues/63) improves the appearance of Today tasks, the next/current teaching period and attendance. White row layouts, readable names and labelled semantic totals make the existing work easier to scan; the actual attendance marking, review, save, draft recovery, correction and demo notification workflow remain identical. No new feature, real service or role access; production sign-in remains separate. New browser layout checks are pending CI.
+
+**Teacher QA checkpoint:** initial browser suite found a standard-width attendance target geometry failure. The roster now places the real marking controls below each student's name at all widths, reusing the layout already used for enlarged/narrow displays. No functional changes; fresh CI pending.
