@@ -205,3 +205,8 @@ This catalogue is the stakeholder-facing source of truth in GitHub. The coordina
 - The director approves changes before merge. The coordinator checks the feature catalogue in PR review and release handover.
 
 **Evidence and limits:** This inventory is based on the verified Android role navigation and demo views, the [Android README](../README.md), the [repository README](../../README.md), and the linked PR history. The v0.7.2 version change (PR #37) passed [School PR quality](https://github.com/bhulkusahaj36/School_web_demo/actions/runs/51624885479) and [Android demo CI](https://github.com/bhulkusahaj36/School_web_demo/actions/runs/51624885394), including APK packaging and Android emulator tests. This is a feature inventory, not independent physical-device acceptance or a security/compliance certification.
+
+
+## Future-interface preview — pending review (27 December 2026)
+
+**Awaiting approval; demo only.** An isolated interactive UI implementation preview under `ui-preview/` illustrates the future School Gateway sign-in and four pilot role patterns (teacher, principal, guardian and school office). It uses made-up records and in-memory interactions only. It has no real authentication, API, school data, message delivery, durable attendance storage or actual server receipt. It is not integrated into the existing six-role APK or website portal and is not a released app feature. Existing roles and capabilities above remain unchanged. Track issue [#57](https://github.com/bhulkusahaj36/School_web_demo/issues/57) and the [UI guide](../../docs/Bhulku-UI-Guidelines.md). Browser/device visual verification and production implementation remain pending.
