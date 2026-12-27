@@ -10,6 +10,9 @@ Closes #
 ## Stakeholder documentation
 - [ ] [Bhulku feature catalogue](../android/docs/feature-catalogue.md) updated for stakeholder-visible changes (features, status, limitations and change register), or explain why no update is needed.
 
+## UI design record
+- [ ] [Bhulku UI guidelines and living change register](../docs/Bhulku-UI-Guidelines.md) updated in this PR for every UI-affecting change, with decision, before/after, approval, status and evidence; or explain why not applicable.
+
 ## Evidence
 - [ ] Source parts updated; generated index/dictionary regenerated where applicable.
 - [ ] Build, current artifact, contrast and size checks pass.
