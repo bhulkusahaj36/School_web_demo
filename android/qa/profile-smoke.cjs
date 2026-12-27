@@ -449,6 +449,34 @@ async function verifyCampusHome(page, role, lang) {
   }
 }
 
+async function verifyTeacherRosterLayout(page, lang, width, suffix = '') {
+  const result = await page.evaluate(() => {
+    const visible = el => !!el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden';
+    const rows = [...document.querySelectorAll('#main .roll li')].filter(visible);
+    const quick = [...document.querySelectorAll('#main .rollgrid button')].filter(visible);
+    const buttons = rows.length ? rows.flatMap(row => [...row.querySelectorAll('.seg button')].filter(visible)) : quick;
+    const rects = buttons.map(el => el.getBoundingClientRect());
+    return {
+      rows: rows.length, buttons: buttons.length,
+      labelled: buttons.every(el => !!el.getAttribute('aria-label')),
+      marks: rows.every(row => ['P','A','L','U'].includes(row.dataset.status)
+        && !!row.querySelector('[data-att-status]')?.textContent.trim()),
+      fitted: rects.every(r => r.width >= 47 && r.height >= 47 && r.left >= -1 && r.right <= innerWidth + 1),
+      nonOverlapping: rects.every((a,i) => rects.every((b,j) => i === j || a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1)),
+      summary: [...document.querySelectorAll('.app-campus-att-stat')].map(el => ({
+        text: el.innerText.trim(), background: getComputedStyle(el).backgroundColor,
+        edge: parseFloat(getComputedStyle(el).borderInlineStartWidth)
+      })),
+    };
+  });
+  assert.ok(result.buttons > 0 && result.labelled && result.marks && result.fitted && result.nonOverlapping,
+    'attendance targets and labels must remain readable, 48px, and non-overlapping: ' + JSON.stringify(result));
+  assert.equal(result.summary.length, 4, 'attendance tally must retain four labelled statuses');
+  assert.ok(result.summary.every(x => x.text && x.background === 'rgb(255, 255, 255)' && x.edge >= 3),
+    'daybook tally must use white surfaces with semantic edge accents');
+  await preview(page, 'teacher-attendance-' + lang + '-' + width + suffix);
+}
+
 async function verifyCampusActions(page, role, lang) {
   // Click the new controls rather than synthesizing navigation. All four links
   // must retain the underlying role portal and return via Android Back.
@@ -467,6 +495,7 @@ async function verifyCampusActions(page, role, lang) {
   await verifyCampusHome(page, role, lang); // repeated render must not append duplicate home controls
   if (role === 'teacher') {
     await openAttendance(page);
+    await verifyTeacherRosterLayout(page, lang, 360);
     assert.equal(await page.locator('.app-campus-hero [aria-live]').count(), 0, 'teacher hero must not duplicate live attendance announcements');
     assert.equal(await page.locator('.app-campus-hero [data-campus-count]').count(), 4, 'teacher attendance count summary missing');
     const summary = () => page.evaluate(() => {
@@ -888,6 +917,10 @@ async function run() {
                 await page.locator('#dlg [data-act="closeDlg"]').click();
               }
               if (width === 360) await verifyCampusActions(page, role, lang);
+              else if (role === 'teacher') {
+                await openAttendance(page);
+                await verifyTeacherRosterLayout(page, lang, width);
+              }
               await env.verifyClean(true);
               visited++;
             });
@@ -954,6 +987,10 @@ async function run() {
           await verifySchoolContext(env.page, 'anandvan');
           await verifyMobileChrome(env.page, 'teacher');
           await verifyCampusHome(env.page, 'teacher', nextLang);
+          await openAttendance(env.page);
+          await env.page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+          await settled(env.page);
+          await verifyTeacherRosterLayout(env.page, nextLang, 320, '-200pct');
           await env.verifyClean(true);
           narrowChecked++;
           console.log('PASS 320px ' + lang + ' default/enlarged chooser, enlarged teacher chrome and menu');
