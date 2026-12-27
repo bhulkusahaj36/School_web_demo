@@ -1,6 +1,6 @@
 # Bhulku UI guidelines
 
-**Version:** 1.0 design reference · 27 December 2026  
+**Version:** 1.1 design reference · 27 December 2026  
 **Product:** Bhulku (School Digitalization) · Android-first and responsive web  
 **Status:** Product Owner approved the visual direction and sign-in Concept B (“The School Gateway”). The role boards are design previews, not approval to implement every detail. Implementation requires a separate Product Owner decision after Stage 3. The approved Stage 2 v0.4 requirements and API/permission matrix govern behavior; this document does not change them. This repository is the existing fictional demo, not the production pilot. Its seven website roles and six Android roles, Concept C, workflows and data behavior remain unchanged; the four role patterns below describe the future pilot, not removal or implementation authorization.
 
@@ -134,3 +134,14 @@ The owner’s School Digitalization Library contains these saved visual studies 
 - Bhulku-Stage2-Screen-Specification.md, v0.4
 
 This guide is a visual standard for later product work. The boards are static illustrations (teacher HTML is a prototype); the English serif substitute, translated labels, control sizes and layout require full implementation testing. No visual design file implies an approved logo, an expanded pilot, or permission to start product code.
+
+## 9. Living UI change register — required for every UI update
+
+This is the canonical record of visual and interaction decisions. The implementer (ChatGPT, Claude or a human) must update the relevant guideline section and append a register entry in the **same PR** as every UI-affecting change, even for small copy, token, icon, spacing, navigation, locale, accessibility or error-state fixes. If there is no UI impact, state “UI guideline: not applicable” in the PR. Do not silently change an approved visual direction, delete past entries or claim a planned change has shipped.
+
+For each entry record the date, guideline version, affected role/screen/component, before → after and reason, decision/approval reference, PR or commit, status and actual verification evidence (or NOT RUN). Include links to before/after screenshots and bilingual/viewport evidence when applicable, and limitations or follow-up work. Keep approvals, planned designs, PRs, merged source and released APK/website separate. On merge and release, update status with the exact commit or release; never rewrite the historical decision. UI changes that also affect stakeholder-visible behavior must update the feature catalogue in the same PR. Copy this rule and register into the future private product repository when the Product Owner approves that transition; do not modify the Stage 3 lab.
+
+| Date | Guide version | Affected area | Decision / change and reason | Approval / PR | Status and evidence |
+|---|---|---|---|---|---|
+| 27 Dec 2026 | 1.0 | Brand; teacher, principal, parent, school office; sign-in | Record approved design direction, palette, typography, role previews and selected School Gateway (B) sign-in. Preserve approved pilot requirements. | Product Owner design selection; [PR #56](https://github.com/bhulkusahaj36/School_web_demo/pull/56) | Documentation draft; static previews reviewed; implementation, rendered accessibility and formal tests NOT RUN. |
+| 27 Dec 2026 | 1.1 | Design governance and future UI PRs | Require a permanent append-only register and same-PR guideline updates; add repository workflow reminder and PR checklist item. | Product Owner request; [PR #56](https://github.com/bhulkusahaj36/School_web_demo/pull/56) | Documentation-only proposal; no application, API or Stage 3 changes. Runtime tests NOT RUN. |
