@@ -701,21 +701,28 @@ html[data-android-portal] #main .app-campus-att-stats {
   display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px;
 }
 html[data-android-portal] #main .app-campus-att-stat {
-  padding: 8px 6px; text-align: center; border-radius: 13px; border: 1px solid #CDDDBB;
-  background: #F3F7DF; color: #174A2D; min-width: 0;
+  padding: 8px; text-align: start; border-radius: 5px; border: 1px solid var(--rule);
+  border-inline-start: 3px solid #2E7B45; background: #FFF; color: #174A2D; min-width: 0;
 }
-html[data-android-portal] #main .app-campus-att-stat.bad { background: #FAE5D8; border-color: #E6CAB8; color: #8B2D25; }
-html[data-android-portal] #main .app-campus-att-stat.pending { background: #F3F0E8; border-color: #D8D0C0; color: #514D45; }
-html[data-android-portal] #main .app-campus-att-stat.warn { background: #FFF0CD; border-color: #E9D5A2; color: #705118; }
-html[data-android-portal] #main .app-campus-att-stat span { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 3px; font-size: var(--fs-xs); line-height: 1.35; overflow-wrap: anywhere; }
+html[data-android-portal] #main .app-campus-att-stat.bad { border-inline-start-color: #AA3C34; color: #8B2D25; }
+html[data-android-portal] #main .app-campus-att-stat.pending { border-inline-start-color: var(--rule-strong); color: var(--ink-2); }
+html[data-android-portal] #main .app-campus-att-stat.warn { border-inline-start-color: #9B7426; color: #705118; }
+html[data-android-portal] #main .app-campus-att-stat span { display: flex; align-items: center; flex-wrap: wrap; gap: 3px; font-size: var(--fs-xs); line-height: 1.35; overflow-wrap: anywhere; }
 html[data-android-portal] #main .app-campus-att-stat strong { display: block; line-height: 1.2; font-size: 1.55rem; font-variant-numeric: tabular-nums; margin-top: 4px; }
-html[data-android-portal] #main[data-campus-role="teacher"] .roll li {
-  border: 1px solid var(--app-outline); border-radius: 13px; padding: 8px; margin-bottom: 7px;
+html[data-android-portal] body[data-role=teacher] #main .roll li {
+  border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; padding: 10px 4px; margin: 0;
   background: var(--app-elevated);
+  display: grid; grid-template-columns: 30px minmax(0,1fr); align-items: start;
 }
-html[data-android-portal] #main[data-campus-role="teacher"] .seg button { min-width: 48px; min-height: 48px; }
-html[data-android-portal] #main[data-campus-role="teacher"] .rollgrid button { min-height: 48px; }
-html[data-android-portal] #main[data-campus-role="teacher"] .act-bar { background: var(--app-elevated); border-color: var(--app-outline); }
+html[data-android-portal] body[data-role=teacher] #main .roll .nm { min-width: 0; overflow-wrap: anywhere; }
+html[data-android-portal] body[data-role=teacher] #main .roll li .seg { grid-column: 2; justify-self: start; }
+html[data-android-portal] body[data-role=teacher] #main .seg button { min-width: 48px; min-height: 48px; }
+html[data-android-portal] body[data-role=teacher] #main .rollgrid button { min-height: 48px; }
+html[data-android-portal] body[data-role=teacher] #main .act-bar { background: var(--app-elevated); border-color: var(--app-outline); }
+/* Teacher daybook: retain existing real task and period rows. */
+html[data-android-portal] body[data-role=teacher] .tday li { border-radius: 0; padding-block: 10px; }
+html[data-android-portal] body[data-role=teacher] .tday .tdt { font-variant-numeric: tabular-nums; color: var(--ink-2); }
+html[data-android-portal] body[data-role=teacher] .tday li.now { border-inline-start: 3px solid var(--app-forest); padding-inline-start: 8px; }
 
 html[data-android-portal] #main .app-campus-highlight { background: var(--app-sky); }
 html[data-android-portal] #main .app-campus-highlight-1 { background: var(--app-leaf); }
@@ -731,10 +738,6 @@ html[data-android-portal] #main .kpi[href="#/parent/fees"] { background: var(--a
   html[data-android-portal] #main .app-campus-hero > .app-campus-hero-copy,
   html[data-android-portal] #main .app-campus-hero > .app-campus-scene { grid-column: 1/-1; grid-row: auto; }
   html[data-android-portal] #main .app-campus-hero > .app-campus-scene { width: 98px; justify-self: end; order: 2; }
-  html[data-android-portal] #main[data-campus-role="teacher"] .roll li {
-    display: grid; grid-template-columns: 30px minmax(0,1fr); align-items: start;
-  }
-  html[data-android-portal] #main[data-campus-role="teacher"] .roll li .seg { grid-column: 2; justify-self: start; }
 }
 @media (max-width: 400px) {
   html[data-android-portal][data-scale="l"] #main .app-campus-actions { grid-template-columns: minmax(0,1fr); }
@@ -742,8 +745,6 @@ html[data-android-portal] #main .kpi[href="#/parent/fees"] { background: var(--a
   html[data-android-portal][data-scale="l"] #main .app-campus-hero > .app-campus-hero-copy,
   html[data-android-portal][data-scale="l"] #main .app-campus-hero > .app-campus-scene { grid-column: 1/-1; grid-row: auto; }
   html[data-android-portal][data-scale="l"] #main .app-campus-hero > .app-campus-scene { width: 110px; justify-self: end; order: 2; }
-  html[data-android-portal][data-scale="l"] #main[data-campus-role="teacher"] .roll li { display: grid; grid-template-columns: 30px minmax(0,1fr); align-items: start; }
-  html[data-android-portal][data-scale="l"] #main[data-campus-role="teacher"] .roll li .seg { grid-column: 2; justify-self: start; }
 }
 @media (min-width: 700px) {
   html[data-android-portal] #main .app-campus-hero.app-campus-hero { grid-template-columns: minmax(0,1fr) minmax(0,156px); }

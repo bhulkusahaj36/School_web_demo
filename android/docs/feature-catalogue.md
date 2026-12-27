@@ -221,8 +221,18 @@ A separate Android-only styling change ([issue #59](https://github.com/bhulkusah
 
 **Source status (27 December 2026):** PR #60 merged at `9d72885` after both workflows passed, including the Android browser checks and API 35 instrumentation. The debug APK artifact was built and verified, not an owner-signed release. The visual foundation is **Merged, next build**; the six roles and features remain unchanged.
 
-## Native Android window and recovery design — awaiting approval
+## Native Android window and recovery design — merged
 
 [Issue #61](https://github.com/bhulkusahaj36/School_web_demo/issues/61) aligns the status/navigation area, loading background and native error recovery with the white and teal visual direction. Existing Back behavior, safe areas, keyboard resizing, school selection and role routes are retained. This is a cosmetic consistency improvement, not a new account or navigation workflow. Native validation is pending; physical-phone and older Android testing are not yet verified. No production release.
 
 **Compatibility checkpoint:** PR #62's initial browser and API 35 native jobs passed; lint caught an API 27-only startup theme attribute. Fixed with version-specific resources, retaining Android 8.0 (API 26) support. Fresh CI is pending; actual API 26 device verification remains NOT RUN.
+
+**Native shell status:** [PR #62](https://github.com/bhulkusahaj36/School_web_demo/pull/62) merged at `0698a0b` with both workflows green. Merged, next build; no owner-signed APK delivery. API 26 and physical-device acceptance remain unverified.
+
+## Teacher daybook — awaiting approval
+
+[Issue #63](https://github.com/bhulkusahaj36/School_web_demo/issues/63) improves the appearance of Today tasks, the next/current teaching period and attendance. White row layouts, readable names and labelled semantic totals make the existing work easier to scan; the actual attendance marking, review, save, draft recovery, correction and demo notification workflow remain identical. No new feature, real service or role access; production sign-in remains separate. New browser layout checks are pending CI.
+
+**Teacher QA checkpoint:** initial browser suite found a standard-width attendance target geometry failure. The roster now places the real marking controls below each student's name at all widths, reusing the layout already used for enlarged/narrow displays. No functional changes; fresh CI pending.
+
+**Teacher selector correction:** The second CI run showed 44×42px controls on the attendance route. The Android teacher role, rather than its home-only decoration marker, now scopes the 48px targets and roster layout. Browser assertions unchanged; fresh CI pending.
