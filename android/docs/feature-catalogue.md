@@ -224,3 +224,5 @@ A separate Android-only styling change ([issue #59](https://github.com/bhulkusah
 ## Native Android window and recovery design — awaiting approval
 
 [Issue #61](https://github.com/bhulkusahaj36/School_web_demo/issues/61) aligns the status/navigation area, loading background and native error recovery with the white and teal visual direction. Existing Back behavior, safe areas, keyboard resizing, school selection and role routes are retained. This is a cosmetic consistency improvement, not a new account or navigation workflow. Native validation is pending; physical-phone and older Android testing are not yet verified. No production release.
+
+**Compatibility checkpoint:** PR #62's initial browser and API 35 native jobs passed; lint caught an API 27-only startup theme attribute. Fixed with version-specific resources, retaining Android 8.0 (API 26) support. Fresh CI is pending; actual API 26 device verification remains NOT RUN.
