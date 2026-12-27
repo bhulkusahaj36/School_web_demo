@@ -260,6 +260,29 @@ async function verifySchoolSelector(page, expectedSchool = null) {
   return school;
 }
 
+// The same approved brand is applied to every Android role; the website remains separate.
+async function verifyBhulkuTheme(page) {
+  const actual = await page.evaluate(() => {
+    const body = getComputedStyle(document.body);
+    const root = getComputedStyle(document.documentElement);
+    return {
+      surface: body.backgroundColor, header: getComputedStyle(document.querySelector('#hdr')).backgroundColor,
+      accent: body.getPropertyValue('--accent').trim().toLowerCase(),
+      tint: body.getPropertyValue('--accent-wash').trim().toLowerCase(),
+      ink: body.getPropertyValue('--ink').trim().toLowerCase(),
+      fieldBorder: body.getPropertyValue('--input-border').trim().toLowerCase(),
+      font: root.getPropertyValue('--font-ui'),
+    };
+  });
+  assert.equal(actual.surface, 'rgb(255, 255, 255)', 'Android background must remain white');
+  assert.equal(actual.header, 'rgb(255, 255, 255)', 'Android header must remain white');
+  assert.ok(['#225d60','var(--app-forest)'].includes(actual.accent), 'shared mineral teal role accent');
+  assert.equal(actual.tint, '#e8ecfa', 'shared cornflower role tint');
+  assert.equal(actual.ink, '#202e30', 'approved text color');
+  assert.equal(actual.fieldBorder, '#718589', 'visible field boundary');
+  assert.match(actual.font, /Anandvan Gujarati/, 'offline Gujarati font must remain available');
+}
+
 async function verifyChooser(page) {
   await page.waitForFunction(() => location.hash === '#/app-welcome' && document.body.dataset.role === 'chooser' &&
     !!document.querySelector('#android-welcome'));
@@ -846,11 +869,13 @@ async function run() {
             await check(width + ' ' + lang + ' ' + role, page, async () => {
               await page.goto(appUrl);
               await verifyChooser(page);
+              await verifyBhulkuTheme(page);
               await changeLang(page, lang);
-              if (width === 360 && role === 'parent') await preview(page, 'chooser-' + lang);
+              if (role === 'parent') await preview(page, 'chooser-' + lang + (width === 360 ? '' : '-' + width));
               await select(page, role);
               await verifyHome(page, role, lang, width);
-              if (width === 360) await preview(page, role + '-' + lang);
+              await verifyBhulkuTheme(page);
+              await preview(page, role + '-' + lang + (width === 360 ? '' : '-' + width));
               if (previewOnly && role === 'teacher' && lang === 'en') {
                 await verifyMenu(page, role);
                 await preview(page, 'teacher-menu-en');
