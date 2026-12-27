@@ -24,3 +24,8 @@ No legacy portal, Android, API, Stage 3 or APK change. No merge/deployment. Prod
 Independent design/frontend, backend/security and QA/performance review: missing-calendar state inconsistency identified and corrected across Today, Classes and Pending; two added state assertions pass. Final UI rendering remains unverified.
 
 QA checkpoint: state tests still 25/25 PASS, source budget 40,090 raw / 11,821 gzip-9 bytes. Browser and rendered accessibility evidence pending; fonts use installed runner fallback, not bundled into production.
+
+
+## Rendered QA evidence and follow-up
+
+[Browser QA](https://github.com/bhulkusahaj36/School_web_demo/actions/runs/52066806036): 553 assertions PASS, 139 screenshots ([artifact](https://github.com/bhulkusahaj36/School_web_demo/actions/runs/52066806036/artifacts/17959071799), expires after 7 days), 0 HTTP(S) requests, 0 JavaScript page errors. Gujarati Noto Sans and Serif fonts matched. [Legacy Android CI](https://github.com/bhulkusahaj36/School_web_demo/actions/runs/52066805583): PASS (existing APK build and legacy native/browser tests, not the preview). Tested source `388ef76`. A manual review of selected screenshots identified Gujarati navigation words splitting at 200% text. The follow-up changes mobile nav wrapping and adds a 200% navigation check; local state tests 25/25 PASS, source 40,277 raw / 11,882 gzip-9 bytes. Fresh browser results and visual confirmation pending. No current APK integration, screen-reader or physical-device preview verification.

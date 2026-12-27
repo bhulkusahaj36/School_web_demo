@@ -18,6 +18,9 @@ async function snapshot(p,label,large=false){
   if(large){
     await p.evaluate(()=>document.documentElement.style.fontSize='200%');
     check(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),label+' 200% no horizontal overflow');
+    if(await p.locator('nav button').count()){
+      check(await p.locator('nav button').evaluateAll(es=>es.every(e=>getComputedStyle(e).overflowWrap==='normal'&&e.scrollWidth<=e.clientWidth+1)),label+' 200% navigation whole words');
+    }
     if(label.endsWith('-360')){await p.screenshot({path:path.join(OUT,label+'-200pct.jpg'),type:'jpeg',quality:70,fullPage:true});shots++;}
     await p.evaluate(()=>document.documentElement.style.fontSize='');
   }
