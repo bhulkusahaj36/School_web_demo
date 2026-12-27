@@ -1,5 +1,6 @@
 package in.bhulku.app;
 
+import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -47,7 +48,6 @@ public final class MainActivity extends ComponentActivity {
     private static final String ROLES_ART_PATH = "/assets/art/campus-roles.webp";
     private static final String SCENES_ART_PATH = "/assets/art/campus-scenes.webp";
     private static final String APP_URL = "https://" + ASSET_HOST + INDEX_PATH;
-    private static final int PAPER = Color.rgb(251, 246, 236);
 
     private FrameLayout root;
     private WebView webView;
@@ -59,7 +59,7 @@ public final class MainActivity extends ComponentActivity {
         super.onCreate(savedInstanceState);
 
         root = new FrameLayout(this);
-        root.setBackgroundColor(PAPER);
+        root.setBackgroundColor(getColor(R.color.bhulku_surface));
         // Installing the content creates PhoneWindow's DecorView. On Android 15
         // getInsetsController() dereferences it, so configuring bars first can
         // crash the Activity before its first screen appears.
@@ -85,7 +85,7 @@ public final class MainActivity extends ComponentActivity {
                 .build();
 
         webView = new WebView(this);
-        webView.setBackgroundColor(PAPER);
+        webView.setBackgroundColor(getColor(R.color.bhulku_surface));
         // Always boot through the app's role validation, not a restored URL/history.
         webView.setSaveEnabled(false);
         configureWebView(webView);
@@ -140,8 +140,8 @@ public final class MainActivity extends ComponentActivity {
         } else {
             // On older Android the framework already reserves system bars and
             // resizes the content for the IME, so no extra padding is necessary.
-            window.setStatusBarColor(PAPER);
-            window.setNavigationBarColor(PAPER);
+            window.setStatusBarColor(getColor(R.color.bhulku_surface));
+            window.setNavigationBarColor(getColor(R.color.bhulku_surface));
             window.getDecorView().setSystemUiVisibility(
                     View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
         }
@@ -300,6 +300,7 @@ public final class MainActivity extends ComponentActivity {
         TextView title = new TextView(this);
         title.setText(R.string.portal_unavailable_title);
         title.setTextSize(22);
+        title.setTextColor(getColor(R.color.bhulku_ink));
         title.setGravity(Gravity.CENTER);
         if (Build.VERSION.SDK_INT >= 28) title.setAccessibilityHeading(true);
         content.addView(title, new LinearLayout.LayoutParams(
@@ -308,6 +309,7 @@ public final class MainActivity extends ComponentActivity {
         TextView message = new TextView(this);
         message.setText(R.string.portal_unavailable_message);
         message.setTextSize(16);
+        message.setTextColor(getColor(R.color.bhulku_ink));
         message.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams messageLayout = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -318,6 +320,8 @@ public final class MainActivity extends ComponentActivity {
         retry.setId(R.id.portal_retry);
         retry.setText(R.string.portal_retry);
         retry.setAllCaps(false);
+        retry.setBackgroundTintList(ColorStateList.valueOf(getColor(R.color.bhulku_primary)));
+        retry.setTextColor(getColor(R.color.bhulku_surface));
         retry.setMinHeight(dp(48));
         LinearLayout.LayoutParams retryLayout = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
