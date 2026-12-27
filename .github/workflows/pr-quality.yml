@@ -74,6 +74,7 @@ jobs:
         with:
           node-version: '24'
       - name: Install pinned Playwright and Chromium
+        id: browser_install
         run: |
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.62.1
           npx --no-install playwright install --with-deps chromium
@@ -103,3 +104,25 @@ jobs:
           path: ${{ runner.temp }}/school-smoke-screenshots/
           if-no-files-found: warn
           retention-days: 14
+
+      - name: Verify isolated Bhulku UI preview (if present)
+        if: always() && steps.browser_install.outcome == 'success' && hashFiles('ui-preview/test_browser.cjs') != ''
+        env:
+          UI_EVIDENCE: ${{ runner.temp }}/bhulku-ui-preview
+        run: |
+          if ! fc-match -f '%{family}' 'Noto Sans Gujarati' | grep -q 'Noto Sans Gujarati'; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends fonts-noto-core
+          fi
+          fc-match 'Noto Sans Gujarati'
+          fc-match 'Noto Serif Gujarati'
+          node ui-preview/test_state.cjs
+          node ui-preview/test_browser.cjs
+      - name: Upload Bhulku preview QA evidence
+        if: always() && steps.browser_install.outcome == 'success' && hashFiles('ui-preview/test_browser.cjs') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: bhulku-ui-preview-evidence
+          path: ${{ runner.temp }}/bhulku-ui-preview/
+          if-no-files-found: warn
+          retention-days: 7

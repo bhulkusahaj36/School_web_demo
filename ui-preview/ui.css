@@ -11,3 +11,7 @@
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}
 /* Large text and compact displays: let controls wrap rather than force a width. */
 .mast-top{flex-wrap:wrap}.mast .wordmark,.mast-caption,.brand-name{overflow-wrap:anywhere}.mast-top>div{min-width:0;max-width:100%}.nav button{min-width:0;overflow-wrap:anywhere}.language{max-width:100%;overflow-wrap:anywhere}
+/* Reflow actions at large text size rather than preserving a fixed 3-column row. */
+.marks{grid-template-columns:repeat(auto-fit,minmax(min(100%,6rem),1fr))}
+.list-main,.nav button,.role-option>span:first-child,.status,.feature h2,.title-row>div{min-width:0;overflow-wrap:anywhere}
+@media(max-width:359px){.marks{grid-template-columns:1fr}}

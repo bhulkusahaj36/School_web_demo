@@ -17,8 +17,10 @@ The role chooser is a demonstration control, not access control. Switching roles
 `node ui-preview/test_state.cjs` — PASS, 25 state assertions, source budget 39,539 raw / 11,673 gzip-9 bytes. This is a VM rehearsal, not a browser/device test.
 `node --check ui-preview/ui.js` — PASS.
 `python3 -m py_compile ui-preview/test_ui.py` — PASS.
-`python3 ui-preview/test_ui.py` — attempted, environment failed to launch Chromium (binary missing), so browser assertions/screenshots NOT RUN. Install Python Playwright + Chromium and set CHROMIUM to an executable to run. Test covers 30 role/sign-in viewport & language screenshots, target size, overflow, 200% font, interactions, offline and zero network/storage. Native Gujarati copy and font review, screen-reader/TalkBack, independent rendered accessibility and legacy CI remain NOT RUN.
+The original Python browser suite could not launch Chromium locally. Its successor, `node ui-preview/test_browser.cjs`, uses the repository’s pinned Playwright installation and is included in the existing PR-quality smoke workflow. It captures sign-in/activation/recovery/MFA/role picker, all four roles and their navigation subpages at 360/768/1440 in both languages, plus 200% mobile and selected state screenshots. Checks include target dimensions, overflow, focus, offline interactions and zero network/storage. Actual browser results pending. Native Gujarati copy and font review, screen-reader/TalkBack, independent rendered accessibility and legacy CI remain NOT RUN.
 
-No legacy portal, Android, API, Stage 3 or APK change. No merge/deployment, no GitHub runs manually initiated. Draft PR keeps visual QA as an explicit merge blocker.
+No legacy portal, Android, API, Stage 3 or APK change. No merge/deployment. Product Owner authorized visual QA using the public repository's existing PR workflow; no manual workflow dispatch or Stage 3 run. Draft PR keeps visual QA as an explicit merge blocker.
 
 Independent design/frontend, backend/security and QA/performance review: missing-calendar state inconsistency identified and corrected across Today, Classes and Pending; two added state assertions pass. Final UI rendering remains unverified.
+
+QA checkpoint: state tests still 25/25 PASS, source budget 40,090 raw / 11,821 gzip-9 bytes. Browser and rendered accessibility evidence pending; fonts use installed runner fallback, not bundled into production.
