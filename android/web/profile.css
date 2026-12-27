@@ -524,7 +524,7 @@ html[data-android-portal] body:not([data-role="chooser"]) #hdr a:focus-visible {
   border-radius: 0;
 }
 #android-welcome .app-intro h1 {
-  color: var(--app-forest);
+  color: white;
   font-size: clamp(1.5rem, 5.6vw, 2.05rem);
   margin: 8px 0 4px;
 }

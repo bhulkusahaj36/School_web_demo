@@ -242,3 +242,5 @@ A separate Android-only styling change ([issue #59](https://github.com/bhulkusah
 ## Remaining role visual polish and School Gateway demo entry — pending PR
 
 [Issue #65](https://github.com/bhulkusahaj36/School_web_demo/issues/65) brings the same restrained white/teal visual language to priority principal and finance metrics, parent attendance, student timetable and clerk search controls. The demo entry uses the Concept B-inspired teal panel and existing school artwork; it remains explicitly an offline role chooser, not authentication. It requests no mobile number, password, activation code or authenticator. Existing role access, real-feature behavior and website remain unchanged. Actual multi-school production authentication is separate. Browser/native/APK verification pending CI; no release.
+
+**Gateway QA checkpoint:** First Android browser CI found the heading retained the older teal text color on its new teal panel. Corrected the final heading style to white; no behavioral changes. Fresh CI pending.
