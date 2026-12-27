@@ -315,6 +315,9 @@ async function verifyChooser(page) {
   assert.equal(data.visitorCards, 0, 'visitor role rendered');
   assert.equal(await page.locator('#main[data-campus-role], #main .app-campus-greeting, #main .app-campus-hero, #main .app-campus-actions').count(), 0, 'chooser retained old member dashboard markers');
   assert.match(data.text, /ડેમો|demo/i, 'chooser does not identify demo');
+  assert.equal(await page.locator('#android-welcome form, #android-welcome input[type=password], #android-welcome input[type=tel]').count(), 0, 'demo gateway must not collect accounts or credentials');
+  assert.equal(await page.locator('#android-welcome .app-intro-copy').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(34, 93, 96)', 'gateway mineral teal surface missing');
+  assert.equal(await page.locator('#android-welcome h1').evaluate(el => getComputedStyle(el).color), 'rgb(255, 255, 255)', 'gateway heading must retain contrast');
   assert.ok(data.scrollWidth <= data.width + 1, 'chooser horizontal page overflow');
   const rolePositions = [];
   for (const role of roles) {
@@ -444,6 +447,23 @@ async function verifyCampusHome(page, role, lang) {
     principal: '[data-act="regCsv"]', trustee: '#t-coll', clerk: '#eqq',
   };
   assert.ok(await main.locator(legacy[role]).count(), 'existing ' + role + ' home feature was lost');
+  if (role === 'student') {
+    assert.ok(await main.locator('.app-campus-schedule li').evaluateAll(nodes => nodes.every(el => parseFloat(getComputedStyle(el).borderBottomWidth) >= 1)), 'student schedule needs readable row separators');
+  }
+  if (role === 'parent') {
+    assert.ok(await main.locator('.app-campus-status').evaluate(el => parseFloat(getComputedStyle(el).borderBottomWidth) >= 1), 'parent attendance status divider missing');
+  }
+  if (role === 'clerk') {
+    assert.ok(await main.locator('#eqq').evaluate(el => el.getBoundingClientRect().height >= 47), 'office search should meet touch-target size');
+  }
+  if (role === 'principal' || role === 'parent' || role === 'trustee') {
+    const metric = role === 'principal' ? '.app-campus-highlight' : role === 'parent' ? '.kpi[href="#/parent/fees"]' : '.app-campus-finance .kpi:first-child';
+    const metrics = main.locator(metric);
+    assert.ok(await metrics.count(), role + ' priority metric missing');
+    assert.ok(await metrics.evaluateAll(nodes => nodes.every(el => {
+      const css = getComputedStyle(el); return css.backgroundColor === 'rgb(255, 255, 255)' && parseFloat(css.borderInlineStartWidth) >= 3;
+    })), role + ' priority metric must have white surface and visible accent');
+  }
   if (role === 'teacher') {
     assert.equal(await main.locator('.app-campus-hero [aria-live]').count(), 0, 'teacher hero must not duplicate live attendance announcements');
   }

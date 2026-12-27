@@ -236,3 +236,11 @@ A separate Android-only styling change ([issue #59](https://github.com/bhulkusah
 **Teacher QA checkpoint:** initial browser suite found a standard-width attendance target geometry failure. The roster now places the real marking controls below each student's name at all widths, reusing the layout already used for enlarged/narrow displays. No functional changes; fresh CI pending.
 
 **Teacher selector correction:** The second CI run showed 44×42px controls on the attendance route. The Android teacher role, rather than its home-only decoration marker, now scopes the 48px targets and roster layout. Browser assertions unchanged; fresh CI pending.
+
+**Teacher source status:** [PR #64](https://github.com/bhulkusahaj36/School_web_demo/pull/64) merged at `8bcbf98` after both final CI workflows passed. English and Gujarati attendance screenshots inspected. Debug artifact built, no signed release or physical-device acceptance.
+
+## Remaining role visual polish and School Gateway demo entry — pending PR
+
+[Issue #65](https://github.com/bhulkusahaj36/School_web_demo/issues/65) brings the same restrained white/teal visual language to priority principal and finance metrics, parent attendance, student timetable and clerk search controls. The demo entry uses the Concept B-inspired teal panel and existing school artwork; it remains explicitly an offline role chooser, not authentication. It requests no mobile number, password, activation code or authenticator. Existing role access, real-feature behavior and website remain unchanged. Actual multi-school production authentication is separate. Browser/native/APK verification pending CI; no release.
+
+**Gateway QA checkpoint:** First Android browser CI found the heading retained the older teal text color on its new teal panel. Corrected the final heading style to white; no behavioral changes. Fresh CI pending.

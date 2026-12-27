@@ -208,7 +208,7 @@ html[data-android-portal] #hdr .brand b { color: var(--app-forest); }
   padding: 4px 8px;
 }
 #android-welcome .app-intro h1 {
-  color: var(--app-forest);
+  color: white;
   font-size: clamp(1.45rem, 5.3vw, 2.25rem);
   line-height: 1.2;
   margin: 10px 0 8px;
@@ -263,27 +263,6 @@ html[data-android-portal] #main .ph {
 html[data-android-portal] #main .ph h1 { overflow-wrap: anywhere; }
 html[data-android-portal] #main .ph h1::after,
 html[data-android-portal] #main .card-h h2::after { display: none; }
-html[data-android-portal] #main .ph.app-home-head {
-  display: grid;
-  grid-template-columns: minmax(0,1fr) minmax(0,96px);
-  align-items: center;
-  gap: 12px;
-}
-html[data-android-portal] #main .app-home-head > * { grid-column: 1 / -1; min-width: 0; }
-html[data-android-portal] #main .app-home-head > .app-head-copy { grid-column: 1; grid-row: 1; }
-html[data-android-portal] #main .app-home-head > .rb {
-  position: static;
-  grid-column: 2;
-  grid-row: 1;
-  order: initial;
-  width: 100%;
-  height: auto;
-  max-height: none;
-  pointer-events: none;
-  opacity: 1;
-}
-html[data-android-portal][data-saver="on"] #main .ph.app-home-head { grid-template-columns: minmax(0,1fr); }
-html[data-android-portal][data-saver="on"] #main .app-home-head > .app-head-copy { grid-column: 1 / -1; }
 html[data-android-portal] #main .card:not(.flat):not(.chalk):not(.board):not(.facts),
 html[data-android-portal] #main .kpi {
   border-color: var(--app-card-rule);
@@ -301,28 +280,6 @@ html[data-android-portal] #main .nb::before { display: none; }
 html[data-android-portal] #main .nb { padding-left: 16px; }
 html[data-android-portal] #main .chalk,
 html[data-android-portal] #main .facts { box-shadow: var(--shadow-1); }
-
-@media (min-width: 700px) {
-  html[data-android-portal] #main .ph.app-home-head { grid-template-columns: minmax(0,1fr) minmax(0,150px); }
-}
-/* Keep English headings such as “Take attendance” readable at 360dp. */
-@media (min-width: 340px) and (max-width: 440px) {
-  html[data-android-portal] #main .ph.app-home-head { grid-template-columns: minmax(0,1fr) minmax(0,64px); gap: 9px; }
-  html[data-android-portal] #main .app-home-head h1 { font-size: 1.65rem; }
-  html[data-android-portal][data-scale="l"] #main .app-home-head h1 { font-size: 1.85rem; }
-}
-@media (max-width: 339px) {
-  html[data-android-portal] #main .ph.app-home-head { grid-template-columns: minmax(0,1fr); }
-  html[data-android-portal] #main .app-home-head > .app-head-copy,
-  html[data-android-portal] #main .app-home-head > .rb { grid-column: 1 / -1; grid-row: auto; }
-  html[data-android-portal] #main .app-home-head > .rb { width: 92px; order: 2; justify-self: end; }
-}
-@media (max-width: 400px) {
-  html[data-android-portal][data-scale="l"] #main .ph.app-home-head { grid-template-columns: minmax(0,1fr); }
-  html[data-android-portal][data-scale="l"] #main .app-home-head > .app-head-copy,
-  html[data-android-portal][data-scale="l"] #main .app-home-head > .rb { grid-column: 1 / -1; grid-row: auto; }
-  html[data-android-portal][data-scale="l"] #main .app-home-head > .rb { width: 100px; order: 2; justify-self: end; }
-}
 
 /* Better active-navigation distinction without busy decoration. The label
    remains ink-colored for AA contrast in all role palettes. */
@@ -546,13 +503,13 @@ html[data-android-portal] body:not([data-role="chooser"]) #hdr a:focus-visible {
   padding: 0;
   margin-bottom: 16px;
   border: 1px solid var(--app-outline);
-  border-radius: 22px;
+  border-radius: 12px 12px 4px 4px;
   overflow: hidden;
   background: var(--app-elevated);
 }
 #android-welcome .app-intro-copy {
   grid-row: 2;
-  padding: 14px 15px 16px;
+  padding: 18px 18px 20px; background: var(--app-forest); color: white;
 }
 #android-welcome .app-welcome-art {
   grid-row: 1;
@@ -567,11 +524,11 @@ html[data-android-portal] body:not([data-role="chooser"]) #hdr a:focus-visible {
   border-radius: 0;
 }
 #android-welcome .app-intro h1 {
-  color: var(--app-forest);
+  color: white;
   font-size: clamp(1.5rem, 5.6vw, 2.05rem);
   margin: 8px 0 4px;
 }
-#android-welcome .app-intro p { color: var(--ink-2); }
+#android-welcome .app-intro p { color: white; }
 #android-welcome .app-offline { background: #E8ECFA; color: #225D60; }
 #android-welcome .rcard {
   display: grid;
@@ -724,13 +681,13 @@ html[data-android-portal] body[data-role=teacher] .tday li { border-radius: 0; p
 html[data-android-portal] body[data-role=teacher] .tday .tdt { font-variant-numeric: tabular-nums; color: var(--ink-2); }
 html[data-android-portal] body[data-role=teacher] .tday li.now { border-inline-start: 3px solid var(--app-forest); padding-inline-start: 8px; }
 
-html[data-android-portal] #main .app-campus-highlight { background: var(--app-sky); }
-html[data-android-portal] #main .app-campus-highlight-1 { background: var(--app-leaf); }
-html[data-android-portal] #main .app-campus-highlight-2 { background: var(--app-gold); }
+html[data-android-portal] #main .app-campus-highlight { background: white; border-inline-start: 3px solid var(--app-forest); }
+html[data-android-portal] #main .app-campus-highlight-1 { border-inline-start-color: #2E7B45; }
+html[data-android-portal] #main .app-campus-highlight-2 { border-inline-start-color: #9B7426; }
 html[data-android-portal] #main .app-campus-kpi-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; color: #225D60; background: rgba(255,255,255,.6); margin-bottom: 7px; }
 html[data-android-portal] #main .app-campus-kpi-icon svg { width: 23px; height: 23px; }
-html[data-android-portal] #main .app-campus-finance .kpi:first-child { background: var(--app-leaf); }
-html[data-android-portal] #main .kpi[href="#/parent/fees"] { background: var(--app-leaf); }
+html[data-android-portal] #main .app-campus-finance .kpi:first-child,
+html[data-android-portal] #main .kpi[href="#/parent/fees"] { background: white; border-inline-start: 3px solid var(--app-forest); }
 
 @media (max-width: 339px) {
   html[data-android-portal] #main .app-campus-actions { grid-template-columns: minmax(0,1fr); }
@@ -948,3 +905,13 @@ html[data-android-portal] #app-pick { background: var(--app-elevated); border: 1
 #app-pick .dlg-b button:disabled { color: var(--ink-2); opacity: .45; cursor: default; }
 #app-pick .pk-step { margin: 4px 2px 8px; font-weight: 600; font-size: var(--fs-s); }
 #app-pick .pk-time { margin: 0 0 6px; text-align: center; font-size: 1.7rem; font-weight: 700; }
+
+/* Role workspaces: a quiet editorial hierarchy, without changing available actions. */
+html[data-android-portal] body[data-role=principal] #section-attendance,
+html[data-android-portal] body[data-role=principal] #leave-waiting { background: white; border-inline-start: 3px solid var(--app-forest); }
+html[data-android-portal] body[data-role=parent] .app-campus-status { padding-block: 8px; border-bottom: 1px solid var(--rule); }
+html[data-android-portal] body[data-role=student] .app-campus-schedule li { padding-block: 6px; border-bottom: 1px solid var(--rule); }
+html[data-android-portal] body[data-role=trustee] #t-coll,
+html[data-android-portal] body[data-role=clerk] .reg .num { font-variant-numeric: tabular-nums; }
+html[data-android-portal] body[data-role=clerk] #ctres .btn { white-space: normal; overflow-wrap: anywhere; min-height: 48px; }
+html[data-android-portal] body[data-role=clerk] #eqq { min-height: 48px; }
