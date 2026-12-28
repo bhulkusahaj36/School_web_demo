@@ -356,6 +356,8 @@
     I18N.sync();
   }
 
+  const appLogo = () => '<img class="app-brand-logo" src="art/bhulku-logo.webp" alt="" width="42" height="42">';
+
   function showChooser() {
     principalInvalidate(); UI.att = null;
     const entering = document.body.dataset.role !== 'chooser' || !$('#android-welcome');
@@ -381,7 +383,7 @@
     document.documentElement.dataset.scale = SES.textScale;
     document.documentElement.lang = SES.lang === 'en' ? 'en' : 'gu';
     $('#hdr').innerHTML = `<div class="toran" aria-hidden="true"></div>
-      <div class="bar app-welcome-bar"><div class="brand">${emblem(42)}<span><b>Bhulku</b><small>${L('ઑફલાઇન ડેમો', 'Offline demo')}</small></span></div>${langSeg()}</div>${campusContext()}`;
+      <div class="bar app-welcome-bar"><div class="brand">${appLogo()}<span><b>Bhulku</b><small>${L('ઑફલાઇન ડેમો', 'Offline demo')}</small></span></div>${langSeg()}</div>${campusContext()}`;
     clearNavigation();
     delete $('#main').dataset.campusRole;
     $('#main').innerHTML = `<section id="android-welcome" aria-labelledby="android-welcome-title">
@@ -437,6 +439,8 @@
     const role = ROLES[SES.role];
     const brand = $('#hdr .bname');
     if (brand && role) {
+      const mark = brand.parentElement.querySelector(':scope > svg');
+      if (mark) mark.outerHTML = appLogo();
       brand.querySelector('b').textContent = 'Bhulku';
       brand.querySelector('small').textContent = L('ઑફલાઇન ડેમો', 'Offline demo');
       const link = brand.closest('a');

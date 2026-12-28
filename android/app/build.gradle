@@ -11,6 +11,7 @@ def preparePortal = tasks.register('preparePortal', Exec) {
     inputs.file(generator)
     inputs.file(buildFile)
     inputs.dir(profileDir)
+    inputs.file(file("src/main/res/drawable-nodpi/bhulku_logo.webp"))
     outputs.dir(generatedPortal)
     workingDir(rootProject.projectDir)
     commandLine(System.getenv('PYTHON') ?: 'python3', generator.asFile.absolutePath,

@@ -915,3 +915,7 @@ html[data-android-portal] body[data-role=trustee] #t-coll,
 html[data-android-portal] body[data-role=clerk] .reg .num { font-variant-numeric: tabular-nums; }
 html[data-android-portal] body[data-role=clerk] #ctres .btn { white-space: normal; overflow-wrap: anywhere; min-height: 48px; }
 html[data-android-portal] body[data-role=clerk] #eqq { min-height: 48px; }
+
+/* One local Bhulku brand mark for both Android entry and member headers. */
+html[data-android-portal] #hdr .app-brand-logo { width: 42px; height: 42px; object-fit: contain; flex: none; border-radius: 8px; }
+@media (max-width: 400px) { html[data-android-portal] #hdr .app-brand-logo { width: 34px; height: 34px; } }
